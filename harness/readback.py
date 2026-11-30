@@ -1,0 +1,188 @@
+"""Read each tool's result back as a Diagram.
+
+Tools that keep no board (draw.io's and Excalidraw's MCP apps) are read from the
+transcript: the diagram is in their tool calls and results. Tools that keep a board are
+read from the board itself after the session, through the tool's own read path.
+"""
+
+import json
+import xml.etree.ElementTree as ET
+
+from harness.graph import Diagram, Edge, Node, clean_label, nearest_node
+
+
+# ---------------------------------------------------------------- draw.io
+
+DRAWIO_WRITE_TOOLS = ("create_diagram", "create_semantic_diagram")
+
+
+def drawio_from_transcript(calls):
+    """The last diagram draw.io drew: the XML in its result, or the XML the agent sent."""
+    for call in reversed(calls):
+        if not call["name"].endswith(DRAWIO_WRITE_TOOLS) or call["is_error"]:
+            continue
+        xml, source = None, None
+        try:
+            xml = json.loads(call["result"].split("\n", 1)[0]).get("xml")
+            source = f"result of {call['name']}"
+        except (ValueError, AttributeError):
+            pass
+        if not xml and call["input"].get("xml"):
+            xml, source = call["input"]["xml"], f"xml sent to {call['name']}"
+        if xml:
+            diagram = drawio_from_xml(xml)
+            diagram.source = source
+            return diagram
+    return Diagram(tool="drawio", notes=["no successful draw.io diagram in the transcript"])
+
+
+def drawio_from_xml(xml):
+    root = ET.fromstring(xml)
+    cells = {c.get("id"): c for c in root.iter("mxCell")}
+    diagram = Diagram(tool="drawio")
+
+    def offset(cell):
+        """Absolute position of a cell's parent, for cells placed inside containers."""
+        parent = cells.get(cell.get("parent"))
+        if parent is None or parent.get("vertex") != "1":
+            return 0.0, 0.0
+        geo = parent.find("mxGeometry")
+        px, py = offset(parent)
+        return px + float(geo.get("x", 0)), py + float(geo.get("y", 0))
+
+    edge_labels = {}
+    for cid, cell in cells.items():
+        parent = cells.get(cell.get("parent"))
+        if cell.get("vertex") == "1" and parent is not None and parent.get("edge") == "1":
+            edge_labels.setdefault(parent.get("id"), []).append(clean_label(cell.get("value")))
+            continue
+        if cell.get("vertex") == "1":
+            geo = cell.find("mxGeometry")
+            style = cell.get("style") or ""
+            ox, oy = offset(cell)
+            diagram.nodes.append(Node(
+                id=cid, label=clean_label(cell.get("value")), kind=style.split(";", 1)[0],
+                x=ox + float(geo.get("x", 0)) if geo is not None else None,
+                y=oy + float(geo.get("y", 0)) if geo is not None else None,
+                w=float(geo.get("width", 0)) if geo is not None else None,
+                h=float(geo.get("height", 0)) if geo is not None else None,
+                is_decision="rhombus" in style,
+                is_container=any(k in style for k in ("swimlane", "group", "container=1")),
+            ))
+    for cid, cell in cells.items():
+        if cell.get("edge") != "1":
+            continue
+        source, target = cell.get("source"), cell.get("target")
+        geo = cell.find("mxGeometry")
+        if geo is not None:
+            for point in geo.findall("mxPoint"):
+                xy = (float(point.get("x", 0)), float(point.get("y", 0)))
+                if point.get("as") == "sourcePoint" and not source:
+                    source = nearest_node(diagram.nodes, xy)
+                if point.get("as") == "targetPoint" and not target:
+                    target = nearest_node(diagram.nodes, xy)
+        label = " ".join(filter(None, [clean_label(cell.get("value"))] + edge_labels.get(cid, [])))
+        diagram.edges.append(Edge(id=cid, source=source, target=target, label=label))
+    return diagram
+
+
+# ---------------------------------------------------------------- Excalidraw
+
+SHAPES = ("rectangle", "ellipse", "diamond")
+
+
+def excalidraw_from_transcript(calls):
+    """Replay create_view calls the way the server does, checkpoints included."""
+    checkpoints, final = {}, None
+    for call in calls:
+        if not call["name"].endswith("create_view") or call["is_error"]:
+            continue
+        try:
+            parsed = json.loads(call["input"].get("elements", "[]"))
+        except ValueError:
+            continue
+        restore = next((e for e in parsed if e.get("type") == "restoreCheckpoint"), None)
+        if restore:
+            base = checkpoints.get(restore.get("id"), [])
+            deleted = set()
+            for e in parsed:
+                if e.get("type") == "delete":
+                    deleted |= {i.strip() for i in str(e.get("ids") or e.get("id")).split(",")}
+            elements = [e for e in base if e.get("id") not in deleted and e.get("containerId") not in deleted]
+            elements += [e for e in parsed if e.get("type") not in ("restoreCheckpoint", "delete")]
+        else:
+            elements = [e for e in parsed if e.get("type") != "delete"]
+        checkpoint = (call["result"] or "").split('Checkpoint id: "', 1)
+        if len(checkpoint) == 2:
+            checkpoints[checkpoint[1].split('"', 1)[0]] = elements
+        final = elements
+    if final is None:
+        return Diagram(tool="excalidraw", notes=["no successful create_view call in the transcript"])
+    diagram = excalidraw_from_elements(final)
+    diagram.source = "elements of the last create_view call, checkpoints resolved"
+    return diagram
+
+
+def excalidraw_from_elements(elements):
+    diagram = Diagram(tool="excalidraw")
+    for e in elements:
+        if e.get("type") in SHAPES:
+            diagram.nodes.append(Node(
+                id=e["id"], label=clean_label((e.get("label") or {}).get("text", "")), kind=e["type"],
+                x=e.get("x"), y=e.get("y"), w=e.get("width"), h=e.get("height"),
+                is_decision=e["type"] == "diamond"))
+    for n in diagram.nodes:  # big boxes around several others are zones, not steps
+        inside = [m for m in diagram.nodes if m is not n and _contains(n.box(), m.box())]
+        n.is_container = len(inside) >= 2
+    arrows = [e for e in elements if e.get("type") in ("arrow", "line")]
+    for e in elements:  # free text: a shape's label, an arrow's label, or a title
+        if e.get("type") != "text":
+            continue
+        text = clean_label(e.get("text", ""))
+        host = diagram.node(e.get("containerId")) if e.get("containerId") else None
+        if host is None:
+            cx, cy = e.get("x", 0) + (e.get("width") or 0) / 2, e.get("y", 0) + (e.get("height") or 0) / 2
+            hosts = [n for n in diagram.nodes if not n.is_container and _contains(n.box(), (cx, cy, cx, cy))]
+            host = hosts[0] if hosts else None
+        if host is not None:
+            host.label = f"{host.label} {text}".strip()
+            continue
+        arrow = _arrow_near(arrows, e)
+        if arrow is not None:
+            arrow.setdefault("label", {})
+            arrow["label"]["text"] = f"{arrow['label'].get('text', '')} {text}".strip()
+        else:
+            diagram.notes.append(f"free text not attached to a shape or arrow: {text!r}")
+    for a in arrows:
+        points = a.get("points") or [[0, 0], [a.get("width", 0), a.get("height", 0)]]
+        start = (a.get("x", 0) + points[0][0], a.get("y", 0) + points[0][1])
+        end = (a.get("x", 0) + points[-1][0], a.get("y", 0) + points[-1][1])
+        source = (a.get("startBinding") or {}).get("elementId") or nearest_node(diagram.nodes, start)
+        target = (a.get("endBinding") or {}).get("elementId") or nearest_node(diagram.nodes, end)
+        if a.get("startArrowhead") and not a.get("endArrowhead"):
+            source, target = target, source
+        diagram.edges.append(Edge(id=a["id"], source=source, target=target,
+                                  label=clean_label((a.get("label") or {}).get("text", ""))))
+    return diagram
+
+
+def _contains(outer, inner):
+    if outer is None or inner is None:
+        return False
+    return outer[0] <= inner[0] and outer[1] <= inner[1] and outer[2] >= inner[2] and outer[3] >= inner[3]
+
+
+def _arrow_near(arrows, text, tolerance=60):
+    cx, cy = text.get("x", 0) + (text.get("width") or 0) / 2, text.get("y", 0) + (text.get("height") or 0) / 2
+    best, best_d = None, tolerance
+    for a in arrows:
+        points = a.get("points") or [[0, 0]]
+        for (px, py), (qx, qy) in zip(points, points[1:]):
+            mx, my = a.get("x", 0) + (px + qx) / 2, a.get("y", 0) + (py + qy) / 2
+            d = ((mx - cx) ** 2 + (my - cy) ** 2) ** 0.5
+            if d <= best_d:
+                best, best_d = a, d
+    return best
+
+
+READERS = {"drawio": drawio_from_transcript, "excalidraw": excalidraw_from_transcript}

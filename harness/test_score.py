@@ -1,0 +1,89 @@
+"""The scorer passes correct diagrams drawn in different ways and fails broken ones.
+
+    uv run -m pytest harness
+"""
+
+import json
+from pathlib import Path
+
+from harness.graph import Diagram, Edge, Node
+from harness.score import score
+
+CHECKLIST = json.loads((Path(__file__).parent.parent / "diagram-agent/tasks/spike-refund-flowchart.json")
+                       .read_text())["checklist"]
+
+
+def flowchart(steps, arrows):
+    """steps: {id: label}, ids ending in "?" are decisions; arrows: (from, to, label)."""
+    nodes = [Node(id=i, label=label, x=0, y=n * 100, w=100, h=50, is_decision=i.endswith("?"))
+             for n, (i, label) in enumerate(steps.items())]
+    edges = [Edge(id=f"e{n}", source=a, target=b, label=label) for n, (a, b, label) in enumerate(arrows)]
+    return Diagram(tool="test", nodes=nodes, edges=edges)
+
+
+STEPS = {
+    "req": "Customer submits refund request", "d30?": "Order within 30 days?",
+    "dec": "Support declines request", "mail": "Support emails customer",
+    "ret?": "Item returned?", "lab": "Support sends return label", "wait": "Wait for item to arrive",
+    "fin": "Finance issues refund", "conf": "Support emails customer a confirmation",
+}
+ARROWS = [
+    ("req", "d30?", ""), ("d30?", "dec", "No"), ("dec", "mail", ""), ("d30?", "ret?", "Yes"),
+    ("ret?", "lab", "No"), ("lab", "wait", ""), ("wait", "fin", ""), ("ret?", "fin", "Yes"),
+    ("fin", "conf", ""),
+]
+
+
+def test_correct_diagram_passes():
+    assert score(flowchart(STEPS, ARROWS), CHECKLIST)["passed"]
+
+
+def test_merged_steps_pass():
+    steps = {k: v for k, v in STEPS.items() if k != "mail"}
+    steps["dec"] = "Decline request and email customer"
+    arrows = [a for a in ARROWS if "mail" not in a[:2]]
+    assert score(flowchart(steps, arrows), CHECKLIST)["passed"]
+
+
+def test_added_merge_step_passes():
+    steps = {**STEPS, "recv": "Item received"}
+    arrows = [a for a in ARROWS if a[:2] not in (("wait", "fin"), ("ret?", "fin"))]
+    arrows += [("wait", "recv", ""), ("ret?", "recv", "Yes"), ("recv", "fin", "")]
+    assert score(flowchart(steps, arrows), CHECKLIST)["passed"]
+
+
+def test_end_shape_naming_the_refund_passes():
+    steps = {**STEPS, "end": "Refund complete"}
+    arrows = ARROWS + [("conf", "end", "")]
+    result = score(flowchart(steps, arrows), CHECKLIST)
+    assert result["passed"]
+    assert result["mapping"]["refund"][0] == "fin"
+
+
+def test_missing_arrow_fails():
+    result = score(flowchart(STEPS, [a for a in ARROWS if a[:2] != ("ret?", "fin")]), CHECKLIST)
+    assert not result["passed"] and "item_returned -> refund" in result["missing_connections"]
+
+
+def test_unlabelled_branches_fail():
+    arrows = [(a, b, "" if a == "d30?" else label) for a, b, label in ARROWS]
+    result = score(flowchart(STEPS, arrows), CHECKLIST)
+    assert not result["passed"] and result["unlabelled_branches"] == ["within_30_days"]
+
+
+def test_missing_step_fails():
+    steps = {k: v for k, v in STEPS.items() if k != "lab"}
+    arrows = [a for a in ARROWS if "lab" not in a[:2]] + [("ret?", "wait", "No")]
+    result = score(flowchart(steps, arrows), CHECKLIST)
+    assert not result["passed"] and result["missing_steps"] == ["return_label"]
+
+
+def test_skipping_a_named_step_fails():
+    arrows = [a for a in ARROWS if a[:2] != ("ret?", "fin")] + [("ret?", "conf", "Yes")]
+    result = score(flowchart(STEPS, arrows), CHECKLIST)
+    assert not result["passed"] and "item_returned -> refund" in result["missing_connections"]
+
+
+def test_wrong_branch_fails():
+    arrows = [(a, "fin" if (a, b) == ("d30?", "dec") else b, label) for a, b, label in ARROWS]
+    assert not score(flowchart(STEPS, arrows), CHECKLIST)["passed"]

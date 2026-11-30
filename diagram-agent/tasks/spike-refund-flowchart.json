@@ -1,0 +1,36 @@
+{
+  "id": "spike-refund-flowchart",
+  "status": "spike: used to prove the loop works, not part of any edition",
+  "kind": "flowchart",
+  "prompt": "Make a flowchart of our refund process. A customer submits a refund request. Support checks whether the order is within 30 days. If it isn't, support declines the request and emails the customer. If it is, support checks whether the item has been returned. If it hasn't, support sends a return label and waits for the item. Once the item is back, finance issues the refund and support emails the customer a confirmation.",
+  "checklist": {
+    "nodes": {
+      "request": {"all": ["request"], "none": ["declin|reject|den(y|ied)"]},
+      "within_30_days": {"all": ["30"], "decision": true},
+      "decline": {"all": ["declin|reject|den(y|ied)"]},
+      "email_decline": {"all": ["email|notif|inform|tell"], "none": ["confirm"]},
+      "item_returned": {"all": ["return"], "none": ["label|wait"], "decision": true},
+      "return_label": {"all": ["label"]},
+      "wait": {"all": ["wait"]},
+      "refund": {"all": ["refund"], "none": ["request|declin|reject|den(y|ied)|confirm"]},
+      "email_confirmation": {"all": ["confirm"]}
+    },
+    "may_merge": [
+      ["decline", "email_decline"],
+      ["return_label", "wait"],
+      ["refund", "email_confirmation"]
+    ],
+    "edges": [
+      ["request", "within_30_days"],
+      ["within_30_days", "decline"],
+      ["decline", "email_decline"],
+      ["within_30_days", "item_returned"],
+      ["item_returned", "return_label"],
+      ["return_label", "wait"],
+      {"any": [["wait", "refund"], ["wait", "item_returned"]]},
+      ["item_returned", "refund"],
+      ["refund", "email_confirmation"]
+    ],
+    "labelled_branches": ["within_30_days", "item_returned"]
+  }
+}

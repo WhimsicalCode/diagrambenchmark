@@ -1,0 +1,20 @@
+{
+  "drawio": {
+    "name": "draw.io",
+    "mcp_url": "https://mcp.draw.io/mcp",
+    "auth": "none",
+    "readback": "transcript"
+  },
+  "excalidraw": {
+    "name": "Excalidraw",
+    "mcp_url": "https://mcp.excalidraw.com/mcp",
+    "auth": "none",
+    "readback": "transcript"
+  },
+  "whimsical": {
+    "name": "Whimsical",
+    "mcp_url": "https://mcp.whimsical.com/mcp",
+    "auth": "oauth",
+    "readback": "mcp"
+  }
+}
