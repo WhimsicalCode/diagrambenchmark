@@ -1,0 +1,191 @@
+"""The picture people see, drawn by each tool's own renderer, with the same framing.
+
+Every image is at 1 pixel per diagram unit, on white, with a MARGIN-pixel border. Where
+the renderer exposes it (draw.io, Excalidraw), the exact geometry of what was drawn is
+kept too: each shape's box and text box, each connector's path and label box. The
+geometric layout checks and the judges' check both use it.
+
+    uv run -m harness.render <run dir>
+"""
+
+import asyncio
+import base64
+import io
+import json
+import sys
+from pathlib import Path
+
+MARGIN = 40
+EXCALIDRAW_VERSION = "0.18.0"  # the version the Excalidraw MCP app pins
+DRAWIO_VIEWER = "https://viewer.diagrams.net/js/viewer-static.min.js"
+EXCALIDRAW_MODULE = (f"https://esm.sh/@excalidraw/excalidraw@{EXCALIDRAW_VERSION}"
+                     "?deps=react@19.2.4,react-dom@19.2.4")
+
+
+# ---------------------------------------------------------------- draw.io
+
+DRAWIO_PAGE = f"""<!doctype html><html><body style="margin:0;background:#fff">
+<div id="d" style="position:absolute;left:0;top:0;width:6000px;height:6000px"></div>
+<script src="{DRAWIO_VIEWER}"></script></body></html>"""
+
+DRAWIO_RENDER = """([xml, margin]) => {
+  const container = document.getElementById('d');
+  const graph = new Graph(container);
+  graph.setEnabled(false);
+  const doc = mxUtils.parseXml(xml);
+  new mxCodec(doc).decode(doc.documentElement, graph.getModel());
+  let b = graph.getGraphBounds();
+  graph.view.setTranslate(margin - b.x, margin - b.y);
+  b = graph.getGraphBounds();
+  const box = r => r ? [r.x, r.y, r.x + r.width, r.y + r.height] : null;
+  const shapes = [], connectors = [];
+  for (const cell of Object.values(graph.getModel().cells)) {
+    const s = graph.view.getState(cell);
+    if (!s || cell.id === '0' || cell.id === '1') continue;
+    const textBox = s.text && s.text.boundingBox ? box(s.text.boundingBox) : null;
+    if (graph.getModel().isEdge(cell)) {
+      connectors.push({id: cell.id, source: cell.source && cell.source.id, target: cell.target && cell.target.id,
+                       points: (s.absolutePoints || []).filter(p => p).map(p => [p.x, p.y]), label_box: textBox});
+    } else if (graph.getModel().isVertex(cell)) {
+      const parent = cell.parent && graph.getModel().isEdge(cell.parent) ? cell.parent.id : null;
+      if (parent) { connectors.push({id: cell.id, label_of: parent, points: [], label_box: textBox}); continue; }
+      shapes.push({id: cell.id, box: box(s), text_box: textBox,
+                   container: graph.isSwimlane(cell) || graph.isContainer(cell)});
+    }
+  }
+  return {width: b.x + b.width + margin, height: b.y + b.height + margin, shapes, connectors};
+}"""
+
+
+async def drawio(page, xml):
+    await page.set_content(DRAWIO_PAGE, wait_until="networkidle")
+    geometry = await page.evaluate(DRAWIO_RENDER, [xml, MARGIN])
+    for label in [c for c in geometry["connectors"] if c.get("label_of")]:
+        owner = next((c for c in geometry["connectors"] if c["id"] == label["label_of"]), None)
+        if owner and label["label_box"]:
+            owner["label_box"] = _union(owner.get("label_box"), label["label_box"])
+    geometry["connectors"] = [c for c in geometry["connectors"] if not c.get("label_of")]
+    png = await page.screenshot(clip={"x": 0, "y": 0, "width": geometry["width"], "height": geometry["height"]})
+    return png, geometry
+
+
+# ---------------------------------------------------------------- Excalidraw
+
+EXCALIDRAW_PAGE = """<!doctype html><html><body style="margin:0;background:#fff"><div id="d"></div></body></html>"""
+
+EXCALIDRAW_RENDER = """async ([raw, margin, module]) => {
+  const ex = await import(module);
+  const real = raw.filter(e => !['cameraUpdate', 'delete', 'restoreCheckpoint'].includes(e.type))
+    .map(e => e.label ? {...e, label: {textAlign: 'center', verticalAlign: 'middle', ...e.label}} : e);
+  const els = ex.convertToExcalidrawElements(real, {regenerateIds: false})
+    .map(e => e.type === 'text' ? {...e, fontFamily: ex.FONT_FAMILY.Excalifont ?? 1} : e);
+  const svg = await ex.exportToSvg({elements: els, files: null, exportPadding: margin,
+    appState: {viewBackgroundColor: '#ffffff', exportBackground: true}});
+  document.getElementById('d').appendChild(svg);
+  await document.fonts.ready;
+  let minX = Infinity, minY = Infinity;
+  for (const e of els) {
+    const pts = e.points ? e.points.map(p => [e.x + p[0], e.y + p[1]]) : [[e.x, e.y], [e.x + e.width, e.y + e.height]];
+    for (const [x, y] of pts) { minX = Math.min(minX, x); minY = Math.min(minY, y); }
+  }
+  const dx = margin - minX, dy = margin - minY;
+  const box = e => [e.x + dx, e.y + dy, e.x + e.width + dx, e.y + e.height + dy];
+  const shapes = [], connectors = [], texts = {};
+  for (const e of els) if (e.type === 'text') texts[e.id] = e;
+  for (const e of els) {
+    if (['rectangle', 'ellipse', 'diamond'].includes(e.type)) {
+      const bound = (e.boundElements || []).find(b => b.type === 'text');
+      shapes.push({id: e.id, box: box(e), text_box: bound && texts[bound.id] ? box(texts[bound.id]) : null});
+    } else if (e.type === 'arrow' || e.type === 'line') {
+      const bound = (e.boundElements || []).find(b => b.type === 'text');
+      connectors.push({id: e.id, source: e.startBinding && e.startBinding.elementId,
+                       target: e.endBinding && e.endBinding.elementId,
+                       points: e.points.map(p => [e.x + p[0] + dx, e.y + p[1] + dy]),
+                       label_box: bound && texts[bound.id] ? box(texts[bound.id]) : null});
+    } else if (e.type === 'text' && !e.containerId) {
+      shapes.push({id: e.id, box: box(e), text_box: box(e), free_text: true});
+    }
+  }
+  const r = svg.getBoundingClientRect();
+  return {width: r.width, height: r.height, shapes, connectors};
+}"""
+
+
+async def excalidraw(page, elements):
+    await page.set_content(EXCALIDRAW_PAGE)
+    geometry = await page.evaluate(EXCALIDRAW_RENDER, [elements, MARGIN, EXCALIDRAW_MODULE])
+    png = await page.screenshot(clip={"x": 0, "y": 0, "width": geometry["width"], "height": geometry["height"]})
+    return png, geometry
+
+
+# ---------------------------------------------------------------- Whimsical
+
+def whimsical(tool, board_id):
+    """Whimsical's own board snapshot (fetch with image=true), reframed with the margin."""
+    from harness.readback_mcp import call_image
+    return _reframe(call_image("whimsical", tool, "fetch", {"id": board_id, "image": True})), None
+
+
+# ---------------------------------------------------------------- shared
+
+def _union(a, b):
+    if not a:
+        return b
+    return [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])]
+
+
+def _reframe(png):
+    """Put a vendor's snapshot on white with the standard margin."""
+    from PIL import Image
+    image = Image.open(io.BytesIO(png)).convert("RGBA")
+    framed = Image.new("RGB", (image.width + 2 * MARGIN, image.height + 2 * MARGIN), "white")
+    framed.paste(image, (MARGIN, MARGIN), image)
+    out = io.BytesIO()
+    framed.save(out, "PNG")
+    return out.getvalue()
+
+
+async def _in_browser(render, payload):
+    from playwright.async_api import async_playwright
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(channel="chrome")
+        page = await browser.new_page(viewport={"width": 1600, "height": 1200}, device_scale_factor=1)
+        try:
+            png, geometry = await render(page, payload)
+            geometry["renderer_browser"] = browser.version
+            return png, geometry
+        finally:
+            await browser.close()
+
+
+def render_run(out_dir):
+    from harness import readback, readback_mcp, transcript
+    from harness.run import load_tools
+    out_dir = Path(out_dir)
+    meta = json.loads((out_dir / "meta.json").read_text())
+    tool = load_tools()[meta["tool"]]
+    calls = transcript.tool_calls(transcript.load(out_dir / "transcript.jsonl"))
+    if meta["tool"] == "drawio":
+        diagram = readback.drawio_from_transcript(calls)
+        xml = readback.last_drawio_xml(calls)
+        png, geometry = asyncio.run(_in_browser(drawio, xml))
+        source = "draw.io's own engine (viewer-static), in Chrome"
+    elif meta["tool"] == "excalidraw":
+        elements = readback.last_excalidraw_elements(calls)
+        png, geometry = asyncio.run(_in_browser(excalidraw, elements))
+        source = f"Excalidraw's exportToSvg, @excalidraw/excalidraw {EXCALIDRAW_VERSION}, in Chrome"
+    elif meta["tool"] == "whimsical":
+        png, geometry = whimsical(tool, readback_mcp.whimsical_board_id(calls))
+        source = "Whimsical's board snapshot (MCP fetch, image=true)"
+    else:
+        raise SystemExit(f"no renderer for {meta['tool']}")
+    (out_dir / "render.png").write_bytes(png)
+    record = {"source": source, "scale": "1 px per diagram unit", "margin_px": MARGIN, "geometry": geometry}
+    (out_dir / "render.json").write_text(json.dumps(record, indent=1))
+    return record
+
+
+if __name__ == "__main__":
+    for run_dir in sys.argv[1:]:
+        record = render_run(run_dir)
+        print(run_dir, record["source"], "geometry" if record["geometry"] else "image only")

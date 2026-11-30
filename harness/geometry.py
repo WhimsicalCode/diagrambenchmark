@@ -1,0 +1,108 @@
+"""Exact layout checks on what the renderer drew (render.json), where it exposes geometry.
+
+The same questions the judges answer from the picture, so their agreement can be
+measured: a connector through a shape, a label over a shape or another label,
+overlapping shapes, text cut off by its shape, and crossing connectors.
+"""
+
+TOLERANCE = 2  # px: a stroke grazing a box edge isn't a hit
+
+
+def check(geometry):
+    shapes = [s for s in geometry["shapes"] if s.get("box") and not s.get("container")]
+    steps = [s for s in shapes if not s.get("free_text")]
+    connectors = [c for c in geometry["connectors"] if len(c.get("points") or []) >= 2]
+    by_id = {s["id"]: s for s in shapes}
+
+    through = []
+    for c in connectors:
+        for s in steps:
+            if s["id"] in (c.get("source"), c.get("target")):
+                continue
+            box = _shrink(s["box"], TOLERANCE)
+            if any(_segment_hits_box(p, q, box) for p, q in zip(c["points"], c["points"][1:])):
+                through.append([c["id"], s["id"]])
+
+    labels = [c for c in geometry["connectors"] if c.get("label_box")]
+    label_overlaps = []
+    for c in labels:
+        for s in shapes:
+            if _overlap(c["label_box"], s["box"]) > TOLERANCE ** 2:
+                label_overlaps.append([c["id"], s["id"]])
+        for d in labels:
+            if d["id"] > c["id"] and _overlap(c["label_box"], d["label_box"]) > TOLERANCE ** 2:
+                label_overlaps.append([c["id"], d["id"]])
+
+    overlapping = []
+    for i, a in enumerate(steps):
+        for b in steps[i + 1:]:
+            if _overlap(a["box"], b["box"]) > TOLERANCE ** 2 and not (_inside(a["box"], b["box"]) or _inside(b["box"], a["box"])):
+                overlapping.append([a["id"], b["id"]])
+
+    cut_off = [s["id"] for s in steps if s.get("text_box") and not _inside(s["text_box"], _grow(s["box"], TOLERANCE))]
+
+    crossings = 0
+    for i, c in enumerate(connectors):
+        for d in connectors[i + 1:]:
+            shared = {c.get("source"), c.get("target")} & {d.get("source"), d.get("target")} - {None}
+            for p, q in zip(c["points"], c["points"][1:]):
+                for r, t in zip(d["points"], d["points"][1:]):
+                    x = _intersection(p, q, r, t)
+                    if x and not any(_inside([*x, *x], _grow(by_id[s]["box"], 12)) for s in shared if s in by_id):
+                        crossings += 1
+
+    return {
+        "connector_through_shape": len(through), "through": through,
+        "label_overlaps": len(label_overlaps), "label_overlap_pairs": label_overlaps,
+        "overlapping_shapes": len(overlapping), "overlap_pairs": overlapping,
+        "text_cut_off": len(cut_off), "cut_off": cut_off,
+        "crossings": crossings,
+    }
+
+
+def _shrink(b, d):
+    return [b[0] + d, b[1] + d, b[2] - d, b[3] - d]
+
+
+def _grow(b, d):
+    return _shrink(b, -d)
+
+
+def _overlap(a, b):
+    w, h = min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])
+    return w * h if w > 0 and h > 0 else 0
+
+
+def _inside(inner, outer):
+    return inner[0] >= outer[0] and inner[1] >= outer[1] and inner[2] <= outer[2] and inner[3] <= outer[3]
+
+
+def _segment_hits_box(p, q, box):
+    """Liang-Barsky clipping: does segment pq pass through the box's interior?"""
+    t0, t1 = 0.0, 1.0
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    for edge_p, edge_q in ((-dx, p[0] - box[0]), (dx, box[2] - p[0]), (-dy, p[1] - box[1]), (dy, box[3] - p[1])):
+        if edge_p == 0:
+            if edge_q < 0:
+                return False
+        else:
+            t = edge_q / edge_p
+            if edge_p < 0:
+                t0 = max(t0, t)
+            else:
+                t1 = min(t1, t)
+            if t0 > t1:
+                return False
+    return box[2] > box[0] and box[3] > box[1]
+
+
+def _intersection(p, q, r, t):
+    """The point where segments pq and rt properly cross, or None."""
+    d = (q[0] - p[0]) * (t[1] - r[1]) - (q[1] - p[1]) * (t[0] - r[0])
+    if abs(d) < 1e-9:
+        return None
+    u = ((r[0] - p[0]) * (t[1] - r[1]) - (r[1] - p[1]) * (t[0] - r[0])) / d
+    v = ((r[0] - p[0]) * (q[1] - p[1]) - (r[1] - p[1]) * (q[0] - p[0])) / d
+    if 0.01 < u < 0.99 and 0.01 < v < 0.99:
+        return [p[0] + u * (q[0] - p[0]), p[1] + u * (q[1] - p[1])]
+    return None

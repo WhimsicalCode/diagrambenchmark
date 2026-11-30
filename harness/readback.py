@@ -18,6 +18,19 @@ DRAWIO_WRITE_TOOLS = ("create_diagram", "create_semantic_diagram")
 
 def drawio_from_transcript(calls):
     """The last diagram draw.io drew: the XML in its result, or the XML the agent sent."""
+    xml, source = _last_drawio(calls)
+    if not xml:
+        return Diagram(tool="drawio", notes=["no successful draw.io diagram in the transcript"])
+    diagram = drawio_from_xml(xml)
+    diagram.source = source
+    return diagram
+
+
+def last_drawio_xml(calls):
+    return _last_drawio(calls)[0]
+
+
+def _last_drawio(calls):
     for call in reversed(calls):
         if not call["name"].endswith(DRAWIO_WRITE_TOOLS) or call["is_error"]:
             continue
@@ -30,10 +43,8 @@ def drawio_from_transcript(calls):
         if not xml and call["input"].get("xml"):
             xml, source = call["input"]["xml"], f"xml sent to {call['name']}"
         if xml:
-            diagram = drawio_from_xml(xml)
-            diagram.source = source
-            return diagram
-    return Diagram(tool="drawio", notes=["no successful draw.io diagram in the transcript"])
+            return xml, source
+    return None, None
 
 
 def drawio_from_xml(xml):
@@ -92,6 +103,15 @@ SHAPES = ("rectangle", "ellipse", "diamond")
 
 
 def excalidraw_from_transcript(calls):
+    final = last_excalidraw_elements(calls)
+    if final is None:
+        return Diagram(tool="excalidraw", notes=["no successful create_view call in the transcript"])
+    diagram = excalidraw_from_elements(final)
+    diagram.source = "elements of the last create_view call, checkpoints resolved"
+    return diagram
+
+
+def last_excalidraw_elements(calls):
     """Replay create_view calls the way the server does, checkpoints included."""
     checkpoints, final = {}, None
     for call in calls:
@@ -116,11 +136,7 @@ def excalidraw_from_transcript(calls):
         if len(checkpoint) == 2:
             checkpoints[checkpoint[1].split('"', 1)[0]] = elements
         final = elements
-    if final is None:
-        return Diagram(tool="excalidraw", notes=["no successful create_view call in the transcript"])
-    diagram = excalidraw_from_elements(final)
-    diagram.source = "elements of the last create_view call, checkpoints resolved"
-    return diagram
+    return final
 
 
 def excalidraw_from_elements(elements):

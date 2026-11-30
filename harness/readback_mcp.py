@@ -10,7 +10,7 @@ import re
 from harness.graph import Diagram, Edge, Node
 
 
-async def _call(url, token, name, arguments):
+async def _call(url, token, name, arguments, want_image=False):
     import httpx2
     from mcp import ClientSession
     from mcp.client.streamable_http import streamable_http_client
@@ -20,12 +20,23 @@ async def _call(url, token, name, arguments):
             async with ClientSession(streams[0], streams[1]) as session:
                 await session.initialize()
                 result = await session.call_tool(name, arguments)
+                if want_image:
+                    import base64
+                    images = [c for c in result.content if c.type == "image"]
+                    if result.is_error or not images:
+                        raise RuntimeError(f"{name} returned no image")
+                    return base64.b64decode(images[0].data)
                 return "\n".join(getattr(c, "text", "") or "" for c in result.content), result.is_error
 
 
 def call_tool(tool_id, tool, name, arguments):
     from harness import oauth
     return asyncio.run(_call(tool["mcp_url"], oauth.access_token(tool_id), name, arguments))
+
+
+def call_image(tool_id, tool, name, arguments):
+    from harness import oauth
+    return asyncio.run(_call(tool["mcp_url"], oauth.access_token(tool_id), name, arguments, want_image=True))
 
 
 # ---------------------------------------------------------------- Whimsical
