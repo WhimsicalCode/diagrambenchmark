@@ -1,2 +1,6 @@
 # Internal planning: Whimsical business data, never published
 docs/internal/
+
+# Local Python environment
+.venv/
+__pycache__/
