@@ -128,6 +128,30 @@ def whimsical(tool, board_id):
     return _reframe(call_image("whimsical", tool, "fetch", {"id": board_id, "image": True})), None
 
 
+# ---------------------------------------------------------------- Eraser
+
+def eraser(tool_id, tool, calls):
+    """Eraser's own PNG export, scaled to 1 px per unit and reframed. No geometry: Eraser
+    routes connectors again when it draws them, so its definition's points and boxes don't
+    match the picture (checked 2026-11-30); its layout is judged from the picture alone."""
+    from PIL import Image
+    from harness import readback_mcp
+    data, ids, problem = readback_mcp.eraser_definition(tool_id, tool, calls)
+    if not data:
+        raise RuntimeError(problem)
+    file_id, diagram_id = ids
+    png = readback_mcp.call_image(tool_id, tool, "export_diagram", {
+        "fileId": file_id, "diagramId": diagram_id, "format": "png", "theme": "light", "background": True})
+    elements = (data.get("freeformDefinition") or {}).get("elements", [])
+    xs = [v for e in elements if e.get("tag") == "Shape" for v in (e["x"], e["x"] + e.get("width", 0))]
+    image = Image.open(io.BytesIO(png)).convert("RGB")
+    scale = image.width / max(max(xs) - min(xs), 1) / 1.1 if xs else 1  # the export pads about 5% each side
+    image = image.resize((round(image.width / scale), round(image.height / scale)), Image.LANCZOS)
+    out = io.BytesIO()
+    image.save(out, "PNG")
+    return _reframe(out.getvalue()), None
+
+
 # ---------------------------------------------------------------- shared
 
 def _union(a, b):
@@ -174,6 +198,20 @@ def render_snapshot(tool_id, tool, calls, out_dir):
     elif tool_id == "whimsical":
         png, geometry = whimsical(tool, readback_mcp.whimsical_board_id(calls))
         source = "Whimsical's board snapshot (MCP fetch, image=true)"
+    elif tool_id in ("mermaid", "diagramzu"):
+        from harness import mermaid
+        if tool_id == "mermaid":
+            code = readback.last_mermaid_code(calls)
+        else:
+            code, _ = readback_mcp.diagramzu_code(tool_id, tool, calls)
+        if not code:
+            raise RuntimeError("no Mermaid code to draw")
+        png, geometry, _ = mermaid.render(code)
+        source = (f"Mermaid {mermaid.MERMAID_VERSION}, default theme, in Chrome"
+                  + (" (not Diagramzu's own colour preset)" if tool_id == "diagramzu" else ""))
+    elif tool_id == "eraser":
+        png, geometry = eraser(tool_id, tool, calls)
+        source = "Eraser's PNG export (MCP export_diagram), scaled to 1 px per unit"
     else:
         raise SystemExit(f"no renderer for {tool_id}")
     out_dir.mkdir(parents=True, exist_ok=True)

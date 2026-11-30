@@ -16,5 +16,24 @@
     "mcp_url": "https://mcp.whimsical.com/mcp",
     "auth": "oauth",
     "readback": "mcp"
+  },
+  "mermaid": {
+    "name": "Mermaid Chart",
+    "mcp_url": "https://mcp.mermaid.ai/mcp",
+    "auth": "oauth",
+    "readback": "transcript"
+  },
+  "eraser": {
+    "name": "Eraser",
+    "mcp_url": "https://app.eraser.io/api/mcp",
+    "auth": "oauth",
+    "readback": "mcp"
+  },
+  "diagramzu": {
+    "name": "Diagramzu",
+    "mcp_url": "https://mcp.diagramzu.ai/mcp",
+    "auth": "token",
+    "token_env": "MCP_TOKEN_DIAGRAMZU",
+    "readback": "mcp"
   }
 }

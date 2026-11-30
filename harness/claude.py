@@ -45,11 +45,22 @@ def private_env():
     return values
 
 
+def mcp_token(tool_id, tool):
+    """The test account's credential for a tool's MCP server: an OAuth token kept by the
+    harness, or a token the tool issues (in the private env file, under tool["token_env"])."""
+    if tool["auth"] == "token":
+        token = os.environ.get(tool["token_env"]) or private_env().get(tool["token_env"])
+        if not token:
+            raise SystemExit(f"No {tool['token_env']} in the environment or in {PRIVATE_DIR / 'env'}")
+        return token
+    from harness import oauth
+    return oauth.access_token(tool_id, tool["mcp_url"])
+
+
 def mcp_headers(tool_id, tool):
     if tool["auth"] == "none":
         return {}
-    from harness import oauth
-    return {"Authorization": f"Bearer {oauth.access_token(tool_id, tool['mcp_url'])}"}
+    return {"Authorization": f"Bearer {mcp_token(tool_id, tool)}"}
 
 
 def api_key(benchmark):
@@ -103,6 +114,7 @@ def run_session(benchmark, tool_id, tool, prompts, model, out_dir, after_turn=No
             proc = subprocess.Popen(command, cwd=work_dir, env=env, stdin=subprocess.PIPE,
                                     stdout=subprocess.PIPE, stderr=stderr, text=True)
             watchdog = threading.Timer(timeout_s, proc.kill)
+            watchdog.daemon = True  # never keeps the harness alive on its own
             watchdog.start()
 
             def send(text):
@@ -110,19 +122,23 @@ def run_session(benchmark, tool_id, tool, prompts, model, out_dir, after_turn=No
                 proc.stdin.write(json.dumps(message) + "\n")
                 proc.stdin.flush()
 
-            send(prompts[0])
-            for line in proc.stdout:
-                transcript.write(line)
-                transcript.flush()
-                if json.loads(line).get("type") != "result":
-                    continue
-                turn_ends.append(round(time.time() - started, 1))
-                if after_turn:
-                    after_turn(len(turn_ends))
-                if len(turn_ends) < len(prompts):
-                    send(prompts[len(turn_ends)])
-                else:
-                    proc.stdin.close()
+            try:
+                send(prompts[0])
+                for line in proc.stdout:
+                    transcript.write(line)
+                    transcript.flush()
+                    if json.loads(line).get("type") != "result":
+                        continue
+                    turn_ends.append(round(time.time() - started, 1))
+                    if after_turn:
+                        after_turn(len(turn_ends))
+                    if len(turn_ends) < len(prompts):
+                        send(prompts[len(turn_ends)])
+                    else:
+                        proc.stdin.close()
+            finally:
+                if proc.poll() is None and not proc.stdin.closed and len(turn_ends) < len(prompts):
+                    proc.kill()  # the harness failed between turns: don't leave the client waiting
             proc.wait()
             timed_out = not watchdog.is_alive() and proc.returncode != 0
             watchdog.cancel()

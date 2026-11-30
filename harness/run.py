@@ -53,11 +53,14 @@ def snapshot(out_dir, tool_id, tool, n):
     calls = transcript.tool_calls(transcript.up_to_turn(transcript.load(out_dir / "transcript.jsonl"), n))
     turn_dir = out_dir / f"turn-{n}"
     turn_dir.mkdir(parents=True, exist_ok=True)
-    diagram = read_back(tool_id, tool, calls)
+    try:
+        diagram = read_back(tool_id, tool, calls)
+    except Exception as error:  # the run goes on; the turn is scored as not read back
+        diagram = Diagram(tool=tool_id, notes=[f"read-back failed: {error!r}"])
     (turn_dir / "diagram.json").write_text(json.dumps(diagram.to_dict(), indent=1))
     try:
         render_snapshot(tool_id, tool, calls, turn_dir)
-    except Exception as error:  # a diagram that can't be drawn is scored without a picture
+    except (Exception, SystemExit) as error:  # a diagram that can't be drawn is scored without a picture
         (turn_dir / "render-error.txt").write_text(repr(error))
 
 
@@ -79,11 +82,29 @@ def run(task_id, tool_ids, runs, model, judge=True):
                 if (turn_dir / "render.png").exists():
                     judge_run(turn_dir)
         result = score_run(out_dir)
+        cleanup(out_dir, tool_id, tools[tool_id])
         for t in result["turns"]:
             moved = t.get("stability", {}).get("steps_moved")
             print(f"  turn {t['turn']}: passed={t['passed']} steps={t['steps_found']} "
                   f"calls={t['session']['tool_calls']} time={t['session']['duration_ms'] / 1000:.1f}s"
                   + (f" moved={moved}" if moved is not None else ""))
+
+
+def cleanup(out_dir, tool_id, tool):
+    """Free plans cap how many files an account may hold (Eraser's: 3). Once a run is read
+    back, drawn and scored, the file it created is deleted, so every run starts from the
+    same account state. What was deleted is recorded in the run's meta."""
+    if tool_id != "eraser":
+        return
+    from harness import readback_mcp
+    calls = transcript.tool_calls(transcript.load(out_dir / "transcript.jsonl"))
+    file_id, _ = readback_mcp.eraser_ids(calls)
+    if not file_id:
+        return
+    text, is_error = readback_mcp.call_tool(tool_id, tool, "delete_file", {"fileId": file_id})
+    meta = json.loads((out_dir / "meta.json").read_text())
+    meta["cleanup"] = {"deleted_file": file_id, "ok": not is_error, "reply": text[:200]}
+    (out_dir / "meta.json").write_text(json.dumps(meta, indent=1))
 
 
 def score_run(out_dir):

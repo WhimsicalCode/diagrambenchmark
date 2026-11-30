@@ -222,3 +222,33 @@ def _arrow_near(arrows, text, tolerance=60):
 
 
 READERS = {"drawio": drawio_from_transcript, "excalidraw": excalidraw_from_transcript}
+
+
+# ---------------------------------------------------------------- Mermaid Chart
+
+MERMAID_WRITES = ("validate_and_render_mermaid_diagram", "create_mermaid_chart_diagram",
+                  "update_mermaid_chart_diagram", "repair_mermaid_chart_diagram")
+
+
+def last_mermaid_code(calls):
+    """The last Mermaid code the agent rendered or saved without an error."""
+    for call in reversed(calls):
+        if call["name"].endswith(MERMAID_WRITES) and not call["is_error"]:
+            code = call["input"].get("mermaidCode") or call["input"].get("code")
+            if code:
+                return code
+    return None
+
+
+def mermaid_chart_from_transcript(calls):
+    from harness import mermaid
+    code = last_mermaid_code(calls)
+    if not code:
+        return Diagram(tool="mermaid", notes=["no Mermaid code rendered or saved in the transcript"])
+    _, _, diagram = mermaid.render(code)
+    diagram.tool = "mermaid"
+    diagram.source = "Mermaid code of the last render or save in the transcript, " + diagram.source
+    return diagram
+
+
+READERS["mermaid"] = mermaid_chart_from_transcript

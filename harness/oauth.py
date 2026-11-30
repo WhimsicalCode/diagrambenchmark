@@ -18,7 +18,14 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from harness.claude import PRIVATE_DIR
 
+USER_AGENT = "TheDiagramBenchmark-harness/0.1 (+https://thediagrambenchmark.com)"
 CALLBACK_PORT = 33418
+
+
+async def identify(request):
+    """Name the harness on every request. The MCP library sends its OAuth discovery requests
+    without a User-Agent, and some load balancers refuse those (Mermaid's answers 403)."""
+    request.headers.setdefault("User-Agent", USER_AGENT)
 REDIRECT_URI = f"http://127.0.0.1:{CALLBACK_PORT}/callback"
 
 
@@ -59,7 +66,7 @@ def _refresh(tool_id, data):
         form["resource"] = data["resource"]
     request = urllib.request.Request(data["token_endpoint"], data=urllib.parse.urlencode(form).encode(),
                                      headers={"Content-Type": "application/x-www-form-urlencoded",
-                                              "Accept": "application/json"})
+                                              "Accept": "application/json", "User-Agent": USER_AGENT})
     with urllib.request.urlopen(request, timeout=30) as response:
         fresh = json.loads(response.read())
     fresh.setdefault("refresh_token", tokens["refresh_token"])
@@ -126,7 +133,8 @@ async def _login(tool_id, server_url):
                                             redirect_uris=[REDIRECT_URI],
                                             token_endpoint_auth_method="none"),
         storage=Storage(), redirect_handler=redirect, callback_handler=callback)
-    async with httpx2.AsyncClient(auth=provider, timeout=60) as http:
+    async with httpx2.AsyncClient(auth=provider, timeout=60, headers={"User-Agent": USER_AGENT},
+                                  event_hooks={"request": [identify]}) as http:
         async with streamable_http_client(server_url, http_client=http) as streams:
             async with ClientSession(streams[0], streams[1]) as session:
                 await session.initialize()

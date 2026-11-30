@@ -19,13 +19,14 @@ from harness.claude import PRIVATE_DIR
 BOARD_URL = re.compile(
     r"https?://(?:www\.)?(?:whimsical\.com|miro\.com/app/board|(?:www\.)?figma\.com/(?:board|file|design)"
     r"|lucid\.app/lucid(?:chart|spark)|app\.eraser\.io/workspace|app\.excalidraw\.com|mermaid\.ai/app"
-    r"|diagramzu\.ai/s|datadef\.io/(?:p|d|project))/([A-Za-z0-9_=-]{8,})")
+    r"|diagramzu\.ai/s|diagramzu\.ai/app/d|l\.mermaid\.ai|datadef\.io/(?:p|d|project))/([A-Za-z0-9_=-]{6,})")
 
 PATTERNS = [
     ("secret", re.compile(r"(?i)bearer\s+[a-z0-9._~+/=-]{16,}"), "Bearer <secret>"),
     ("secret", re.compile(r"sk-ant-[A-Za-z0-9_-]{10,}"), "<secret>"),
     ("secret", re.compile(r"\b(?:dd|dz)_live_[A-Za-z0-9_-]{8,}"), "<secret>"),
     ("secret", re.compile(r'(?i)("(?:access|refresh)_token"\s*:\s*")[^"]+'), r"\1<secret>"),
+    ("account-id", re.compile(r"\borg_[A-Z0-9]{20,}\b"), "<org-id>"),
     ("email", re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"), "<email>"),
     ("local-path", re.compile(r"/(?:Users|home)/[^/\s\"']+"), "~"),
     ("local-path", re.compile(r"/(?:private/)?(?:var/folders|tmp)/[^\s\"']+"), "<tmp>"),

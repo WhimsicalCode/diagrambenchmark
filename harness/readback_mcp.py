@@ -15,7 +15,9 @@ async def _call(url, token, name, arguments, want_image=False):
     from mcp import ClientSession
     from mcp.client.streamable_http import streamable_http_client
 
-    async with httpx2.AsyncClient(headers={"Authorization": f"Bearer {token}"}, timeout=120) as http:
+    from harness.oauth import USER_AGENT
+    async with httpx2.AsyncClient(headers={"Authorization": f"Bearer {token}", "User-Agent": USER_AGENT},
+                                  timeout=120) as http:
         async with streamable_http_client(url, http_client=http) as streams:
             async with ClientSession(streams[0], streams[1]) as session:
                 await session.initialize()
@@ -30,13 +32,13 @@ async def _call(url, token, name, arguments, want_image=False):
 
 
 def call_tool(tool_id, tool, name, arguments):
-    from harness import oauth
-    return asyncio.run(_call(tool["mcp_url"], oauth.access_token(tool_id), name, arguments))
+    from harness.claude import mcp_token
+    return asyncio.run(_call(tool["mcp_url"], mcp_token(tool_id, tool), name, arguments))
 
 
 def call_image(tool_id, tool, name, arguments):
-    from harness import oauth
-    return asyncio.run(_call(tool["mcp_url"], oauth.access_token(tool_id), name, arguments, want_image=True))
+    from harness.claude import mcp_token
+    return asyncio.run(_call(tool["mcp_url"], mcp_token(tool_id, tool), name, arguments, want_image=True))
 
 
 # ---------------------------------------------------------------- Whimsical
@@ -123,4 +125,131 @@ def whimsical_from_fetch(rows, connector_lines):
     return diagram
 
 
-READERS = {"whimsical": whimsical}
+# ---------------------------------------------------------------- Diagramzu
+
+def diagramzu_id(calls):
+    """The diagram the agent last created or updated."""
+    for call in reversed(calls):
+        if call["is_error"]:
+            continue
+        if call["name"].endswith("update_diagram") and call["input"].get("id"):
+            return call["input"]["id"]
+        if call["name"].endswith("create_diagram"):
+            match = re.search(r"Created: ([0-9a-f-]{36})", call["result"] or "")
+            if match:
+                return match.group(1)
+    return None
+
+
+def diagramzu_code(tool_id, tool, calls):
+    diagram_id = diagramzu_id(calls)
+    if not diagram_id:
+        return None, "no diagram created or updated in the transcript"
+    text, is_error = call_tool(tool_id, tool, "get_diagram", {"id": diagram_id})
+    if is_error:
+        return None, f"get_diagram failed: {text[:300]}"
+    lines = text.splitlines()
+    start = next((i for i, l in enumerate(lines) if re.match(r"\s*(flowchart|graph|sequenceDiagram|stateDiagram|"
+                                                             r"classDiagram|erDiagram|mindmap|%%)", l)), None)
+    if start is None:
+        return None, "no Mermaid code in get_diagram's reply"
+    end = next((i for i in range(start, len(lines)) if lines[i].strip() == "---"), len(lines))
+    return "\n".join(lines[start:end]).strip(), None
+
+
+def diagramzu(tool_id, tool, calls):
+    from harness import mermaid
+    code, problem = diagramzu_code(tool_id, tool, calls)
+    if not code:
+        return Diagram(tool=tool_id, notes=[problem])
+    _, _, diagram = mermaid.render(code)
+    diagram.tool = tool_id
+    diagram.source = "Mermaid code read back through Diagramzu's MCP get_diagram, " + diagram.source
+    return diagram
+
+
+# ---------------------------------------------------------------- Eraser
+
+def eraser_ids(calls):
+    """The file and diagram the agent last created or changed."""
+    for call in reversed(calls):
+        if call["is_error"] or "eraser" not in call["name"]:
+            continue
+        if call["input"].get("diagramId") and call["input"].get("fileId"):
+            return call["input"]["fileId"], call["input"]["diagramId"]
+        try:
+            result = json.loads((call["result"] or "").split("\n", 1)[0])
+        except ValueError:
+            continue
+        if call["name"].endswith("manually_create_diagram") and isinstance(result, dict) and result.get("id"):
+            return call["input"].get("fileId"), result["id"]
+        if isinstance(result, dict) and result.get("diagrams"):
+            file_id = result.get("fileId") or re.search(r"workspace/([A-Za-z0-9]+)", result.get("fileUrl", "")).group(1)
+            return file_id, result["diagrams"][-1]["id"]
+    return None, None
+
+
+def eraser_definition(tool_id, tool, calls):
+    file_id, diagram_id = eraser_ids(calls)
+    if not diagram_id:
+        return None, None, "no diagram created or changed in the transcript"
+    text, is_error = call_tool(tool_id, tool, "get_diagram", {"fileId": file_id, "diagramId": diagram_id,
+                                                              "includeFreeformDefinition": True})
+    if is_error:
+        return None, None, f"get_diagram failed: {text[:300]}"
+    data = json.loads(text.splitlines()[0])
+    return data, (file_id, diagram_id), None
+
+
+ERASER_CODE_WRITES = ("manually_create_diagram", "manually_update_diagram")
+
+
+def eraser_code_from_transcript(calls):
+    """The last diagram code the agent wrote and Eraser accepted."""
+    for call in reversed(calls):
+        if call["name"].endswith(ERASER_CODE_WRITES) and not call["is_error"] and call["input"].get("code"):
+            return call["input"].get("diagramType"), call["input"]["code"]
+    return None, None
+
+
+def eraser(tool_id, tool, calls):
+    from harness import eraser_dsl
+    try:
+        data, _, problem = eraser_definition(tool_id, tool, calls)
+    except Exception as error:  # e.g. the file was archived after the run
+        data, problem = None, f"get_diagram failed: {error!r}"
+    if data and data.get("code") and not data.get("freeformDefinition"):
+        if data.get("diagramType") != "flowchart-diagram":
+            return Diagram(tool=tool_id, notes=[f"{data.get('diagramType')}: only flowcharts are read yet"])
+        diagram = eraser_dsl.parse(data["code"])
+        diagram.source = "Eraser flowchart code read back through Eraser's MCP get_diagram"
+        return diagram
+    if not data:
+        kind, code = eraser_code_from_transcript(calls)
+        if code and kind in (None, "flowchart-diagram"):
+            diagram = eraser_dsl.parse(code)
+            diagram.source = "Eraser flowchart code the agent wrote and Eraser accepted (from the transcript)"
+            diagram.notes.append(problem)
+            return diagram
+        return Diagram(tool=tool_id, notes=[problem])
+    definition = data.get("freeformDefinition")
+    if not definition:
+        return Diagram(tool=tool_id, notes=[f"{data.get('diagramType')}: no definition to read"])
+    diagram = Diagram(tool=tool_id, source="freeform definition read back through Eraser's MCP get_diagram")
+    for e in definition.get("elements", []):
+        if e.get("tag") == "Shape":
+            label = " ".join(t.get("text", "") for t in e.get("texts", []))
+            diagram.nodes.append(Node(id=e["id"], label=label.strip(), kind=e.get("shape", "rectangle"),
+                                      x=e.get("x"), y=e.get("y"), w=e.get("width"), h=e.get("height"),
+                                      is_decision=e.get("shape") == "diamond",
+                                      is_container=e.get("tag") == "Group"))
+    for e in definition.get("elements", []):
+        if e.get("tag") == "Relationship":
+            source, target = e.get("from"), e.get("to")
+            if e.get("startArrowhead") and not e.get("endArrowhead"):
+                source, target = target, source
+            diagram.edges.append(Edge(id=e["id"], source=source, target=target, label=e.get("label") or ""))
+    return diagram
+
+
+READERS = {"whimsical": whimsical, "diagramzu": diagramzu, "eraser": eraser}
