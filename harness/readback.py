@@ -6,6 +6,7 @@ read from the board itself after the session, through the tool's own read path.
 """
 
 import json
+import re
 import xml.etree.ElementTree as ET
 
 from harness.graph import Diagram, Edge, Node, clean_label, nearest_node
@@ -102,17 +103,23 @@ def drawio_from_xml(xml):
 SHAPES = ("rectangle", "ellipse", "diamond")
 
 
+CHECKPOINT = re.compile(r'checkpoint ?id"?\s*[:=]?\s*"([0-9a-f]{8,})"', re.I)
+
+
 def excalidraw_from_transcript(calls):
-    final = last_excalidraw_elements(calls)
+    notes = []
+    final = last_excalidraw_elements(calls, notes)
     if final is None:
         return Diagram(tool="excalidraw", notes=["no successful create_view call in the transcript"])
     diagram = excalidraw_from_elements(final)
     diagram.source = "elements of the last create_view call, checkpoints resolved"
+    diagram.notes = notes + diagram.notes
     return diagram
 
 
-def last_excalidraw_elements(calls):
+def last_excalidraw_elements(calls, notes=None):
     """Replay create_view calls the way the server does, checkpoints included."""
+    notes = [] if notes is None else notes
     checkpoints, final = {}, None
     for call in calls:
         if not call["name"].endswith("create_view") or call["is_error"]:
@@ -123,6 +130,8 @@ def last_excalidraw_elements(calls):
             continue
         restore = next((e for e in parsed if e.get("type") == "restoreCheckpoint"), None)
         if restore:
+            if restore.get("id") not in checkpoints:
+                notes.append(f"restoreCheckpoint {restore.get('id')!r} isn't a checkpoint seen in the transcript")
             base = checkpoints.get(restore.get("id"), [])
             deleted = set()
             for e in parsed:
@@ -132,14 +141,25 @@ def last_excalidraw_elements(calls):
             elements += [e for e in parsed if e.get("type") not in ("restoreCheckpoint", "delete")]
         else:
             elements = [e for e in parsed if e.get("type") != "delete"]
-        checkpoint = (call["result"] or "").split('Checkpoint id: "', 1)
-        if len(checkpoint) == 2:
-            checkpoints[checkpoint[1].split('"', 1)[0]] = elements
+        checkpoint = CHECKPOINT.search(call["result"] or "")  # 'Checkpoint id: "…"' or '{"checkpointId":"…"}'
+        if checkpoint:
+            checkpoints[checkpoint.group(1)] = elements
         final = elements
     return final
 
 
+def _visible(e):
+    """Only what's drawn counts: elements at opacity 0, and lines of no length, are left out."""
+    if e.get("opacity") == 0:
+        return False
+    if e.get("type") in ("arrow", "line"):
+        points = e.get("points") or [[0, 0], [e.get("width", 0), e.get("height", 0)]]
+        return any(abs(p[0] - points[0][0]) + abs(p[1] - points[0][1]) > 2 for p in points)
+    return True
+
+
 def excalidraw_from_elements(elements):
+    elements = [e for e in elements if _visible(e)]
     diagram = Diagram(tool="excalidraw")
     for e in elements:
         if e.get("type") in SHAPES:

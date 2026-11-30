@@ -11,6 +11,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -61,7 +62,9 @@ def api_key(benchmark):
     return key
 
 
-def run_session(benchmark, tool_id, tool, prompt, model, out_dir, max_turns=60, timeout_s=1200):
+def run_session(benchmark, tool_id, tool, prompts, model, out_dir, after_turn=None, max_turns=60, timeout_s=1200):
+    """One conversation: each prompt is a user message, sent when the agent has finished the
+    previous one. after_turn(n) runs between messages, e.g. to save the diagram as it stood."""
     out_dir.mkdir(parents=True, exist_ok=True)
     key = api_key(benchmark)
     scratch = Path(tempfile.mkdtemp(prefix="tdb-"))
@@ -77,9 +80,9 @@ def run_session(benchmark, tool_id, tool, prompt, model, out_dir, max_turns=60, 
         mcp_config.write_text(json.dumps({"mcpServers": {tool_id: server}}))
         mcp_config.chmod(0o600)
         command = [
-            str(claude_binary()), "--bare", "-p", prompt,
+            str(claude_binary()), "--bare", "-p",
             "--model", model,
-            "--output-format", "stream-json", "--verbose",
+            "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
             "--tools", "",
             "--strict-mcp-config", "--mcp-config", str(mcp_config),
             "--allowedTools", f"mcp__{tool_id}",
@@ -95,19 +98,42 @@ def run_session(benchmark, tool_id, tool, prompt, model, out_dir, max_turns=60, 
             "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
         }
         started = time.time()
-        with open(out_dir / "transcript.jsonl", "w") as stdout, open(out_dir / "stderr.txt", "w") as stderr:
-            try:
-                proc = subprocess.run(command, cwd=work_dir, env=env, stdout=stdout, stderr=stderr,
-                                      timeout=timeout_s)
-                exit_code = proc.returncode
-            except subprocess.TimeoutExpired:
-                exit_code = "timeout"
+        turn_ends = []
+        with open(out_dir / "transcript.jsonl", "w") as transcript, open(out_dir / "stderr.txt", "w") as stderr:
+            proc = subprocess.Popen(command, cwd=work_dir, env=env, stdin=subprocess.PIPE,
+                                    stdout=subprocess.PIPE, stderr=stderr, text=True)
+            watchdog = threading.Timer(timeout_s, proc.kill)
+            watchdog.start()
+
+            def send(text):
+                message = {"type": "user", "message": {"role": "user", "content": [{"type": "text", "text": text}]}}
+                proc.stdin.write(json.dumps(message) + "\n")
+                proc.stdin.flush()
+
+            send(prompts[0])
+            for line in proc.stdout:
+                transcript.write(line)
+                transcript.flush()
+                if json.loads(line).get("type") != "result":
+                    continue
+                turn_ends.append(round(time.time() - started, 1))
+                if after_turn:
+                    after_turn(len(turn_ends))
+                if len(turn_ends) < len(prompts):
+                    send(prompts[len(turn_ends)])
+                else:
+                    proc.stdin.close()
+            proc.wait()
+            timed_out = not watchdog.is_alive() and proc.returncode != 0
+            watchdog.cancel()
+            exit_code = "timeout" if timed_out else proc.returncode
         return {
             "benchmark": benchmark, "tool": tool_id, "mcp_url": tool["mcp_url"], "model": model,
             "claude_code_version": CLAUDE_CODE_VERSION, "exit_code": exit_code,
             "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started)),
-            "wall_time_s": round(time.time() - started, 1),
-            "command": [c if c != prompt else "<task prompt>" for c in command[1:]],
+            "wall_time_s": round(time.time() - started, 1), "turns_completed": len(turn_ends),
+            "turn_ended_at_s": turn_ends,
+            "command": command[1:],
         }
     finally:
         shutil.rmtree(scratch, ignore_errors=True)

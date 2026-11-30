@@ -8,6 +8,24 @@ def load(path):
         return [json.loads(line) for line in f if line.strip()]
 
 
+def turns(events):
+    """The events of each turn: a turn ends with its result event."""
+    out, current = [], []
+    for e in events:
+        current.append(e)
+        if e.get("type") == "result":
+            out.append(current)
+            current = []
+    if current and any(e.get("type") in ("assistant", "user") for e in current):
+        out.append(current)  # a turn cut short, without a result
+    return out
+
+
+def up_to_turn(events, n):
+    """All events through the end of turn n (1-based): what existed when turn n ended."""
+    return [e for t in turns(events)[:n] for e in t]
+
+
 def tool_calls(events):
     """Every tool call in order, with its input, result text and error flag."""
     calls, by_id = [], {}
@@ -36,11 +54,13 @@ def result_text(content):
     return ""
 
 
-def summary(events):
-    """Totals from the init and result events: model, tools offered, turns, time, cost."""
+def summary(events, previous_cost=0.0):
+    """Totals for a turn (or a whole single-turn session) from its init and result events.
+    The result's cost is cumulative over the session, so a turn's cost is the difference."""
     init = next((e for e in events if e.get("type") == "system" and e.get("subtype") == "init"), {})
     result = next((e for e in reversed(events) if e.get("type") == "result"), {})
     calls = tool_calls(events)
+    cost = result.get("total_cost_usd")
     return {
         "model": init.get("model"),
         "claude_code_version": init.get("claude_code_version"),
@@ -51,7 +71,8 @@ def summary(events):
         "final_text": result.get("result"),
         "num_turns": result.get("num_turns"),
         "duration_ms": result.get("duration_ms"),
-        "cost_usd": result.get("total_cost_usd"),
+        "cost_usd": None if cost is None else round(cost - previous_cost, 6),
+        "cumulative_cost_usd": cost,
         "usage": result.get("usage"),
         "tool_calls": len(calls),
         "tool_errors": sum(1 for c in calls if c["is_error"]),

@@ -92,7 +92,9 @@ EXCALIDRAW_RENDER = """async ([raw, margin, module]) => {
   const box = e => [e.x + dx, e.y + dy, e.x + e.width + dx, e.y + e.height + dy];
   const shapes = [], connectors = [], texts = {};
   for (const e of els) if (e.type === 'text') texts[e.id] = e;
-  for (const e of els) {
+  const visible = e => e.opacity !== 0 && !((e.type === 'arrow' || e.type === 'line') &&
+    !e.points.some(p => Math.abs(p[0] - e.points[0][0]) + Math.abs(p[1] - e.points[0][1]) > 2));
+  for (const e of els.filter(visible)) {
     if (['rectangle', 'ellipse', 'diamond'].includes(e.type)) {
       const bound = (e.boundElements || []).find(b => b.type === 'text');
       shapes.push({id: e.id, box: box(e), text_box: bound && texts[bound.id] ? box(texts[bound.id]) : null});
@@ -158,27 +160,23 @@ async def _in_browser(render, payload):
             await browser.close()
 
 
-def render_run(out_dir):
-    from harness import readback, readback_mcp, transcript
-    from harness.run import load_tools
+def render_snapshot(tool_id, tool, calls, out_dir):
+    """Draw the diagram as it stands after `calls`, into out_dir/render.png and render.json.
+    Whimsical's snapshot shows the board as it is now, so it's taken right after the turn."""
+    from harness import readback, readback_mcp
     out_dir = Path(out_dir)
-    meta = json.loads((out_dir / "meta.json").read_text())
-    tool = load_tools()[meta["tool"]]
-    calls = transcript.tool_calls(transcript.load(out_dir / "transcript.jsonl"))
-    if meta["tool"] == "drawio":
-        diagram = readback.drawio_from_transcript(calls)
-        xml = readback.last_drawio_xml(calls)
-        png, geometry = asyncio.run(_in_browser(drawio, xml))
+    if tool_id == "drawio":
+        png, geometry = asyncio.run(_in_browser(drawio, readback.last_drawio_xml(calls)))
         source = "draw.io's own engine (viewer-static), in Chrome"
-    elif meta["tool"] == "excalidraw":
-        elements = readback.last_excalidraw_elements(calls)
-        png, geometry = asyncio.run(_in_browser(excalidraw, elements))
+    elif tool_id == "excalidraw":
+        png, geometry = asyncio.run(_in_browser(excalidraw, readback.last_excalidraw_elements(calls)))
         source = f"Excalidraw's exportToSvg, @excalidraw/excalidraw {EXCALIDRAW_VERSION}, in Chrome"
-    elif meta["tool"] == "whimsical":
+    elif tool_id == "whimsical":
         png, geometry = whimsical(tool, readback_mcp.whimsical_board_id(calls))
         source = "Whimsical's board snapshot (MCP fetch, image=true)"
     else:
-        raise SystemExit(f"no renderer for {meta['tool']}")
+        raise SystemExit(f"no renderer for {tool_id}")
+    out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "render.png").write_bytes(png)
     record = {"source": source, "scale": "1 px per diagram unit", "margin_px": MARGIN, "geometry": geometry}
     (out_dir / "render.json").write_text(json.dumps(record, indent=1))
@@ -186,6 +184,13 @@ def render_run(out_dir):
 
 
 if __name__ == "__main__":
-    for run_dir in sys.argv[1:]:
-        record = render_run(run_dir)
-        print(run_dir, record["source"], "geometry" if record["geometry"] else "image only")
+    # Re-render every turn of runs on tools read from the transcript (draw.io, Excalidraw).
+    from harness import transcript
+    from harness.run import load_tools
+    for run_dir in map(Path, sys.argv[1:]):
+        meta = json.loads((run_dir / "meta.json").read_text())
+        events = transcript.load(run_dir / "transcript.jsonl")
+        for n in range(1, len(transcript.turns(events)) + 1):
+            calls = transcript.tool_calls(transcript.up_to_turn(events, n))
+            record = render_snapshot(meta["tool"], load_tools()[meta["tool"]], calls, run_dir / f"turn-{n}")
+            print(run_dir, n, record["source"])

@@ -1,11 +1,13 @@
 """Run a task on a tool, read each result back, score it.
 
-    uv run -m harness.run run --task spike-refund-flowchart --tool drawio --runs 3
+    uv run -m harness.run run --task spike-refund-edit --tool drawio --runs 3
     uv run -m harness.run score <run dir>
-    uv run -m harness.run report --task spike-refund-flowchart
+    uv run -m harness.run report --task spike-refund-edit
 
-Raw runs are written to <data dir>/runs/, outside the repository: they're published only
-after redaction.
+A task is one conversation: its first turn asks for a diagram, later turns ask for
+changes. After each turn the harness saves the diagram as it stood (turn-<n>/), so every
+version is scored, rendered and judged. Raw runs are written to <data dir>/runs/,
+outside the repository: they're published only after redaction.
 """
 
 import argparse
@@ -18,7 +20,7 @@ from pathlib import Path
 from harness import readback, transcript
 from harness.claude import run_session
 from harness.graph import Diagram
-from harness.score import score
+from harness.score import score, stability
 
 ROOT = Path(__file__).resolve().parent.parent
 BENCHMARK_ID = "diagram-agent"
@@ -32,10 +34,34 @@ def load_tools():
 
 
 def load_task(task_id):
-    return json.loads((BENCHMARK / "tasks" / f"{task_id}.json").read_text())
+    task = json.loads((BENCHMARK / "tasks" / f"{task_id}.json").read_text())
+    if "turns" not in task:  # a one-turn task
+        task["turns"] = [{"prompt": task["prompt"], "checklist": task["checklist"]}]
+    return task
 
 
-def run(task_id, tool_ids, runs, model):
+def read_back(tool_id, tool, calls):
+    if tool["readback"] == "transcript":
+        return readback.READERS[tool_id](calls)
+    from harness import readback_mcp
+    return readback_mcp.READERS[tool_id](tool_id, tool, calls)
+
+
+def snapshot(out_dir, tool_id, tool, n):
+    """The diagram as it stands at the end of turn n: read back and drawn."""
+    from harness.render import render_snapshot
+    calls = transcript.tool_calls(transcript.up_to_turn(transcript.load(out_dir / "transcript.jsonl"), n))
+    turn_dir = out_dir / f"turn-{n}"
+    turn_dir.mkdir(parents=True, exist_ok=True)
+    diagram = read_back(tool_id, tool, calls)
+    (turn_dir / "diagram.json").write_text(json.dumps(diagram.to_dict(), indent=1))
+    try:
+        render_snapshot(tool_id, tool, calls, turn_dir)
+    except Exception as error:  # a diagram that can't be drawn is scored without a picture
+        (turn_dir / "render-error.txt").write_text(repr(error))
+
+
+def run(task_id, tool_ids, runs, model, judge=True):
     task, tools = load_task(task_id), load_tools()
     order = [(tool_id, n) for tool_id in tool_ids for n in range(1, runs + 1)]
     random.shuffle(order)  # randomized run order (rule 7)
@@ -43,50 +69,68 @@ def run(task_id, tool_ids, runs, model):
         stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
         out_dir = DATA_DIR / "runs" / task_id / tool_id / f"{stamp}-{n}"
         print(f"{tool_id} run {n}: {out_dir}")
-        meta = run_session(BENCHMARK_ID, tool_id, tools[tool_id], task["prompt"], model, out_dir)
+        meta = run_session(BENCHMARK_ID, tool_id, tools[tool_id], [t["prompt"] for t in task["turns"]], model,
+                           out_dir, after_turn=lambda turn: snapshot(out_dir, tool_id, tools[tool_id], turn))
         meta["task"] = task_id
         (out_dir / "meta.json").write_text(json.dumps(meta, indent=1))
+        if judge:
+            from harness.judge import judge_run
+            for turn_dir in sorted(out_dir.glob("turn-*")):
+                if (turn_dir / "render.png").exists():
+                    judge_run(turn_dir)
         result = score_run(out_dir)
-        print(f"  passed={result['passed']} steps={result['steps_found']} "
-              f"calls={result['session']['tool_calls']} time={meta['wall_time_s']}s")
+        for t in result["turns"]:
+            moved = t.get("stability", {}).get("steps_moved")
+            print(f"  turn {t['turn']}: passed={t['passed']} steps={t['steps_found']} "
+                  f"calls={t['session']['tool_calls']} time={t['session']['duration_ms'] / 1000:.1f}s"
+                  + (f" moved={moved}" if moved is not None else ""))
 
 
 def score_run(out_dir):
     out_dir = Path(out_dir)
     meta = json.loads((out_dir / "meta.json").read_text())
-    task, tool = load_task(meta["task"]), load_tools()[meta["tool"]]
+    task = load_task(meta["task"])
     events = transcript.load(out_dir / "transcript.jsonl")
-    calls = transcript.tool_calls(events)
-    if tool["readback"] == "transcript":
-        diagram = readback.READERS[meta["tool"]](calls)
-    else:
-        from harness import readback_mcp
-        diagram = readback_mcp.READERS[meta["tool"]](meta["tool"], tool, calls)
-    (out_dir / "diagram.json").write_text(json.dumps(diagram.to_dict(), indent=1))
-    result = score(diagram, task["checklist"]) if diagram.nodes else {
-        "passed": False, "steps_found": f"0/{len(task['checklist']['nodes'])}", "notes": diagram.notes}
-    result["session"] = transcript.summary(events)
-    result["readback"] = {"source": diagram.source, "notes": diagram.notes}
-    (out_dir / "score.json").write_text(json.dumps(result, indent=1))
-    return result
+    turns, results, previous, cost = transcript.turns(events), [], None, 0.0
+    for n, turn in enumerate(task["turns"], start=1):
+        turn_dir = out_dir / f"turn-{n}"
+        if n > len(turns) or not (turn_dir / "diagram.json").exists():
+            results.append({"turn": n, "passed": False, "steps_found": "0/" + str(len(turn["checklist"]["nodes"])),
+                            "notes": ["the conversation ended before this turn"], "session": {"tool_calls": 0,
+                                                                                          "duration_ms": 0}})
+            continue
+        diagram = Diagram.from_dict(json.loads((turn_dir / "diagram.json").read_text()))
+        result = score(diagram, turn["checklist"]) if diagram.nodes else {
+            "passed": False, "steps_found": f"0/{len(turn['checklist']['nodes'])}", "notes": diagram.notes}
+        result["turn"] = n
+        result["session"] = transcript.summary(turns[n - 1], previous_cost=cost)
+        cost = result["session"]["cumulative_cost_usd"] or cost
+        result["readback"] = {"source": diagram.source, "notes": diagram.notes}
+        if previous and previous[1].get("mapping") and result.get("mapping"):
+            result["stability"] = stability(previous[0], diagram, previous[1]["mapping"], result["mapping"])
+        (turn_dir / "score.json").write_text(json.dumps(result, indent=1))
+        results.append(result)
+        previous = (diagram, result)
+    summary = {"task": meta["task"], "tool": meta["tool"], "passed": all(r["passed"] for r in results),
+               "turns": results}
+    (out_dir / "score.json").write_text(json.dumps(summary, indent=1))
+    return summary
 
 
 def report(task_id):
     rows = {}
     for score_file in sorted((DATA_DIR / "runs" / task_id).glob("*/*/score.json")):
         result = json.loads(score_file.read_text())
-        meta = json.loads((score_file.parent / "meta.json").read_text())
-        rows.setdefault(meta["tool"], []).append((result, meta))
-    print(f"| Tool | Runs | Passed | Steps found | Tool calls | Time (s) | Overlaps | Crossings |")
-    print("|---|---|---|---|---|---|---|---|")
+        rows.setdefault(result["tool"], []).append(result)
+    print("| Tool | Turn | Runs | Passed | Tool calls | Time (s) | Steps moved |")
+    print("|---|---|---|---|---|---|---|")
     for tool_id, results in sorted(rows.items()):
-        def col(f):
-            return ", ".join(str(f(r, m)) for r, m in results)
-        print(f"| {tool_id} | {len(results)} | {sum(r['passed'] for r, _ in results)} "
-              f"| {col(lambda r, m: r['steps_found'])} | {col(lambda r, m: r['session']['tool_calls'])} "
-              f"| {col(lambda r, m: m['wall_time_s'])} "
-              f"| {col(lambda r, m: r.get('layout', {}).get('overlapping_pairs', '-'))} "
-              f"| {col(lambda r, m: r.get('layout', {}).get('crossings_straight_line', '-'))} |")
+        for n in range(len(results[0]["turns"])):
+            turn = [r["turns"][n] for r in results if len(r["turns"]) > n]
+            print(f"| {tool_id} | {n + 1} | {len(turn)} | {sum(t['passed'] for t in turn)} "
+                  f"| {', '.join(str(t['session']['tool_calls']) for t in turn)} "
+                  f"| {', '.join(format(t['session']['duration_ms'] / 1000, '.1f') for t in turn)} "
+                  f"| {', '.join(str(t.get('stability', {}).get('steps_moved', '-')) for t in turn)} |")
 
 
 def main():
@@ -97,13 +141,14 @@ def main():
     p.add_argument("--tool", required=True, action="append")
     p.add_argument("--runs", type=int, default=1)
     p.add_argument("--model", default=DEFAULT_MODEL)
+    p.add_argument("--no-judge", action="store_true")
     p = sub.add_parser("score")
     p.add_argument("run_dir")
     p = sub.add_parser("report")
     p.add_argument("--task", required=True)
     args = parser.parse_args()
     if args.command == "run":
-        run(args.task, args.tool, args.runs, args.model)
+        run(args.task, args.tool, args.runs, args.model, judge=not args.no_judge)
     elif args.command == "score":
         print(json.dumps(score_run(args.run_dir), indent=1))
     else:

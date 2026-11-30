@@ -49,6 +49,12 @@ class Diagram:
     def to_dict(self):
         return asdict(self)
 
+    @classmethod
+    def from_dict(cls, data):
+        return cls(tool=data["tool"], nodes=[Node(**n) for n in data["nodes"]],
+                   edges=[Edge(**e) for e in data["edges"]], source=data.get("source", ""),
+                   notes=data.get("notes", []))
+
 
 def clean_label(value):
     """Plain text from a label that may hold HTML, entities or line breaks."""

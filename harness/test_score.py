@@ -87,3 +87,27 @@ def test_skipping_a_named_step_fails():
 def test_wrong_branch_fails():
     arrows = [(a, "fin" if (a, b) == ("d30?", "dec") else b, label) for a, b, label in ARROWS]
     assert not score(flowchart(STEPS, arrows), CHECKLIST)["passed"]
+
+
+def test_excalidraw_checkpoint_is_restored_in_both_result_formats():
+    from harness.readback import excalidraw_from_transcript
+    box = '{"type":"rectangle","id":"%s","x":%d,"y":0,"width":100,"height":50,"label":{"text":"%s"}}'
+    for result in ('{"checkpointId":"abc123def456"}', 'Diagram displayed! Checkpoint id: "abc123def456".'):
+        calls = [{"name": "mcp__excalidraw__create_view", "is_error": False, "result": result,
+                  "input": {"elements": "[" + box % ("a", 0, "First") + "]"}},
+                 {"name": "mcp__excalidraw__create_view", "is_error": False, "result": "{}",
+                  "input": {"elements": '[{"type":"restoreCheckpoint","id":"abc123def456"},' + box % ("b", 200, "Second") + "]"}}]
+        diagram = excalidraw_from_transcript(calls)
+        assert [n.label for n in diagram.nodes] == ["First", "Second"] and not diagram.notes
+
+
+def test_invisible_arrows_dont_count():
+    from harness.readback import excalidraw_from_elements
+    elements = [
+        {"type": "diamond", "id": "d", "x": 0, "y": 0, "width": 100, "height": 80, "label": {"text": "OK?"}},
+        {"type": "rectangle", "id": "y", "x": 0, "y": 200, "width": 100, "height": 50, "label": {"text": "Go"}},
+        {"type": "arrow", "id": "a", "x": 50, "y": 80, "points": [[0, 0], [0, 120]], "label": {"text": "Yes"},
+         "startBinding": {"elementId": "d"}, "endBinding": {"elementId": "y"}},
+        {"type": "arrow", "id": "ghost", "x": 100, "y": 40, "points": [[0, 0], [0, 0]], "opacity": 0},
+    ]
+    assert [e.id for e in excalidraw_from_elements(elements).edges] == ["a"]

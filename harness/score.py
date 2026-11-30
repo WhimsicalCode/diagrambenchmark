@@ -1,4 +1,4 @@
-"""Score a Diagram against its task's checklist, then measure its layout.
+"""Score a Diagram against its task's checklist, and how far an edit moved its steps.
 
 The checklist is written before any run. A run passes when every step is found, every
 required connection is there, and every decision's branches are labelled.
@@ -111,41 +111,31 @@ def score(diagram, checklist):
         "decision_shapes": sum(1 for s in decisions if mapping.get(s) and diagram.node(mapping[s]).is_decision),
         "extra_nodes": len([n for n in diagram.nodes if not n.is_container and n.id not in matched]),
         "mapping": {s: (n, diagram.node(n).label if n else None) for s, n in mapping.items()},
-        "layout": layout(diagram),
     }
 
 
-def layout(diagram):
-    """Overlapping shapes, and crossing connectors drawn as straight lines between shape
-    centres (an approximation: the tools route connectors their own way)."""
-    nodes = [n for n in diagram.nodes if not n.is_container and n.box()]
-    if not nodes:
-        return {"positions": False}
-    overlaps = []
-    for i, a in enumerate(nodes):
-        for b in nodes[i + 1:]:
-            ax0, ay0, ax1, ay1 = a.box()
-            bx0, by0, bx1, by1 = b.box()
-            if min(ax1, bx1) - max(ax0, bx0) > 1 and min(ay1, by1) - max(ay0, by0) > 1:
-                overlaps.append((a.label, b.label))
-    segments = []
-    for e in diagram.edges:
-        s, t = diagram.node(e.source), diagram.node(e.target)
-        if s and t and s.center() and t.center() and s is not t:
-            segments.append((e.source, e.target, s.center(), t.center()))
-    crossings = 0
-    for i, (s1, t1, p1, q1) in enumerate(segments):
-        for s2, t2, p2, q2 in segments[i + 1:]:
-            if {s1, t1} & {s2, t2}:
-                continue
-            if _segments_cross(p1, q1, p2, q2):
-                crossings += 1
-    return {"positions": True, "overlapping_pairs": len(overlaps), "overlaps": overlaps,
-            "crossings_straight_line": crossings}
+MOVED = 40  # diagram units (1 px in our pictures): about two thirds of a typical step's height
 
 
-def _segments_cross(p1, q1, p2, q2):
-    def orient(a, b, c):
-        v = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
-        return (v > 1e-9) - (v < -1e-9)
-    return orient(p1, q1, p2) * orient(p1, q1, q2) < 0 and orient(p2, q2, p1) * orient(p2, q2, q1) < 0
+def stability(before, after, mapping_before, mapping_after):
+    """How far the steps that were there before moved when the diagram was edited.
+
+    Positions come from the tool's own read-back. A shift of the whole diagram isn't
+    movement: the median shift is taken out first, so only changes in the layout count."""
+    moves = []
+    for step, before_match in mapping_before.items():
+        after_match = mapping_after.get(step)
+        if not (before_match and before_match[0] and after_match and after_match[0]):
+            continue
+        a, b = before.node(before_match[0]), after.node(after_match[0])
+        if a and b and a.center() and b.center():
+            moves.append((step, b.center()[0] - a.center()[0], b.center()[1] - a.center()[1]))
+    if not moves:
+        return {"steps_compared": 0}
+    dx = sorted(m[1] for m in moves)[len(moves) // 2]
+    dy = sorted(m[2] for m in moves)[len(moves) // 2]
+    distances = {step: round(((x - dx) ** 2 + (y - dy) ** 2) ** 0.5, 1) for step, x, y in moves}
+    ordered = sorted(distances.values())
+    return {"steps_compared": len(moves), "median_move": ordered[len(ordered) // 2],
+            "max_move": ordered[-1], "steps_moved": sum(1 for d in ordered if d > MOVED),
+            "moved_threshold": MOVED, "moves": distances}
