@@ -2,7 +2,8 @@
 
 The same questions the judges answer from the picture, so their agreement can be
 measured: a connector through a shape, a label over a shape or another label,
-overlapping shapes, text cut off by its shape, and crossing connectors.
+overlapping shapes, text that can't be read in full (cut off, spilling out, or covered by
+another shape), and crossing connectors.
 """
 
 TOLERANCE = 2  # px: a stroke grazing a box edge isn't a hit
@@ -13,6 +14,14 @@ def check(geometry):
     steps = [s for s in shapes if not s.get("free_text")]
     connectors = [c for c in geometry["connectors"] if len(c.get("points") or []) >= 2]
     by_id = {s["id"]: s for s in shapes}
+    for c in connectors:  # a connector with no recorded ends ends at the shapes its tips touch
+        def touching(point):
+            return [s["id"] for s in steps if _inside([*point, *point], _grow(s["box"], 12))]
+        sources = [c["source"]] if c.get("source") else touching(c["points"][0]) or [None]
+        targets = [c["target"]] if c.get("target") else touching(c["points"][-1]) or [None]
+        # where shapes overlap a tip can touch several: its two ends are different shapes
+        c["source"], c["target"] = next(((s, t) for s in sources for t in targets if s != t or s is None),
+                                         (sources[0], targets[0]))
 
     through = []
     for c in connectors:
@@ -39,7 +48,14 @@ def check(geometry):
             if _overlap(a["box"], b["box"]) > TOLERANCE ** 2 and not (_inside(a["box"], b["box"]) or _inside(b["box"], a["box"])):
                 overlapping.append([a["id"], b["id"]])
 
-    cut_off = [s["id"] for s in steps if s.get("text_box") and not _inside(s["text_box"], _grow(s["box"], TOLERANCE))]
+    def covered(i, s):
+        """More than a tenth of the text under a shape drawn after it (shapes come in drawing order)."""
+        t = s["text_box"]
+        area = max((t[2] - t[0]) * (t[3] - t[1]), 1)
+        return any(_overlap(t, o["box"]) > 0.1 * area for o in steps[i + 1:])
+
+    cut_off = [s["id"] for i, s in enumerate(steps) if s.get("text_box") and (  # spills out, or is covered
+        not _inside(s["text_box"], _grow(s["box"], TOLERANCE)) or covered(i, s))]
 
     crossings = 0
     for i, c in enumerate(connectors):

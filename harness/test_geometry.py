@@ -1,0 +1,49 @@
+"""The geometric layout checks find what's drawn, and only that."""
+
+from harness.geometry import check
+
+
+def shape(sid, x, y, w=160, h=60):
+    return {"id": sid, "box": [x, y, x + w, y + h]}
+
+
+def arrow(cid, points, source=None, target=None, label_box=None):
+    return {"id": cid, "points": points, "source": source, "target": target, "label_box": label_box}
+
+
+def test_connector_through_a_third_shape():
+    g = {"shapes": [shape("a", 0, 0), shape("b", 0, 130), shape("c", 0, 260)],
+         "connectors": [arrow("ac", [[80, 60], [80, 260]], "a", "c")]}
+    assert check(g)["through"] == [["ac", "b"]]
+
+
+def test_unbound_arrow_ends_are_inferred():
+    g = {"shapes": [shape("a", 0, 0), shape("b", 0, 130)],
+         "connectors": [arrow("ab", [[80, 66], [80, 124]])]}
+    assert check(g)["connector_through_shape"] == 0
+
+
+def test_arrow_between_overlapping_shapes_isnt_through_its_own_end():
+    g = {"shapes": [shape("d", 0, 0), shape("e", 60, 40)],
+         "connectors": [arrow("de", [[100, 50], [110, 45]])]}
+    result = check(g)
+    assert result["connector_through_shape"] == 0 and result["overlapping_shapes"] == 1
+
+
+def test_crossing_and_label_on_shape():
+    g = {"shapes": [shape("a", 0, 0), shape("b", 300, 0), shape("c", 0, 200), shape("d", 300, 200)],
+         "connectors": [arrow("ad", [[160, 60], [300, 200]], "a", "d"),
+                        arrow("bc", [[300, 60], [160, 200]], "b", "c", label_box=[10, 10, 40, 25])]}
+    result = check(g)
+    assert result["crossings"] == 1 and result["label_overlaps"] == 1
+
+
+def test_text_cut_off():
+    g = {"shapes": [{"id": "a", "box": [0, 0, 100, 40], "text_box": [-30, 10, 130, 30]}], "connectors": []}
+    assert check(g)["cut_off"] == ["a"]
+
+
+def test_text_covered_by_another_shape():
+    g = {"shapes": [{"id": "b", "box": [0, 0, 160, 60], "text_box": [40, 22, 120, 38]},
+                    {"id": "c", "box": [80, 30, 240, 90], "text_box": [130, 52, 190, 68]}], "connectors": []}
+    assert check(g)["cut_off"] == ["b"]
