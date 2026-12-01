@@ -1,0 +1,279 @@
+{
+ "task": "supabase-architecture",
+ "turn": 1,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "whimsical",
+  "nodes": [
+   {
+    "id": "XkrscLNJkSvrr1d4TjpJEH",
+    "label": "realtime",
+    "kind": "shape:rect",
+    "x": -360.0,
+    "y": -152.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "PqDhsqvPtk3h6HH4g121ns",
+    "label": "supavisor (pooler)",
+    "kind": "shape:rect",
+    "x": -912.0,
+    "y": -560.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "GHYa12CqM9tBndnHqQmKMF",
+    "label": "rest PostgREST",
+    "kind": "shape:rect",
+    "x": -360.0,
+    "y": -320.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "LNsD7zSMR9yFj4y8JxZay7",
+    "label": "meta postgres-meta",
+    "kind": "shape:rect",
+    "x": 204.0,
+    "y": 328.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "QoxjvR8E9mRPsGNNtQV3W1",
+    "label": "storage",
+    "kind": "shape:rect",
+    "x": -360.0,
+    "y": 16.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "AqDMRqBFoU8RzWSCknEyni",
+    "label": "studio",
+    "kind": "shape:rect",
+    "x": -360.0,
+    "y": 424.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "WkhFnTFZgaZNPaq6SPhfwa",
+    "label": "auth GoTrue",
+    "kind": "shape:rect",
+    "x": -360.0,
+    "y": -488.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "SKq4Q2d8neHo8xYUwnGA3h",
+    "label": "api-gw Envoy",
+    "kind": "shape:rect",
+    "x": -912.0,
+    "y": 16.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "RpFBFBsNfWNScouS81jhhh",
+    "label": "imgproxy",
+    "kind": "shape:rect",
+    "x": 204.0,
+    "y": 4.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "VHRDYXnVNGf8PSSqPVNa2M",
+    "label": "functions edge-runtime",
+    "kind": "shape:rect",
+    "x": -360.0,
+    "y": 184.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "9aCvku7eXiz8eYHZMTL6Jh",
+    "label": "db Postgres 17",
+    "kind": "shape:cylinder",
+    "x": 720.0,
+    "y": -524.0,
+    "w": 192.0,
+    "h": 120.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "5ghA6P1tzXdugXdSifdC93",
+    "source": "SKq4Q2d8neHo8xYUwnGA3h",
+    "target": "XkrscLNJkSvrr1d4TjpJEH",
+    "label": "/realtime/v1/",
+    "order": null
+   },
+   {
+    "id": "16kCLecjhojyMjQLhWLbmA",
+    "source": "XkrscLNJkSvrr1d4TjpJEH",
+    "target": "9aCvku7eXiz8eYHZMTL6Jh",
+    "label": "SQL",
+    "order": null
+   },
+   {
+    "id": "4ERaDpHoh2BLxMQQWzqQoQ",
+    "source": "PqDhsqvPtk3h6HH4g121ns",
+    "target": "9aCvku7eXiz8eYHZMTL6Jh",
+    "label": "SQL",
+    "order": null
+   },
+   {
+    "id": "WGWdgzAdDyxiBpj6Acn2yQ",
+    "source": "SKq4Q2d8neHo8xYUwnGA3h",
+    "target": "GHYa12CqM9tBndnHqQmKMF",
+    "label": "/rest/v1/, /graphql/v1",
+    "order": null
+   },
+   {
+    "id": "KMSsFFrKuPBiQoDy2CXMAh",
+    "source": "GHYa12CqM9tBndnHqQmKMF",
+    "target": "9aCvku7eXiz8eYHZMTL6Jh",
+    "label": "SQL",
+    "order": null
+   },
+   {
+    "id": "8B2DspXUFvEWJxXXav2vAR",
+    "source": "SKq4Q2d8neHo8xYUwnGA3h",
+    "target": "LNsD7zSMR9yFj4y8JxZay7",
+    "label": "/pg/",
+    "order": null
+   },
+   {
+    "id": "26K7yvby5KeRSMaUDuTG49",
+    "source": "AqDMRqBFoU8RzWSCknEyni",
+    "target": "LNsD7zSMR9yFj4y8JxZay7",
+    "label": "STUDIO_PG_META_URL",
+    "order": null
+   },
+   {
+    "id": "NxJiT865XUwdraynhTaH7q",
+    "source": "LNsD7zSMR9yFj4y8JxZay7",
+    "target": "9aCvku7eXiz8eYHZMTL6Jh",
+    "label": "SQL",
+    "order": null
+   },
+   {
+    "id": "pSg4EWRrVFAihYdzQ8AEt",
+    "source": "SKq4Q2d8neHo8xYUwnGA3h",
+    "target": "QoxjvR8E9mRPsGNNtQV3W1",
+    "label": "/storage/v1/",
+    "order": null
+   },
+   {
+    "id": "Ki4sNCrGr2ypmgdkT8aokG",
+    "source": "QoxjvR8E9mRPsGNNtQV3W1",
+    "target": "RpFBFBsNfWNScouS81jhhh",
+    "label": "IMGPROXY_URL",
+    "order": null
+   },
+   {
+    "id": "Yc1DKeL83Mz7SZzsQYXQsr",
+    "source": "QoxjvR8E9mRPsGNNtQV3W1",
+    "target": "9aCvku7eXiz8eYHZMTL6Jh",
+    "label": "SQL",
+    "order": null
+   },
+   {
+    "id": "6boGYFzTYQ2an7FiX27yoQ",
+    "source": "SKq4Q2d8neHo8xYUwnGA3h",
+    "target": "AqDMRqBFoU8RzWSCknEyni",
+    "label": "/, /mcp, /api/mcp",
+    "order": null
+   },
+   {
+    "id": "H7eb6SjXWLR4vKvSnPo8Ln",
+    "source": "AqDMRqBFoU8RzWSCknEyni",
+    "target": "SKq4Q2d8neHo8xYUwnGA3h",
+    "label": "SUPABASE_URL",
+    "order": null
+   },
+   {
+    "id": "LDKxV9pRfYK3VJpekCC7jX",
+    "source": "AqDMRqBFoU8RzWSCknEyni",
+    "target": "9aCvku7eXiz8eYHZMTL6Jh",
+    "label": "POSTGRES_HOST",
+    "order": null
+   },
+   {
+    "id": "2GZJdFu15ip1ANy2N78yBp",
+    "source": "SKq4Q2d8neHo8xYUwnGA3h",
+    "target": "WkhFnTFZgaZNPaq6SPhfwa",
+    "label": "/auth/v1/",
+    "order": null
+   },
+   {
+    "id": "AZaXMjazd4nZ5CJdx5qJf8",
+    "source": "WkhFnTFZgaZNPaq6SPhfwa",
+    "target": "9aCvku7eXiz8eYHZMTL6Jh",
+    "label": "SQL",
+    "order": null
+   },
+   {
+    "id": "EvTWVVuEZHZDKB8q4MUX47",
+    "source": "SKq4Q2d8neHo8xYUwnGA3h",
+    "target": "VHRDYXnVNGf8PSSqPVNa2M",
+    "label": "/functions/v1/",
+    "order": null
+   },
+   {
+    "id": "Ti2Z7kPSZFQV4JCWeStBNH",
+    "source": "VHRDYXnVNGf8PSSqPVNa2M",
+    "target": "SKq4Q2d8neHo8xYUwnGA3h",
+    "label": "SUPABASE_URL",
+    "order": null
+   },
+   {
+    "id": "41iiWJnScfu9WH2HAUobv9",
+    "source": "VHRDYXnVNGf8PSSqPVNa2M",
+    "target": "9aCvku7eXiz8eYHZMTL6Jh",
+    "label": "SQL",
+    "order": null
+   }
+  ],
+  "source": "board read back through Whimsical's MCP fetch (detailed)",
+  "notes": []
+ }
+}

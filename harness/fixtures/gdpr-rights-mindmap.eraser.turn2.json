@@ -1,0 +1,463 @@
+{
+ "task": "gdpr-rights-mindmap",
+ "turn": 2,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "eraser",
+  "nodes": [
+   {
+    "id": "Rights",
+    "label": "GDPR Chapter III: Rights of the Data Subject",
+    "kind": "oval",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "S1",
+    "label": "Transparency and modalities",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "A12",
+    "label": "Art. 12: Transparent information, communication and modalities",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "S2",
+    "label": "Information and access",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "A13",
+    "label": "Art. 13: Information when collected from data subject",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "A14",
+    "label": "Art. 14: Information when not obtained from data subject",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "A15",
+    "label": "Art. 15: Right of access",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "S3",
+    "label": "Rectification and erasure",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "A16",
+    "label": "Art. 16: Right to rectification",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "A17",
+    "label": "Art. 17: Right to erasure (right to be forgotten)",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "A18",
+    "label": "Art. 18: Right to restriction of processing",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "A19",
+    "label": "Art. 19: Notification obligation",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "A20",
+    "label": "Art. 20: Right to data portability",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "E0",
+    "label": "Exceptions: erasure does not apply where processing is necessary",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "E1",
+    "label": "For freedom of expression and information",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "E2",
+    "label": "For compliance with a legal obligation, or a task in the public interest or exercise of official authority",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "E3",
+    "label": "For reasons of public interest in the area of public health",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "E4",
+    "label": "For archiving in the public interest, scientific or historical research, or statistical purposes",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "E5",
+    "label": "For the establishment, exercise or defence of legal claims",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "S4",
+    "label": "Objection and automated decisions",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "A21",
+    "label": "Art. 21: Right to object",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "A22",
+    "label": "Art. 22: Automated decision-making, including profiling",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "S5",
+    "label": "Restrictions",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "A23",
+    "label": "Art. 23: Restrictions",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "e0",
+    "source": "Rights",
+    "target": "S1",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e1",
+    "source": "Rights",
+    "target": "S2",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e2",
+    "source": "Rights",
+    "target": "S3",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e3",
+    "source": "Rights",
+    "target": "S4",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e4",
+    "source": "Rights",
+    "target": "S5",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e5",
+    "source": "S1",
+    "target": "A12",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e6",
+    "source": "S2",
+    "target": "A13",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e7",
+    "source": "S2",
+    "target": "A14",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e8",
+    "source": "S2",
+    "target": "A15",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e9",
+    "source": "S3",
+    "target": "A16",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e10",
+    "source": "S3",
+    "target": "A17",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e11",
+    "source": "S3",
+    "target": "A18",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e12",
+    "source": "S3",
+    "target": "A19",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e13",
+    "source": "S3",
+    "target": "A20",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e14",
+    "source": "A17",
+    "target": "E0",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e15",
+    "source": "E0",
+    "target": "E1",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e16",
+    "source": "E0",
+    "target": "E2",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e17",
+    "source": "E0",
+    "target": "E3",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e18",
+    "source": "E0",
+    "target": "E4",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e19",
+    "source": "E0",
+    "target": "E5",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e20",
+    "source": "S4",
+    "target": "A21",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e21",
+    "source": "S4",
+    "target": "A22",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e22",
+    "source": "S5",
+    "target": "A23",
+    "label": "",
+    "order": null
+   }
+  ],
+  "source": "Eraser flowchart code read back through Eraser's MCP get_diagram",
+  "notes": []
+ }
+}

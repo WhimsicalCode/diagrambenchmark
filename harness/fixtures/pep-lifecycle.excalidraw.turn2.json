@@ -1,0 +1,268 @@
+{
+ "task": "pep-lifecycle",
+ "turn": 2,
+ "expected_passed": false,
+ "diagram": {
+  "tool": "excalidraw",
+  "nodes": [
+   {
+    "id": "n_idea",
+    "label": "Idea +\nsponsor",
+    "kind": "rectangle",
+    "x": 0,
+    "y": 290,
+    "w": 150,
+    "h": 100,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n_draft",
+    "label": "Draft",
+    "kind": "rectangle",
+    "x": 270,
+    "y": 290,
+    "w": 180,
+    "h": 100,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n_def",
+    "label": "Deferred",
+    "kind": "rectangle",
+    "x": 270,
+    "y": 100,
+    "w": 180,
+    "h": 80,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n_dec",
+    "label": "Council or\nPEP-Delegate\ndecides fatal flaw, not\nyet released",
+    "kind": "diamond",
+    "x": 560,
+    "y": 245,
+    "w": 300,
+    "h": 190,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n_acc",
+    "label": "Accepted",
+    "kind": "rectangle",
+    "x": 960,
+    "y": 300,
+    "w": 180,
+    "h": 80,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n_prov",
+    "label": "Provisional",
+    "kind": "rectangle",
+    "x": 960,
+    "y": 440,
+    "w": 180,
+    "h": 80,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n_fin",
+    "label": "Final",
+    "kind": "rectangle",
+    "x": 1260,
+    "y": 300,
+    "w": 160,
+    "h": 80,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n_sup",
+    "label": "Superseded",
+    "kind": "rectangle",
+    "x": 1260,
+    "y": 100,
+    "w": 160,
+    "h": 80,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n_act",
+    "label": "Active",
+    "kind": "rectangle",
+    "x": 0,
+    "y": 500,
+    "w": 170,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n_grp",
+    "label": "",
+    "kind": "rectangle",
+    "x": 250,
+    "y": 540,
+    "w": 580,
+    "h": 140,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "n_wd",
+    "label": "Withdrawn",
+    "kind": "rectangle",
+    "x": 270,
+    "y": 575,
+    "w": 160,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n_rej",
+    "label": "Rejected",
+    "kind": "rectangle",
+    "x": 630,
+    "y": 575,
+    "w": 160,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n_note",
+    "label": "If the PEP-Delegate steps down or is asked to,\nany prior acceptance/rejection is overruled\nand the PEP reverts to Draft.",
+    "kind": "rectangle",
+    "x": 0,
+    "y": 740,
+    "w": 620,
+    "h": 120,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "n_a1",
+    "source": "n_idea",
+    "target": "n_draft",
+    "label": "PR merged",
+    "order": 340.0
+   },
+   {
+    "id": "n_a2",
+    "source": "n_draft",
+    "target": "n_def",
+    "label": "",
+    "order": 235.0
+   },
+   {
+    "id": "n_a3",
+    "source": "n_def",
+    "target": "n_draft",
+    "label": "editor\nreassigns",
+    "order": 235.0
+   },
+   {
+    "id": "n_a4",
+    "source": "n_draft",
+    "target": "n_dec",
+    "label": "",
+    "order": 340.0
+   },
+   {
+    "id": "n_a5",
+    "source": "n_dec",
+    "target": "n_acc",
+    "label": "accepts",
+    "order": 340.0
+   },
+   {
+    "id": "n_a6",
+    "source": "n_dec",
+    "target": "n_prov",
+    "label": "provisional\naccept",
+    "order": 437.5
+   },
+   {
+    "id": "n_a7",
+    "source": "n_acc",
+    "target": "n_fin",
+    "label": "impl. done",
+    "order": 340.0
+   },
+   {
+    "id": "n_a8",
+    "source": "n_prov",
+    "target": "n_fin",
+    "label": "feedback\ndone",
+    "order": 430.0
+   },
+   {
+    "id": "n_a9",
+    "source": "n_fin",
+    "target": "n_sup",
+    "label": "replaced",
+    "order": 240.0
+   },
+   {
+    "id": "n_a10",
+    "source": "n_draft",
+    "target": "n_act",
+    "label": "",
+    "order": 445.0
+   },
+   {
+    "id": "n_a11",
+    "source": "n_draft",
+    "target": "n_wd",
+    "label": "author\nwithdraws",
+    "order": 482.5
+   },
+   {
+    "id": "n_a12",
+    "source": "n_dec",
+    "target": "n_rej",
+    "label": "rejects",
+    "order": 505.0
+   },
+   {
+    "id": "n_a13",
+    "source": "n_acc",
+    "target": "n_rej",
+    "label": "",
+    "order": 480.0
+   },
+   {
+    "id": "n_a14",
+    "source": "n_prov",
+    "target": "n_rej",
+    "label": "even after release",
+    "order": 582.5
+   }
+  ],
+  "source": "elements of the last create_view call, checkpoints resolved",
+  "notes": []
+ }
+}

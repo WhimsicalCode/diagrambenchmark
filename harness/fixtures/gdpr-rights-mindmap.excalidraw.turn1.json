@@ -1,0 +1,349 @@
+{
+ "task": "gdpr-rights-mindmap",
+ "turn": 1,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "excalidraw",
+  "nodes": [
+   {
+    "id": "c",
+    "label": "Rights over your data (GDPR Ch. III)",
+    "kind": "ellipse",
+    "x": 660,
+    "y": 530,
+    "w": 280,
+    "h": 140,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s1",
+    "label": "S1: Transparency\n& modalities",
+    "kind": "rectangle",
+    "x": 380,
+    "y": 152,
+    "w": 240,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "l12",
+    "label": "Art. 12: Transparent info,\ncommunication & how to exercise rights",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 150,
+    "w": 300,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s2",
+    "label": "S2: Information &\naccess",
+    "kind": "rectangle",
+    "x": 380,
+    "y": 482,
+    "w": 240,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "l13",
+    "label": "Art. 13: Info when data\ncollected from you",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 400,
+    "w": 300,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "l14",
+    "label": "Art. 14: Info when data not\nobtained from you",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 480,
+    "w": 300,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "l15",
+    "label": "Art. 15: Right of access",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 560,
+    "w": 300,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s5",
+    "label": "S5: Restrictions",
+    "kind": "rectangle",
+    "x": 380,
+    "y": 902,
+    "w": 240,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "l23",
+    "label": "Art. 23: Restrictions\n(limits on these rights)",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 900,
+    "w": 300,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s3",
+    "label": "S3: Rectification\n& erasure",
+    "kind": "rectangle",
+    "x": 980,
+    "y": 262,
+    "w": 240,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "l16",
+    "label": "Art. 16: Right to rectification",
+    "kind": "rectangle",
+    "x": 1270,
+    "y": 100,
+    "w": 310,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "l17",
+    "label": "Art. 17: Right to erasure\n('right to be forgotten')",
+    "kind": "rectangle",
+    "x": 1270,
+    "y": 180,
+    "w": 310,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "l18",
+    "label": "Art. 18: Right to restriction\nof processing",
+    "kind": "rectangle",
+    "x": 1270,
+    "y": 260,
+    "w": 310,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "l19",
+    "label": "Art. 19: Notification duty on\nrectification/erasure/restriction",
+    "kind": "rectangle",
+    "x": 1270,
+    "y": 340,
+    "w": 310,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "l20",
+    "label": "Art. 20: Right to data portability",
+    "kind": "rectangle",
+    "x": 1270,
+    "y": 420,
+    "w": 310,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s4",
+    "label": "S4: Objection &\nautomated decisions",
+    "kind": "rectangle",
+    "x": 980,
+    "y": 762,
+    "w": 240,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "l21",
+    "label": "Art. 21: Right to object",
+    "kind": "rectangle",
+    "x": 1270,
+    "y": 720,
+    "w": 310,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "l22",
+    "label": "Art. 22: Automated decision-\nmaking, including profiling",
+    "kind": "rectangle",
+    "x": 1270,
+    "y": 800,
+    "w": 310,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "ca1",
+    "source": "c",
+    "target": "s1",
+    "label": "",
+    "order": 365.0
+   },
+   {
+    "id": "ca2",
+    "source": "c",
+    "target": "s2",
+    "label": "",
+    "order": 551.0
+   },
+   {
+    "id": "ca3",
+    "source": "c",
+    "target": "s5",
+    "label": "",
+    "order": 795.0
+   },
+   {
+    "id": "ca4",
+    "source": "c",
+    "target": "s3",
+    "label": "",
+    "order": 418.5
+   },
+   {
+    "id": "ca5",
+    "source": "c",
+    "target": "s4",
+    "label": "",
+    "order": 726.0
+   },
+   {
+    "id": "a1",
+    "source": "s1",
+    "target": "l12",
+    "label": "",
+    "order": 182.0
+   },
+   {
+    "id": "a2a",
+    "source": "s2",
+    "target": "l13",
+    "label": "",
+    "order": 472.0
+   },
+   {
+    "id": "a2b",
+    "source": "s2",
+    "target": "l14",
+    "label": "",
+    "order": 512.0
+   },
+   {
+    "id": "a2c",
+    "source": "s2",
+    "target": "l15",
+    "label": "",
+    "order": 552.0
+   },
+   {
+    "id": "a5",
+    "source": "s5",
+    "target": "l23",
+    "label": "",
+    "order": 932.0
+   },
+   {
+    "id": "b1",
+    "source": "s3",
+    "target": "l16",
+    "label": "",
+    "order": 212.0
+   },
+   {
+    "id": "b2",
+    "source": "s3",
+    "target": "l17",
+    "label": "",
+    "order": 252.0
+   },
+   {
+    "id": "b3",
+    "source": "s3",
+    "target": "l18",
+    "label": "",
+    "order": 292.0
+   },
+   {
+    "id": "b4",
+    "source": "s3",
+    "target": "l19",
+    "label": "",
+    "order": 332.0
+   },
+   {
+    "id": "b5",
+    "source": "s3",
+    "target": "l20",
+    "label": "",
+    "order": 372.0
+   },
+   {
+    "id": "d1",
+    "source": "s4",
+    "target": "l21",
+    "label": "",
+    "order": 772.0
+   },
+   {
+    "id": "d2",
+    "source": "s4",
+    "target": "l22",
+    "label": "",
+    "order": 812.0
+   }
+  ],
+  "source": "elements of the last create_view call, checkpoints resolved",
+  "notes": []
+ }
+}

@@ -1,0 +1,327 @@
+{
+ "task": "supabase-architecture",
+ "turn": 1,
+ "expected_passed": false,
+ "diagram": {
+  "tool": "drawio",
+  "nodes": [
+   {
+    "id": "edge",
+    "label": "Gateway",
+    "kind": "swimlane",
+    "x": 471.0,
+    "y": 0.0,
+    "w": 164.0,
+    "h": 118.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "svc",
+    "label": "Services",
+    "kind": "swimlane",
+    "x": 0.0,
+    "y": 154.0,
+    "w": 443.0,
+    "h": 618.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "data",
+    "label": "Data",
+    "kind": "swimlane",
+    "x": 471.0,
+    "y": 346.0,
+    "w": 164.0,
+    "h": 234.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "client",
+    "label": "Client / Browser",
+    "kind": "rounded=1",
+    "x": 152.0,
+    "y": 29.0,
+    "w": 140.0,
+    "h": 60.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "gw",
+    "label": "api-gw\nEnvoy :8000",
+    "kind": "rounded=1",
+    "x": 483.0,
+    "y": 42.0,
+    "w": 140.0,
+    "h": 64.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "studio",
+    "label": "studio",
+    "kind": "rounded=1",
+    "x": 12.0,
+    "y": 196.0,
+    "w": 140.0,
+    "h": 64.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "auth",
+    "label": "auth\nGoTrue",
+    "kind": "rounded=1",
+    "x": 12.0,
+    "y": 296.0,
+    "w": 140.0,
+    "h": 64.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "rest",
+    "label": "rest\nPostgREST",
+    "kind": "rounded=1",
+    "x": 12.0,
+    "y": 396.0,
+    "w": 140.0,
+    "h": 64.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "realtime",
+    "label": "realtime",
+    "kind": "rounded=1",
+    "x": 12.0,
+    "y": 496.0,
+    "w": 140.0,
+    "h": 64.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "storage",
+    "label": "storage",
+    "kind": "rounded=1",
+    "x": 12.0,
+    "y": 596.0,
+    "w": 140.0,
+    "h": 64.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "imgproxy",
+    "label": "imgproxy",
+    "kind": "rounded=1",
+    "x": 291.0,
+    "y": 596.0,
+    "w": 140.0,
+    "h": 64.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "meta",
+    "label": "meta\npostgres-meta",
+    "kind": "rounded=1",
+    "x": 291.0,
+    "y": 196.0,
+    "w": 140.0,
+    "h": 64.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "functions",
+    "label": "functions\nedge-runtime",
+    "kind": "rounded=1",
+    "x": 12.0,
+    "y": 696.0,
+    "w": 140.0,
+    "h": 64.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "supavisor",
+    "label": "supavisor",
+    "kind": "rounded=1",
+    "x": 483.0,
+    "y": 388.0,
+    "w": 140.0,
+    "h": 64.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "db",
+    "label": "db\nPostgres",
+    "kind": "shape=cylinder3",
+    "x": 493.0,
+    "y": 488.0,
+    "w": 120.0,
+    "h": 80.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "client-gw",
+    "source": "client",
+    "target": "gw",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "gw-studio",
+    "source": "gw",
+    "target": "studio",
+    "label": "/",
+    "order": null
+   },
+   {
+    "id": "gw-auth",
+    "source": "gw",
+    "target": "auth",
+    "label": "/auth/v1/",
+    "order": null
+   },
+   {
+    "id": "gw-rest",
+    "source": "gw",
+    "target": "rest",
+    "label": "/rest/v1/, /graphql/v1",
+    "order": null
+   },
+   {
+    "id": "gw-realtime",
+    "source": "gw",
+    "target": "realtime",
+    "label": "/realtime/v1/",
+    "order": null
+   },
+   {
+    "id": "gw-storage",
+    "source": "gw",
+    "target": "storage",
+    "label": "/storage/v1/",
+    "order": null
+   },
+   {
+    "id": "gw-meta",
+    "source": "gw",
+    "target": "meta",
+    "label": "/pg/",
+    "order": null
+   },
+   {
+    "id": "gw-functions",
+    "source": "gw",
+    "target": "functions",
+    "label": "/functions/v1/",
+    "order": null
+   },
+   {
+    "id": "studio-gw",
+    "source": "studio",
+    "target": "gw",
+    "label": "SUPABASE_URL",
+    "order": null
+   },
+   {
+    "id": "studio-meta",
+    "source": "studio",
+    "target": "meta",
+    "label": "PG_META_URL",
+    "order": null
+   },
+   {
+    "id": "functions-gw",
+    "source": "functions",
+    "target": "gw",
+    "label": "SUPABASE_URL",
+    "order": null
+   },
+   {
+    "id": "storage-imgproxy",
+    "source": "storage",
+    "target": "imgproxy",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "auth-db",
+    "source": "auth",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "rest-db",
+    "source": "rest",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "realtime-db",
+    "source": "realtime",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "storage-db",
+    "source": "storage",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "meta-db",
+    "source": "meta",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "functions-db",
+    "source": "functions",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "supavisor-db",
+    "source": "supavisor",
+    "target": "db",
+    "label": "",
+    "order": null
+   }
+  ],
+  "source": "result of mcp__drawio__create_diagram",
+  "notes": []
+ }
+}

@@ -1,0 +1,277 @@
+{
+ "task": "supabase-architecture",
+ "turn": 2,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "whimsical",
+  "nodes": [
+   {
+    "id": "RXx2o92ZDVr6Ui4pLuYK64",
+    "label": "imgproxy",
+    "kind": "shape:rect",
+    "x": 660.0,
+    "y": 426.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "YZb5bAuxGEcHbpgySX4jUj",
+    "label": "db Postgres 17",
+    "kind": "shape:cylinder",
+    "x": -780.0,
+    "y": 426.0,
+    "w": 192.0,
+    "h": 120.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "BRcjyTqBJZy87wGBdApNBo",
+    "label": "meta postgres-meta",
+    "kind": "shape:rect",
+    "x": -60.0,
+    "y": 54.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "B2ix9AK1MMaksQaFyEtmFC"
+   },
+   {
+    "id": "X7ftuKvTaUEbbR4yt5qhNd",
+    "label": "functions edge-runtime",
+    "kind": "shape:rect",
+    "x": 360.0,
+    "y": -138.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "B2ix9AK1MMaksQaFyEtmFC"
+   },
+   {
+    "id": "TooSGYkpavDsWTSXZL2rEv",
+    "label": "storage",
+    "kind": "shape:rect",
+    "x": 624.0,
+    "y": -138.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "B2ix9AK1MMaksQaFyEtmFC"
+   },
+   {
+    "id": "BgTGCLTheYzLqoMBd77GwE",
+    "label": "realtime",
+    "kind": "shape:rect",
+    "x": 96.0,
+    "y": -138.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "B2ix9AK1MMaksQaFyEtmFC"
+   },
+   {
+    "id": "3h3QJLKTfP7Z9hMb7XD3xq",
+    "label": "rest PostgREST",
+    "kind": "shape:rect",
+    "x": -180.0,
+    "y": -138.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "B2ix9AK1MMaksQaFyEtmFC"
+   },
+   {
+    "id": "HuzigVjKgd2paoWqy9Gew9",
+    "label": "studio",
+    "kind": "shape:rect",
+    "x": -444.0,
+    "y": -138.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "B2ix9AK1MMaksQaFyEtmFC"
+   },
+   {
+    "id": "GoqjNdmmaTJjiyjHshDukp",
+    "label": "auth GoTrue",
+    "kind": "shape:rect",
+    "x": -708.0,
+    "y": -138.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "B2ix9AK1MMaksQaFyEtmFC"
+   },
+   {
+    "id": "B2ix9AK1MMaksQaFyEtmFC",
+    "label": "Services behind the API gateway",
+    "kind": "shape:rect",
+    "x": -732.0,
+    "y": -174.0,
+    "w": 1570.0,
+    "h": 352.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "RdYxbqD5DXMLxGZFS1RLVZ",
+    "label": "api-gw Envoy",
+    "kind": "shape:rect",
+    "x": -24.0,
+    "y": -546.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "NesckfY16LL9BZUBtqYCpB",
+    "label": "supavisor (pooler)",
+    "kind": "shape:rect",
+    "x": -852.0,
+    "y": -546.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "6Yy1jQcEiGg1zeC6zkkWCx",
+    "source": "TooSGYkpavDsWTSXZL2rEv",
+    "target": "RXx2o92ZDVr6Ui4pLuYK64",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "LN9DEe2tnbEv4hCwVG12y7",
+    "source": "NesckfY16LL9BZUBtqYCpB",
+    "target": "YZb5bAuxGEcHbpgySX4jUj",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "UdAKh5xNjYx6oDXT5459p9",
+    "source": "GoqjNdmmaTJjiyjHshDukp",
+    "target": "YZb5bAuxGEcHbpgySX4jUj",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "QcAxN9hTmKHNFLQCBXNM97",
+    "source": "3h3QJLKTfP7Z9hMb7XD3xq",
+    "target": "YZb5bAuxGEcHbpgySX4jUj",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "R1UQ8XbwFqfQBrhSzCRmzN",
+    "source": "BgTGCLTheYzLqoMBd77GwE",
+    "target": "YZb5bAuxGEcHbpgySX4jUj",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "EJ3WFPBCvjFN85NcvbN28M",
+    "source": "TooSGYkpavDsWTSXZL2rEv",
+    "target": "YZb5bAuxGEcHbpgySX4jUj",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "6Nzq83SfMPo2irLJGiNzDV",
+    "source": "BRcjyTqBJZy87wGBdApNBo",
+    "target": "YZb5bAuxGEcHbpgySX4jUj",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "HTattKW7yH86aLiwqW8euc",
+    "source": "X7ftuKvTaUEbbR4yt5qhNd",
+    "target": "YZb5bAuxGEcHbpgySX4jUj",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "Bd2GzaVrqWXCZsWK5SV8My",
+    "source": "HuzigVjKgd2paoWqy9Gew9",
+    "target": "YZb5bAuxGEcHbpgySX4jUj",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "N3zU7Q3SScDi3S9yCRiwqp",
+    "source": "RdYxbqD5DXMLxGZFS1RLVZ",
+    "target": "BRcjyTqBJZy87wGBdApNBo",
+    "label": "/pg/",
+    "order": null
+   },
+   {
+    "id": "SP5S2n4h2NATDohayxP6mQ",
+    "source": "HuzigVjKgd2paoWqy9Gew9",
+    "target": "BRcjyTqBJZy87wGBdApNBo",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "BApfnSBoP1RHh938SaQh3V",
+    "source": "RdYxbqD5DXMLxGZFS1RLVZ",
+    "target": "X7ftuKvTaUEbbR4yt5qhNd",
+    "label": "/functions/v1/",
+    "order": null
+   },
+   {
+    "id": "yV76TCiFWqLfqPd2o3cgx",
+    "source": "RdYxbqD5DXMLxGZFS1RLVZ",
+    "target": "TooSGYkpavDsWTSXZL2rEv",
+    "label": "/storage/v1/",
+    "order": null
+   },
+   {
+    "id": "Ng34gFBrbJ3T7dKkxNCCqv",
+    "source": "RdYxbqD5DXMLxGZFS1RLVZ",
+    "target": "BgTGCLTheYzLqoMBd77GwE",
+    "label": "/realtime/v1/",
+    "order": null
+   },
+   {
+    "id": "4BWMRTKAMn5kfjQmG8W6G7",
+    "source": "RdYxbqD5DXMLxGZFS1RLVZ",
+    "target": "3h3QJLKTfP7Z9hMb7XD3xq",
+    "label": "/rest/v1/, /graphql/v1",
+    "order": null
+   },
+   {
+    "id": "7Z2Gt18ZxHCbSTMYxTHdkZ",
+    "source": "RdYxbqD5DXMLxGZFS1RLVZ",
+    "target": "HuzigVjKgd2paoWqy9Gew9",
+    "label": "/, /mcp",
+    "order": null
+   },
+   {
+    "id": "TPccAG6tTJpYvfE2bAws2i",
+    "source": "RdYxbqD5DXMLxGZFS1RLVZ",
+    "target": "GoqjNdmmaTJjiyjHshDukp",
+    "label": "/auth/v1/",
+    "order": null
+   }
+  ],
+  "source": "board read back through Whimsical's MCP fetch (detailed)",
+  "notes": []
+ }
+}

@@ -1,0 +1,463 @@
+{
+ "task": "gdpr-rights-mindmap",
+ "turn": 2,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "diagramzu",
+  "nodes": [
+   {
+    "id": "node_0",
+    "label": "GDPR Chapter III\nRights of the data subject",
+    "kind": "mindmap",
+    "x": 127.61011505126953,
+    "y": 84.88016510009766,
+    "w": 32.961219787597656,
+    "h": 32.961219787597656,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_1",
+    "label": "Section 1: Transparency and modalities",
+    "kind": "mindmap",
+    "x": 91.49459838867188,
+    "y": 117.63077545166016,
+    "w": 37.276824951171875,
+    "h": 9.008567810058594,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_2",
+    "label": "Art. 12 Transparent information, communication and modalities for exercising rights",
+    "kind": "mindmap",
+    "x": 55.994789123535156,
+    "y": 130.87823486328125,
+    "w": 37.276824951171875,
+    "h": 20.191619873046875,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_3",
+    "label": "Section 2: Information and access",
+    "kind": "mindmap",
+    "x": 88.31208801269531,
+    "y": 80.45325469970703,
+    "w": 37.276832580566406,
+    "h": 9.008567810058594,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_4",
+    "label": "Art. 13 Information when data collected from the data subject",
+    "kind": "mindmap",
+    "x": 76.40054321289062,
+    "y": 96.09308624267578,
+    "w": 37.276824951171875,
+    "h": 12.736251831054688,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_5",
+    "label": "Art. 14 Information when data not obtained from the data subject",
+    "kind": "mindmap",
+    "x": 41.56764221191406,
+    "y": 79.21635437011719,
+    "w": 37.276824951171875,
+    "h": 12.736251831054688,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_6",
+    "label": "Art. 15 Right of access",
+    "kind": "mindmap",
+    "x": 72.05659484863281,
+    "y": 70.35070037841797,
+    "w": 31.275161743164062,
+    "h": 5.2808837890625,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_7",
+    "label": "Section 3: Rectification and erasure",
+    "kind": "mindmap",
+    "x": 156.49537658691406,
+    "y": 72.73695373535156,
+    "w": 37.276824951171875,
+    "h": 9.008567810058594,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_8",
+    "label": "Art. 16 Right to rectification",
+    "kind": "mindmap",
+    "x": 110.46548461914062,
+    "y": 66.05945587158203,
+    "w": 37.276824951171875,
+    "h": 9.008567810058594,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_9",
+    "label": "Art. 17 Right to erasure - right to be forgotten",
+    "kind": "mindmap",
+    "x": 205.17623901367188,
+    "y": 72.65681457519531,
+    "w": 37.276824951171875,
+    "h": 9.008575439453125,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_10",
+    "label": "Exceptions: erasure does not apply where processing is necessary",
+    "kind": "mindmap",
+    "x": 253.43228149414062,
+    "y": 65.84039306640625,
+    "w": 37.276824951171875,
+    "h": 12.736251831054688,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_11",
+    "label": "For freedom of expression and information",
+    "kind": "mindmap",
+    "x": 274.85626220703125,
+    "y": 84.0065689086914,
+    "w": 37.27679443359375,
+    "h": 9.008567810058594,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_12",
+    "label": "For compliance with a legal obligation, or a task in the public interest or exercise of official authority",
+    "kind": "mindmap",
+    "x": 301.124267578125,
+    "y": 60.919376373291016,
+    "w": 37.276824951171875,
+    "h": 20.19161605834961,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_13",
+    "label": "For public interest reasons in the area of public health",
+    "kind": "mindmap",
+    "x": 228.26473999023438,
+    "y": 52.448020935058594,
+    "w": 37.276824951171875,
+    "h": 9.008567810058594,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_14",
+    "label": "For archiving in the public interest, scientific or historical research, or statistical purposes",
+    "kind": "mindmap",
+    "x": 269.7412109375,
+    "y": 41.553199768066406,
+    "w": 37.276824951171875,
+    "h": 16.463932037353516,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_15",
+    "label": "For establishment, exercise or defence of legal claims",
+    "kind": "mindmap",
+    "x": 232.8202362060547,
+    "y": 84.76777648925781,
+    "w": 37.27680969238281,
+    "h": 12.736244201660156,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_16",
+    "label": "Art. 18 Right to restriction of processing",
+    "kind": "mindmap",
+    "x": 172.30056762695312,
+    "y": 87.28176879882812,
+    "w": 37.276824951171875,
+    "h": 9.008567810058594,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_17",
+    "label": "Art. 19 Notification obligation on rectification, erasure or restriction",
+    "kind": "mindmap",
+    "x": 145.2650146484375,
+    "y": 51.76947021484375,
+    "w": 37.276824951171875,
+    "h": 12.736251831054688,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_18",
+    "label": "Art. 20 Right to data portability",
+    "kind": "mindmap",
+    "x": 186.3531494140625,
+    "y": 60.56962585449219,
+    "w": 37.276824951171875,
+    "h": 9.008567810058594,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_19",
+    "label": "Section 4: Objection and automated decisions",
+    "kind": "mindmap",
+    "x": 133.69552612304688,
+    "y": 125.73115539550781,
+    "w": 37.276824951171875,
+    "h": 9.008560180664062,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_20",
+    "label": "Art. 21 Right to object",
+    "kind": "mindmap",
+    "x": 161.22958374023438,
+    "y": 138.0685577392578,
+    "w": 31.40863037109375,
+    "h": 5.2808837890625,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_21",
+    "label": "Art. 22 Automated decision-making, including profiling",
+    "kind": "mindmap",
+    "x": 113.51871490478516,
+    "y": 140.00741577148438,
+    "w": 37.276817321777344,
+    "h": 12.73626708984375,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_22",
+    "label": "Section 5: Restrictions",
+    "kind": "mindmap",
+    "x": 159.89340209960938,
+    "y": 117.30012512207031,
+    "w": 31.081008911132812,
+    "h": 5.2808837890625,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "node_23",
+    "label": "Art. 23 Restrictions",
+    "kind": "mindmap",
+    "x": 200.07872009277344,
+    "y": 114.0648422241211,
+    "w": 27.634841918945312,
+    "h": 5.2808837890625,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "l1",
+    "source": "node_0",
+    "target": "node_1",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l2",
+    "source": "node_1",
+    "target": "node_2",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l3",
+    "source": "node_0",
+    "target": "node_3",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l4",
+    "source": "node_3",
+    "target": "node_4",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l5",
+    "source": "node_3",
+    "target": "node_5",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l6",
+    "source": "node_3",
+    "target": "node_6",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l7",
+    "source": "node_0",
+    "target": "node_7",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l8",
+    "source": "node_7",
+    "target": "node_8",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l9",
+    "source": "node_7",
+    "target": "node_9",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l10",
+    "source": "node_9",
+    "target": "node_10",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l11",
+    "source": "node_10",
+    "target": "node_11",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l12",
+    "source": "node_10",
+    "target": "node_12",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l13",
+    "source": "node_10",
+    "target": "node_13",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l14",
+    "source": "node_10",
+    "target": "node_14",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l15",
+    "source": "node_10",
+    "target": "node_15",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l16",
+    "source": "node_7",
+    "target": "node_16",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l17",
+    "source": "node_7",
+    "target": "node_17",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l18",
+    "source": "node_7",
+    "target": "node_18",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l19",
+    "source": "node_0",
+    "target": "node_19",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l20",
+    "source": "node_19",
+    "target": "node_20",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l21",
+    "source": "node_19",
+    "target": "node_21",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l22",
+    "source": "node_0",
+    "target": "node_22",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l23",
+    "source": "node_22",
+    "target": "node_23",
+    "label": "",
+    "order": null
+   }
+  ],
+  "source": "Mermaid code read back through Diagramzu's MCP get_diagram, Mermaid code (mindmap), drawn by mermaid 12.4.0",
+  "notes": []
+ }
+}

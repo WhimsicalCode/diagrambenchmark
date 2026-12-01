@@ -73,6 +73,15 @@ def api_key(benchmark):
     return key
 
 
+def keep_saved_replies(config_dir, out_dir):
+    """Replies too big for the client are saved to files it points the agent to, and it
+    deletes them when the session ends: copy them at each turn's end, so the diagram can
+    be read from them later (transcript.tool_calls)."""
+    for path in list(config_dir.glob("projects/**/tool-results/*")):
+        (out_dir / "tool-results").mkdir(exist_ok=True)
+        shutil.copy2(path, out_dir / "tool-results" / path.name)
+
+
 def run_session(benchmark, tool_id, tool, prompts, model, out_dir, after_turn=None, max_turns=60, timeout_s=1200):
     """One conversation: each prompt is a user message, sent when the agent has finished the
     previous one. after_turn(n) runs between messages, e.g. to save the diagram as it stood."""
@@ -130,6 +139,7 @@ def run_session(benchmark, tool_id, tool, prompts, model, out_dir, after_turn=No
                     if json.loads(line).get("type") != "result":
                         continue
                     turn_ends.append(round(time.time() - started, 1))
+                    keep_saved_replies(config_dir, out_dir)
                     if after_turn:
                         after_turn(len(turn_ends))
                     if len(turn_ends) < len(prompts):
@@ -143,13 +153,6 @@ def run_session(benchmark, tool_id, tool, prompts, model, out_dir, after_turn=No
             timed_out = not watchdog.is_alive() and proc.returncode != 0
             watchdog.cancel()
             exit_code = "timeout" if timed_out else proc.returncode
-        # Replies too big for the client are saved to files it points the agent to: keep
-        # them with the run, so the diagram can be read from them (transcript.tool_calls).
-        saved = list(config_dir.glob("projects/*/*/tool-results/*")) + list(config_dir.glob("projects/*/tool-results/*"))
-        if saved:
-            (out_dir / "tool-results").mkdir(exist_ok=True)
-            for path in saved:
-                shutil.copy2(path, out_dir / "tool-results" / path.name)
         return {
             "benchmark": benchmark, "tool": tool_id, "mcp_url": tool["mcp_url"], "model": model,
             "claude_code_version": CLAUDE_CODE_VERSION, "exit_code": exit_code,

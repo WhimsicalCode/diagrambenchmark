@@ -1,0 +1,246 @@
+{
+ "task": "pep-lifecycle",
+ "turn": 1,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "whimsical",
+  "nodes": [
+   {
+    "id": "H7YoMdoQTQu7SgY4oEke9u",
+    "label": "Draft",
+    "kind": "shape:rect",
+    "x": -131.0,
+    "y": -408.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "LTFhz3irWD1L2B8MoNZGhF",
+    "label": "Idea (no status yet)",
+    "kind": "shape:pill",
+    "x": -131.0,
+    "y": -696.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "8L2GbPQgYjUqp6DHSTCv87",
+    "label": "Final",
+    "kind": "shape:rect",
+    "x": -1139.0,
+    "y": 384.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "2x5WmNXjTJHA7cTFYKhx5p",
+    "label": "Withdrawn",
+    "kind": "shape:rect",
+    "x": 313.0,
+    "y": 384.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "HjQgJhYyyVQR2RgLwCJJDX",
+    "label": "Accepted",
+    "kind": "shape:rect",
+    "x": 73.0,
+    "y": -48.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "8Gq1HCPvj67YvM3k7KgzHd",
+    "label": "Rejected",
+    "kind": "shape:rect",
+    "x": -719.0,
+    "y": 384.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "HZYtrsYD2GyULaxbS6B6UN",
+    "label": "Superseded",
+    "kind": "shape:rect",
+    "x": -1139.0,
+    "y": 600.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "52KyWxqR3AiwnGQS8DuWRR",
+    "label": "Active (Informational/Process only)",
+    "kind": "shape:rect",
+    "x": -503.0,
+    "y": -48.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "FTGkJCUYo3hK5iuwRSLj1Y",
+    "label": "Deferred",
+    "kind": "shape:rect",
+    "x": 877.0,
+    "y": -48.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "H2EnNsyNCjwen7dMSYpFoG",
+    "label": "Provisional (provisionally accepted)",
+    "kind": "shape:rect",
+    "x": -767.0,
+    "y": -48.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "6YBpoXi3g9bWCqQHXQu77E",
+    "source": "LTFhz3irWD1L2B8MoNZGhF",
+    "target": "H7YoMdoQTQu7SgY4oEke9u",
+    "label": "Vetted on Discourse +\nsponsor found; PR\napproved by PEP editors,\nnumber assigned, merged",
+    "order": null
+   },
+   {
+    "id": "KuSezbmX8NNbZuLYe6q8sw",
+    "source": "H7YoMdoQTQu7SgY4oEke9u",
+    "target": "H2EnNsyNCjwen7dMSYpFoG",
+    "label": "Council/Delegate accepts\nprovisionally (feedback\nstill needed)",
+    "order": null
+   },
+   {
+    "id": "CGuf3bFjwHRmXC2oz9Fte9",
+    "source": "H7YoMdoQTQu7SgY4oEke9u",
+    "target": "52KyWxqR3AiwnGQS8DuWRR",
+    "label": "Council accepts a PEP\nnever meant to be\ncompleted",
+    "order": null
+   },
+   {
+    "id": "L4WN8KD8tAqHH6MiyuSQg9",
+    "source": "H7YoMdoQTQu7SgY4oEke9u",
+    "target": "HjQgJhYyyVQR2RgLwCJJDX",
+    "label": "Steering Council or PEP-\nDelegate accepts",
+    "order": null
+   },
+   {
+    "id": "PFEnJvGr1szYxMXyoscG7a",
+    "source": "H7YoMdoQTQu7SgY4oEke9u",
+    "target": "FTGkJCUYo3hK5iuwRSLj1Y",
+    "label": "Author/editor: no\nprogress, or no PEP-\nDelegate available",
+    "order": null
+   },
+   {
+    "id": "WWm2KBMwDtHRD97ZocyieM",
+    "source": "H7YoMdoQTQu7SgY4oEke9u",
+    "target": "8Gq1HCPvj67YvM3k7KgzHd",
+    "label": "Council/Delegate rejects\n(or editors deny\npublication)",
+    "order": null
+   },
+   {
+    "id": "6PY9ZZuPpaPTojwJ7SYpLK",
+    "source": "H7YoMdoQTQu7SgY4oEke9u",
+    "target": "2x5WmNXjTJHA7cTFYKhx5p",
+    "label": "Author withdraws or\nprefers a competing\nproposal",
+    "order": null
+   },
+   {
+    "id": "KQ52MbVvoawm2zmA5DEqtt",
+    "source": "HjQgJhYyyVQR2RgLwCJJDX",
+    "target": "H7YoMdoQTQu7SgY4oEke9u",
+    "label": "PEP-Delegate steps\ndown / is removed:\nreverts",
+    "order": null
+   },
+   {
+    "id": "8t68bAkS6N3X1hX7i6aqaL",
+    "source": "FTGkJCUYo3hK5iuwRSLj1Y",
+    "target": "H7YoMdoQTQu7SgY4oEke9u",
+    "label": "PEP editor reassigns",
+    "order": null
+   },
+   {
+    "id": "E4U2dSTCSz7SZyf23W69MH",
+    "source": "H2EnNsyNCjwen7dMSYpFoG",
+    "target": "8L2GbPQgYjUqp6DHSTCv87",
+    "label": "User feedback gathered;\nfull design accepted",
+    "order": null
+   },
+   {
+    "id": "GGD9axQ8YmUT6JMe4oGpyT",
+    "source": "HjQgJhYyyVQR2RgLwCJJDX",
+    "target": "8L2GbPQgYjUqp6DHSTCv87",
+    "label": "Reference\nimplementation complete\nand merged",
+    "order": null
+   },
+   {
+    "id": "4thNezg6o1KYGUX91wu9oJ",
+    "source": "8L2GbPQgYjUqp6DHSTCv87",
+    "target": "HZYtrsYD2GyULaxbS6B6UN",
+    "label": "A newer PEP replaces it",
+    "order": null
+   },
+   {
+    "id": "5hfwzL3REMsPwnJRMnFgGx",
+    "source": "H2EnNsyNCjwen7dMSYpFoG",
+    "target": "2x5WmNXjTJHA7cTFYKhx5p",
+    "label": "Withdrawn, even after\nrelease",
+    "order": null
+   },
+   {
+    "id": "2CuiBbjKPvR1ZM78C9WZNR",
+    "source": "HjQgJhYyyVQR2RgLwCJJDX",
+    "target": "2x5WmNXjTJHA7cTFYKhx5p",
+    "label": "Same, author withdraws\n(not yet in a release)",
+    "order": null
+   },
+   {
+    "id": "YZShcJmX1So5t4oPGhfG5q",
+    "source": "HjQgJhYyyVQR2RgLwCJJDX",
+    "target": "8Gq1HCPvj67YvM3k7KgzHd",
+    "label": "Implementation reveals\nfundamental flaws (not\nyet in a release)",
+    "order": null
+   },
+   {
+    "id": "CFdyBzhiVXujmF5USRaC9H",
+    "source": "H2EnNsyNCjwen7dMSYpFoG",
+    "target": "8Gq1HCPvj67YvM3k7KgzHd",
+    "label": "Rejected, even after\nrelease",
+    "order": null
+   }
+  ],
+  "source": "board read back through Whimsical's MCP fetch (detailed)",
+  "notes": []
+ }
+}

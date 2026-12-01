@@ -1,0 +1,291 @@
+{
+ "task": "supabase-architecture",
+ "turn": 1,
+ "expected_passed": false,
+ "diagram": {
+  "tool": "excalidraw",
+  "nodes": [
+   {
+    "id": "cl",
+    "label": "Clients (external)",
+    "kind": "rectangle",
+    "x": 560,
+    "y": -20,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "gw",
+    "label": "api-gw (Envoy)\nrouting by path prefix",
+    "kind": "rectangle",
+    "x": 500,
+    "y": 120,
+    "w": 360,
+    "h": 80,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "studio",
+    "label": "studio\n/ /mcp\n/api/mcp",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 320,
+    "w": 140,
+    "h": 100,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "meta",
+    "label": "meta\n/pg/",
+    "kind": "rectangle",
+    "x": 185,
+    "y": 320,
+    "w": 140,
+    "h": 100,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "auth",
+    "label": "auth\n/auth/v1/\n/.well-known",
+    "kind": "rectangle",
+    "x": 350,
+    "y": 320,
+    "w": 140,
+    "h": 100,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "rest",
+    "label": "rest\n/rest/v1\n/graphql/v1",
+    "kind": "rectangle",
+    "x": 515,
+    "y": 320,
+    "w": 140,
+    "h": 100,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "rt",
+    "label": "realtime\n/realtime/v1/",
+    "kind": "rectangle",
+    "x": 680,
+    "y": 320,
+    "w": 140,
+    "h": 100,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "fn",
+    "label": "functions\n/functions/v1/",
+    "kind": "rectangle",
+    "x": 845,
+    "y": 320,
+    "w": 140,
+    "h": 100,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "st",
+    "label": "storage\n/storage/v1/",
+    "kind": "rectangle",
+    "x": 1010,
+    "y": 320,
+    "w": 140,
+    "h": 100,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "img",
+    "label": "imgproxy",
+    "kind": "rectangle",
+    "x": 1175,
+    "y": 320,
+    "w": 140,
+    "h": 100,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "db",
+    "label": "db (Postgres 17)",
+    "kind": "rectangle",
+    "x": 380,
+    "y": 640,
+    "w": 600,
+    "h": 90,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "sv",
+    "label": "supavisor\n(pooler)",
+    "kind": "rectangle",
+    "x": 1080,
+    "y": 640,
+    "w": 180,
+    "h": 90,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "a0",
+    "source": "cl",
+    "target": "gw",
+    "label": "",
+    "order": 85.0
+   },
+   {
+    "id": "g0",
+    "source": "gw",
+    "target": "studio",
+    "label": "",
+    "order": 260.0
+   },
+   {
+    "id": "g1",
+    "source": "gw",
+    "target": "meta",
+    "label": "",
+    "order": 260.0
+   },
+   {
+    "id": "g2",
+    "source": "gw",
+    "target": "auth",
+    "label": "",
+    "order": 260.0
+   },
+   {
+    "id": "g3",
+    "source": "gw",
+    "target": "rest",
+    "label": "",
+    "order": 260.0
+   },
+   {
+    "id": "g4",
+    "source": "gw",
+    "target": "rt",
+    "label": "",
+    "order": 260.0
+   },
+   {
+    "id": "g5",
+    "source": "gw",
+    "target": "fn",
+    "label": "",
+    "order": 260.0
+   },
+   {
+    "id": "g6",
+    "source": "gw",
+    "target": "st",
+    "label": "",
+    "order": 260.0
+   },
+   {
+    "id": "sg",
+    "source": "studio",
+    "target": "gw",
+    "label": "",
+    "order": 245.0
+   },
+   {
+    "id": "fg",
+    "source": "fn",
+    "target": "gw",
+    "label": "SUPABASE_URL",
+    "order": 250.0
+   },
+   {
+    "id": "sm",
+    "source": "studio",
+    "target": "meta",
+    "label": "",
+    "order": 395.0
+   },
+   {
+    "id": "si",
+    "source": "st",
+    "target": "img",
+    "label": "",
+    "order": 370.0
+   },
+   {
+    "id": "d0",
+    "source": "meta",
+    "target": "db",
+    "label": "",
+    "order": 530.0
+   },
+   {
+    "id": "d1",
+    "source": "auth",
+    "target": "db",
+    "label": "",
+    "order": 530.0
+   },
+   {
+    "id": "d2",
+    "source": "rest",
+    "target": "db",
+    "label": "",
+    "order": 530.0
+   },
+   {
+    "id": "d3",
+    "source": "rt",
+    "target": "db",
+    "label": "",
+    "order": 530.0
+   },
+   {
+    "id": "d4",
+    "source": "fn",
+    "target": "db",
+    "label": "",
+    "order": 530.0
+   },
+   {
+    "id": "d5",
+    "source": "st",
+    "target": "db",
+    "label": "",
+    "order": 530.0
+   },
+   {
+    "id": "d6",
+    "source": "sv",
+    "target": "db",
+    "label": "",
+    "order": 685.0
+   }
+  ],
+  "source": "elements of the last create_view call, checkpoints resolved",
+  "notes": []
+ }
+}

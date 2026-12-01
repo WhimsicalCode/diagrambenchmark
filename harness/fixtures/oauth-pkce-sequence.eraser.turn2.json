@@ -1,0 +1,269 @@
+{
+ "task": "oauth-pkce-sequence",
+ "turn": 2,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "eraser",
+  "nodes": [
+   {
+    "id": "Resource Owner",
+    "label": "Resource Owner",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "User",
+    "label": "User",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Agent",
+    "label": "Agent",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Client",
+    "label": "Client",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Authorization Server",
+    "label": "Authorization Server",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "User-Agent",
+    "label": "User-Agent",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Agent > Authorization Server",
+    "label": "Agent > Authorization Server",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "> Resource Owner",
+    "label": "> Resource Owner",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Agent > Client",
+    "label": "Agent > Client",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "m0",
+    "source": "User",
+    "target": "Agent",
+    "label": "",
+    "order": 0
+   },
+   {
+    "id": "m1",
+    "source": "Client",
+    "target": "Client",
+    "label": "Create code_verifier, derive code_challenge = t(code_verifier)",
+    "order": 1
+   },
+   {
+    "id": "m2",
+    "source": "Client",
+    "target": "User-Agent",
+    "label": "(A) Redirect to authorization endpoint",
+    "order": 2
+   },
+   {
+    "id": "m3",
+    "source": "User",
+    "target": "Agent > Authorization Server",
+    "label": "GET /authorize (client_id, scope, state, redirect_uri, code_challenge, t_m)",
+    "order": 3
+   },
+   {
+    "id": "m4",
+    "source": "Authorization Server",
+    "target": "Authorization Server",
+    "label": "Record code_challenge and t_m",
+    "order": 4
+   },
+   {
+    "id": "m5",
+    "source": "> Resource Owner",
+    "target": "Authorization Server",
+    "label": "(B) Authenticate via user-agent",
+    "order": 5
+   },
+   {
+    "id": "m6",
+    "source": "Authorization Server",
+    "target": "Resource Owner",
+    "label": "Ask to grant or deny access",
+    "order": 6
+   },
+   {
+    "id": "m7",
+    "source": "Resource Owner",
+    "target": "Authorization Server",
+    "label": "Grant or deny",
+    "order": 7
+   },
+   {
+    "id": "m8",
+    "source": "Authorization Server",
+    "target": "User-Agent",
+    "label": "(C) Redirect to redirect_uri with code and state",
+    "order": 8
+   },
+   {
+    "id": "m9",
+    "source": "User",
+    "target": "Agent > Client",
+    "label": "GET redirect_uri?code&state",
+    "order": 9
+   },
+   {
+    "id": "m10",
+    "source": "Client",
+    "target": "Authorization Server",
+    "label": "(D) POST /token (code, redirect_uri, client auth, code_verifier)",
+    "order": 10
+   },
+   {
+    "id": "m11",
+    "source": "Authorization Server",
+    "target": "Authorization Server",
+    "label": "(E) Authenticate client, validate code, match redirect_uri, compare t(code_verifier) with stored challenge",
+    "order": 11
+   },
+   {
+    "id": "m12",
+    "source": "Authorization Server",
+    "target": "Client",
+    "label": "Access token and optional refresh token",
+    "order": 12
+   },
+   {
+    "id": "m13",
+    "source": "Client",
+    "target": "Client",
+    "label": "Access token expires",
+    "order": 13
+   },
+   {
+    "id": "m14",
+    "source": "Client",
+    "target": "Authorization Server",
+    "label": "POST /token (grant_type=refresh_token, refresh_token, client auth)",
+    "order": 14
+   },
+   {
+    "id": "m15",
+    "source": "Authorization Server",
+    "target": "Authorization Server",
+    "label": "Authenticate client, validate refresh token",
+    "order": 15
+   },
+   {
+    "id": "m16",
+    "source": "Authorization Server",
+    "target": "Client",
+    "label": "New access token and optional new refresh token",
+    "order": 16
+   },
+   {
+    "id": "m17",
+    "source": "Authorization Server",
+    "target": "Client",
+    "label": "Error (invalid_grant), restart authorization flow",
+    "order": 17
+   },
+   {
+    "id": "m18",
+    "source": "Authorization Server",
+    "target": "Client",
+    "label": "Error (access denied)",
+    "order": 18
+   },
+   {
+    "id": "m19",
+    "source": "Authorization Server",
+    "target": "User-Agent",
+    "label": "Redirect to redirect_uri with error and state",
+    "order": 19
+   },
+   {
+    "id": "m20",
+    "source": "User",
+    "target": "Agent > Client",
+    "label": "GET redirect_uri?error&state",
+    "order": 20
+   }
+  ],
+  "source": "sequence-diagram code the agent wrote and Eraser accepted (from the transcript)",
+  "notes": []
+ }
+}

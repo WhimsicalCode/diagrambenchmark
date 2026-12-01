@@ -1,0 +1,263 @@
+{
+ "task": "oauth-pkce-sequence",
+ "turn": 2,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "diagramzu",
+  "nodes": [
+   {
+    "id": "RO",
+    "label": "Resource Owner",
+    "kind": "actor",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "UA",
+    "label": "User-Agent (Browser)",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "C",
+    "label": "Client",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "AS",
+    "label": "Authorization Server",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "RS",
+    "label": "Resource Server",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "m1",
+    "source": "RO",
+    "target": "UA",
+    "label": "Start login",
+    "order": 1
+   },
+   {
+    "id": "m2",
+    "source": "UA",
+    "target": "C",
+    "label": "Request login",
+    "order": 2
+   },
+   {
+    "id": "m3",
+    "source": "C",
+    "target": "UA",
+    "label": "(A) Redirect to authorization endpoint",
+    "order": 3
+   },
+   {
+    "id": "m4",
+    "source": "UA",
+    "target": "AS",
+    "label": "(A) GET /authorize: client_id, scope, state,\nredirect_uri, code_challenge, code_challenge_method",
+    "order": 4
+   },
+   {
+    "id": "m6",
+    "source": "AS",
+    "target": "UA",
+    "label": "(B) Authentication and consent prompt",
+    "order": 6
+   },
+   {
+    "id": "m7",
+    "source": "UA",
+    "target": "RO",
+    "label": "Show login and grant/deny",
+    "order": 7
+   },
+   {
+    "id": "m8",
+    "source": "RO",
+    "target": "UA",
+    "label": "Credentials and decision",
+    "order": 8
+   },
+   {
+    "id": "m9",
+    "source": "UA",
+    "target": "AS",
+    "label": "(B) Submit credentials and decision",
+    "order": 9
+   },
+   {
+    "id": "m11",
+    "source": "AS",
+    "target": "UA",
+    "label": "(C) Redirect to redirect_uri with code and state",
+    "order": 11
+   },
+   {
+    "id": "m12",
+    "source": "UA",
+    "target": "C",
+    "label": "(C) GET redirect_uri?code=...&state=...",
+    "order": 12
+   },
+   {
+    "id": "m13",
+    "source": "C",
+    "target": "AS",
+    "label": "(D) POST /token: code, redirect_uri,\nclient authentication, code_verifier",
+    "order": 13
+   },
+   {
+    "id": "m16",
+    "source": "AS",
+    "target": "C",
+    "label": "(E) Access token and optional refresh token",
+    "order": 16
+   },
+   {
+    "id": "m17",
+    "source": "C",
+    "target": "UA",
+    "label": "Login complete",
+    "order": 17
+   },
+   {
+    "id": "m18",
+    "source": "C",
+    "target": "RS",
+    "label": "API request with access token",
+    "order": 18
+   },
+   {
+    "id": "m19",
+    "source": "RS",
+    "target": "C",
+    "label": "Protected resource",
+    "order": 19
+   },
+   {
+    "id": "m21",
+    "source": "C",
+    "target": "RS",
+    "label": "API request with expired access token",
+    "order": 21
+   },
+   {
+    "id": "m22",
+    "source": "RS",
+    "target": "C",
+    "label": "401 invalid_token",
+    "order": 22
+   },
+   {
+    "id": "m24",
+    "source": "C",
+    "target": "AS",
+    "label": "POST /token: grant_type=refresh_token,\nrefresh_token, scope (optional), client authentication",
+    "order": 24
+   },
+   {
+    "id": "m27",
+    "source": "AS",
+    "target": "C",
+    "label": "New access token (and optionally a new refresh token)",
+    "order": 27
+   },
+   {
+    "id": "m29",
+    "source": "C",
+    "target": "RS",
+    "label": "Retry API request with new access token",
+    "order": 29
+   },
+   {
+    "id": "m30",
+    "source": "RS",
+    "target": "C",
+    "label": "Protected resource",
+    "order": 30
+   },
+   {
+    "id": "m32",
+    "source": "AS",
+    "target": "C",
+    "label": "invalid_grant error",
+    "order": 32
+   },
+   {
+    "id": "m33",
+    "source": "C",
+    "target": "UA",
+    "label": "Redirect to /authorize to re-authenticate",
+    "order": 33
+   },
+   {
+    "id": "m36",
+    "source": "C",
+    "target": "UA",
+    "label": "Redirect to /authorize to re-authenticate",
+    "order": 36
+   },
+   {
+    "id": "m39",
+    "source": "AS",
+    "target": "C",
+    "label": "Error response (access denied)",
+    "order": 39
+   },
+   {
+    "id": "m42",
+    "source": "AS",
+    "target": "UA",
+    "label": "(C) Redirect to redirect_uri with error and state",
+    "order": 42
+   },
+   {
+    "id": "m43",
+    "source": "UA",
+    "target": "C",
+    "label": "Error callback",
+    "order": 43
+   }
+  ],
+  "source": "Mermaid code read back through Diagramzu's MCP get_diagram, Mermaid code (sequence), drawn by mermaid 12.4.0",
+  "notes": []
+ }
+}

@@ -1,0 +1,215 @@
+{
+ "task": "oauth-pkce-sequence",
+ "turn": 1,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "drawio",
+  "nodes": [
+   {
+    "id": "RO",
+    "label": "Resource Owner",
+    "kind": "shape=umlLifeline",
+    "x": 50.0,
+    "y": 20.0,
+    "w": 139.26,
+    "h": 873.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "UA",
+    "label": "User-Agent",
+    "kind": "shape=umlLifeline",
+    "x": 275.68,
+    "y": 20.0,
+    "w": 103.45,
+    "h": 873.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "C",
+    "label": "Client",
+    "kind": "shape=umlLifeline",
+    "x": 522.72,
+    "y": 20.0,
+    "w": 100.0,
+    "h": 873.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "AS",
+    "label": "Authorization Server",
+    "kind": "shape=umlLifeline",
+    "x": 915.71,
+    "y": 20.0,
+    "w": 165.69,
+    "h": 873.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "alt",
+    "label": "alt",
+    "kind": "shape=umlFrame",
+    "x": 514.72,
+    "y": 709.0,
+    "w": 574.68,
+    "h": 154.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "alt_condition",
+    "label": "[Valid]",
+    "kind": "text",
+    "x": 572.72,
+    "y": 709.0,
+    "w": 60.0,
+    "h": 22.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "alt_else",
+    "label": "",
+    "kind": "line",
+    "x": 514.72,
+    "y": 790.0,
+    "w": 574.68,
+    "h": 8.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "alt_else_condition",
+    "label": "[Invalid]",
+    "kind": "text",
+    "x": 522.72,
+    "y": 796.0,
+    "w": 60.0,
+    "h": 20.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "msg1",
+    "source": "C",
+    "target": "C",
+    "label": "Create code_verifier, derive code_challenge = t(code_verifier)",
+    "order": null
+   },
+   {
+    "id": "msg2",
+    "source": "C",
+    "target": "UA",
+    "label": "(A) Redirect to authorization endpoint",
+    "order": null
+   },
+   {
+    "id": "msg3",
+    "source": "UA",
+    "target": "AS",
+    "label": "(A) client_id, scope, state, redirect_uri, code_challenge, t_m",
+    "order": null
+   },
+   {
+    "id": "msg4",
+    "source": "AS",
+    "target": "UA",
+    "label": "(B) Login / consent prompt",
+    "order": null
+   },
+   {
+    "id": "msg5",
+    "source": "UA",
+    "target": "RO",
+    "label": "Authenticate and grant or deny",
+    "order": null
+   },
+   {
+    "id": "msg6",
+    "source": "RO",
+    "target": "UA",
+    "label": "Credentials and decision",
+    "order": null
+   },
+   {
+    "id": "msg7",
+    "source": "UA",
+    "target": "AS",
+    "label": "Credentials and decision",
+    "order": null
+   },
+   {
+    "id": "msg8",
+    "source": "AS",
+    "target": "AS",
+    "label": "Record code_challenge and t_m",
+    "order": null
+   },
+   {
+    "id": "msg9",
+    "source": "AS",
+    "target": "UA",
+    "label": "(C) Redirect to redirect_uri with code and state",
+    "order": null
+   },
+   {
+    "id": "msg10",
+    "source": "UA",
+    "target": "C",
+    "label": "(C) Authorization code and state",
+    "order": null
+   },
+   {
+    "id": "msg11",
+    "source": "C",
+    "target": "AS",
+    "label": "(D) Token request: code, redirect_uri, code_verifier, client auth",
+    "order": null
+   },
+   {
+    "id": "msg12",
+    "source": "AS",
+    "target": "AS",
+    "label": "(E) Authenticate client, validate code and redirect_uri",
+    "order": null
+   },
+   {
+    "id": "msg13",
+    "source": "AS",
+    "target": "AS",
+    "label": "Verify t(code_verifier) equals code_challenge",
+    "order": null
+   },
+   {
+    "id": "msg14",
+    "source": "AS",
+    "target": "C",
+    "label": "(E) Access token and optional refresh token",
+    "order": null
+   },
+   {
+    "id": "msg15",
+    "source": "AS",
+    "target": "C",
+    "label": "Error, access denied",
+    "order": null
+   }
+  ],
+  "source": "result of mcp__drawio__create_diagram",
+  "notes": []
+ }
+}

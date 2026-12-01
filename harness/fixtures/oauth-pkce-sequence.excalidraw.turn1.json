@@ -1,0 +1,161 @@
+{
+ "task": "oauth-pkce-sequence",
+ "turn": 1,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "excalidraw",
+  "nodes": [
+   {
+    "id": "h1",
+    "label": "Resource Owner",
+    "kind": "rectangle",
+    "x": 40,
+    "y": 55,
+    "w": 120,
+    "h": 44,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "h2",
+    "label": "User-Agent",
+    "kind": "rectangle",
+    "x": 320,
+    "y": 55,
+    "w": 120,
+    "h": 44,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "h3",
+    "label": "Client",
+    "kind": "rectangle",
+    "x": 600,
+    "y": 55,
+    "w": 120,
+    "h": 44,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "h4",
+    "label": "Authorization Server",
+    "kind": "rectangle",
+    "x": 860,
+    "y": 55,
+    "w": 160,
+    "h": 44,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n1",
+    "label": "Create code_verifier;\ncode_challenge = t(code_verifier)",
+    "kind": "rectangle",
+    "x": 500,
+    "y": 125,
+    "w": 320,
+    "h": 50,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n2",
+    "label": "(B) Store code_challenge + method",
+    "kind": "rectangle",
+    "x": 780,
+    "y": 335,
+    "w": 320,
+    "h": 36,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n3",
+    "label": "(E) Validate client, code, redirect_uri;\nt(code_verifier) must equal code_challenge",
+    "kind": "rectangle",
+    "x": 740,
+    "y": 775,
+    "w": 380,
+    "h": 56,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "m1",
+    "source": "h3",
+    "target": "h2",
+    "label": "(A) Redirect to /authorize",
+    "order": 230.0
+   },
+   {
+    "id": "m2",
+    "source": "h2",
+    "target": "h4",
+    "label": "(A) GET /authorize: client_id, scope, state, redirect_uri,\ncode_challenge, t_m",
+    "order": 305.0
+   },
+   {
+    "id": "m3",
+    "source": "h4",
+    "target": "h2",
+    "label": "(B) Login + consent page",
+    "order": 420.0
+   },
+   {
+    "id": "m4",
+    "source": "h1",
+    "target": "h2",
+    "label": "Authenticate, grant access",
+    "order": 480.0
+   },
+   {
+    "id": "m5",
+    "source": "h2",
+    "target": "h4",
+    "label": "(B) Submit credentials + decision",
+    "order": 540.0
+   },
+   {
+    "id": "m6",
+    "source": "h4",
+    "target": "h2",
+    "label": "(C) 302 redirect_uri + code + state",
+    "order": 600.0
+   },
+   {
+    "id": "m7",
+    "source": "h2",
+    "target": "h3",
+    "label": "(C) GET redirect_uri?code&state",
+    "order": 660.0
+   },
+   {
+    "id": "m8",
+    "source": "h3",
+    "target": "h4",
+    "label": "(D) POST /token: code,\nredirect_uri, code_verifier,\nclient auth",
+    "order": 735.0
+   },
+   {
+    "id": "m9",
+    "source": "h4",
+    "target": "h3",
+    "label": "(E) access_token (+ refresh_token)",
+    "order": 868.0
+   }
+  ],
+  "source": "elements of the last create_view call, checkpoints resolved",
+  "notes": []
+ }
+}

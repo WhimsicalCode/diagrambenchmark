@@ -1,0 +1,310 @@
+{
+ "task": "supabase-architecture",
+ "turn": 2,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "diagramzu",
+  "nodes": [
+   {
+    "id": "behind",
+    "label": "Services behind API gateway",
+    "kind": "subgraph",
+    "x": 41.80316162109375,
+    "y": 126.8995590209961,
+    "w": 278.4732666015625,
+    "h": 81.72161102294922,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "client",
+    "label": "Client / Browser",
+    "kind": "stadium",
+    "x": 202.62159729003906,
+    "y": 41.801025390625,
+    "w": 38.71653747558594,
+    "h": 10.806163787841797,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "gw",
+    "label": "api-gw\nEnvoy :8000",
+    "kind": "square",
+    "x": 204.8701171875,
+    "y": 61.612327575683594,
+    "w": 34.219512939453125,
+    "h": 16.209243774414062,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "studio",
+    "label": "studio",
+    "kind": "square",
+    "x": 229.1099853515625,
+    "y": 141.0826416015625,
+    "w": 34.219512939453125,
+    "h": 10.806167602539062,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "behind"
+   },
+   {
+    "id": "auth",
+    "label": "auth\nGoTrue",
+    "kind": "square",
+    "x": 47.206241607666016,
+    "y": 138.381103515625,
+    "w": 34.21951675415039,
+    "h": 16.209243774414062,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "behind"
+   },
+   {
+    "id": "rest",
+    "label": "rest\nPostgREST",
+    "kind": "square",
+    "x": 92.68217468261719,
+    "y": 138.381103515625,
+    "w": 34.219520568847656,
+    "h": 16.209243774414062,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "behind"
+   },
+   {
+    "id": "realtime",
+    "label": "realtime",
+    "kind": "square",
+    "x": 138.15811157226562,
+    "y": 141.0826416015625,
+    "w": 34.219512939453125,
+    "h": 10.806167602539062,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "behind"
+   },
+   {
+    "id": "storage",
+    "label": "storage",
+    "kind": "square",
+    "x": 183.63404846191406,
+    "y": 141.983154296875,
+    "w": 34.219512939453125,
+    "h": 10.806167602539062,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "behind"
+   },
+   {
+    "id": "functions",
+    "label": "functions\nedge-runtime",
+    "kind": "square",
+    "x": 280.65380859375,
+    "y": 138.381103515625,
+    "w": 34.21954345703125,
+    "h": 16.209243774414062,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "behind"
+   },
+   {
+    "id": "meta",
+    "label": "meta\npostgres-meta",
+    "kind": "square",
+    "x": 250.18235778808594,
+    "y": 187.0088348388672,
+    "w": 34.21949768066406,
+    "h": 16.209243774414062,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "behind"
+   },
+   {
+    "id": "imgproxy",
+    "label": "imgproxy",
+    "kind": "square",
+    "x": 173.6703643798828,
+    "y": 187.0088348388672,
+    "w": 34.219512939453125,
+    "h": 10.806167602539062,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "behind"
+   },
+   {
+    "id": "supavisor",
+    "label": "supavisor\npooler",
+    "kind": "square",
+    "x": 116.79993438720703,
+    "y": 228.88272094726562,
+    "w": 34.219520568847656,
+    "h": 16.209243774414062,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "db",
+    "label": "db\nPostgres 17",
+    "kind": "cylinder",
+    "x": 156.2410888671875,
+    "y": 272.10736083984375,
+    "w": 32.418487548828125,
+    "h": 25.24786376953125,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "L_client_gw_0",
+    "source": "client",
+    "target": "gw",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "L_gw_studio_0",
+    "source": "gw",
+    "target": "studio",
+    "label": "/ , /api/mcp, /mcp",
+    "order": null
+   },
+   {
+    "id": "L_gw_auth_0",
+    "source": "gw",
+    "target": "auth",
+    "label": "/auth/v1/, jwks, oauth well-known",
+    "order": null
+   },
+   {
+    "id": "L_gw_rest_0",
+    "source": "gw",
+    "target": "rest",
+    "label": "/rest/v1/, /graphql/v1",
+    "order": null
+   },
+   {
+    "id": "L_gw_realtime_0",
+    "source": "gw",
+    "target": "realtime",
+    "label": "/realtime/v1/",
+    "order": null
+   },
+   {
+    "id": "L_gw_storage_0",
+    "source": "gw",
+    "target": "storage",
+    "label": "/storage/v1/",
+    "order": null
+   },
+   {
+    "id": "L_gw_functions_0",
+    "source": "gw",
+    "target": "functions",
+    "label": "/functions/v1/",
+    "order": null
+   },
+   {
+    "id": "L_gw_meta_0",
+    "source": "gw",
+    "target": "meta",
+    "label": "/pg/",
+    "order": null
+   },
+   {
+    "id": "L_studio_meta_0",
+    "source": "studio",
+    "target": "meta",
+    "label": "STUDIO_PG_META_URL",
+    "order": null
+   },
+   {
+    "id": "L_studio_gw_0",
+    "source": "studio",
+    "target": "gw",
+    "label": "SUPABASE_URL",
+    "order": null
+   },
+   {
+    "id": "L_functions_gw_0",
+    "source": "functions",
+    "target": "gw",
+    "label": "SUPABASE_URL",
+    "order": null
+   },
+   {
+    "id": "L_storage_imgproxy_0",
+    "source": "storage",
+    "target": "imgproxy",
+    "label": "IMGPROXY_URL :5001",
+    "order": null
+   },
+   {
+    "id": "L_auth_db_0",
+    "source": "auth",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "L_rest_db_0",
+    "source": "rest",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "L_realtime_db_0",
+    "source": "realtime",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "L_storage_db_0",
+    "source": "storage",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "L_meta_db_0",
+    "source": "meta",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "L_functions_db_0",
+    "source": "functions",
+    "target": "db",
+    "label": "SUPABASE_DB_URL",
+    "order": null
+   },
+   {
+    "id": "L_supavisor_db_0",
+    "source": "supavisor",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "L_studio_db_0",
+    "source": "studio",
+    "target": "db",
+    "label": "POSTGRES_HOST",
+    "order": null
+   }
+  ],
+  "source": "Mermaid code read back through Diagramzu's MCP get_diagram, Mermaid code (flowchart-v2), drawn by mermaid 12.4.0",
+  "notes": []
+ }
+}

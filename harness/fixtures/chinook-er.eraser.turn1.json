@@ -1,0 +1,223 @@
+{
+ "task": "chinook-er",
+ "turn": 1,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "eraser",
+  "nodes": [
+   {
+    "id": "Artist",
+    "label": "Artist\nArtistId integer pk\nName string",
+    "kind": "entity",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Album",
+    "label": "Album\nAlbumId integer pk\nArtistId integer",
+    "kind": "entity",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Track",
+    "label": "Track\nTrackId integer pk\nName string\nAlbumId integer\nMediaTypeId integer\nGenreId integer\nComposer string\nMilliseconds integer\nBytes integer\nUnitPrice decimal",
+    "kind": "entity",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Genre",
+    "label": "Genre\nGenreId integer pk\nName string",
+    "kind": "entity",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "MediaType",
+    "label": "MediaType\nMediaTypeId integer pk\nName string",
+    "kind": "entity",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Playlist",
+    "label": "Playlist\nPlaylistId integer pk\nName string",
+    "kind": "entity",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "PlaylistTrack",
+    "label": "PlaylistTrack\nPlaylistId integer pk\nTrackId integer pk",
+    "kind": "entity",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Employee",
+    "label": "Employee\nEmployeeId integer pk\nLastName string\nFirstName string\nReportsTo integer\nBirthDate datetime\nHireDate datetime\nAddress string\nCity string\nState string\nCountry string\nPostalCode string\nPhone string\nFax string\nEmail string",
+    "kind": "entity",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Customer",
+    "label": "Customer\nCustomerId integer pk\nFirstName string\nLastName string\nCompany string\nAddress string\nCity string\nState string\nCountry string\nPostalCode string\nPhone string\nFax string\nEmail string\nSupportRepId integer",
+    "kind": "entity",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Invoice",
+    "label": "Invoice\nInvoiceId integer pk\nCustomerId integer\nInvoiceDate datetime\nBillingAddress string\nBillingCity string\nBillingState string\nBillingCountry string\nBillingPostalCode string\nTotal decimal",
+    "kind": "entity",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "InvoiceLine",
+    "label": "InvoiceLine\nInvoiceLineId integer pk\nInvoiceId integer\nTrackId integer\nUnitPrice decimal\nQuantity integer",
+    "kind": "entity",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "r0",
+    "source": "Album",
+    "target": "Artist",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "r1",
+    "source": "Track",
+    "target": "Album",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "r2",
+    "source": "Track",
+    "target": "MediaType",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "r3",
+    "source": "Track",
+    "target": "Genre",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "r4",
+    "source": "PlaylistTrack",
+    "target": "Playlist",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "r5",
+    "source": "PlaylistTrack",
+    "target": "Track",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "r6",
+    "source": "Employee",
+    "target": "Employee",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "r7",
+    "source": "Customer",
+    "target": "Employee",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "r8",
+    "source": "Invoice",
+    "target": "Customer",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "r9",
+    "source": "InvoiceLine",
+    "target": "Invoice",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "r10",
+    "source": "InvoiceLine",
+    "target": "Track",
+    "label": "",
+    "order": null
+   }
+  ],
+  "source": "entity-relationship-diagram code the agent wrote and Eraser accepted (from the transcript)",
+  "notes": []
+ }
+}

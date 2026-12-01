@@ -1,0 +1,242 @@
+{
+ "task": "pep-lifecycle",
+ "turn": 1,
+ "expected_passed": false,
+ "diagram": {
+  "tool": "excalidraw",
+  "nodes": [
+   {
+    "id": "idea",
+    "label": "Idea +\nsponsor",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 290,
+    "w": 180,
+    "h": 100,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "draft",
+    "label": "Draft",
+    "kind": "rectangle",
+    "x": 360,
+    "y": 290,
+    "w": 200,
+    "h": 100,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "def",
+    "label": "Deferred",
+    "kind": "rectangle",
+    "x": 360,
+    "y": 100,
+    "w": 200,
+    "h": 80,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "acc",
+    "label": "Accepted",
+    "kind": "rectangle",
+    "x": 800,
+    "y": 300,
+    "w": 200,
+    "h": 80,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "prov",
+    "label": "Provisional",
+    "kind": "rectangle",
+    "x": 880,
+    "y": 430,
+    "w": 200,
+    "h": 80,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "fin",
+    "label": "Final",
+    "kind": "rectangle",
+    "x": 1200,
+    "y": 300,
+    "w": 180,
+    "h": 80,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "sup",
+    "label": "Superseded",
+    "kind": "rectangle",
+    "x": 1200,
+    "y": 100,
+    "w": 180,
+    "h": 80,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "actv",
+    "label": "Active",
+    "kind": "rectangle",
+    "x": 80,
+    "y": 500,
+    "w": 200,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "grp",
+    "label": "",
+    "kind": "rectangle",
+    "x": 760,
+    "y": 700,
+    "w": 480,
+    "h": 130,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "rej",
+    "label": "Rejected",
+    "kind": "rectangle",
+    "x": 790,
+    "y": 745,
+    "w": 190,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "wd",
+    "label": "Withdrawn",
+    "kind": "rectangle",
+    "x": 1020,
+    "y": 745,
+    "w": 190,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "note",
+    "label": "If the PEP-Delegate steps down or is asked to,\nany prior acceptance/rejection is overruled\nand the PEP reverts to Draft.",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 700,
+    "w": 620,
+    "h": 130,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "a1",
+    "source": "idea",
+    "target": "draft",
+    "label": "PR merged",
+    "order": 340.0
+   },
+   {
+    "id": "a2",
+    "source": "draft",
+    "target": "def",
+    "label": "",
+    "order": 235.0
+   },
+   {
+    "id": "a3",
+    "source": "def",
+    "target": "draft",
+    "label": "editor\nreassigns",
+    "order": 235.0
+   },
+   {
+    "id": "a4",
+    "source": "draft",
+    "target": "acc",
+    "label": "Council accepts",
+    "order": 340.0
+   },
+   {
+    "id": "a5",
+    "source": "draft",
+    "target": "prov",
+    "label": "Provisionally\naccepted",
+    "order": 420.0
+   },
+   {
+    "id": "a6",
+    "source": "acc",
+    "target": "fin",
+    "label": "impl. merged",
+    "order": 340.0
+   },
+   {
+    "id": "a7",
+    "source": "prov",
+    "target": "fin",
+    "label": "feedback\ndone",
+    "order": 425.0
+   },
+   {
+    "id": "a8",
+    "source": "fin",
+    "target": "sup",
+    "label": "replaced",
+    "order": 240.0
+   },
+   {
+    "id": "a9",
+    "source": "draft",
+    "target": "actv",
+    "label": "",
+    "order": 445.0
+   },
+   {
+    "id": "a10",
+    "source": "draft",
+    "target": "rej",
+    "label": "Council/Delegate rejects,\nor author withdraws fatal flaw found\n(not yet released)",
+    "order": 575.0
+   },
+   {
+    "id": "a11",
+    "source": "acc",
+    "target": "grp",
+    "label": "",
+    "order": 540.0
+   },
+   {
+    "id": "a12",
+    "source": "prov",
+    "target": "grp",
+    "label": "allowed even after\nrelease",
+    "order": 605.0
+   }
+  ],
+  "source": "elements of the last create_view call, checkpoints resolved",
+  "notes": []
+ }
+}

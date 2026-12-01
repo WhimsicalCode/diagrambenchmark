@@ -1,0 +1,167 @@
+{
+ "task": "oauth-pkce-sequence",
+ "turn": 1,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "mermaid",
+  "nodes": [
+   {
+    "id": "RO",
+    "label": "Resource Owner",
+    "kind": "actor",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "UA",
+    "label": "User-Agent (Browser)",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "C",
+    "label": "Client",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "AS",
+    "label": "Authorization Server",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "m1",
+    "source": "RO",
+    "target": "UA",
+    "label": "Start login",
+    "order": 1
+   },
+   {
+    "id": "m2",
+    "source": "UA",
+    "target": "C",
+    "label": "Request login",
+    "order": 2
+   },
+   {
+    "id": "m4",
+    "source": "C",
+    "target": "UA",
+    "label": "Redirect to authorization endpoint",
+    "order": 4
+   },
+   {
+    "id": "m5",
+    "source": "UA",
+    "target": "AS",
+    "label": "(A) GET /authorize\nclient_id, scope, state, redirect_uri,\ncode_challenge, code_challenge_method",
+    "order": 5
+   },
+   {
+    "id": "m7",
+    "source": "AS",
+    "target": "UA",
+    "label": "Present login / consent",
+    "order": 7
+   },
+   {
+    "id": "m8",
+    "source": "RO",
+    "target": "UA",
+    "label": "(B) Authenticate and grant or deny",
+    "order": 8
+   },
+   {
+    "id": "m9",
+    "source": "UA",
+    "target": "AS",
+    "label": "Submit credentials and decision",
+    "order": 9
+   },
+   {
+    "id": "m11",
+    "source": "AS",
+    "target": "UA",
+    "label": "(C) Redirect to redirect_uri\ncode, state",
+    "order": 11
+   },
+   {
+    "id": "m12",
+    "source": "UA",
+    "target": "C",
+    "label": "GET redirect_uri?code=...&state=...",
+    "order": 12
+   },
+   {
+    "id": "m14",
+    "source": "C",
+    "target": "AS",
+    "label": "(D) POST /token\ncode, redirect_uri, code_verifier,\nclient authentication",
+    "order": 14
+   },
+   {
+    "id": "m17",
+    "source": "AS",
+    "target": "C",
+    "label": "access_token (+ optional refresh_token)",
+    "order": 17
+   },
+   {
+    "id": "m18",
+    "source": "C",
+    "target": "UA",
+    "label": "Login complete",
+    "order": 18
+   },
+   {
+    "id": "m20",
+    "source": "AS",
+    "target": "C",
+    "label": "Error (e.g. invalid_grant)",
+    "order": 20
+   },
+   {
+    "id": "m23",
+    "source": "AS",
+    "target": "UA",
+    "label": "Redirect to redirect_uri with error=access_denied, state",
+    "order": 23
+   },
+   {
+    "id": "m24",
+    "source": "UA",
+    "target": "C",
+    "label": "Deliver error",
+    "order": 24
+   }
+  ],
+  "source": "Mermaid code of the last render or save in the transcript, Mermaid code (sequence), drawn by mermaid 12.4.0",
+  "notes": []
+ }
+}

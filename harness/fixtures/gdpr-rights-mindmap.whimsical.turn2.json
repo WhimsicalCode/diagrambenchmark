@@ -1,0 +1,463 @@
+{
+ "task": "gdpr-rights-mindmap",
+ "turn": 2,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "whimsical",
+  "nodes": [
+   {
+    "id": "BPSFRbpo9WQMCUYh3PCvJu",
+    "label": "For the establishment, exercise or defence of legal claims",
+    "kind": "mindmap",
+    "x": 1220.0,
+    "y": 90.0,
+    "w": 461.0,
+    "h": 24.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Y5K84zw9oHzSt4g289hDuY",
+    "label": "For archiving in the public interest, scientific or historical research, or statistical purposes",
+    "kind": "mindmap",
+    "x": 1220.0,
+    "y": 18.0,
+    "w": 456.0,
+    "h": 48.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "D9qZ25A5gkHjoSTDgFUmqM",
+    "label": "For reasons of public interest in the area of public health",
+    "kind": "mindmap",
+    "x": 1220.0,
+    "y": -30.0,
+    "w": 452.0,
+    "h": 24.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "4SRkR7Tr8TRydMSqVeYY8L",
+    "label": "For compliance with a legal obligation, or a task in the public interest or in the exercise of official authority",
+    "kind": "mindmap",
+    "x": 1220.0,
+    "y": -102.0,
+    "w": 431.0,
+    "h": 48.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "SYxEnfogPk4EUDgeNsPzFK",
+    "label": "For freedom of expression and information",
+    "kind": "mindmap",
+    "x": 1220.0,
+    "y": -150.0,
+    "w": 344.0,
+    "h": 24.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Y9yCEWuXNyG2rhBkZJztR1",
+    "label": "Exceptions: erasure doesn't apply where processing is necessary",
+    "kind": "mindmap",
+    "x": 690.0,
+    "y": -42.0,
+    "w": 434.0,
+    "h": 48.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "G1oowphWxjqxtEBkcivrtV",
+    "label": "Art. 23: Restrictions",
+    "kind": "mindmap",
+    "x": 101.0,
+    "y": 456.0,
+    "w": 173.0,
+    "h": 24.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "VuXciK9tfQS9nF9dLehvaU",
+    "label": "Section 5: Restrictions",
+    "kind": "mindmap",
+    "x": -215.0,
+    "y": 450.0,
+    "w": 220.0,
+    "h": 36.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Ej1DFJ6ogfDqyLFEViGdGp",
+    "label": "Art. 22: Automated individual decision-making, including profiling",
+    "kind": "mindmap",
+    "x": 303.0,
+    "y": 366.0,
+    "w": 452.0,
+    "h": 48.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "16FJFJUJwitvRe2DQrV6HA",
+    "label": "Art. 21: Right to object",
+    "kind": "mindmap",
+    "x": 303.0,
+    "y": 318.0,
+    "w": 190.0,
+    "h": 24.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "K3RhrjFWkrGQqStftuUBov",
+    "label": "Section 4: Objection and automated decisions",
+    "kind": "mindmap",
+    "x": -215.0,
+    "y": 348.0,
+    "w": 422.0,
+    "h": 36.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "GF6q5EfU5uVy2zxiUzaLdi",
+    "label": "Art. 20: Right to data portability",
+    "kind": "mindmap",
+    "x": 216.0,
+    "y": 258.0,
+    "w": 262.0,
+    "h": 24.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Wri5N7YDT1GYiL8jZv27ax",
+    "label": "Art. 19: Notification obligation on rectification, erasure or restriction",
+    "kind": "mindmap",
+    "x": 216.0,
+    "y": 186.0,
+    "w": 454.0,
+    "h": 48.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "9vPDdRkP5Rdr6Muv2zQsvp",
+    "label": "Art. 18: Right to restriction of processing",
+    "kind": "mindmap",
+    "x": 216.0,
+    "y": 138.0,
+    "w": 331.0,
+    "h": 24.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "JePnX2oRKfnZsVZjttQJgP",
+    "label": "Art. 17: Right to erasure ('right to be forgotten')",
+    "kind": "mindmap",
+    "x": 216.0,
+    "y": -30.0,
+    "w": 378.0,
+    "h": 24.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "T2Ti72YCV3uva6JKNPvoiL",
+    "label": "Art. 16: Right to rectification",
+    "kind": "mindmap",
+    "x": 216.0,
+    "y": -198.0,
+    "w": 235.0,
+    "h": 24.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "FGg3DoqdgpZ3ETxbgi3oEZ",
+    "label": "Section 3: Rectification and erasure",
+    "kind": "mindmap",
+    "x": -215.0,
+    "y": 24.0,
+    "w": 335.0,
+    "h": 36.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "C5NBwMpU2hHLYKJSVo31bZ",
+    "label": "Art. 15: Right of access",
+    "kind": "mindmap",
+    "x": 199.0,
+    "y": -258.0,
+    "w": 195.0,
+    "h": 24.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Hv5Z2SgyqqCeysmipmBmSU",
+    "label": "Art. 14: Information when data not obtained from the data subject",
+    "kind": "mindmap",
+    "x": 199.0,
+    "y": -330.0,
+    "w": 459.0,
+    "h": 48.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "27w9G5NYyvQxWTenJeF8jw",
+    "label": "Art. 13: Information when data collected from the data subject",
+    "kind": "mindmap",
+    "x": 199.0,
+    "y": -402.0,
+    "w": 434.0,
+    "h": 48.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Ybr5BMFiTtaNnyEr3zSGFs",
+    "label": "Section 2: Information and access",
+    "kind": "mindmap",
+    "x": -215.0,
+    "y": -336.0,
+    "w": 318.0,
+    "h": 36.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "PLoRanSED1jPRsPnwNuTov",
+    "label": "Art. 12: Transparent information, communication and modalities for exercising rights",
+    "kind": "mindmap",
+    "x": 252.0,
+    "y": -486.0,
+    "w": 424.0,
+    "h": 48.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "XvimBjy2PYT9EoGTPYAyg4",
+    "label": "Section 1: Transparency and modalities",
+    "kind": "mindmap",
+    "x": -215.0,
+    "y": -480.0,
+    "w": 371.0,
+    "h": 36.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Re472qJn5mXUA5wnbXs6QG",
+    "label": "GDPR Chapter III: Rights of the data subject",
+    "kind": "mindmap",
+    "x": -756.0,
+    "y": -54.0,
+    "w": 445.0,
+    "h": 108.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "mm-BPSFRbpo9WQMCUYh3PCvJu",
+    "source": "Y9yCEWuXNyG2rhBkZJztR1",
+    "target": "BPSFRbpo9WQMCUYh3PCvJu",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-Y5K84zw9oHzSt4g289hDuY",
+    "source": "Y9yCEWuXNyG2rhBkZJztR1",
+    "target": "Y5K84zw9oHzSt4g289hDuY",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-D9qZ25A5gkHjoSTDgFUmqM",
+    "source": "Y9yCEWuXNyG2rhBkZJztR1",
+    "target": "D9qZ25A5gkHjoSTDgFUmqM",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-4SRkR7Tr8TRydMSqVeYY8L",
+    "source": "Y9yCEWuXNyG2rhBkZJztR1",
+    "target": "4SRkR7Tr8TRydMSqVeYY8L",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-SYxEnfogPk4EUDgeNsPzFK",
+    "source": "Y9yCEWuXNyG2rhBkZJztR1",
+    "target": "SYxEnfogPk4EUDgeNsPzFK",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-Y9yCEWuXNyG2rhBkZJztR1",
+    "source": "JePnX2oRKfnZsVZjttQJgP",
+    "target": "Y9yCEWuXNyG2rhBkZJztR1",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-G1oowphWxjqxtEBkcivrtV",
+    "source": "VuXciK9tfQS9nF9dLehvaU",
+    "target": "G1oowphWxjqxtEBkcivrtV",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-VuXciK9tfQS9nF9dLehvaU",
+    "source": "Re472qJn5mXUA5wnbXs6QG",
+    "target": "VuXciK9tfQS9nF9dLehvaU",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-Ej1DFJ6ogfDqyLFEViGdGp",
+    "source": "K3RhrjFWkrGQqStftuUBov",
+    "target": "Ej1DFJ6ogfDqyLFEViGdGp",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-16FJFJUJwitvRe2DQrV6HA",
+    "source": "K3RhrjFWkrGQqStftuUBov",
+    "target": "16FJFJUJwitvRe2DQrV6HA",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-K3RhrjFWkrGQqStftuUBov",
+    "source": "Re472qJn5mXUA5wnbXs6QG",
+    "target": "K3RhrjFWkrGQqStftuUBov",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-GF6q5EfU5uVy2zxiUzaLdi",
+    "source": "FGg3DoqdgpZ3ETxbgi3oEZ",
+    "target": "GF6q5EfU5uVy2zxiUzaLdi",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-Wri5N7YDT1GYiL8jZv27ax",
+    "source": "FGg3DoqdgpZ3ETxbgi3oEZ",
+    "target": "Wri5N7YDT1GYiL8jZv27ax",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-9vPDdRkP5Rdr6Muv2zQsvp",
+    "source": "FGg3DoqdgpZ3ETxbgi3oEZ",
+    "target": "9vPDdRkP5Rdr6Muv2zQsvp",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-JePnX2oRKfnZsVZjttQJgP",
+    "source": "FGg3DoqdgpZ3ETxbgi3oEZ",
+    "target": "JePnX2oRKfnZsVZjttQJgP",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-T2Ti72YCV3uva6JKNPvoiL",
+    "source": "FGg3DoqdgpZ3ETxbgi3oEZ",
+    "target": "T2Ti72YCV3uva6JKNPvoiL",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-FGg3DoqdgpZ3ETxbgi3oEZ",
+    "source": "Re472qJn5mXUA5wnbXs6QG",
+    "target": "FGg3DoqdgpZ3ETxbgi3oEZ",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-C5NBwMpU2hHLYKJSVo31bZ",
+    "source": "Ybr5BMFiTtaNnyEr3zSGFs",
+    "target": "C5NBwMpU2hHLYKJSVo31bZ",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-Hv5Z2SgyqqCeysmipmBmSU",
+    "source": "Ybr5BMFiTtaNnyEr3zSGFs",
+    "target": "Hv5Z2SgyqqCeysmipmBmSU",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-27w9G5NYyvQxWTenJeF8jw",
+    "source": "Ybr5BMFiTtaNnyEr3zSGFs",
+    "target": "27w9G5NYyvQxWTenJeF8jw",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-Ybr5BMFiTtaNnyEr3zSGFs",
+    "source": "Re472qJn5mXUA5wnbXs6QG",
+    "target": "Ybr5BMFiTtaNnyEr3zSGFs",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-PLoRanSED1jPRsPnwNuTov",
+    "source": "XvimBjy2PYT9EoGTPYAyg4",
+    "target": "PLoRanSED1jPRsPnwNuTov",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "mm-XvimBjy2PYT9EoGTPYAyg4",
+    "source": "Re472qJn5mXUA5wnbXs6QG",
+    "target": "XvimBjy2PYT9EoGTPYAyg4",
+    "label": "",
+    "order": null
+   }
+  ],
+  "source": "board read back through Whimsical's MCP fetch (detailed)",
+  "notes": []
+ }
+}

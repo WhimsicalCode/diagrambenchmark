@@ -1,0 +1,310 @@
+{
+ "task": "supabase-architecture",
+ "turn": 1,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "eraser",
+  "nodes": [
+   {
+    "id": "Client",
+    "label": "Client",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "api-gw",
+    "label": "api-gw (Envoy)",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Services",
+    "label": "Services",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "studio",
+    "label": "studio",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "Services"
+   },
+   {
+    "id": "auth",
+    "label": "auth (GoTrue)",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "Services"
+   },
+   {
+    "id": "rest",
+    "label": "rest (PostgREST)",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "Services"
+   },
+   {
+    "id": "realtime",
+    "label": "realtime",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "Services"
+   },
+   {
+    "id": "storage",
+    "label": "storage (storage-api)",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "Services"
+   },
+   {
+    "id": "imgproxy",
+    "label": "imgproxy",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "Services"
+   },
+   {
+    "id": "meta",
+    "label": "meta (postgres-meta)",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "Services"
+   },
+   {
+    "id": "functions",
+    "label": "functions (edge-runtime)",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "Services"
+   },
+   {
+    "id": "supavisor",
+    "label": "supavisor (pooler)",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "db",
+    "label": "db (Postgres 17)",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "e0",
+    "source": "Client",
+    "target": "api-gw",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e1",
+    "source": "api-gw",
+    "target": "studio",
+    "label": "/, /mcp, /api/mcp",
+    "order": null
+   },
+   {
+    "id": "e2",
+    "source": "api-gw",
+    "target": "auth",
+    "label": "/auth/v1/",
+    "order": null
+   },
+   {
+    "id": "e3",
+    "source": "api-gw",
+    "target": "rest",
+    "label": "/rest/v1/, /graphql/v1",
+    "order": null
+   },
+   {
+    "id": "e4",
+    "source": "api-gw",
+    "target": "realtime",
+    "label": "/realtime/v1/",
+    "order": null
+   },
+   {
+    "id": "e5",
+    "source": "api-gw",
+    "target": "storage",
+    "label": "/storage/v1/",
+    "order": null
+   },
+   {
+    "id": "e6",
+    "source": "api-gw",
+    "target": "meta",
+    "label": "/pg/",
+    "order": null
+   },
+   {
+    "id": "e7",
+    "source": "api-gw",
+    "target": "functions",
+    "label": "/functions/v1/",
+    "order": null
+   },
+   {
+    "id": "e8",
+    "source": "studio",
+    "target": "meta",
+    "label": ":8080",
+    "order": null
+   },
+   {
+    "id": "e9",
+    "source": "studio",
+    "target": "api-gw",
+    "label": ":8000",
+    "order": null
+   },
+   {
+    "id": "e10",
+    "source": "studio",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e11",
+    "source": "functions",
+    "target": "api-gw",
+    "label": ":8000",
+    "order": null
+   },
+   {
+    "id": "e12",
+    "source": "functions",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e13",
+    "source": "storage",
+    "target": "imgproxy",
+    "label": ":5001",
+    "order": null
+   },
+   {
+    "id": "e14",
+    "source": "auth",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e15",
+    "source": "rest",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e16",
+    "source": "realtime",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e17",
+    "source": "storage",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e18",
+    "source": "meta",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e19",
+    "source": "supavisor",
+    "target": "db",
+    "label": "",
+    "order": null
+   }
+  ],
+  "source": "Eraser flowchart code the agent wrote and Eraser accepted (from the transcript)",
+  "notes": []
+ }
+}

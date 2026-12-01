@@ -408,8 +408,11 @@ def http_decision_flow():
     table = "\n".join(f"{d} {q} Yes: {name(y)}. No: {name(n)}." for d, q, y, n in DECISIONS)
     nodes, edges = {}, []
     for decision, question, yes, no in DECISIONS:
-        words = r"\W+".join(re.escape(w) for w in re.findall(r"[A-Za-z0-9*>-]+", question.lower()))
-        nodes[decision] = {"all": [rf"{word(decision.lower())}|^\W*{words}\W*$"], "decision": True}
+        # the question's content words in order; small words may be left out or added
+        small = r"(?:(?:is|a|an|the|there|any)\W+)*"
+        content = [w for w in re.findall(r"[A-Za-z0-9*>-]+", question.lower()) if w not in ("is", "a", "an", "the")]
+        words = (r"\W+" + small).join(re.escape(w) for w in content)
+        nodes[decision] = {"all": [rf"{word(decision.lower())}|^\W*{small}{words}\W*$"], "decision": True}
         edges += [[decision, yes], [decision, no]]
     for code in sorted({t for _, _, y, n in DECISIONS for t in (y, n) if t in STATUS}):
         nodes[code] = {"all": [word(code)], "multi": True}

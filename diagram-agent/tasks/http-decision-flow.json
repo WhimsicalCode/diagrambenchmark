@@ -16,343 +16,343 @@
         "nodes": {
           "B13": {
             "all": [
-              "(?<![a-z0-9])b13(?![a-z0-9])|^\\W*service\\W+available\\W*$"
+              "(?<![a-z0-9])b13(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*service\\W+(?:(?:is|a|an|the|there|any)\\W+)*available\\W*$"
             ],
             "decision": true
           },
           "B12": {
             "all": [
-              "(?<![a-z0-9])b12(?![a-z0-9])|^\\W*known\\W+method\\W*$"
+              "(?<![a-z0-9])b12(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*known\\W+(?:(?:is|a|an|the|there|any)\\W+)*method\\W*$"
             ],
             "decision": true
           },
           "B11": {
             "all": [
-              "(?<![a-z0-9])b11(?![a-z0-9])|^\\W*uri\\W+too\\W+long\\W*$"
+              "(?<![a-z0-9])b11(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*uri\\W+(?:(?:is|a|an|the|there|any)\\W+)*too\\W+(?:(?:is|a|an|the|there|any)\\W+)*long\\W*$"
             ],
             "decision": true
           },
           "B10": {
             "all": [
-              "(?<![a-z0-9])b10(?![a-z0-9])|^\\W*method\\W+allowed\\W*$"
+              "(?<![a-z0-9])b10(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*method\\W+(?:(?:is|a|an|the|there|any)\\W+)*allowed\\W*$"
             ],
             "decision": true
           },
           "B9": {
             "all": [
-              "(?<![a-z0-9])b9(?![a-z0-9])|^\\W*content\\-md5\\W+present\\W*$"
+              "(?<![a-z0-9])b9(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*content\\-md5\\W+(?:(?:is|a|an|the|there|any)\\W+)*present\\W*$"
             ],
             "decision": true
           },
           "B9a": {
             "all": [
-              "(?<![a-z0-9])b9a(?![a-z0-9])|^\\W*content\\-md5\\W+valid\\W*$"
+              "(?<![a-z0-9])b9a(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*content\\-md5\\W+(?:(?:is|a|an|the|there|any)\\W+)*valid\\W*$"
             ],
             "decision": true
           },
           "B9b": {
             "all": [
-              "(?<![a-z0-9])b9b(?![a-z0-9])|^\\W*malformed\\W*$"
+              "(?<![a-z0-9])b9b(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*malformed\\W*$"
             ],
             "decision": true
           },
           "B8": {
             "all": [
-              "(?<![a-z0-9])b8(?![a-z0-9])|^\\W*authorized\\W*$"
+              "(?<![a-z0-9])b8(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*authorized\\W*$"
             ],
             "decision": true
           },
           "B7": {
             "all": [
-              "(?<![a-z0-9])b7(?![a-z0-9])|^\\W*forbidden\\W*$"
+              "(?<![a-z0-9])b7(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*forbidden\\W*$"
             ],
             "decision": true
           },
           "B6": {
             "all": [
-              "(?<![a-z0-9])b6(?![a-z0-9])|^\\W*okay\\W+content\\-\\*\\W+headers\\W*$"
+              "(?<![a-z0-9])b6(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*okay\\W+(?:(?:is|a|an|the|there|any)\\W+)*content\\-\\*\\W+(?:(?:is|a|an|the|there|any)\\W+)*headers\\W*$"
             ],
             "decision": true
           },
           "B5": {
             "all": [
-              "(?<![a-z0-9])b5(?![a-z0-9])|^\\W*known\\W+content\\-type\\W*$"
+              "(?<![a-z0-9])b5(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*known\\W+(?:(?:is|a|an|the|there|any)\\W+)*content\\-type\\W*$"
             ],
             "decision": true
           },
           "B4": {
             "all": [
-              "(?<![a-z0-9])b4(?![a-z0-9])|^\\W*request\\W+entity\\W+too\\W+large\\W*$"
+              "(?<![a-z0-9])b4(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*request\\W+(?:(?:is|a|an|the|there|any)\\W+)*entity\\W+(?:(?:is|a|an|the|there|any)\\W+)*too\\W+(?:(?:is|a|an|the|there|any)\\W+)*large\\W*$"
             ],
             "decision": true
           },
           "B3": {
             "all": [
-              "(?<![a-z0-9])b3(?![a-z0-9])|^\\W*options\\W*$"
+              "(?<![a-z0-9])b3(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*options\\W*$"
             ],
             "decision": true
           },
           "C3": {
             "all": [
-              "(?<![a-z0-9])c3(?![a-z0-9])|^\\W*accept\\W+exists\\W*$"
+              "(?<![a-z0-9])c3(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*accept\\W+(?:(?:is|a|an|the|there|any)\\W+)*exists\\W*$"
             ],
             "decision": true
           },
           "C4": {
             "all": [
-              "(?<![a-z0-9])c4(?![a-z0-9])|^\\W*acceptable\\W+media\\W+type\\W+available\\W*$"
+              "(?<![a-z0-9])c4(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*acceptable\\W+(?:(?:is|a|an|the|there|any)\\W+)*media\\W+(?:(?:is|a|an|the|there|any)\\W+)*type\\W+(?:(?:is|a|an|the|there|any)\\W+)*available\\W*$"
             ],
             "decision": true
           },
           "D4": {
             "all": [
-              "(?<![a-z0-9])d4(?![a-z0-9])|^\\W*accept\\-language\\W+exists\\W*$"
+              "(?<![a-z0-9])d4(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*accept\\-language\\W+(?:(?:is|a|an|the|there|any)\\W+)*exists\\W*$"
             ],
             "decision": true
           },
           "D5": {
             "all": [
-              "(?<![a-z0-9])d5(?![a-z0-9])|^\\W*acceptable\\W+language\\W+available\\W*$"
+              "(?<![a-z0-9])d5(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*acceptable\\W+(?:(?:is|a|an|the|there|any)\\W+)*language\\W+(?:(?:is|a|an|the|there|any)\\W+)*available\\W*$"
             ],
             "decision": true
           },
           "E5": {
             "all": [
-              "(?<![a-z0-9])e5(?![a-z0-9])|^\\W*accept\\-charset\\W+exists\\W*$"
+              "(?<![a-z0-9])e5(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*accept\\-charset\\W+(?:(?:is|a|an|the|there|any)\\W+)*exists\\W*$"
             ],
             "decision": true
           },
           "E6": {
             "all": [
-              "(?<![a-z0-9])e6(?![a-z0-9])|^\\W*acceptable\\W+charset\\W+available\\W*$"
+              "(?<![a-z0-9])e6(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*acceptable\\W+(?:(?:is|a|an|the|there|any)\\W+)*charset\\W+(?:(?:is|a|an|the|there|any)\\W+)*available\\W*$"
             ],
             "decision": true
           },
           "F6": {
             "all": [
-              "(?<![a-z0-9])f6(?![a-z0-9])|^\\W*accept\\-encoding\\W+exists\\W*$"
+              "(?<![a-z0-9])f6(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*accept\\-encoding\\W+(?:(?:is|a|an|the|there|any)\\W+)*exists\\W*$"
             ],
             "decision": true
           },
           "F7": {
             "all": [
-              "(?<![a-z0-9])f7(?![a-z0-9])|^\\W*acceptable\\W+encoding\\W+available\\W*$"
+              "(?<![a-z0-9])f7(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*acceptable\\W+(?:(?:is|a|an|the|there|any)\\W+)*encoding\\W+(?:(?:is|a|an|the|there|any)\\W+)*available\\W*$"
             ],
             "decision": true
           },
           "G7": {
             "all": [
-              "(?<![a-z0-9])g7(?![a-z0-9])|^\\W*resource\\W+exists\\W*$"
+              "(?<![a-z0-9])g7(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*resource\\W+(?:(?:is|a|an|the|there|any)\\W+)*exists\\W*$"
             ],
             "decision": true
           },
           "G8": {
             "all": [
-              "(?<![a-z0-9])g8(?![a-z0-9])|^\\W*if\\-match\\W+exists\\W*$"
+              "(?<![a-z0-9])g8(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*if\\-match\\W+(?:(?:is|a|an|the|there|any)\\W+)*exists\\W*$"
             ],
             "decision": true
           },
           "G9": {
             "all": [
-              "(?<![a-z0-9])g9(?![a-z0-9])|^\\W*if\\-match\\W+\\*\\W+exists\\W*$"
+              "(?<![a-z0-9])g9(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*if\\-match\\W+(?:(?:is|a|an|the|there|any)\\W+)*\\*\\W+(?:(?:is|a|an|the|there|any)\\W+)*exists\\W*$"
             ],
             "decision": true
           },
           "G11": {
             "all": [
-              "(?<![a-z0-9])g11(?![a-z0-9])|^\\W*etag\\W+in\\W+if\\-match\\W*$"
+              "(?<![a-z0-9])g11(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*etag\\W+(?:(?:is|a|an|the|there|any)\\W+)*in\\W+(?:(?:is|a|an|the|there|any)\\W+)*if\\-match\\W*$"
             ],
             "decision": true
           },
           "H7": {
             "all": [
-              "(?<![a-z0-9])h7(?![a-z0-9])|^\\W*if\\-match\\W+\\*\\W+exists\\W*$"
+              "(?<![a-z0-9])h7(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*if\\-match\\W+(?:(?:is|a|an|the|there|any)\\W+)*\\*\\W+(?:(?:is|a|an|the|there|any)\\W+)*exists\\W*$"
             ],
             "decision": true
           },
           "H10": {
             "all": [
-              "(?<![a-z0-9])h10(?![a-z0-9])|^\\W*if\\-unmodified\\-since\\W+exists\\W*$"
+              "(?<![a-z0-9])h10(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*if\\-unmodified\\-since\\W+(?:(?:is|a|an|the|there|any)\\W+)*exists\\W*$"
             ],
             "decision": true
           },
           "H11": {
             "all": [
-              "(?<![a-z0-9])h11(?![a-z0-9])|^\\W*if\\-unmodified\\-since\\W+is\\W+a\\W+valid\\W+date\\W*$"
+              "(?<![a-z0-9])h11(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*if\\-unmodified\\-since\\W+(?:(?:is|a|an|the|there|any)\\W+)*valid\\W+(?:(?:is|a|an|the|there|any)\\W+)*date\\W*$"
             ],
             "decision": true
           },
           "H12": {
             "all": [
-              "(?<![a-z0-9])h12(?![a-z0-9])|^\\W*last\\-modified\\W+>\\W+if\\-unmodified\\-since\\W*$"
+              "(?<![a-z0-9])h12(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*last\\-modified\\W+(?:(?:is|a|an|the|there|any)\\W+)*>\\W+(?:(?:is|a|an|the|there|any)\\W+)*if\\-unmodified\\-since\\W*$"
             ],
             "decision": true
           },
           "I4": {
             "all": [
-              "(?<![a-z0-9])i4(?![a-z0-9])|^\\W*moved\\W+permanently\\W*$"
+              "(?<![a-z0-9])i4(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*moved\\W+(?:(?:is|a|an|the|there|any)\\W+)*permanently\\W*$"
             ],
             "decision": true
           },
           "I7": {
             "all": [
-              "(?<![a-z0-9])i7(?![a-z0-9])|^\\W*put\\W*$"
+              "(?<![a-z0-9])i7(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*put\\W*$"
             ],
             "decision": true
           },
           "I12": {
             "all": [
-              "(?<![a-z0-9])i12(?![a-z0-9])|^\\W*if\\-none\\-match\\W+exists\\W*$"
+              "(?<![a-z0-9])i12(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*if\\-none\\-match\\W+(?:(?:is|a|an|the|there|any)\\W+)*exists\\W*$"
             ],
             "decision": true
           },
           "I13": {
             "all": [
-              "(?<![a-z0-9])i13(?![a-z0-9])|^\\W*if\\-none\\-match\\W+\\*\\W+exists\\W*$"
+              "(?<![a-z0-9])i13(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*if\\-none\\-match\\W+(?:(?:is|a|an|the|there|any)\\W+)*\\*\\W+(?:(?:is|a|an|the|there|any)\\W+)*exists\\W*$"
             ],
             "decision": true
           },
           "J18": {
             "all": [
-              "(?<![a-z0-9])j18(?![a-z0-9])|^\\W*get\\W+or\\W+head\\W*$"
+              "(?<![a-z0-9])j18(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*get\\W+(?:(?:is|a|an|the|there|any)\\W+)*or\\W+(?:(?:is|a|an|the|there|any)\\W+)*head\\W*$"
             ],
             "decision": true
           },
           "K5": {
             "all": [
-              "(?<![a-z0-9])k5(?![a-z0-9])|^\\W*moved\\W+permanently\\W*$"
+              "(?<![a-z0-9])k5(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*moved\\W+(?:(?:is|a|an|the|there|any)\\W+)*permanently\\W*$"
             ],
             "decision": true
           },
           "K7": {
             "all": [
-              "(?<![a-z0-9])k7(?![a-z0-9])|^\\W*previously\\W+existed\\W*$"
+              "(?<![a-z0-9])k7(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*previously\\W+(?:(?:is|a|an|the|there|any)\\W+)*existed\\W*$"
             ],
             "decision": true
           },
           "K13": {
             "all": [
-              "(?<![a-z0-9])k13(?![a-z0-9])|^\\W*etag\\W+in\\W+if\\-none\\-match\\W*$"
+              "(?<![a-z0-9])k13(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*etag\\W+(?:(?:is|a|an|the|there|any)\\W+)*in\\W+(?:(?:is|a|an|the|there|any)\\W+)*if\\-none\\-match\\W*$"
             ],
             "decision": true
           },
           "L5": {
             "all": [
-              "(?<![a-z0-9])l5(?![a-z0-9])|^\\W*moved\\W+temporarily\\W*$"
+              "(?<![a-z0-9])l5(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*moved\\W+(?:(?:is|a|an|the|there|any)\\W+)*temporarily\\W*$"
             ],
             "decision": true
           },
           "L7": {
             "all": [
-              "(?<![a-z0-9])l7(?![a-z0-9])|^\\W*post\\W*$"
+              "(?<![a-z0-9])l7(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*post\\W*$"
             ],
             "decision": true
           },
           "L13": {
             "all": [
-              "(?<![a-z0-9])l13(?![a-z0-9])|^\\W*if\\-modified\\-since\\W+exists\\W*$"
+              "(?<![a-z0-9])l13(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*if\\-modified\\-since\\W+(?:(?:is|a|an|the|there|any)\\W+)*exists\\W*$"
             ],
             "decision": true
           },
           "L14": {
             "all": [
-              "(?<![a-z0-9])l14(?![a-z0-9])|^\\W*if\\-modified\\-since\\W+is\\W+a\\W+valid\\W+date\\W*$"
+              "(?<![a-z0-9])l14(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*if\\-modified\\-since\\W+(?:(?:is|a|an|the|there|any)\\W+)*valid\\W+(?:(?:is|a|an|the|there|any)\\W+)*date\\W*$"
             ],
             "decision": true
           },
           "L15": {
             "all": [
-              "(?<![a-z0-9])l15(?![a-z0-9])|^\\W*if\\-modified\\-since\\W+>\\W+now\\W*$"
+              "(?<![a-z0-9])l15(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*if\\-modified\\-since\\W+(?:(?:is|a|an|the|there|any)\\W+)*>\\W+(?:(?:is|a|an|the|there|any)\\W+)*now\\W*$"
             ],
             "decision": true
           },
           "L17": {
             "all": [
-              "(?<![a-z0-9])l17(?![a-z0-9])|^\\W*last\\-modified\\W+>\\W+if\\-modified\\-since\\W*$"
+              "(?<![a-z0-9])l17(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*last\\-modified\\W+(?:(?:is|a|an|the|there|any)\\W+)*>\\W+(?:(?:is|a|an|the|there|any)\\W+)*if\\-modified\\-since\\W*$"
             ],
             "decision": true
           },
           "M5": {
             "all": [
-              "(?<![a-z0-9])m5(?![a-z0-9])|^\\W*post\\W*$"
+              "(?<![a-z0-9])m5(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*post\\W*$"
             ],
             "decision": true
           },
           "M7": {
             "all": [
-              "(?<![a-z0-9])m7(?![a-z0-9])|^\\W*server\\W+allows\\W+post\\W+to\\W+missing\\W+resource\\W*$"
+              "(?<![a-z0-9])m7(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*server\\W+(?:(?:is|a|an|the|there|any)\\W+)*allows\\W+(?:(?:is|a|an|the|there|any)\\W+)*post\\W+(?:(?:is|a|an|the|there|any)\\W+)*to\\W+(?:(?:is|a|an|the|there|any)\\W+)*missing\\W+(?:(?:is|a|an|the|there|any)\\W+)*resource\\W*$"
             ],
             "decision": true
           },
           "M16": {
             "all": [
-              "(?<![a-z0-9])m16(?![a-z0-9])|^\\W*delete\\W*$"
+              "(?<![a-z0-9])m16(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*delete\\W*$"
             ],
             "decision": true
           },
           "M20": {
             "all": [
-              "(?<![a-z0-9])m20(?![a-z0-9])|^\\W*delete\\W+enacted\\W*$"
+              "(?<![a-z0-9])m20(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*delete\\W+(?:(?:is|a|an|the|there|any)\\W+)*enacted\\W*$"
             ],
             "decision": true
           },
           "M20b": {
             "all": [
-              "(?<![a-z0-9])m20b(?![a-z0-9])|^\\W*did\\W+the\\W+delete\\W+complete\\W*$"
+              "(?<![a-z0-9])m20b(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*did\\W+(?:(?:is|a|an|the|there|any)\\W+)*delete\\W+(?:(?:is|a|an|the|there|any)\\W+)*complete\\W*$"
             ],
             "decision": true
           },
           "N5": {
             "all": [
-              "(?<![a-z0-9])n5(?![a-z0-9])|^\\W*server\\W+allows\\W+post\\W+to\\W+missing\\W+resource\\W*$"
+              "(?<![a-z0-9])n5(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*server\\W+(?:(?:is|a|an|the|there|any)\\W+)*allows\\W+(?:(?:is|a|an|the|there|any)\\W+)*post\\W+(?:(?:is|a|an|the|there|any)\\W+)*to\\W+(?:(?:is|a|an|the|there|any)\\W+)*missing\\W+(?:(?:is|a|an|the|there|any)\\W+)*resource\\W*$"
             ],
             "decision": true
           },
           "N11": {
             "all": [
-              "(?<![a-z0-9])n11(?![a-z0-9])|^\\W*redirect\\W*$"
+              "(?<![a-z0-9])n11(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*redirect\\W*$"
             ],
             "decision": true
           },
           "N16": {
             "all": [
-              "(?<![a-z0-9])n16(?![a-z0-9])|^\\W*post\\W*$"
+              "(?<![a-z0-9])n16(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*post\\W*$"
             ],
             "decision": true
           },
           "O14": {
             "all": [
-              "(?<![a-z0-9])o14(?![a-z0-9])|^\\W*conflict\\W*$"
+              "(?<![a-z0-9])o14(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*conflict\\W*$"
             ],
             "decision": true
           },
           "O16": {
             "all": [
-              "(?<![a-z0-9])o16(?![a-z0-9])|^\\W*put\\W*$"
+              "(?<![a-z0-9])o16(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*put\\W*$"
             ],
             "decision": true
           },
           "O18": {
             "all": [
-              "(?<![a-z0-9])o18(?![a-z0-9])|^\\W*multiple\\W+representations\\W*$"
+              "(?<![a-z0-9])o18(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*multiple\\W+(?:(?:is|a|an|the|there|any)\\W+)*representations\\W*$"
             ],
             "decision": true
           },
           "O20": {
             "all": [
-              "(?<![a-z0-9])o20(?![a-z0-9])|^\\W*response\\W+includes\\W+an\\W+entity\\W*$"
+              "(?<![a-z0-9])o20(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*response\\W+(?:(?:is|a|an|the|there|any)\\W+)*includes\\W+(?:(?:is|a|an|the|there|any)\\W+)*entity\\W*$"
             ],
             "decision": true
           },
           "P3": {
             "all": [
-              "(?<![a-z0-9])p3(?![a-z0-9])|^\\W*conflict\\W*$"
+              "(?<![a-z0-9])p3(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*conflict\\W*$"
             ],
             "decision": true
           },
           "P11": {
             "all": [
-              "(?<![a-z0-9])p11(?![a-z0-9])|^\\W*new\\W+resource\\W*$"
+              "(?<![a-z0-9])p11(?![a-z0-9])|^\\W*(?:(?:is|a|an|the|there|any)\\W+)*new\\W+(?:(?:is|a|an|the|there|any)\\W+)*resource\\W*$"
             ],
             "decision": true
           },

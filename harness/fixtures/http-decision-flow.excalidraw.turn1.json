@@ -1,0 +1,1971 @@
+{
+ "task": "http-decision-flow",
+ "turn": 1,
+ "expected_passed": false,
+ "diagram": {
+  "tool": "excalidraw",
+  "nodes": [
+   {
+    "id": "start",
+    "label": "Start",
+    "kind": "ellipse",
+    "x": 380,
+    "y": 1640,
+    "w": 160,
+    "h": 56,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B13",
+    "label": "B13 Service available?",
+    "kind": "rectangle",
+    "x": 340,
+    "y": 1505,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t503",
+    "label": "503 Service\nUnavailable",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 1508,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B12",
+    "label": "B12 Known method?",
+    "kind": "rectangle",
+    "x": 340,
+    "y": 1395,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t501a",
+    "label": "501 Not\nImplemented",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 1398,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B11",
+    "label": "B11 URI too long?",
+    "kind": "rectangle",
+    "x": 340,
+    "y": 1285,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t414",
+    "label": "414 Request-URI\nToo Long",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 1288,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B10",
+    "label": "B10 Method allowed?",
+    "kind": "rectangle",
+    "x": 340,
+    "y": 1175,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t405",
+    "label": "405 Method\nNot Allowed",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 1178,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B9",
+    "label": "B9 Content-MD5 present?",
+    "kind": "rectangle",
+    "x": 340,
+    "y": 1065,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B9a",
+    "label": "B9a Content-MD5 valid?",
+    "kind": "rectangle",
+    "x": 680,
+    "y": 1065,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t400b",
+    "label": "400 Bad Request",
+    "kind": "rectangle",
+    "x": 700,
+    "y": 1178,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B9b",
+    "label": "B9b Malformed?",
+    "kind": "rectangle",
+    "x": 340,
+    "y": 955,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t400a",
+    "label": "400 Bad Request",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 958,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B8",
+    "label": "B8 Authorized?",
+    "kind": "rectangle",
+    "x": 340,
+    "y": 845,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t401",
+    "label": "401 Unauthorized",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 848,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B7",
+    "label": "B7 Forbidden?",
+    "kind": "rectangle",
+    "x": 340,
+    "y": 735,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t403",
+    "label": "403 Forbidden",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 738,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B6",
+    "label": "B6 Okay Content-*\nheaders?",
+    "kind": "rectangle",
+    "x": 340,
+    "y": 625,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t501b",
+    "label": "501 Not\nImplemented",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 628,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B5",
+    "label": "B5 Known Content-Type?",
+    "kind": "rectangle",
+    "x": 340,
+    "y": 515,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t415",
+    "label": "415 Unsupported\nMedia Type",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 518,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B4",
+    "label": "B4 Request entity\ntoo large?",
+    "kind": "rectangle",
+    "x": 340,
+    "y": 405,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t413",
+    "label": "413 Request Entity\nToo Large",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 408,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B3",
+    "label": "B3 OPTIONS?",
+    "kind": "rectangle",
+    "x": 340,
+    "y": 295,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t200a",
+    "label": "200 OK",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 298,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "C3",
+    "label": "C3 Accept exists?",
+    "kind": "rectangle",
+    "x": 680,
+    "y": 295,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "C4",
+    "label": "C4 Acceptable media\ntype available?",
+    "kind": "rectangle",
+    "x": 680,
+    "y": 405,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "D4",
+    "label": "D4 Accept-Language\nexists?",
+    "kind": "rectangle",
+    "x": 1020,
+    "y": 405,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t406a",
+    "label": "406 Not Acceptable",
+    "kind": "rectangle",
+    "x": 700,
+    "y": 518,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "D5",
+    "label": "D5 Acceptable language\navailable?",
+    "kind": "rectangle",
+    "x": 1020,
+    "y": 515,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "E5",
+    "label": "E5 Accept-Charset\nexists?",
+    "kind": "rectangle",
+    "x": 1360,
+    "y": 515,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t406b",
+    "label": "406 Not Acceptable",
+    "kind": "rectangle",
+    "x": 1040,
+    "y": 628,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "E6",
+    "label": "E6 Acceptable charset\navailable?",
+    "kind": "rectangle",
+    "x": 1360,
+    "y": 625,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "F6",
+    "label": "F6 Accept-Encoding\nexists?",
+    "kind": "rectangle",
+    "x": 1700,
+    "y": 625,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t406c",
+    "label": "406 Not Acceptable",
+    "kind": "rectangle",
+    "x": 1380,
+    "y": 738,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "F7",
+    "label": "F7 Acceptable encoding\navailable?",
+    "kind": "rectangle",
+    "x": 1700,
+    "y": 735,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t406d",
+    "label": "406 Not Acceptable",
+    "kind": "rectangle",
+    "x": 1720,
+    "y": 848,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "G7",
+    "label": "G7 Resource exists?",
+    "kind": "rectangle",
+    "x": 2040,
+    "y": 735,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "G8",
+    "label": "G8 If-Match exists?",
+    "kind": "rectangle",
+    "x": 2040,
+    "y": 845,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "H7",
+    "label": "H7 If-Match: * exists?",
+    "kind": "rectangle",
+    "x": 2380,
+    "y": 735,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "G9",
+    "label": "G9 If-Match: * exists?",
+    "kind": "rectangle",
+    "x": 2040,
+    "y": 955,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "H10",
+    "label": "H10 If-Unmodified-\nSince exists?",
+    "kind": "rectangle",
+    "x": 2380,
+    "y": 1065,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "G11",
+    "label": "G11 ETag in If-Match?",
+    "kind": "rectangle",
+    "x": 2040,
+    "y": 1175,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t412a",
+    "label": "412 Precondition\nFailed",
+    "kind": "rectangle",
+    "x": 2060,
+    "y": 1288,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t412b",
+    "label": "412 Precondition\nFailed",
+    "kind": "rectangle",
+    "x": 2400,
+    "y": 628,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "H11",
+    "label": "H11 If-Unmodified-Since\nis a valid date?",
+    "kind": "rectangle",
+    "x": 2380,
+    "y": 1175,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "H12",
+    "label": "H12 Last-Modified >\nIf-Unmodified-Since?",
+    "kind": "rectangle",
+    "x": 2380,
+    "y": 1285,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t412c",
+    "label": "412 Precondition\nFailed",
+    "kind": "rectangle",
+    "x": 2400,
+    "y": 1398,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "I12",
+    "label": "I12 If-None-Match\nexists?",
+    "kind": "rectangle",
+    "x": 2720,
+    "y": 1285,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "I7",
+    "label": "I7 PUT?",
+    "kind": "rectangle",
+    "x": 2720,
+    "y": 735,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "I4",
+    "label": "I4 Moved permanently?",
+    "kind": "rectangle",
+    "x": 2720,
+    "y": 405,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t301a",
+    "label": "301 Moved\nPermanently",
+    "kind": "rectangle",
+    "x": 2400,
+    "y": 408,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "I13",
+    "label": "I13 If-None-Match: *\nexists?",
+    "kind": "rectangle",
+    "x": 2720,
+    "y": 1395,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "J18",
+    "label": "J18 GET or HEAD?",
+    "kind": "rectangle",
+    "x": 3060,
+    "y": 1945,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t304a",
+    "label": "304 Not Modified",
+    "kind": "rectangle",
+    "x": 3420,
+    "y": 1948,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t412d",
+    "label": "412 Precondition\nFailed",
+    "kind": "rectangle",
+    "x": 3080,
+    "y": 2058,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "K7",
+    "label": "K7 Previously existed?",
+    "kind": "rectangle",
+    "x": 3400,
+    "y": 735,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "K5",
+    "label": "K5 Moved permanently?",
+    "kind": "rectangle",
+    "x": 3400,
+    "y": 515,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t301b",
+    "label": "301 Moved\nPermanently",
+    "kind": "rectangle",
+    "x": 3080,
+    "y": 518,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "L5",
+    "label": "L5 Moved temporarily?",
+    "kind": "rectangle",
+    "x": 3740,
+    "y": 515,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t307",
+    "label": "307 Temporary\nRedirect",
+    "kind": "rectangle",
+    "x": 3760,
+    "y": 628,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "M5",
+    "label": "M5 POST?",
+    "kind": "rectangle",
+    "x": 4080,
+    "y": 515,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t410a",
+    "label": "410 Gone",
+    "kind": "rectangle",
+    "x": 4100,
+    "y": 628,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "N5",
+    "label": "N5 Server allows POST\nto missing resource?",
+    "kind": "rectangle",
+    "x": 4420,
+    "y": 515,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t410b",
+    "label": "410 Gone",
+    "kind": "rectangle",
+    "x": 4780,
+    "y": 518,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "L7",
+    "label": "L7 POST?",
+    "kind": "rectangle",
+    "x": 3740,
+    "y": 735,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t404a",
+    "label": "404 Not Found",
+    "kind": "rectangle",
+    "x": 3760,
+    "y": 848,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "M7",
+    "label": "M7 Server allows POST\nto missing resource?",
+    "kind": "rectangle",
+    "x": 4080,
+    "y": 735,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t404b",
+    "label": "404 Not Found",
+    "kind": "rectangle",
+    "x": 4100,
+    "y": 848,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "N11",
+    "label": "N11 Redirect?",
+    "kind": "rectangle",
+    "x": 4420,
+    "y": 1175,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t303",
+    "label": "303 See Other",
+    "kind": "rectangle",
+    "x": 4780,
+    "y": 1068,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "P11",
+    "label": "P11 New resource?",
+    "kind": "rectangle",
+    "x": 5100,
+    "y": 1175,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t201",
+    "label": "201 Created",
+    "kind": "rectangle",
+    "x": 5120,
+    "y": 1058,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "O20",
+    "label": "O20 Response includes\nan entity?",
+    "kind": "rectangle",
+    "x": 4760,
+    "y": 2165,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "N16",
+    "label": "N16 POST?",
+    "kind": "rectangle",
+    "x": 4420,
+    "y": 1725,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "O16",
+    "label": "O16 PUT?",
+    "kind": "rectangle",
+    "x": 4760,
+    "y": 1725,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "O14",
+    "label": "O14 Conflict?",
+    "kind": "rectangle",
+    "x": 4760,
+    "y": 1505,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t409a",
+    "label": "409 Conflict",
+    "kind": "rectangle",
+    "x": 4780,
+    "y": 1368,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "O18",
+    "label": "O18 Multiple\nrepresentations?",
+    "kind": "rectangle",
+    "x": 4760,
+    "y": 1945,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t300",
+    "label": "300 Multiple\nChoices",
+    "kind": "rectangle",
+    "x": 5120,
+    "y": 1858,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t200b",
+    "label": "200 OK",
+    "kind": "rectangle",
+    "x": 5120,
+    "y": 2038,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t204",
+    "label": "204 No Content",
+    "kind": "rectangle",
+    "x": 4780,
+    "y": 2298,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "P3",
+    "label": "P3 Conflict?",
+    "kind": "rectangle",
+    "x": 5100,
+    "y": 295,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t409b",
+    "label": "409 Conflict",
+    "kind": "rectangle",
+    "x": 5120,
+    "y": 188,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "K13",
+    "label": "K13 ETag in\nIf-None-Match?",
+    "kind": "rectangle",
+    "x": 3400,
+    "y": 1395,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "L13",
+    "label": "L13 If-Modified-Since\nexists?",
+    "kind": "rectangle",
+    "x": 3740,
+    "y": 1395,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "L14",
+    "label": "L14 If-Modified-Since\nis a valid date?",
+    "kind": "rectangle",
+    "x": 3740,
+    "y": 1505,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "L15",
+    "label": "L15 If-Modified-Since\n> now?",
+    "kind": "rectangle",
+    "x": 3740,
+    "y": 1615,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "L17",
+    "label": "L17 Last-Modified >\nIf-Modified-Since?",
+    "kind": "rectangle",
+    "x": 3740,
+    "y": 1835,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t304b",
+    "label": "304 Not Modified",
+    "kind": "rectangle",
+    "x": 3760,
+    "y": 1948,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "M16",
+    "label": "M16 DELETE?",
+    "kind": "rectangle",
+    "x": 4080,
+    "y": 1725,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "M20",
+    "label": "M20 DELETE enacted?",
+    "kind": "rectangle",
+    "x": 4080,
+    "y": 2165,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t500",
+    "label": "500 Internal\nServer Error",
+    "kind": "rectangle",
+    "x": 3760,
+    "y": 2168,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "M20b",
+    "label": "M20b Did the DELETE\ncomplete?",
+    "kind": "rectangle",
+    "x": 4080,
+    "y": 2275,
+    "w": 240,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "t202",
+    "label": "202 Accepted",
+    "kind": "rectangle",
+    "x": 4100,
+    "y": 2388,
+    "w": 200,
+    "h": 64,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "as",
+    "source": "start",
+    "target": "B13",
+    "label": "",
+    "order": 1607.5
+   },
+   {
+    "id": "B13n",
+    "source": "B13",
+    "target": "t503",
+    "label": "No",
+    "order": 1540.0
+   },
+   {
+    "id": "B13y",
+    "source": "B13",
+    "target": "B12",
+    "label": "Yes",
+    "order": 1485.0
+   },
+   {
+    "id": "B12n",
+    "source": "B12",
+    "target": "t501a",
+    "label": "No",
+    "order": 1430.0
+   },
+   {
+    "id": "B12y",
+    "source": "B12",
+    "target": "B11",
+    "label": "Yes",
+    "order": 1375.0
+   },
+   {
+    "id": "B11y",
+    "source": "B11",
+    "target": "t414",
+    "label": "Yes",
+    "order": 1320.0
+   },
+   {
+    "id": "B11n",
+    "source": "B11",
+    "target": "B10",
+    "label": "No",
+    "order": 1265.0
+   },
+   {
+    "id": "B10n",
+    "source": "B10",
+    "target": "t405",
+    "label": "No",
+    "order": 1210.0
+   },
+   {
+    "id": "B10y",
+    "source": "B10",
+    "target": "B9",
+    "label": "Yes",
+    "order": 1155.0
+   },
+   {
+    "id": "B9y",
+    "source": "B9",
+    "target": "B9a",
+    "label": "Yes",
+    "order": 1100.0
+   },
+   {
+    "id": "B9an",
+    "source": "B9a",
+    "target": "t400b",
+    "label": "No",
+    "order": 1156.5
+   },
+   {
+    "id": "B9ay",
+    "source": "B9a",
+    "target": "B9b",
+    "label": "Yes",
+    "order": 1027.5
+   },
+   {
+    "id": "B9n",
+    "source": "B9",
+    "target": "B9b",
+    "label": "No",
+    "order": 1045.0
+   },
+   {
+    "id": "B9by",
+    "source": "B9b",
+    "target": "t400a",
+    "label": "Yes",
+    "order": 990.0
+   },
+   {
+    "id": "B9bn",
+    "source": "B9b",
+    "target": "B8",
+    "label": "No",
+    "order": 935.0
+   },
+   {
+    "id": "B8n",
+    "source": "B8",
+    "target": "t401",
+    "label": "No",
+    "order": 880.0
+   },
+   {
+    "id": "B8y",
+    "source": "B8",
+    "target": "B7",
+    "label": "Yes",
+    "order": 825.0
+   },
+   {
+    "id": "B7y",
+    "source": "B7",
+    "target": "t403",
+    "label": "Yes",
+    "order": 770.0
+   },
+   {
+    "id": "B7n",
+    "source": "B7",
+    "target": "B6",
+    "label": "No",
+    "order": 715.0
+   },
+   {
+    "id": "B6n",
+    "source": "B6",
+    "target": "t501b",
+    "label": "No",
+    "order": 660.0
+   },
+   {
+    "id": "B6y",
+    "source": "B6",
+    "target": "B5",
+    "label": "Yes",
+    "order": 605.0
+   },
+   {
+    "id": "B5n",
+    "source": "B5",
+    "target": "t415",
+    "label": "No",
+    "order": 550.0
+   },
+   {
+    "id": "B5y",
+    "source": "B5",
+    "target": "B4",
+    "label": "Yes",
+    "order": 495.0
+   },
+   {
+    "id": "B4y",
+    "source": "B4",
+    "target": "t413",
+    "label": "Yes",
+    "order": 440.0
+   },
+   {
+    "id": "B4n",
+    "source": "B4",
+    "target": "B3",
+    "label": "No",
+    "order": 385.0
+   },
+   {
+    "id": "B3y",
+    "source": "B3",
+    "target": "t200a",
+    "label": "Yes",
+    "order": 330.0
+   },
+   {
+    "id": "B3n",
+    "source": "B3",
+    "target": "C3",
+    "label": "No",
+    "order": 330.0
+   },
+   {
+    "id": "C3y",
+    "source": "C3",
+    "target": "C4",
+    "label": "Yes",
+    "order": 385.0
+   },
+   {
+    "id": "C3n",
+    "source": "C3",
+    "target": "D4",
+    "label": "",
+    "order": 367.5
+   },
+   {
+    "id": "C4y",
+    "source": "C4",
+    "target": "D4",
+    "label": "Yes",
+    "order": 440.0
+   },
+   {
+    "id": "C4n",
+    "source": "C4",
+    "target": "t406a",
+    "label": "No",
+    "order": 496.5
+   },
+   {
+    "id": "D4y",
+    "source": "D4",
+    "target": "D5",
+    "label": "Yes",
+    "order": 495.0
+   },
+   {
+    "id": "D4n",
+    "source": "D4",
+    "target": "E5",
+    "label": "",
+    "order": 477.5
+   },
+   {
+    "id": "D5y",
+    "source": "D5",
+    "target": "E5",
+    "label": "Yes",
+    "order": 550.0
+   },
+   {
+    "id": "D5n",
+    "source": "D5",
+    "target": "t406b",
+    "label": "No",
+    "order": 606.5
+   },
+   {
+    "id": "E5y",
+    "source": "E5",
+    "target": "E6",
+    "label": "Yes",
+    "order": 605.0
+   },
+   {
+    "id": "E5n",
+    "source": "E5",
+    "target": "F6",
+    "label": "",
+    "order": 587.5
+   },
+   {
+    "id": "E6y",
+    "source": "E6",
+    "target": "F6",
+    "label": "Yes",
+    "order": 660.0
+   },
+   {
+    "id": "E6n",
+    "source": "E6",
+    "target": "t406c",
+    "label": "No",
+    "order": 716.5
+   },
+   {
+    "id": "F6y",
+    "source": "F6",
+    "target": "F7",
+    "label": "Yes",
+    "order": 715.0
+   },
+   {
+    "id": "F7n",
+    "source": "F7",
+    "target": "t406d",
+    "label": "No",
+    "order": 826.5
+   },
+   {
+    "id": "F6n",
+    "source": "F6",
+    "target": "G7",
+    "label": "",
+    "order": 697.5
+   },
+   {
+    "id": "F7y",
+    "source": "F7",
+    "target": "G7",
+    "label": "Yes",
+    "order": 770.0
+   },
+   {
+    "id": "G7y",
+    "source": "G7",
+    "target": "G8",
+    "label": "Yes",
+    "order": 825.0
+   },
+   {
+    "id": "G7n",
+    "source": "G7",
+    "target": "H7",
+    "label": "No",
+    "order": 770.0
+   },
+   {
+    "id": "G8y",
+    "source": "G8",
+    "target": "G9",
+    "label": "Yes",
+    "order": 935.0
+   },
+   {
+    "id": "G8n",
+    "source": "G8",
+    "target": "H10",
+    "label": "",
+    "order": 972.5
+   },
+   {
+    "id": "G9y",
+    "source": "G9",
+    "target": "H10",
+    "label": "",
+    "order": 1027.5
+   },
+   {
+    "id": "G9n",
+    "source": "G9",
+    "target": "G11",
+    "label": "No",
+    "order": 1100.0
+   },
+   {
+    "id": "G11y",
+    "source": "G11",
+    "target": "H10",
+    "label": "Yes",
+    "order": 1155.0
+   },
+   {
+    "id": "G11n",
+    "source": "G11",
+    "target": "t412a",
+    "label": "No",
+    "order": 1266.5
+   },
+   {
+    "id": "H7y",
+    "source": "H7",
+    "target": "t412b",
+    "label": "Yes",
+    "order": 713.5
+   },
+   {
+    "id": "H10y",
+    "source": "H10",
+    "target": "H11",
+    "label": "Yes",
+    "order": 1155.0
+   },
+   {
+    "id": "H11y",
+    "source": "H11",
+    "target": "H12",
+    "label": "Yes",
+    "order": 1265.0
+   },
+   {
+    "id": "H12y",
+    "source": "H12",
+    "target": "t412c",
+    "label": "Yes",
+    "order": 1376.5
+   },
+   {
+    "id": "H10n",
+    "source": "H10",
+    "target": "I12",
+    "label": "No",
+    "order": 1210.0
+   },
+   {
+    "id": "H11n",
+    "source": "H11",
+    "target": "I12",
+    "label": "No",
+    "order": 1265.0
+   },
+   {
+    "id": "H12n",
+    "source": "H12",
+    "target": "I12",
+    "label": "No",
+    "order": 1320.0
+   },
+   {
+    "id": "H7n",
+    "source": "H7",
+    "target": "I7",
+    "label": "No",
+    "order": 770.0
+   },
+   {
+    "id": "I7y",
+    "source": "I7",
+    "target": "I4",
+    "label": "Yes",
+    "order": 605.0
+   },
+   {
+    "id": "I4y",
+    "source": "I4",
+    "target": "t301a",
+    "label": "Yes",
+    "order": 440.0
+   },
+   {
+    "id": "I12y",
+    "source": "I12",
+    "target": "I13",
+    "label": "Yes",
+    "order": 1375.0
+   },
+   {
+    "id": "I13y",
+    "source": "I13",
+    "target": "J18",
+    "label": "",
+    "order": 1722.5
+   },
+   {
+    "id": "J18y",
+    "source": "J18",
+    "target": "t304a",
+    "label": "Yes",
+    "order": 1980.0
+   },
+   {
+    "id": "J18n",
+    "source": "J18",
+    "target": "t412d",
+    "label": "No",
+    "order": 2036.5
+   },
+   {
+    "id": "I7n",
+    "source": "I7",
+    "target": "K7",
+    "label": "",
+    "order": 770.0
+   },
+   {
+    "id": "K7y",
+    "source": "K7",
+    "target": "K5",
+    "label": "Yes",
+    "order": 660.0
+   },
+   {
+    "id": "K5y",
+    "source": "K5",
+    "target": "t301b",
+    "label": "Yes",
+    "order": 550.0
+   },
+   {
+    "id": "K5n",
+    "source": "K5",
+    "target": "L5",
+    "label": "No",
+    "order": 550.0
+   },
+   {
+    "id": "L5y",
+    "source": "L5",
+    "target": "t307",
+    "label": "Yes",
+    "order": 606.5
+   },
+   {
+    "id": "L5n",
+    "source": "L5",
+    "target": "M5",
+    "label": "No",
+    "order": 550.0
+   },
+   {
+    "id": "M5n",
+    "source": "M5",
+    "target": "t410a",
+    "label": "No",
+    "order": 606.5
+   },
+   {
+    "id": "M5y",
+    "source": "M5",
+    "target": "N5",
+    "label": "Yes",
+    "order": 550.0
+   },
+   {
+    "id": "N5n",
+    "source": "N5",
+    "target": "t410b",
+    "label": "No",
+    "order": 550.0
+   },
+   {
+    "id": "K7n",
+    "source": "K7",
+    "target": "L7",
+    "label": "No",
+    "order": 770.0
+   },
+   {
+    "id": "L7n",
+    "source": "L7",
+    "target": "t404a",
+    "label": "No",
+    "order": 826.5
+   },
+   {
+    "id": "L7y",
+    "source": "L7",
+    "target": "M7",
+    "label": "Yes",
+    "order": 770.0
+   },
+   {
+    "id": "M7n",
+    "source": "M7",
+    "target": "t404b",
+    "label": "No",
+    "order": 826.5
+   },
+   {
+    "id": "M7y",
+    "source": "M7",
+    "target": "N11",
+    "label": "Yes",
+    "order": 990.0
+   },
+   {
+    "id": "N5y",
+    "source": "N5",
+    "target": "N11",
+    "label": "",
+    "order": 880.0
+   },
+   {
+    "id": "N11y",
+    "source": "N11",
+    "target": "t303",
+    "label": "Yes No",
+    "order": 1145.0
+   },
+   {
+    "id": "N11n",
+    "source": "N11",
+    "target": "P11",
+    "label": "",
+    "order": 1225.0
+   },
+   {
+    "id": "P11y",
+    "source": "P11",
+    "target": "t201",
+    "label": "Yes",
+    "order": 1148.5
+   },
+   {
+    "id": "P11n",
+    "source": "P11",
+    "target": "O20",
+    "label": "No",
+    "order": 1715.0
+   },
+   {
+    "id": "N16y",
+    "source": "N16",
+    "target": "N11",
+    "label": "Yes",
+    "order": 1485.0
+   },
+   {
+    "id": "N16n",
+    "source": "N16",
+    "target": "O16",
+    "label": "No",
+    "order": 1760.0
+   },
+   {
+    "id": "O16y",
+    "source": "O16",
+    "target": "O14",
+    "label": "Yes",
+    "order": 1650.0
+   },
+   {
+    "id": "O14y",
+    "source": "O14",
+    "target": "t409a",
+    "label": "Yes",
+    "order": 1468.5
+   },
+   {
+    "id": "O14n",
+    "source": "O14",
+    "target": "P11",
+    "label": "No",
+    "order": 1382.5
+   },
+   {
+    "id": "O16n",
+    "source": "O16",
+    "target": "O18",
+    "label": "No",
+    "order": 1870.0
+   },
+   {
+    "id": "O18y",
+    "source": "O18",
+    "target": "t300",
+    "label": "",
+    "order": 1935.0
+   },
+   {
+    "id": "O18n",
+    "source": "O18",
+    "target": "t200b",
+    "label": "Yes No",
+    "order": 2025.0
+   },
+   {
+    "id": "O20y",
+    "source": "O20",
+    "target": "O18",
+    "label": "Yes",
+    "order": 2090.0
+   },
+   {
+    "id": "O20n",
+    "source": "O20",
+    "target": "t204",
+    "label": "No",
+    "order": 2266.5
+   },
+   {
+    "id": "P3y",
+    "source": "P3",
+    "target": "t409b",
+    "label": "Yes",
+    "order": 273.5
+   },
+   {
+    "id": "I4n",
+    "source": "I4",
+    "target": "P3",
+    "label": "",
+    "order": 402.5
+   },
+   {
+    "id": "P3n",
+    "source": "P3",
+    "target": "P11",
+    "label": "No",
+    "order": 760.0
+   },
+   {
+    "id": "I13n",
+    "source": "I13",
+    "target": "K13",
+    "label": "",
+    "order": 1430.0
+   },
+   {
+    "id": "K13y",
+    "source": "K13",
+    "target": "J18",
+    "label": "",
+    "order": 1705.0
+   },
+   {
+    "id": "K13n",
+    "source": "K13",
+    "target": "L13",
+    "label": "No",
+    "order": 1430.0
+   },
+   {
+    "id": "I12n",
+    "source": "I12",
+    "target": "L13",
+    "label": "",
+    "order": 1357.5
+   },
+   {
+    "id": "L13y",
+    "source": "L13",
+    "target": "L14",
+    "label": "Yes",
+    "order": 1485.0
+   },
+   {
+    "id": "L14y",
+    "source": "L14",
+    "target": "L15",
+    "label": "Yes",
+    "order": 1595.0
+   },
+   {
+    "id": "L15n",
+    "source": "L15",
+    "target": "L17",
+    "label": "No",
+    "order": 1760.0
+   },
+   {
+    "id": "L17n",
+    "source": "L17",
+    "target": "t304b",
+    "label": "No",
+    "order": 1926.5
+   },
+   {
+    "id": "L13n",
+    "source": "L13",
+    "target": "M16",
+    "label": "",
+    "order": 1577.5
+   },
+   {
+    "id": "L14n",
+    "source": "L14",
+    "target": "M16",
+    "label": "",
+    "order": 1632.5
+   },
+   {
+    "id": "L15y",
+    "source": "L15",
+    "target": "M16",
+    "label": "Yes",
+    "order": 1705.0
+   },
+   {
+    "id": "L17y",
+    "source": "L17",
+    "target": "M16",
+    "label": "Yes",
+    "order": 1815.0
+   },
+   {
+    "id": "M16n",
+    "source": "M16",
+    "target": "N16",
+    "label": "No",
+    "order": 1760.0
+   },
+   {
+    "id": "M16y",
+    "source": "M16",
+    "target": "M20",
+    "label": "Yes",
+    "order": 1980.0
+   },
+   {
+    "id": "M20n",
+    "source": "M20",
+    "target": "t500",
+    "label": "No",
+    "order": 2200.0
+   },
+   {
+    "id": "M20y",
+    "source": "M20",
+    "target": "M20b",
+    "label": "Yes",
+    "order": 2255.0
+   },
+   {
+    "id": "M20bn",
+    "source": "M20b",
+    "target": "t202",
+    "label": "No",
+    "order": 2366.5
+   },
+   {
+    "id": "M20by",
+    "source": "M20b",
+    "target": "O20",
+    "label": "",
+    "order": 2255.0
+   }
+  ],
+  "source": "elements of the last create_view call, checkpoints resolved",
+  "notes": []
+ }
+}

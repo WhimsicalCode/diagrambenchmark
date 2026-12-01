@@ -1,0 +1,272 @@
+{
+ "task": "pep-lifecycle",
+ "turn": 2,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "eraser",
+  "nodes": [
+   {
+    "id": "Idea",
+    "label": "Idea vetted on Discourse + sponsor found",
+    "kind": "oval",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Draft",
+    "label": "Draft",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Review",
+    "label": "Steering Council or PEP-Delegate decision",
+    "kind": "diamond",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Deferred",
+    "label": "Deferred",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Accepted",
+    "label": "Accepted",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Provisional",
+    "label": "Provisional",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Final",
+    "label": "Final",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Active",
+    "label": "Active (Informational/Process only)",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Rejected",
+    "label": "Rejected",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Withdrawn",
+    "label": "Withdrawn",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Superseded",
+    "label": "Superseded",
+    "kind": "",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "e0",
+    "source": "Idea",
+    "target": "Draft",
+    "label": "PR approved by PEP editors, number assigned, merged to main",
+    "order": null
+   },
+   {
+    "id": "e1",
+    "source": "Draft",
+    "target": "Review",
+    "label": "Authors/sponsor open Steering Council issue (or SC initiates review)",
+    "order": null
+   },
+   {
+    "id": "e2",
+    "source": "Draft",
+    "target": "Withdrawn",
+    "label": "Author withdraws",
+    "order": null
+   },
+   {
+    "id": "e3",
+    "source": "Draft",
+    "target": "Deferred",
+    "label": "No progress or no PEP-Delegate available (author/editor)",
+    "order": null
+   },
+   {
+    "id": "e4",
+    "source": "Deferred",
+    "target": "Draft",
+    "label": "PEP editor reassigns",
+    "order": null
+   },
+   {
+    "id": "e5",
+    "source": "Review",
+    "target": "Accepted",
+    "label": "Accept",
+    "order": null
+   },
+   {
+    "id": "e6",
+    "source": "Review",
+    "target": "Provisional",
+    "label": "Accept provisionally (more feedback needed)",
+    "order": null
+   },
+   {
+    "id": "e7",
+    "source": "Review",
+    "target": "Active",
+    "label": "Accept Informational/Process PEP never meant to be completed",
+    "order": null
+   },
+   {
+    "id": "e8",
+    "source": "Review",
+    "target": "Rejected",
+    "label": "Reject",
+    "order": null
+   },
+   {
+    "id": "e9",
+    "source": "Accepted",
+    "target": "Final",
+    "label": "Reference implementation merged",
+    "order": null
+   },
+   {
+    "id": "e10",
+    "source": "Accepted",
+    "target": "Rejected",
+    "label": "Fundamental flaws found, not yet released",
+    "order": null
+   },
+   {
+    "id": "e11",
+    "source": "Accepted",
+    "target": "Withdrawn",
+    "label": "Fundamental flaws found, not yet released",
+    "order": null
+   },
+   {
+    "id": "e12",
+    "source": "Accepted",
+    "target": "Draft",
+    "label": "PEP-Delegate steps down or is asked to step down",
+    "order": null
+   },
+   {
+    "id": "e13",
+    "source": "Provisional",
+    "target": "Final",
+    "label": "Feedback gathered, design stable",
+    "order": null
+   },
+   {
+    "id": "e14",
+    "source": "Provisional",
+    "target": "Rejected",
+    "label": "Rejected, even after release",
+    "order": null
+   },
+   {
+    "id": "e15",
+    "source": "Provisional",
+    "target": "Withdrawn",
+    "label": "Withdrawn, even after release",
+    "order": null
+   },
+   {
+    "id": "e16",
+    "source": "Final",
+    "target": "Superseded",
+    "label": "Replaced by a different PEP",
+    "order": null
+   },
+   {
+    "id": "e17",
+    "source": "Active",
+    "target": "Superseded",
+    "label": "Replaced by a different PEP",
+    "order": null
+   }
+  ],
+  "source": "Eraser flowchart code read back through Eraser's MCP get_diagram",
+  "notes": []
+ }
+}
