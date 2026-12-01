@@ -1,0 +1,503 @@
+{
+  "id": "gdpr-rights-mindmap",
+  "status": "fixed",
+  "kind": "mindmap",
+  "size": "small",
+  "source": {
+    "title": "Regulation (EU) 2016/679 (GDPR), Chapter III: section and article titles; Article 17(3)",
+    "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679",
+    "licence": "EU legal texts, reuse authorised (Commission Decision 2011/833/EU)",
+    "edits": "titles verbatim; Article 17(3)'s five points shortened to their subject"
+  },
+  "turns": [
+    {
+      "prompt": "Make a mind map of the rights people have over their data under the GDPR.\n\nChapter III, Rights of the data subject\nSection 1: Transparency and modalities\n  Article 12: Transparent information, communication and modalities for the exercise of the rights of the data subject\nSection 2: Information and access to personal data\n  Article 13: Information to be provided where personal data are collected from the data subject\n  Article 14: Information to be provided where personal data have not been obtained from the data subject\n  Article 15: Right of access by the data subject\nSection 3: Rectification and erasure\n  Article 16: Right to rectification\n  Article 17: Right to erasure (‘right to be forgotten’)\n  Article 18: Right to restriction of processing\n  Article 19: Notification obligation regarding rectification or erasure of personal data or restriction of processing\n  Article 20: Right to data portability\nSection 4: Right to object and automated individual decision-making\n  Article 21: Right to object\n  Article 22: Automated individual decision-making, including profiling\nSection 5: Restrictions\n  Article 23: Restrictions",
+      "checklist": {
+        "nodes": {
+          "root": {
+            "all": [
+              "gdpr|data subject|your data|rights|personal data"
+            ],
+            "none": [
+              "section",
+              "article|art\\.",
+              "access|rectif|erasure|portab|object|automat|restrict|transparen"
+            ]
+          },
+          "s1": {
+            "all": [
+              "transparen|modalit|section 1"
+            ],
+            "none": [
+              "section [2-5]"
+            ]
+          },
+          "s2": {
+            "all": [
+              "information and access|access to personal data|section 2"
+            ],
+            "none": [
+              "section [13-5]"
+            ]
+          },
+          "s3": {
+            "all": [
+              "rectification and erasure|section 3"
+            ],
+            "none": [
+              "section [124-5]",
+              "notif"
+            ]
+          },
+          "s4": {
+            "all": [
+              "object|automated|section 4"
+            ],
+            "none": [
+              "section [1-35]",
+              "art(icle)?\\.?\\s*2[12]"
+            ]
+          },
+          "s5": {
+            "all": [
+              "restrictions|section 5"
+            ],
+            "none": [
+              "processing",
+              "section [1-4]"
+            ]
+          },
+          "a12": {
+            "all": [
+              "art(icle)?\\.?\\s*12(?<![a-z0-9])(?![a-z0-9])|transparent information"
+            ]
+          },
+          "a13": {
+            "all": [
+              "art(icle)?\\.?\\s*13(?<![a-z0-9])(?![a-z0-9])|collected from|(obtained|collected) directly|from the data subject"
+            ],
+            "none": [
+              "not (been )?(obtained|collected)|indirect"
+            ]
+          },
+          "a14": {
+            "all": [
+              "art(icle)?\\.?\\s*14(?<![a-z0-9])(?![a-z0-9])|not (been )?(obtained|collected)|indirect"
+            ]
+          },
+          "a15": {
+            "all": [
+              "art(icle)?\\.?\\s*15(?<![a-z0-9])(?![a-z0-9])|right of access|access by"
+            ]
+          },
+          "a16": {
+            "all": [
+              "art(icle)?\\.?\\s*16(?<![a-z0-9])(?![a-z0-9])|rectification"
+            ],
+            "none": [
+              "erasure|notif|section"
+            ]
+          },
+          "a17": {
+            "all": [
+              "art(icle)?\\.?\\s*17(?<![a-z0-9])(?![a-z0-9])|erasure|forgotten"
+            ],
+            "none": [
+              "rectification|notif|section"
+            ]
+          },
+          "a18": {
+            "all": [
+              "art(icle)?\\.?\\s*18(?<![a-z0-9])(?![a-z0-9])|restriction of processing"
+            ],
+            "none": [
+              "notif"
+            ]
+          },
+          "a19": {
+            "all": [
+              "art(icle)?\\.?\\s*19(?<![a-z0-9])(?![a-z0-9])|notification|notify"
+            ]
+          },
+          "a20": {
+            "all": [
+              "art(icle)?\\.?\\s*20(?<![a-z0-9])(?![a-z0-9])|portab"
+            ]
+          },
+          "a21": {
+            "all": [
+              "art(icle)?\\.?\\s*21(?<![a-z0-9])(?![a-z0-9])|right to object"
+            ],
+            "none": [
+              "automat"
+            ]
+          },
+          "a22": {
+            "all": [
+              "art(icle)?\\.?\\s*22(?<![a-z0-9])(?![a-z0-9])|automated|profiling"
+            ],
+            "none": [
+              "right to object and"
+            ]
+          },
+          "a23": {
+            "all": [
+              "art(icle)?\\.?\\s*23(?<![a-z0-9])(?![a-z0-9])|restrictions"
+            ],
+            "none": [
+              "processing"
+            ]
+          }
+        },
+        "edges": [
+          [
+            "root",
+            "s1"
+          ],
+          [
+            "s1",
+            "a12"
+          ],
+          [
+            "root",
+            "s2"
+          ],
+          [
+            "s2",
+            "a13"
+          ],
+          [
+            "s2",
+            "a14"
+          ],
+          [
+            "s2",
+            "a15"
+          ],
+          [
+            "root",
+            "s3"
+          ],
+          [
+            "s3",
+            "a16"
+          ],
+          [
+            "s3",
+            "a17"
+          ],
+          [
+            "s3",
+            "a18"
+          ],
+          [
+            "s3",
+            "a19"
+          ],
+          [
+            "s3",
+            "a20"
+          ],
+          [
+            "root",
+            "s4"
+          ],
+          [
+            "s4",
+            "a21"
+          ],
+          [
+            "s4",
+            "a22"
+          ],
+          [
+            "root",
+            "s5"
+          ],
+          [
+            "s5",
+            "a23"
+          ]
+        ],
+        "undirected": true,
+        "may_merge": [
+          [
+            "s1",
+            "a12"
+          ],
+          [
+            "s5",
+            "a23"
+          ]
+        ]
+      }
+    },
+    {
+      "prompt": "Under the right to erasure, add the exceptions, when erasure doesn't apply because processing is necessary:\n- for freedom of expression and information\n- for compliance with a legal obligation, or a task carried out in the public interest or in the exercise of official authority\n- for reasons of public interest in the area of public health\n- for archiving purposes in the public interest, scientific or historical research purposes or statistical purposes\n- for the establishment, exercise or defence of legal claims",
+      "checklist": {
+        "nodes": {
+          "root": {
+            "all": [
+              "gdpr|data subject|your data|rights|personal data"
+            ],
+            "none": [
+              "section",
+              "article|art\\.",
+              "access|rectif|erasure|portab|object|automat|restrict|transparen"
+            ]
+          },
+          "s1": {
+            "all": [
+              "transparen|modalit|section 1"
+            ],
+            "none": [
+              "section [2-5]"
+            ]
+          },
+          "s2": {
+            "all": [
+              "information and access|access to personal data|section 2"
+            ],
+            "none": [
+              "section [13-5]"
+            ]
+          },
+          "s3": {
+            "all": [
+              "rectification and erasure|section 3"
+            ],
+            "none": [
+              "section [124-5]",
+              "notif"
+            ]
+          },
+          "s4": {
+            "all": [
+              "object|automated|section 4"
+            ],
+            "none": [
+              "section [1-35]",
+              "art(icle)?\\.?\\s*2[12]"
+            ]
+          },
+          "s5": {
+            "all": [
+              "restrictions|section 5"
+            ],
+            "none": [
+              "processing",
+              "section [1-4]"
+            ]
+          },
+          "a12": {
+            "all": [
+              "art(icle)?\\.?\\s*12(?<![a-z0-9])(?![a-z0-9])|transparent information"
+            ]
+          },
+          "a13": {
+            "all": [
+              "art(icle)?\\.?\\s*13(?<![a-z0-9])(?![a-z0-9])|collected from|(obtained|collected) directly|from the data subject"
+            ],
+            "none": [
+              "not (been )?(obtained|collected)|indirect"
+            ]
+          },
+          "a14": {
+            "all": [
+              "art(icle)?\\.?\\s*14(?<![a-z0-9])(?![a-z0-9])|not (been )?(obtained|collected)|indirect"
+            ]
+          },
+          "a15": {
+            "all": [
+              "art(icle)?\\.?\\s*15(?<![a-z0-9])(?![a-z0-9])|right of access|access by"
+            ]
+          },
+          "a16": {
+            "all": [
+              "art(icle)?\\.?\\s*16(?<![a-z0-9])(?![a-z0-9])|rectification"
+            ],
+            "none": [
+              "erasure|notif|section"
+            ]
+          },
+          "a17": {
+            "all": [
+              "art(icle)?\\.?\\s*17(?<![a-z0-9])(?![a-z0-9])|erasure|forgotten"
+            ],
+            "none": [
+              "rectification|notif|section"
+            ]
+          },
+          "a18": {
+            "all": [
+              "art(icle)?\\.?\\s*18(?<![a-z0-9])(?![a-z0-9])|restriction of processing"
+            ],
+            "none": [
+              "notif"
+            ]
+          },
+          "a19": {
+            "all": [
+              "art(icle)?\\.?\\s*19(?<![a-z0-9])(?![a-z0-9])|notification|notify"
+            ]
+          },
+          "a20": {
+            "all": [
+              "art(icle)?\\.?\\s*20(?<![a-z0-9])(?![a-z0-9])|portab"
+            ]
+          },
+          "a21": {
+            "all": [
+              "art(icle)?\\.?\\s*21(?<![a-z0-9])(?![a-z0-9])|right to object"
+            ],
+            "none": [
+              "automat"
+            ]
+          },
+          "a22": {
+            "all": [
+              "art(icle)?\\.?\\s*22(?<![a-z0-9])(?![a-z0-9])|automated|profiling"
+            ],
+            "none": [
+              "right to object and"
+            ]
+          },
+          "a23": {
+            "all": [
+              "art(icle)?\\.?\\s*23(?<![a-z0-9])(?![a-z0-9])|restrictions"
+            ],
+            "none": [
+              "processing"
+            ]
+          },
+          "x1": {
+            "all": [
+              "expression"
+            ]
+          },
+          "x2": {
+            "all": [
+              "legal obligation|official authority|public interest task|task carried out"
+            ]
+          },
+          "x3": {
+            "all": [
+              "health"
+            ]
+          },
+          "x4": {
+            "all": [
+              "archiv|research|statistic"
+            ]
+          },
+          "x5": {
+            "all": [
+              "legal claim|claims"
+            ]
+          }
+        },
+        "edges": [
+          [
+            "root",
+            "s1"
+          ],
+          [
+            "s1",
+            "a12"
+          ],
+          [
+            "root",
+            "s2"
+          ],
+          [
+            "s2",
+            "a13"
+          ],
+          [
+            "s2",
+            "a14"
+          ],
+          [
+            "s2",
+            "a15"
+          ],
+          [
+            "root",
+            "s3"
+          ],
+          [
+            "s3",
+            "a16"
+          ],
+          [
+            "s3",
+            "a17"
+          ],
+          [
+            "s3",
+            "a18"
+          ],
+          [
+            "s3",
+            "a19"
+          ],
+          [
+            "s3",
+            "a20"
+          ],
+          [
+            "root",
+            "s4"
+          ],
+          [
+            "s4",
+            "a21"
+          ],
+          [
+            "s4",
+            "a22"
+          ],
+          [
+            "root",
+            "s5"
+          ],
+          [
+            "s5",
+            "a23"
+          ],
+          [
+            "a17",
+            "x1"
+          ],
+          [
+            "a17",
+            "x2"
+          ],
+          [
+            "a17",
+            "x3"
+          ],
+          [
+            "a17",
+            "x4"
+          ],
+          [
+            "a17",
+            "x5"
+          ]
+        ],
+        "undirected": true,
+        "may_merge": [
+          [
+            "s1",
+            "a12"
+          ],
+          [
+            "s5",
+            "a23"
+          ]
+        ]
+      }
+    }
+  ]
+}

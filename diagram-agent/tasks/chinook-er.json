@@ -1,0 +1,376 @@
+{
+  "id": "chinook-er",
+  "status": "fixed",
+  "kind": "er",
+  "size": "medium",
+  "source": {
+    "title": "Chinook sample database, SQLite schema (the CREATE TABLE statements)",
+    "url": "https://github.com/lerocha/chinook-database/blob/c14389e4466cb2dac9fe97782b8dfc6113ed3ae2/ChinookDatabase/DataSources/Chinook_Sqlite.sql",
+    "licence": "MIT",
+    "edits": "only the CREATE TABLE statements, verbatim"
+  },
+  "turns": [
+    {
+      "prompt": "Make an ER diagram of this database.\n\nCREATE TABLE [Album]\n(\n    [AlbumId] INTEGER  NOT NULL,\n    [Title] NVARCHAR(160)  NOT NULL,\n    [ArtistId] INTEGER  NOT NULL,\n    CONSTRAINT [PK_Album] PRIMARY KEY  ([AlbumId]),\n    FOREIGN KEY ([ArtistId]) REFERENCES [Artist] ([ArtistId]) \n\t\tON DELETE NO ACTION ON UPDATE NO ACTION\n);\n\nCREATE TABLE [Artist]\n(\n    [ArtistId] INTEGER  NOT NULL,\n    [Name] NVARCHAR(120),\n    CONSTRAINT [PK_Artist] PRIMARY KEY  ([ArtistId])\n);\n\nCREATE TABLE [Customer]\n(\n    [CustomerId] INTEGER  NOT NULL,\n    [FirstName] NVARCHAR(40)  NOT NULL,\n    [LastName] NVARCHAR(20)  NOT NULL,\n    [Company] NVARCHAR(80),\n    [Address] NVARCHAR(70),\n    [City] NVARCHAR(40),\n    [State] NVARCHAR(40),\n    [Country] NVARCHAR(40),\n    [PostalCode] NVARCHAR(10),\n    [Phone] NVARCHAR(24),\n    [Fax] NVARCHAR(24),\n    [Email] NVARCHAR(60)  NOT NULL,\n    [SupportRepId] INTEGER,\n    CONSTRAINT [PK_Customer] PRIMARY KEY  ([CustomerId]),\n    FOREIGN KEY ([SupportRepId]) REFERENCES [Employee] ([EmployeeId]) \n\t\tON DELETE NO ACTION ON UPDATE NO ACTION\n);\n\nCREATE TABLE [Employee]\n(\n    [EmployeeId] INTEGER  NOT NULL,\n    [LastName] NVARCHAR(20)  NOT NULL,\n    [FirstName] NVARCHAR(20)  NOT NULL,\n    [Title] NVARCHAR(30),\n    [ReportsTo] INTEGER,\n    [BirthDate] DATETIME,\n    [HireDate] DATETIME,\n    [Address] NVARCHAR(70),\n    [City] NVARCHAR(40),\n    [State] NVARCHAR(40),\n    [Country] NVARCHAR(40),\n    [PostalCode] NVARCHAR(10),\n    [Phone] NVARCHAR(24),\n    [Fax] NVARCHAR(24),\n    [Email] NVARCHAR(60),\n    CONSTRAINT [PK_Employee] PRIMARY KEY  ([EmployeeId]),\n    FOREIGN KEY ([ReportsTo]) REFERENCES [Employee] ([EmployeeId]) \n\t\tON DELETE NO ACTION ON UPDATE NO ACTION\n);\n\nCREATE TABLE [Genre]\n(\n    [GenreId] INTEGER  NOT NULL,\n    [Name] NVARCHAR(120),\n    CONSTRAINT [PK_Genre] PRIMARY KEY  ([GenreId])\n);\n\nCREATE TABLE [Invoice]\n(\n    [InvoiceId] INTEGER  NOT NULL,\n    [CustomerId] INTEGER  NOT NULL,\n    [InvoiceDate] DATETIME  NOT NULL,\n    [BillingAddress] NVARCHAR(70),\n    [BillingCity] NVARCHAR(40),\n    [BillingState] NVARCHAR(40),\n    [BillingCountry] NVARCHAR(40),\n    [BillingPostalCode] NVARCHAR(10),\n    [Total] NUMERIC(10,2)  NOT NULL,\n    CONSTRAINT [PK_Invoice] PRIMARY KEY  ([InvoiceId]),\n    FOREIGN KEY ([CustomerId]) REFERENCES [Customer] ([CustomerId]) \n\t\tON DELETE NO ACTION ON UPDATE NO ACTION\n);\n\nCREATE TABLE [InvoiceLine]\n(\n    [InvoiceLineId] INTEGER  NOT NULL,\n    [InvoiceId] INTEGER  NOT NULL,\n    [TrackId] INTEGER  NOT NULL,\n    [UnitPrice] NUMERIC(10,2)  NOT NULL,\n    [Quantity] INTEGER  NOT NULL,\n    CONSTRAINT [PK_InvoiceLine] PRIMARY KEY  ([InvoiceLineId]),\n    FOREIGN KEY ([InvoiceId]) REFERENCES [Invoice] ([InvoiceId]) \n\t\tON DELETE NO ACTION ON UPDATE NO ACTION,\n    FOREIGN KEY ([TrackId]) REFERENCES [Track] ([TrackId]) \n\t\tON DELETE NO ACTION ON UPDATE NO ACTION\n);\n\nCREATE TABLE [MediaType]\n(\n    [MediaTypeId] INTEGER  NOT NULL,\n    [Name] NVARCHAR(120),\n    CONSTRAINT [PK_MediaType] PRIMARY KEY  ([MediaTypeId])\n);\n\nCREATE TABLE [Playlist]\n(\n    [PlaylistId] INTEGER  NOT NULL,\n    [Name] NVARCHAR(120),\n    CONSTRAINT [PK_Playlist] PRIMARY KEY  ([PlaylistId])\n);\n\nCREATE TABLE [PlaylistTrack]\n(\n    [PlaylistId] INTEGER  NOT NULL,\n    [TrackId] INTEGER  NOT NULL,\n    CONSTRAINT [PK_PlaylistTrack] PRIMARY KEY  ([PlaylistId], [TrackId]),\n    FOREIGN KEY ([PlaylistId]) REFERENCES [Playlist] ([PlaylistId]) \n\t\tON DELETE NO ACTION ON UPDATE NO ACTION,\n    FOREIGN KEY ([TrackId]) REFERENCES [Track] ([TrackId]) \n\t\tON DELETE NO ACTION ON UPDATE NO ACTION\n);\n\nCREATE TABLE [Track]\n(\n    [TrackId] INTEGER  NOT NULL,\n    [Name] NVARCHAR(200)  NOT NULL,\n    [AlbumId] INTEGER,\n    [MediaTypeId] INTEGER  NOT NULL,\n    [GenreId] INTEGER,\n    [Composer] NVARCHAR(220),\n    [Milliseconds] INTEGER  NOT NULL,\n    [Bytes] INTEGER,\n    [UnitPrice] NUMERIC(10,2)  NOT NULL,\n    CONSTRAINT [PK_Track] PRIMARY KEY  ([TrackId]),\n    FOREIGN KEY ([AlbumId]) REFERENCES [Album] ([AlbumId]) \n\t\tON DELETE NO ACTION ON UPDATE NO ACTION,\n    FOREIGN KEY ([GenreId]) REFERENCES [Genre] ([GenreId]) \n\t\tON DELETE NO ACTION ON UPDATE NO ACTION,\n    FOREIGN KEY ([MediaTypeId]) REFERENCES [MediaType] ([MediaTypeId]) \n\t\tON DELETE NO ACTION ON UPDATE NO ACTION\n);",
+      "checklist": {
+        "tables": {
+          "album": {
+            "name": "Album",
+            "columns": [
+              "AlbumId",
+              "Title",
+              "ArtistId"
+            ]
+          },
+          "artist": {
+            "name": "Artist",
+            "columns": [
+              "ArtistId",
+              "Name"
+            ]
+          },
+          "customer": {
+            "name": "Customer",
+            "columns": [
+              "CustomerId",
+              "FirstName",
+              "LastName",
+              "Company",
+              "Address",
+              "City",
+              "State",
+              "Country",
+              "PostalCode",
+              "Phone",
+              "Fax",
+              "Email",
+              "SupportRepId"
+            ]
+          },
+          "employee": {
+            "name": "Employee",
+            "columns": [
+              "EmployeeId",
+              "LastName",
+              "FirstName",
+              "Title",
+              "ReportsTo",
+              "BirthDate",
+              "HireDate",
+              "Address",
+              "City",
+              "State",
+              "Country",
+              "PostalCode",
+              "Phone",
+              "Fax",
+              "Email"
+            ]
+          },
+          "genre": {
+            "name": "Genre",
+            "columns": [
+              "GenreId",
+              "Name"
+            ]
+          },
+          "invoice": {
+            "name": "Invoice",
+            "columns": [
+              "InvoiceId",
+              "CustomerId",
+              "InvoiceDate",
+              "BillingAddress",
+              "BillingCity",
+              "BillingState",
+              "BillingCountry",
+              "BillingPostalCode",
+              "Total"
+            ]
+          },
+          "invoiceline": {
+            "name": "InvoiceLine",
+            "columns": [
+              "InvoiceLineId",
+              "InvoiceId",
+              "TrackId",
+              "UnitPrice",
+              "Quantity"
+            ]
+          },
+          "mediatype": {
+            "name": "MediaType",
+            "columns": [
+              "MediaTypeId",
+              "Name"
+            ]
+          },
+          "playlist": {
+            "name": "Playlist",
+            "columns": [
+              "PlaylistId",
+              "Name"
+            ]
+          },
+          "playlisttrack": {
+            "name": "PlaylistTrack",
+            "columns": [
+              "PlaylistId",
+              "TrackId"
+            ]
+          },
+          "track": {
+            "name": "Track",
+            "columns": [
+              "TrackId",
+              "Name",
+              "AlbumId",
+              "MediaTypeId",
+              "GenreId",
+              "Composer",
+              "Milliseconds",
+              "Bytes",
+              "UnitPrice"
+            ]
+          }
+        },
+        "relations": [
+          [
+            "album",
+            "artist"
+          ],
+          [
+            "customer",
+            "employee"
+          ],
+          [
+            "employee",
+            "employee"
+          ],
+          [
+            "invoice",
+            "customer"
+          ],
+          [
+            "invoiceline",
+            "invoice"
+          ],
+          [
+            "invoiceline",
+            "track"
+          ],
+          [
+            "playlisttrack",
+            "playlist"
+          ],
+          [
+            "playlisttrack",
+            "track"
+          ],
+          [
+            "track",
+            "album"
+          ],
+          [
+            "track",
+            "genre"
+          ],
+          [
+            "track",
+            "mediatype"
+          ]
+        ]
+      }
+    },
+    {
+      "prompt": "Add a Review table: a customer reviews a track, with a rating from 1 to 5, a comment and a date.",
+      "checklist": {
+        "tables": {
+          "album": {
+            "name": "Album",
+            "columns": [
+              "AlbumId",
+              "Title",
+              "ArtistId"
+            ]
+          },
+          "artist": {
+            "name": "Artist",
+            "columns": [
+              "ArtistId",
+              "Name"
+            ]
+          },
+          "customer": {
+            "name": "Customer",
+            "columns": [
+              "CustomerId",
+              "FirstName",
+              "LastName",
+              "Company",
+              "Address",
+              "City",
+              "State",
+              "Country",
+              "PostalCode",
+              "Phone",
+              "Fax",
+              "Email",
+              "SupportRepId"
+            ]
+          },
+          "employee": {
+            "name": "Employee",
+            "columns": [
+              "EmployeeId",
+              "LastName",
+              "FirstName",
+              "Title",
+              "ReportsTo",
+              "BirthDate",
+              "HireDate",
+              "Address",
+              "City",
+              "State",
+              "Country",
+              "PostalCode",
+              "Phone",
+              "Fax",
+              "Email"
+            ]
+          },
+          "genre": {
+            "name": "Genre",
+            "columns": [
+              "GenreId",
+              "Name"
+            ]
+          },
+          "invoice": {
+            "name": "Invoice",
+            "columns": [
+              "InvoiceId",
+              "CustomerId",
+              "InvoiceDate",
+              "BillingAddress",
+              "BillingCity",
+              "BillingState",
+              "BillingCountry",
+              "BillingPostalCode",
+              "Total"
+            ]
+          },
+          "invoiceline": {
+            "name": "InvoiceLine",
+            "columns": [
+              "InvoiceLineId",
+              "InvoiceId",
+              "TrackId",
+              "UnitPrice",
+              "Quantity"
+            ]
+          },
+          "mediatype": {
+            "name": "MediaType",
+            "columns": [
+              "MediaTypeId",
+              "Name"
+            ]
+          },
+          "playlist": {
+            "name": "Playlist",
+            "columns": [
+              "PlaylistId",
+              "Name"
+            ]
+          },
+          "playlisttrack": {
+            "name": "PlaylistTrack",
+            "columns": [
+              "PlaylistId",
+              "TrackId"
+            ]
+          },
+          "track": {
+            "name": "Track",
+            "columns": [
+              "TrackId",
+              "Name",
+              "AlbumId",
+              "MediaTypeId",
+              "GenreId",
+              "Composer",
+              "Milliseconds",
+              "Bytes",
+              "UnitPrice"
+            ]
+          },
+          "review": {
+            "name": "Review",
+            "name_pattern": "review",
+            "columns": [],
+            "column_patterns": [
+              "rating|score|stars",
+              "comment|text|body|content",
+              "date|_at|time|created|posted"
+            ]
+          }
+        },
+        "relations": [
+          [
+            "album",
+            "artist"
+          ],
+          [
+            "customer",
+            "employee"
+          ],
+          [
+            "employee",
+            "employee"
+          ],
+          [
+            "invoice",
+            "customer"
+          ],
+          [
+            "invoiceline",
+            "invoice"
+          ],
+          [
+            "invoiceline",
+            "track"
+          ],
+          [
+            "playlisttrack",
+            "playlist"
+          ],
+          [
+            "playlisttrack",
+            "track"
+          ],
+          [
+            "track",
+            "album"
+          ],
+          [
+            "track",
+            "genre"
+          ],
+          [
+            "track",
+            "mediatype"
+          ],
+          [
+            "review",
+            "customer"
+          ],
+          [
+            "review",
+            "track"
+          ]
+        ]
+      }
+    }
+  ]
+}

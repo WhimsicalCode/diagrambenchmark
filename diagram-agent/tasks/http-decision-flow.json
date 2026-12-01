@@ -1,0 +1,1024 @@
+{
+  "id": "http-decision-flow",
+  "status": "fixed",
+  "kind": "flowchart",
+  "size": "large",
+  "source": {
+    "title": "webmachine's HTTP decision flow (v3), as implemented in webmachine-ruby",
+    "url": "https://github.com/webmachine/webmachine-ruby/blob/083e7575d998c544a04ea063f535c2551d8a58d7/lib/webmachine/decision/flow.rb",
+    "licence": "Apache-2.0",
+    "edits": "the 57 decisions as a table: question, where yes leads, where no leads; status codes with their names"
+  },
+  "turns": [
+    {
+      "prompt": "Draw this as a flowchart: each decision, and where yes and no lead. It's how a web server decides how to answer an HTTP request, starting at B13.\n\nB13 Service available? Yes: B12. No: 503 Service Unavailable.\nB12 Known method? Yes: B11. No: 501 Not Implemented.\nB11 URI too long? Yes: 414 Request-URI Too Long. No: B10.\nB10 Method allowed? Yes: B9. No: 405 Method Not Allowed.\nB9 Content-MD5 present? Yes: B9a. No: B9b.\nB9a Content-MD5 valid? Yes: B9b. No: 400 Bad Request.\nB9b Malformed? Yes: 400 Bad Request. No: B8.\nB8 Authorized? Yes: B7. No: 401 Unauthorized.\nB7 Forbidden? Yes: 403 Forbidden. No: B6.\nB6 Okay Content-* headers? Yes: B5. No: 501 Not Implemented.\nB5 Known Content-Type? Yes: B4. No: 415 Unsupported Media Type.\nB4 Request entity too large? Yes: 413 Request Entity Too Large. No: B3.\nB3 OPTIONS? Yes: 200 OK. No: C3.\nC3 Accept exists? Yes: C4. No: D4.\nC4 Acceptable media type available? Yes: D4. No: 406 Not Acceptable.\nD4 Accept-Language exists? Yes: D5. No: E5.\nD5 Acceptable language available? Yes: E5. No: 406 Not Acceptable.\nE5 Accept-Charset exists? Yes: E6. No: F6.\nE6 Acceptable charset available? Yes: F6. No: 406 Not Acceptable.\nF6 Accept-Encoding exists? Yes: F7. No: G7.\nF7 Acceptable encoding available? Yes: G7. No: 406 Not Acceptable.\nG7 Resource exists? Yes: G8. No: H7.\nG8 If-Match exists? Yes: G9. No: H10.\nG9 If-Match: * exists? Yes: H10. No: G11.\nG11 ETag in If-Match? Yes: H10. No: 412 Precondition Failed.\nH7 If-Match: * exists? Yes: 412 Precondition Failed. No: I7.\nH10 If-Unmodified-Since exists? Yes: H11. No: I12.\nH11 If-Unmodified-Since is a valid date? Yes: H12. No: I12.\nH12 Last-Modified > If-Unmodified-Since? Yes: 412 Precondition Failed. No: I12.\nI4 Moved permanently? Yes: 301 Moved Permanently. No: P3.\nI7 PUT? Yes: I4. No: K7.\nI12 If-None-Match exists? Yes: I13. No: L13.\nI13 If-None-Match: * exists? Yes: J18. No: K13.\nJ18 GET or HEAD? Yes: 304 Not Modified. No: 412 Precondition Failed.\nK5 Moved permanently? Yes: 301 Moved Permanently. No: L5.\nK7 Previously existed? Yes: K5. No: L7.\nK13 ETag in If-None-Match? Yes: J18. No: L13.\nL5 Moved temporarily? Yes: 307 Temporary Redirect. No: M5.\nL7 POST? Yes: M7. No: 404 Not Found.\nL13 If-Modified-Since exists? Yes: L14. No: M16.\nL14 If-Modified-Since is a valid date? Yes: L15. No: M16.\nL15 If-Modified-Since > now? Yes: M16. No: L17.\nL17 Last-Modified > If-Modified-Since? Yes: M16. No: 304 Not Modified.\nM5 POST? Yes: N5. No: 410 Gone.\nM7 Server allows POST to missing resource? Yes: N11. No: 404 Not Found.\nM16 DELETE? Yes: M20. No: N16.\nM20 DELETE enacted? Yes: M20b. No: 500 Internal Server Error.\nM20b Did the DELETE complete? Yes: O20. No: 202 Accepted.\nN5 Server allows POST to missing resource? Yes: N11. No: 410 Gone.\nN11 Redirect? Yes: 303 See Other. No: P11.\nN16 POST? Yes: N11. No: O16.\nO14 Conflict? Yes: 409 Conflict. No: P11.\nO16 PUT? Yes: O14. No: O18.\nO18 Multiple representations? Yes: 300 Multiple Choices. No: 200 OK.\nO20 Response includes an entity? Yes: O18. No: 204 No Content.\nP3 Conflict? Yes: 409 Conflict. No: P11.\nP11 New resource? Yes: 201 Created. No: O20.",
+      "checklist": {
+        "nodes": {
+          "B13": {
+            "all": [
+              "(?<![a-z0-9])b13(?![a-z0-9])|^\\W*service\\W+available\\W*$"
+            ],
+            "decision": true
+          },
+          "B12": {
+            "all": [
+              "(?<![a-z0-9])b12(?![a-z0-9])|^\\W*known\\W+method\\W*$"
+            ],
+            "decision": true
+          },
+          "B11": {
+            "all": [
+              "(?<![a-z0-9])b11(?![a-z0-9])|^\\W*uri\\W+too\\W+long\\W*$"
+            ],
+            "decision": true
+          },
+          "B10": {
+            "all": [
+              "(?<![a-z0-9])b10(?![a-z0-9])|^\\W*method\\W+allowed\\W*$"
+            ],
+            "decision": true
+          },
+          "B9": {
+            "all": [
+              "(?<![a-z0-9])b9(?![a-z0-9])|^\\W*content\\-md5\\W+present\\W*$"
+            ],
+            "decision": true
+          },
+          "B9a": {
+            "all": [
+              "(?<![a-z0-9])b9a(?![a-z0-9])|^\\W*content\\-md5\\W+valid\\W*$"
+            ],
+            "decision": true
+          },
+          "B9b": {
+            "all": [
+              "(?<![a-z0-9])b9b(?![a-z0-9])|^\\W*malformed\\W*$"
+            ],
+            "decision": true
+          },
+          "B8": {
+            "all": [
+              "(?<![a-z0-9])b8(?![a-z0-9])|^\\W*authorized\\W*$"
+            ],
+            "decision": true
+          },
+          "B7": {
+            "all": [
+              "(?<![a-z0-9])b7(?![a-z0-9])|^\\W*forbidden\\W*$"
+            ],
+            "decision": true
+          },
+          "B6": {
+            "all": [
+              "(?<![a-z0-9])b6(?![a-z0-9])|^\\W*okay\\W+content\\-\\*\\W+headers\\W*$"
+            ],
+            "decision": true
+          },
+          "B5": {
+            "all": [
+              "(?<![a-z0-9])b5(?![a-z0-9])|^\\W*known\\W+content\\-type\\W*$"
+            ],
+            "decision": true
+          },
+          "B4": {
+            "all": [
+              "(?<![a-z0-9])b4(?![a-z0-9])|^\\W*request\\W+entity\\W+too\\W+large\\W*$"
+            ],
+            "decision": true
+          },
+          "B3": {
+            "all": [
+              "(?<![a-z0-9])b3(?![a-z0-9])|^\\W*options\\W*$"
+            ],
+            "decision": true
+          },
+          "C3": {
+            "all": [
+              "(?<![a-z0-9])c3(?![a-z0-9])|^\\W*accept\\W+exists\\W*$"
+            ],
+            "decision": true
+          },
+          "C4": {
+            "all": [
+              "(?<![a-z0-9])c4(?![a-z0-9])|^\\W*acceptable\\W+media\\W+type\\W+available\\W*$"
+            ],
+            "decision": true
+          },
+          "D4": {
+            "all": [
+              "(?<![a-z0-9])d4(?![a-z0-9])|^\\W*accept\\-language\\W+exists\\W*$"
+            ],
+            "decision": true
+          },
+          "D5": {
+            "all": [
+              "(?<![a-z0-9])d5(?![a-z0-9])|^\\W*acceptable\\W+language\\W+available\\W*$"
+            ],
+            "decision": true
+          },
+          "E5": {
+            "all": [
+              "(?<![a-z0-9])e5(?![a-z0-9])|^\\W*accept\\-charset\\W+exists\\W*$"
+            ],
+            "decision": true
+          },
+          "E6": {
+            "all": [
+              "(?<![a-z0-9])e6(?![a-z0-9])|^\\W*acceptable\\W+charset\\W+available\\W*$"
+            ],
+            "decision": true
+          },
+          "F6": {
+            "all": [
+              "(?<![a-z0-9])f6(?![a-z0-9])|^\\W*accept\\-encoding\\W+exists\\W*$"
+            ],
+            "decision": true
+          },
+          "F7": {
+            "all": [
+              "(?<![a-z0-9])f7(?![a-z0-9])|^\\W*acceptable\\W+encoding\\W+available\\W*$"
+            ],
+            "decision": true
+          },
+          "G7": {
+            "all": [
+              "(?<![a-z0-9])g7(?![a-z0-9])|^\\W*resource\\W+exists\\W*$"
+            ],
+            "decision": true
+          },
+          "G8": {
+            "all": [
+              "(?<![a-z0-9])g8(?![a-z0-9])|^\\W*if\\-match\\W+exists\\W*$"
+            ],
+            "decision": true
+          },
+          "G9": {
+            "all": [
+              "(?<![a-z0-9])g9(?![a-z0-9])|^\\W*if\\-match\\W+\\*\\W+exists\\W*$"
+            ],
+            "decision": true
+          },
+          "G11": {
+            "all": [
+              "(?<![a-z0-9])g11(?![a-z0-9])|^\\W*etag\\W+in\\W+if\\-match\\W*$"
+            ],
+            "decision": true
+          },
+          "H7": {
+            "all": [
+              "(?<![a-z0-9])h7(?![a-z0-9])|^\\W*if\\-match\\W+\\*\\W+exists\\W*$"
+            ],
+            "decision": true
+          },
+          "H10": {
+            "all": [
+              "(?<![a-z0-9])h10(?![a-z0-9])|^\\W*if\\-unmodified\\-since\\W+exists\\W*$"
+            ],
+            "decision": true
+          },
+          "H11": {
+            "all": [
+              "(?<![a-z0-9])h11(?![a-z0-9])|^\\W*if\\-unmodified\\-since\\W+is\\W+a\\W+valid\\W+date\\W*$"
+            ],
+            "decision": true
+          },
+          "H12": {
+            "all": [
+              "(?<![a-z0-9])h12(?![a-z0-9])|^\\W*last\\-modified\\W+>\\W+if\\-unmodified\\-since\\W*$"
+            ],
+            "decision": true
+          },
+          "I4": {
+            "all": [
+              "(?<![a-z0-9])i4(?![a-z0-9])|^\\W*moved\\W+permanently\\W*$"
+            ],
+            "decision": true
+          },
+          "I7": {
+            "all": [
+              "(?<![a-z0-9])i7(?![a-z0-9])|^\\W*put\\W*$"
+            ],
+            "decision": true
+          },
+          "I12": {
+            "all": [
+              "(?<![a-z0-9])i12(?![a-z0-9])|^\\W*if\\-none\\-match\\W+exists\\W*$"
+            ],
+            "decision": true
+          },
+          "I13": {
+            "all": [
+              "(?<![a-z0-9])i13(?![a-z0-9])|^\\W*if\\-none\\-match\\W+\\*\\W+exists\\W*$"
+            ],
+            "decision": true
+          },
+          "J18": {
+            "all": [
+              "(?<![a-z0-9])j18(?![a-z0-9])|^\\W*get\\W+or\\W+head\\W*$"
+            ],
+            "decision": true
+          },
+          "K5": {
+            "all": [
+              "(?<![a-z0-9])k5(?![a-z0-9])|^\\W*moved\\W+permanently\\W*$"
+            ],
+            "decision": true
+          },
+          "K7": {
+            "all": [
+              "(?<![a-z0-9])k7(?![a-z0-9])|^\\W*previously\\W+existed\\W*$"
+            ],
+            "decision": true
+          },
+          "K13": {
+            "all": [
+              "(?<![a-z0-9])k13(?![a-z0-9])|^\\W*etag\\W+in\\W+if\\-none\\-match\\W*$"
+            ],
+            "decision": true
+          },
+          "L5": {
+            "all": [
+              "(?<![a-z0-9])l5(?![a-z0-9])|^\\W*moved\\W+temporarily\\W*$"
+            ],
+            "decision": true
+          },
+          "L7": {
+            "all": [
+              "(?<![a-z0-9])l7(?![a-z0-9])|^\\W*post\\W*$"
+            ],
+            "decision": true
+          },
+          "L13": {
+            "all": [
+              "(?<![a-z0-9])l13(?![a-z0-9])|^\\W*if\\-modified\\-since\\W+exists\\W*$"
+            ],
+            "decision": true
+          },
+          "L14": {
+            "all": [
+              "(?<![a-z0-9])l14(?![a-z0-9])|^\\W*if\\-modified\\-since\\W+is\\W+a\\W+valid\\W+date\\W*$"
+            ],
+            "decision": true
+          },
+          "L15": {
+            "all": [
+              "(?<![a-z0-9])l15(?![a-z0-9])|^\\W*if\\-modified\\-since\\W+>\\W+now\\W*$"
+            ],
+            "decision": true
+          },
+          "L17": {
+            "all": [
+              "(?<![a-z0-9])l17(?![a-z0-9])|^\\W*last\\-modified\\W+>\\W+if\\-modified\\-since\\W*$"
+            ],
+            "decision": true
+          },
+          "M5": {
+            "all": [
+              "(?<![a-z0-9])m5(?![a-z0-9])|^\\W*post\\W*$"
+            ],
+            "decision": true
+          },
+          "M7": {
+            "all": [
+              "(?<![a-z0-9])m7(?![a-z0-9])|^\\W*server\\W+allows\\W+post\\W+to\\W+missing\\W+resource\\W*$"
+            ],
+            "decision": true
+          },
+          "M16": {
+            "all": [
+              "(?<![a-z0-9])m16(?![a-z0-9])|^\\W*delete\\W*$"
+            ],
+            "decision": true
+          },
+          "M20": {
+            "all": [
+              "(?<![a-z0-9])m20(?![a-z0-9])|^\\W*delete\\W+enacted\\W*$"
+            ],
+            "decision": true
+          },
+          "M20b": {
+            "all": [
+              "(?<![a-z0-9])m20b(?![a-z0-9])|^\\W*did\\W+the\\W+delete\\W+complete\\W*$"
+            ],
+            "decision": true
+          },
+          "N5": {
+            "all": [
+              "(?<![a-z0-9])n5(?![a-z0-9])|^\\W*server\\W+allows\\W+post\\W+to\\W+missing\\W+resource\\W*$"
+            ],
+            "decision": true
+          },
+          "N11": {
+            "all": [
+              "(?<![a-z0-9])n11(?![a-z0-9])|^\\W*redirect\\W*$"
+            ],
+            "decision": true
+          },
+          "N16": {
+            "all": [
+              "(?<![a-z0-9])n16(?![a-z0-9])|^\\W*post\\W*$"
+            ],
+            "decision": true
+          },
+          "O14": {
+            "all": [
+              "(?<![a-z0-9])o14(?![a-z0-9])|^\\W*conflict\\W*$"
+            ],
+            "decision": true
+          },
+          "O16": {
+            "all": [
+              "(?<![a-z0-9])o16(?![a-z0-9])|^\\W*put\\W*$"
+            ],
+            "decision": true
+          },
+          "O18": {
+            "all": [
+              "(?<![a-z0-9])o18(?![a-z0-9])|^\\W*multiple\\W+representations\\W*$"
+            ],
+            "decision": true
+          },
+          "O20": {
+            "all": [
+              "(?<![a-z0-9])o20(?![a-z0-9])|^\\W*response\\W+includes\\W+an\\W+entity\\W*$"
+            ],
+            "decision": true
+          },
+          "P3": {
+            "all": [
+              "(?<![a-z0-9])p3(?![a-z0-9])|^\\W*conflict\\W*$"
+            ],
+            "decision": true
+          },
+          "P11": {
+            "all": [
+              "(?<![a-z0-9])p11(?![a-z0-9])|^\\W*new\\W+resource\\W*$"
+            ],
+            "decision": true
+          },
+          "200": {
+            "all": [
+              "(?<![a-z0-9])200(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "201": {
+            "all": [
+              "(?<![a-z0-9])201(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "202": {
+            "all": [
+              "(?<![a-z0-9])202(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "204": {
+            "all": [
+              "(?<![a-z0-9])204(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "300": {
+            "all": [
+              "(?<![a-z0-9])300(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "301": {
+            "all": [
+              "(?<![a-z0-9])301(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "303": {
+            "all": [
+              "(?<![a-z0-9])303(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "304": {
+            "all": [
+              "(?<![a-z0-9])304(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "307": {
+            "all": [
+              "(?<![a-z0-9])307(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "400": {
+            "all": [
+              "(?<![a-z0-9])400(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "401": {
+            "all": [
+              "(?<![a-z0-9])401(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "403": {
+            "all": [
+              "(?<![a-z0-9])403(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "404": {
+            "all": [
+              "(?<![a-z0-9])404(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "405": {
+            "all": [
+              "(?<![a-z0-9])405(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "406": {
+            "all": [
+              "(?<![a-z0-9])406(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "409": {
+            "all": [
+              "(?<![a-z0-9])409(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "410": {
+            "all": [
+              "(?<![a-z0-9])410(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "412": {
+            "all": [
+              "(?<![a-z0-9])412(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "413": {
+            "all": [
+              "(?<![a-z0-9])413(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "414": {
+            "all": [
+              "(?<![a-z0-9])414(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "415": {
+            "all": [
+              "(?<![a-z0-9])415(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "500": {
+            "all": [
+              "(?<![a-z0-9])500(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "501": {
+            "all": [
+              "(?<![a-z0-9])501(?![a-z0-9])"
+            ],
+            "multi": true
+          },
+          "503": {
+            "all": [
+              "(?<![a-z0-9])503(?![a-z0-9])"
+            ],
+            "multi": true
+          }
+        },
+        "edges": [
+          [
+            "B13",
+            "B12"
+          ],
+          [
+            "B13",
+            "503"
+          ],
+          [
+            "B12",
+            "B11"
+          ],
+          [
+            "B12",
+            "501"
+          ],
+          [
+            "B11",
+            "414"
+          ],
+          [
+            "B11",
+            "B10"
+          ],
+          [
+            "B10",
+            "B9"
+          ],
+          [
+            "B10",
+            "405"
+          ],
+          [
+            "B9",
+            "B9a"
+          ],
+          [
+            "B9",
+            "B9b"
+          ],
+          [
+            "B9a",
+            "B9b"
+          ],
+          [
+            "B9a",
+            "400"
+          ],
+          [
+            "B9b",
+            "400"
+          ],
+          [
+            "B9b",
+            "B8"
+          ],
+          [
+            "B8",
+            "B7"
+          ],
+          [
+            "B8",
+            "401"
+          ],
+          [
+            "B7",
+            "403"
+          ],
+          [
+            "B7",
+            "B6"
+          ],
+          [
+            "B6",
+            "B5"
+          ],
+          [
+            "B6",
+            "501"
+          ],
+          [
+            "B5",
+            "B4"
+          ],
+          [
+            "B5",
+            "415"
+          ],
+          [
+            "B4",
+            "413"
+          ],
+          [
+            "B4",
+            "B3"
+          ],
+          [
+            "B3",
+            "200"
+          ],
+          [
+            "B3",
+            "C3"
+          ],
+          [
+            "C3",
+            "C4"
+          ],
+          [
+            "C3",
+            "D4"
+          ],
+          [
+            "C4",
+            "D4"
+          ],
+          [
+            "C4",
+            "406"
+          ],
+          [
+            "D4",
+            "D5"
+          ],
+          [
+            "D4",
+            "E5"
+          ],
+          [
+            "D5",
+            "E5"
+          ],
+          [
+            "D5",
+            "406"
+          ],
+          [
+            "E5",
+            "E6"
+          ],
+          [
+            "E5",
+            "F6"
+          ],
+          [
+            "E6",
+            "F6"
+          ],
+          [
+            "E6",
+            "406"
+          ],
+          [
+            "F6",
+            "F7"
+          ],
+          [
+            "F6",
+            "G7"
+          ],
+          [
+            "F7",
+            "G7"
+          ],
+          [
+            "F7",
+            "406"
+          ],
+          [
+            "G7",
+            "G8"
+          ],
+          [
+            "G7",
+            "H7"
+          ],
+          [
+            "G8",
+            "G9"
+          ],
+          [
+            "G8",
+            "H10"
+          ],
+          [
+            "G9",
+            "H10"
+          ],
+          [
+            "G9",
+            "G11"
+          ],
+          [
+            "G11",
+            "H10"
+          ],
+          [
+            "G11",
+            "412"
+          ],
+          [
+            "H7",
+            "412"
+          ],
+          [
+            "H7",
+            "I7"
+          ],
+          [
+            "H10",
+            "H11"
+          ],
+          [
+            "H10",
+            "I12"
+          ],
+          [
+            "H11",
+            "H12"
+          ],
+          [
+            "H11",
+            "I12"
+          ],
+          [
+            "H12",
+            "412"
+          ],
+          [
+            "H12",
+            "I12"
+          ],
+          [
+            "I4",
+            "301"
+          ],
+          [
+            "I4",
+            "P3"
+          ],
+          [
+            "I7",
+            "I4"
+          ],
+          [
+            "I7",
+            "K7"
+          ],
+          [
+            "I12",
+            "I13"
+          ],
+          [
+            "I12",
+            "L13"
+          ],
+          [
+            "I13",
+            "J18"
+          ],
+          [
+            "I13",
+            "K13"
+          ],
+          [
+            "J18",
+            "304"
+          ],
+          [
+            "J18",
+            "412"
+          ],
+          [
+            "K5",
+            "301"
+          ],
+          [
+            "K5",
+            "L5"
+          ],
+          [
+            "K7",
+            "K5"
+          ],
+          [
+            "K7",
+            "L7"
+          ],
+          [
+            "K13",
+            "J18"
+          ],
+          [
+            "K13",
+            "L13"
+          ],
+          [
+            "L5",
+            "307"
+          ],
+          [
+            "L5",
+            "M5"
+          ],
+          [
+            "L7",
+            "M7"
+          ],
+          [
+            "L7",
+            "404"
+          ],
+          [
+            "L13",
+            "L14"
+          ],
+          [
+            "L13",
+            "M16"
+          ],
+          [
+            "L14",
+            "L15"
+          ],
+          [
+            "L14",
+            "M16"
+          ],
+          [
+            "L15",
+            "M16"
+          ],
+          [
+            "L15",
+            "L17"
+          ],
+          [
+            "L17",
+            "M16"
+          ],
+          [
+            "L17",
+            "304"
+          ],
+          [
+            "M5",
+            "N5"
+          ],
+          [
+            "M5",
+            "410"
+          ],
+          [
+            "M7",
+            "N11"
+          ],
+          [
+            "M7",
+            "404"
+          ],
+          [
+            "M16",
+            "M20"
+          ],
+          [
+            "M16",
+            "N16"
+          ],
+          [
+            "M20",
+            "M20b"
+          ],
+          [
+            "M20",
+            "500"
+          ],
+          [
+            "M20b",
+            "O20"
+          ],
+          [
+            "M20b",
+            "202"
+          ],
+          [
+            "N5",
+            "N11"
+          ],
+          [
+            "N5",
+            "410"
+          ],
+          [
+            "N11",
+            "303"
+          ],
+          [
+            "N11",
+            "P11"
+          ],
+          [
+            "N16",
+            "N11"
+          ],
+          [
+            "N16",
+            "O16"
+          ],
+          [
+            "O14",
+            "409"
+          ],
+          [
+            "O14",
+            "P11"
+          ],
+          [
+            "O16",
+            "O14"
+          ],
+          [
+            "O16",
+            "O18"
+          ],
+          [
+            "O18",
+            "300"
+          ],
+          [
+            "O18",
+            "200"
+          ],
+          [
+            "O20",
+            "O18"
+          ],
+          [
+            "O20",
+            "204"
+          ],
+          [
+            "P3",
+            "409"
+          ],
+          [
+            "P3",
+            "P11"
+          ],
+          [
+            "P11",
+            "201"
+          ],
+          [
+            "P11",
+            "O20"
+          ]
+        ],
+        "labelled_branches": [
+          "B13",
+          "B12",
+          "B11",
+          "B10",
+          "B9",
+          "B9a",
+          "B9b",
+          "B8",
+          "B7",
+          "B6",
+          "B5",
+          "B4",
+          "B3",
+          "C3",
+          "C4",
+          "D4",
+          "D5",
+          "E5",
+          "E6",
+          "F6",
+          "F7",
+          "G7",
+          "G8",
+          "G9",
+          "G11",
+          "H7",
+          "H10",
+          "H11",
+          "H12",
+          "I4",
+          "I7",
+          "I12",
+          "I13",
+          "J18",
+          "K5",
+          "K7",
+          "K13",
+          "L5",
+          "L7",
+          "L13",
+          "L14",
+          "L15",
+          "L17",
+          "M5",
+          "M7",
+          "M16",
+          "M20",
+          "M20b",
+          "N5",
+          "N11",
+          "N16",
+          "O14",
+          "O16",
+          "O18",
+          "O20",
+          "P3",
+          "P11"
+        ]
+      }
+    }
+  ]
+}
