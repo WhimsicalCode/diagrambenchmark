@@ -33,8 +33,17 @@ def load_tools():
     return json.loads((BENCHMARK / "tools.json").read_text())
 
 
+def task_path(task_id):
+    """A fixed task from the repository, or a private one: <edition>/<id>, e.g. 2027-02/p1."""
+    if "/" in task_id:
+        from harness.private import private_dir
+        edition, name = task_id.split("/", 1)
+        return private_dir(edition) / f"{name}.json"
+    return BENCHMARK / "tasks" / f"{task_id}.json"
+
+
 def load_task(task_id):
-    task = json.loads((BENCHMARK / "tasks" / f"{task_id}.json").read_text())
+    task = json.loads(task_path(task_id).read_text())
     if "turns" not in task:  # a one-turn task
         task["turns"] = [{"prompt": task["prompt"], "checklist": task["checklist"]}]
     return task
@@ -64,14 +73,19 @@ def snapshot(out_dir, tool_id, tool, n):
         (turn_dir / "render-error.txt").write_text(repr(error))
 
 
-def run(task_id, tool_ids, runs, model, judge=True):
-    task, tools = load_task(task_id), load_tools()
-    order = [(tool_id, n) for tool_id in tool_ids for n in range(1, runs + 1)]
-    random.shuffle(order)  # randomized run order (rule 7)
-    for tool_id, n in order:
+def run(task_ids, tool_ids, runs, model, judge=True):
+    tools = load_tools()
+    tasks = {task_id: load_task(task_id) for task_id in task_ids}
+    order = [(task_id, tool_id, n) for task_id in task_ids for tool_id in tool_ids for n in range(1, runs + 1)]
+    random.shuffle(order)  # randomized run order across tasks and tools (rule 7)
+    (DATA_DIR / "runs").mkdir(parents=True, exist_ok=True)
+    (DATA_DIR / "runs" / f"order-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json").write_text(
+        json.dumps(order, indent=1))
+    for i, (task_id, tool_id, n) in enumerate(order, start=1):
+        task = tasks[task_id]
         stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
         out_dir = DATA_DIR / "runs" / task_id / tool_id / f"{stamp}-{n}"
-        print(f"{tool_id} run {n}: {out_dir}")
+        print(f"[{i}/{len(order)}] {task_id} · {tool_id} run {n}: {out_dir}")
         meta = run_session(BENCHMARK_ID, tool_id, tools[tool_id], [t["prompt"] for t in task["turns"]], model,
                            out_dir, after_turn=lambda turn: snapshot(out_dir, tool_id, tools[tool_id], turn))
         meta["task"] = task_id
@@ -158,7 +172,7 @@ def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("run")
-    p.add_argument("--task", required=True)
+    p.add_argument("--task", required=True, action="append", help="repeat for several tasks")
     p.add_argument("--tool", required=True, action="append")
     p.add_argument("--runs", type=int, default=1)
     p.add_argument("--model", default=DEFAULT_MODEL)
