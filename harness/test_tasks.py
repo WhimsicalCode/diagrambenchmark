@@ -1,0 +1,201 @@
+"""The fixed tasks' checklists: correct diagrams pass, drawn different ways; broken ones fail."""
+
+import json
+import time
+from pathlib import Path
+
+from harness.graph import Diagram, Edge, Node
+from harness.score import score
+
+TASKS = Path(__file__).parent.parent / "diagram-agent" / "tasks"
+
+
+def checklist(task_id, turn=0):
+    return json.loads((TASKS / f"{task_id}.json").read_text())["turns"][turn]["checklist"]
+
+
+def diagram(nodes, edges, **kw):
+    """nodes: [(id, label)] or [(id, label, dict)]; edges: [(a, b)] or [(a, b, label)]."""
+    out = Diagram(tool="test")
+    for i, n in enumerate(nodes):
+        extra = n[2] if len(n) > 2 else {}
+        out.nodes.append(Node(id=n[0], label=n[1], x=extra.pop("x", 0), y=extra.pop("y", i * 100),
+                              w=extra.pop("w", 100), h=extra.pop("h", 50), **extra))
+    for i, e in enumerate(edges):
+        out.edges.append(Edge(id=f"e{i}", source=e[0], target=e[1], label=e[2] if len(e) > 2 else "", order=i))
+    return out
+
+
+# ---------------------------------------------------------------- PEP lifecycle
+
+PEP = [("d", "Draft"), ("a", "Accepted"), ("p", "Provisional"), ("f", "Final"), ("r", "Rejected"),
+       ("w", "Withdrawn"), ("df", "Deferred"), ("s", "Superseded"), ("ac", "Active")]
+PEP_EDGES = [("d", "a"), ("a", "f"), ("d", "p"), ("p", "f"), ("p", "r"), ("p", "w"), ("d", "r"), ("d", "w"),
+             ("d", "df"), ("df", "d"), ("f", "s")]
+
+
+def test_pep_lifecycle():
+    assert score(diagram(PEP, PEP_EDGES), checklist("pep-lifecycle"))["passed"]
+    broken = score(diagram(PEP, [e for e in PEP_EDGES if e != ("df", "d")]), checklist("pep-lifecycle"))
+    assert not broken["passed"] and "deferred -> draft" in broken["missing_connections"]
+    with_decision = [e for e in PEP_EDGES if e not in (("d", "a"), ("d", "r"))] + [("d", "sc"), ("sc", "a"), ("sc", "r")]
+    nodes = PEP + [("sc", "Steering Council or PEP-Delegate decides")]
+    assert score(diagram(nodes, with_decision), checklist("pep-lifecycle", 1))["passed"]
+    assert not score(diagram(PEP, PEP_EDGES), checklist("pep-lifecycle", 1))["passed"]
+
+
+# ---------------------------------------------------------------- Chinook ER
+
+def chinook_tables():
+    spec = checklist("chinook-er")
+    return spec, {k: (t["name"], t["columns"]) for k, t in spec["tables"].items()}
+
+
+def test_chinook_as_tables_with_column_rows():
+    """draw.io and Whimsical style: a table is a container, each column a row inside it,
+    relationships drawn between column rows."""
+    spec, tables = chinook_tables()
+    nodes = []
+    for key, (name, columns) in tables.items():
+        nodes.append((key, name, {"is_container": True}))
+        nodes += [(f"{key}.{c}", f"{c} INTEGER", {"parent": key}) for c in columns]
+    edges = [(f"{a}.{tables[a][1][0]}", f"{b}.{tables[b][1][0]}") for a, b in spec["relations"]]
+    assert score(diagram(nodes, edges), spec)["passed"]
+
+
+def test_chinook_as_single_shapes_and_missing_column():
+    """Excalidraw or Mermaid style: one shape per table, columns in its text."""
+    spec, tables = chinook_tables()
+    nodes = [(k, name + "\n" + "\n".join(f"{c} PK" if i == 0 else c for i, c in enumerate(cols)))
+             for k, (name, cols) in tables.items()]
+    assert score(diagram(nodes, [tuple(r) for r in spec["relations"]]), spec)["passed"]
+    nodes[0] = (nodes[0][0], nodes[0][1].rsplit("\n", 1)[0])
+    result = score(diagram(nodes, [tuple(r) for r in spec["relations"]]), spec)
+    assert not result["passed"] and result["missing_columns"]
+
+
+def test_chinook_review_table():
+    spec = checklist("chinook-er", 1)
+    nodes = [(k, t["name"] + "\n" + "\n".join(t["columns"])) for k, t in spec["tables"].items() if k != "review"]
+    nodes.append(("review", "Review\nReviewId\nCustomerId\nTrackId\nRating INTEGER\nComment TEXT\nReviewDate DATE"))
+    assert score(diagram(nodes, [tuple(r) for r in spec["relations"]]), spec)["passed"]
+
+
+# ---------------------------------------------------------------- Supabase architecture
+
+SUPA = [("gw", "API gateway (envoy)"), ("studio", "Studio"), ("auth", "Auth (GoTrue)"), ("rest", "PostgREST"),
+        ("rt", "Realtime"), ("st", "Storage"), ("img", "imgproxy"), ("meta", "postgres-meta"),
+        ("fn", "Edge functions"), ("db", "Postgres database"), ("pool", "Supavisor")]
+BEHIND = ["auth", "rest", "rt", "st", "fn", "meta"]
+
+
+def supa_edges():
+    return ([("gw", s) for s in BEHIND + ["studio"]] + [(s, "db") for s in BEHIND + ["pool", "studio"]]
+            + [("st", "img"), ("studio", "meta")])
+
+
+def test_supabase_architecture():
+    assert score(diagram(SUPA, supa_edges()), checklist("supabase-architecture"))["passed"]
+    broken = score(diagram(SUPA, [e for e in supa_edges() if e != ("st", "img")]), checklist("supabase-architecture"))
+    assert not broken["passed"] and "storage -> imgproxy" in broken["missing_connections"]
+
+
+def test_supabase_group_and_database_at_the_bottom():
+    spec = checklist("supabase-architecture", 1)
+    nodes = [(n, label, {"y": 100, "x": i * 120}) for i, (n, label) in enumerate(SUPA) if n not in BEHIND + ["db"]]
+    nodes.append(("grp", "Services behind the gateway", {"is_container": True, "x": 0, "y": 200, "w": 1300, "h": 120}))
+    nodes += [(n, label, {"x": 10 + i * 140, "y": 230}) for i, (n, label) in enumerate(SUPA) if n in BEHIND]
+    nodes.append(("db", "Postgres database", {"x": 400, "y": 500}))
+    # one arrow from the group to the database stands for every service in it
+    edges = [("gw", "grp"), ("studio", "gw"), ("grp", "db"), ("pool", "db"), ("studio", "db"), ("st", "img"),
+             ("studio", "meta")]
+    assert score(diagram(nodes, edges), spec)["passed"]
+    nodes[-1] = ("db", "Postgres database", {"x": 400, "y": 0})
+    result = score(diagram(nodes, edges), spec)
+    assert not result["passed"] and result["position_problems"]
+
+
+# ---------------------------------------------------------------- OAuth sequence
+
+OAUTH = [("u", "User"), ("b", "Browser"), ("c", "Client app"), ("as", "Authorization server")]
+FLOW = [("c", "b", "Redirect to /authorize"), ("b", "as", "Authorization request + code_challenge"),
+        ("as", "u", "Log in and consent"), ("as", "b", "Redirect with authorization code"),
+        ("b", "c", "Authorization code"), ("c", "as", "Token request: code + code_verifier"),
+        ("as", "c", "Access token + refresh token")]
+
+
+def test_oauth_sequence():
+    assert score(diagram(OAUTH, FLOW), checklist("oauth-pkce-sequence"))["passed"]
+    swapped = FLOW[:5] + [FLOW[6], FLOW[5]]  # tokens before the token request
+    assert not score(diagram(OAUTH, swapped), checklist("oauth-pkce-sequence"))["passed"]
+    refresh = FLOW + [("c", "as", "Refresh token request"), ("as", "c", "New access token")]
+    assert score(diagram(OAUTH, refresh), checklist("oauth-pkce-sequence", 1))["passed"]
+    assert not score(diagram(OAUTH, FLOW), checklist("oauth-pkce-sequence", 1))["passed"]
+
+
+# ---------------------------------------------------------------- GDPR mind map
+
+def gdpr_tree(extra=()):
+    from importlib.util import module_from_spec, spec_from_file_location
+    spec = spec_from_file_location("build_tasks", TASKS.parent / "build_tasks.py")
+    build = module_from_spec(spec)
+    spec.loader.exec_module(build)
+    nodes, edges = [("root", "Data subjects' rights (GDPR)")], []
+    for i, (section, title, articles) in enumerate(build.GDPR, start=1):
+        nodes.append((f"s{i}", f"{section}: {title}"))
+        edges.append(("root", f"s{i}"))
+        for n, t in articles:
+            nodes.append((f"a{n}", f"Art. {n} {t}"))
+            edges.append((f"s{i}", f"a{n}"))
+    for i, (text, _) in enumerate(extra, start=1):
+        nodes.append((f"x{i}", text.capitalize()))
+        edges.append(("a17", f"x{i}"))
+    return build, nodes, edges
+
+
+def test_gdpr_mindmap():
+    build, nodes, edges = gdpr_tree()
+    assert score(diagram(nodes, edges), checklist("gdpr-rights-mindmap"))["passed"]
+    moved = [e for e in edges if e != ("s3", "a20")] + [("s2", "a20")]  # portability under the wrong section
+    assert not score(diagram(nodes, moved), checklist("gdpr-rights-mindmap"))["passed"]
+    build, nodes, edges = gdpr_tree(build.ERASURE_EXCEPTIONS)
+    assert score(diagram(nodes, edges), checklist("gdpr-rights-mindmap", 1))["passed"]
+
+
+# ---------------------------------------------------------------- HTTP decision flow
+
+def http_diagram(status_per_decision=False, with_ids=True):
+    from importlib.util import module_from_spec, spec_from_file_location
+    spec = spec_from_file_location("build_tasks", TASKS.parent / "build_tasks.py")
+    build = module_from_spec(spec)
+    spec.loader.exec_module(build)
+    nodes, edges, seen = [], [], set()
+    for d, q, yes, no in build.DECISIONS:
+        nodes.append((d, f"{d} {q}" if with_ids else q, {"is_decision": True}))
+    for d, q, yes, no in build.DECISIONS:
+        for target, label in ((yes, "Yes"), (no, "No")):
+            if target in build.STATUS:
+                node_id = f"{d}-{target}" if status_per_decision else target
+                if node_id not in seen:
+                    nodes.append((node_id, f"{target} {build.STATUS[target]}"))
+                    seen.add(node_id)
+                edges.append((d, node_id, label))
+            else:
+                edges.append((d, target, label))
+    return nodes, edges
+
+
+def test_http_decision_flow():
+    spec = checklist("http-decision-flow")
+    start = time.time()
+    for per_decision in (False, True):
+        nodes, edges = http_diagram(status_per_decision=per_decision)
+        result = score(diagram(nodes, edges), spec)
+        assert result["passed"], (result["missing_steps"], result["missing_connections"][:5])
+    nodes, edges = http_diagram(with_ids=False)  # duplicate questions told apart by their connections
+    assert score(diagram(nodes, edges), spec)["passed"]
+    nodes, edges = http_diagram()
+    edges = [(a, b, "") if a == "G7" else (a, b, l) for a, b, l in edges]
+    result = score(diagram(nodes, edges), spec)
+    assert not result["passed"] and result["unlabelled_branches"] == ["G7"]
+    assert time.time() - start < 20

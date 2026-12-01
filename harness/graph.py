@@ -16,6 +16,7 @@ class Node:
     h: float | None = None
     is_decision: bool = False
     is_container: bool = False
+    parent: str | None = None  # the group, lane, table or container the node sits in
 
     def box(self):
         if None in (self.x, self.y, self.w, self.h):
@@ -33,6 +34,7 @@ class Edge:
     source: str | None
     target: str | None
     label: str = ""
+    order: float | None = None  # sequence diagrams: a message's place, top to bottom
 
 
 @dataclass
