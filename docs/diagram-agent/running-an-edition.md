@@ -1,0 +1,249 @@
+# Running a Diagram Agent edition
+
+How to run an edition of the Diagram Agent benchmark from this repository, written so
+an agent or a person can do it months from now without the history. Read it top to
+bottom once; then follow "An edition, step by step".
+
+## What's built and what isn't (2026-12-01)
+
+| Part | State |
+|---|---|
+| Agent sessions: pinned Claude Code, headless, isolated, one MCP server, several turns | built |
+| Read-back: draw.io, Excalidraw, Whimsical, Mermaid Chart, Diagramzu, Eraser | built (flowcharts) |
+| Read-back: Lucid, Figma (FigJam), Datadef, Miro | not built (Miro is handled last) |
+| Read-back for sequence diagrams, tables (ER), groups, trees, timelines, sticky notes | not built |
+| Checklist scoring, edit stability ("steps moved") | built |
+| Pictures by each tool's own renderer, exact geometric layout checks | built |
+| Layout judge: one model (Claude); calibration on planted flaws | built |
+| Judge panel from three vendors, held-out calibration set | not built |
+| Redaction of runs for publication | built |
+| Private-task fingerprints | built |
+| Local report page | built |
+| Release assets, the published page (`web/`) | not built |
+
+Update this table as parts are built.
+
+## What an edition is
+
+- **Quarterly**, in the months Whimsical's quarters start: February, May, August,
+  November. An edition is named after its run month, e.g. `2027-02`.
+- **Tasks:** a fixed set (in `diagram-agent/tasks/`, published, the same every edition,
+  so results compare over time) and a private set (new each edition, written before the
+  freeze, kept outside the repository, never shown to Whimsical's product team,
+  published after the edition).
+- **Same conditions for every tool:** same client and model, same judges, one machine,
+  one run window (48 hours), randomized run order, each tool set up as its own docs say.
+- **Everything is reported:** every run, failures included. Raw runs stay private;
+  redacted runs are published.
+
+## Setup, once per machine
+
+**Software:** [uv](https://docs.astral.sh/uv/), Node and npm (for Claude Code), Google
+Chrome (renders pictures through Playwright). Then `uv sync` in the repository.
+
+**Private folder**, outside the repository, readable only by you:
+
+```
+~/.config/thediagrambenchmark/          chmod 700
+  env                                   chmod 600, KEY=value lines (below)
+  redact.json                           test-account strings to replace in logs
+  tokens/<tool>.json                    OAuth tokens, written by `harness.oauth login`
+  private-tasks/<edition>/p1.json ...   the edition's private tasks
+```
+
+`env` holds:
+
+| Variable | What |
+|---|---|
+| `ANTHROPIC_API_KEY_DIAGRAM_AGENT` | the agent's model calls (Console key "diagram-agent") |
+| `ANTHROPIC_API_KEY_DIAGRAM_AGENT_JUDGES` | the layout judge's calls (key "diagram-agent-judges") |
+| `MCP_TOKEN_DIAGRAMZU` | Diagramzu's API token (`dz_live_…`) |
+
+Each benchmark has its own key so its usage shows apart in the Claude Console. The
+harness reads the environment first, then `env`, so CI secrets with the same names
+work too. Add a key without showing it on screen:
+
+```zsh
+read -s "key?Paste the key, then press Enter: "
+printf 'ANTHROPIC_API_KEY_DIAGRAM_AGENT=%s\n' "$key" >> ~/.config/thediagrambenchmark/env && unset key
+```
+
+`redact.json` maps exact strings to placeholders, for anything that names a test
+account (workspace or space names, display names): `{"Some Workspace": "<workspace>"}`.
+
+**Data folder:** raw runs, renders and the report go to
+`~/.local/share/thediagrambenchmark/` (override with `TDB_DATA_DIR`). Never commit it.
+
+**Claude Code** is installed by the harness itself, at the version pinned in
+`harness/claude.py` (`CLAUDE_CODE_VERSION`), under `~/.cache/thediagrambenchmark/`. Don't
+use a `claude` from your PATH: terminal wrappers can add hooks.
+
+## Tools
+
+`diagram-agent/tools.json` lists each tool's MCP server, how it signs in and how it's
+read back:
+
+- `auth: none`: no account (draw.io, Excalidraw).
+- `auth: oauth`: sign the test account in once with
+  `uv run -m harness.oauth login <tool>`; a browser opens; the harness keeps and
+  refreshes the token.
+- `auth: token`: a token the tool issues, in `env` under the name in `token_env`.
+- `readback: transcript`: the diagram is read from the session's tool calls.
+- `readback: mcp`: the diagram is read from the tool after each turn, with its own MCP
+  read tools.
+
+Test accounts: a neutral email address, true details, the plan the edition needs, no
+link to a Whimsical person or workspace. Name workspaces neutrally ("Diagram
+Benchmark"): some tools put the workspace name in every reply.
+
+## An edition, step by step
+
+### 4 weeks before the run month
+
+1. **Re-apply the tool-list rule** and record the result in the internal notes:
+   AI answers to the MCP prompts in the LLM tracker, search results and demand for
+   "<tool> mcp". Tools come in or out by the rule only.
+2. **Re-check each tool's MCP server, plans, prices and terms**, from the vendors'
+   own pages, and record them with the date read in the internal notes. The price
+   column on the page uses US prices in US dollars.
+3. **Decide the plans** to buy: the cheapest plan whose limits hold for an edition
+   (MCP calls, AI credits, files). Buy monthly, for the run month only.
+
+### 3 weeks before
+
+4. **Write the private tasks** (owner only), in
+   `~/.config/thediagrambenchmark/private-tasks/<edition>/p1.json` etc. Same format as
+   the fixed tasks (see "Task format").
+5. **Fixed tasks don't change**, except to fix a mistake; any change goes in the
+   changelog, since it breaks comparison with earlier editions.
+
+### 2 weeks before
+
+6. **Buy the plans, sign the accounts in** (`harness.oauth login <tool>`, tokens in
+   `env`), and add the test accounts' names to `redact.json`.
+7. **Smoke test every tool** on the test task:
+   `uv run -m harness.run run --task spike-refund-edit --tool <tool> --runs 1`.
+   Then open the report (`uv run -m harness.report --open`) and check each run: was
+   the diagram read back, drawn, judged, and does the score match the picture?
+8. **Dry run:** one fixed task on every tool, 1 run each. Fix what breaks. The
+   protocol can change now, and only now.
+
+### Freeze (before the first real run)
+
+9. **Fingerprint the private tasks:** `uv run -m harness.private commit <edition>`.
+   It writes `diagram-agent/editions/<edition>/private-tasks.sha256`.
+10. **Commit the protocol** (tasks, checklists, judge prompts, tool list, pinned
+    versions, run window) with the fingerprints, push, and tag it:
+    `git tag diagram-agent-<edition>-freeze`. Record the commit on the page.
+
+### The run window (48 hours)
+
+11. **Run everything in one command**, so the order is randomized across tasks and tools:
+
+    ```
+    uv run -m harness.run run \
+      --task <fixed-1> --task <fixed-2> ... --task <edition>/p1 --task <edition>/p2 ... \
+      --tool drawio --tool excalidraw --tool whimsical ... --runs 5
+    ```
+
+    Private tasks are named `<edition>/<file>`, e.g. `2027-02/p1`. The order is
+    saved as `runs/order-<time>.json`. Each run reads back, draws, judges and scores
+    every turn as it goes.
+12. **Watch for plan limits** (MCP calls a day, AI credits, file caps): a run that hits
+    one fails for a reason that isn't the tool's quality. Record it in the run's meta
+    (see `plan_limit` in earlier runs) and rerun it within the window once fixed.
+
+### After the runs
+
+13. **Check the results** in the report page; spot-check a sample of scores and
+    judges by hand.
+14. **Vendor review:** send each vendor its results before publishing; record replies
+    and corrections.
+15. **Publish the private tasks** and check them: `uv run -m harness.private verify
+    <edition> <folder>` (or `shasum -a 256 -c private-tasks.sha256` in that folder).
+16. **Redact every run** for publication: `uv run -m harness.redact <run dir> <out
+    dir>`, then read a few redacted transcripts in full before releasing.
+17. **Release and publish** (not built yet): data as release assets, the page in `web/`.
+18. **Cancel the monthly plans.**
+
+## Commands
+
+| Command | What |
+|---|---|
+| `uv run -m harness.run run --task T --tool X --runs N` | run tasks (repeat `--task` and `--tool`) |
+| `uv run -m harness.run score <run dir>` | rescore a run from its saved files |
+| `uv run -m harness.run report --task T` | summary table in the terminal |
+| `uv run -m harness.render <run dir>` | redraw every turn (tools read from the transcript) |
+| `uv run -m harness.judge <turn dir>...` | rejudge pictures |
+| `uv run -m harness.calibrate` | the judge against planted-flaw diagrams |
+| `uv run -m harness.report --open` | local report page of every run |
+| `uv run -m harness.redact <run dir> <out dir>` | redact a run for publication |
+| `uv run -m harness.oauth login <tool>` | sign a test account in |
+| `uv run -m harness.private commit/verify <edition>` | private-task fingerprints |
+| `uv run -m pytest harness` | the tests (scorer, readers, geometry) |
+
+## A run's files
+
+`<data dir>/runs/<task>/<tool>/<time>-<n>/`:
+
+- `transcript.jsonl`: everything the agent and the tool said, from Claude Code.
+- `meta.json`: model, Claude Code version, command, turn end times, cleanup, notes.
+- `score.json`: per turn, the checklist result, the session totals (calls, time,
+  cost) and edit stability.
+- `turn-<n>/`: the diagram after turn n: `diagram.json` (read back), `render.png` and
+  `render.json` (the picture, its source and geometry), `judges.json`, `score.json`.
+
+## Task format
+
+```json
+{
+  "id": "…",
+  "status": "fixed | private | spike",
+  "kind": "flowchart",
+  "turns": [
+    {"prompt": "…", "checklist": {
+      "nodes": {"step": {"all": ["regex"], "none": ["regex"], "decision": true}},
+      "may_merge": [["step_a", "step_b"]],
+      "edges": [["step_a", "step_b"], {"any": [["a", "b"], ["a", "c"]]}],
+      "labelled_branches": ["decision_step"]
+    }}
+  ]
+}
+```
+
+A step is found when a shape's label matches all of its `all` patterns and none of its
+`none` patterns. A connection holds if the second step follows the first directly or
+through steps the checklist doesn't name, never by skipping a named step. Write the
+checklist from the source document, before any run, and add a scorer test for any case
+the first runs get wrong (`harness/test_score.py`).
+
+## Adding a tool
+
+1. An entry in `tools.json`.
+2. A reader in `harness/readback.py` (from the transcript) or `harness/readback_mcp.py`
+   (from the tool), returning a `Diagram`. Never drop content silently: when something
+   can't be read, add a note, so it shows in the report.
+3. A picture in `harness/render.py`, drawn by the tool's own renderer or export, with
+   the standard framing. Keep `render.json`'s geometry only if it matches the picture
+   (check it by drawing the geometry over the picture once).
+4. Cleanup in `harness/run.py` if the free or paid plan caps files.
+5. A smoke run, a look at the report, and tests for the reader.
+
+## Known pitfalls
+
+- **npm `ignore-scripts`:** Claude Code's native binary needs its install step; the
+  harness runs it explicitly.
+- **`--bare` needs an API key**: it ignores Claude subscriptions, by design.
+- **User-Agent:** some MCP servers' load balancers refuse requests without one
+  (Mermaid's OAuth discovery returned 403). The harness names itself on every request.
+- **Tool replies change format:** Excalidraw's checkpoint id moved from text to JSON
+  between two weeks. Readers must warn, not silently read nothing.
+- **Eraser:** the free plan has 3 files and 3 AI credits; the harness archives each
+  run's file. Its freeform definition doesn't match its picture, so it has no geometry.
+- **Whimsical's snapshot** has no margin; the harness reframes every picture the same way.
+- **Diagramzu** names a new space after the account: put it in `redact.json`.
+- **The judge model rejects `temperature`**; don't set it.
+- **A crash between turns** used to leave the client waiting; it now stops the
+  session. If a run hangs anyway, kill the `claude-code` process and rerun.
+- **Hidden elements:** agents sometimes leave invisible, zero-length arrows; only what's
+  drawn counts.

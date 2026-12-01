@@ -2,12 +2,17 @@
 
 Quarterly, automated tests of diagramming and whiteboard tools, run by Whimsical and
 published at `thediagrambenchmark.com`. Planned benchmarks: Diagram Agent (first),
-Canvas Speed, Screen-to-Wireframe. Nothing is built yet.
+Canvas Speed, Screen-to-Wireframe. The Diagram Agent harness is being built
+(`harness/`, `diagram-agent/`); nothing is published yet.
 
 ## Start here
 
 Read `docs/internal/PLAN.md` first, then its "Start here" section. It's the plan and
 the only copy kept up to date.
+
+To run a Diagram Agent edition, or to work on its harness, follow
+`docs/diagram-agent/running-an-edition.md`: setup, the steps of an edition, commands,
+file layout and known pitfalls. Keep it current when the harness changes.
 
 ## What gets committed
 
