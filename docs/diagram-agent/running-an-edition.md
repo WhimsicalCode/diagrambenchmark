@@ -4,15 +4,19 @@ How to run an edition of the Diagram Agent benchmark from this repository, writt
 an agent or a person can do it months from now without the history. Read it top to
 bottom once; then follow "An edition, step by step".
 
-## What's built and what isn't (2026-12-01)
+## What's built and what isn't (updated 2026-12-01)
 
 | Part | State |
 |---|---|
 | Agent sessions: pinned Claude Code, headless, isolated, one MCP server, several turns | built |
-| Read-back: draw.io, Excalidraw, Whimsical, Mermaid Chart, Diagramzu, Eraser | built (flowcharts) |
+| Read-back: draw.io, Excalidraw, Whimsical, Mermaid Chart, Diagramzu, Eraser | built: flowcharts, groups, ER, sequence diagrams, mind maps |
 | Read-back: Lucid, Figma (FigJam), Datadef, Miro | not built (Miro is handled last) |
-| Read-back for sequence diagrams, tables (ER), groups, trees, timelines, sticky notes | not built |
+| Read-back for timelines and sticky notes (private tasks) | not built |
+| Positions for Eraser diagrams written as code (for "below" checks) | not built |
 | Checklist scoring, edit stability ("steps moved") | built |
+| The six fixed tasks, built from pinned sources (`diagram-agent/build_tasks.py`) | built |
+| Read-back recorded per turn, `reread` with newer readers | built |
+| Fixtures: real read-backs with hand-checked verdicts (`harness/fixtures/`) | built |
 | Pictures by each tool's own renderer, exact geometric layout checks | built |
 | Layout judge: one model (Claude); calibration on planted flaws | built |
 | Judge panel from three vendors, held-out calibration set | not built |
@@ -172,6 +176,9 @@ Benchmark"): some tools put the workspace name in every reply.
 |---|---|
 | `uv run -m harness.run run --task T --tool X --runs N` | run tasks (repeat `--task` and `--tool`) |
 | `uv run -m harness.run score <run dir>` | rescore a run from its saved files |
+| `uv run -m harness.run reread <run dir>...` | read every turn again with the current readers, then score |
+| `uv run -m harness.run run ... --top-up` | only the runs missing to reach `--runs` per task and tool |
+| `uv run diagram-agent/build_tasks.py` | rebuild the fixed tasks from their pinned sources |
 | `uv run -m harness.run report --task T` | summary table in the terminal |
 | `uv run -m harness.render <run dir>` | redraw every turn (tools read from the transcript) |
 | `uv run -m harness.judge <turn dir>...` | rejudge pictures |
@@ -190,8 +197,12 @@ Benchmark"): some tools put the workspace name in every reply.
 - `meta.json`: model, Claude Code version, command, turn end times, cleanup, notes.
 - `score.json`: per turn, the checklist result, the session totals (calls, time,
   cost) and edit stability.
-- `turn-<n>/`: the diagram after turn n: `diagram.json` (read back), `render.png` and
+- `turn-<n>/`: the diagram after turn n: `diagram.json` (read back), `readback-raw.json`
+  (what the tool's server returned, for tools read from their server), `render.png` and
   `render.json` (the picture, its source and geometry), `judges.json`, `score.json`.
+- `tool-results/`: replies the client saved to files because they were too big for the
+  agent (draw.io's XML on large diagrams). The reader reads them in full.
+- `harness-error.txt`: when the harness itself failed on this run; the batch went on.
 
 ## Task format
 
@@ -230,6 +241,22 @@ the first runs get wrong (`harness/test_score.py`).
 5. A smoke run, a look at the report, and tests for the reader.
 
 ## Known pitfalls
+
+- **Run batches with `PYTHONUNBUFFERED=1`** when the output goes to a log file, or the
+  log stays empty until the end. A batch loads the code when it starts: after changing a
+  reader, `reread` the runs, or restart the batch with `--top-up`.
+- **Checklists are only as good as their first real outputs.** Before a freeze, run every
+  task once on every tool, read every failure, and decide: the tool's fault (keep), the
+  reader's (fix it, `reread`), or the checklist's (fix it in `build_tasks.py`, rebuild,
+  `reread`). Then save the hand-checked verdicts as fixtures.
+- **Big replies:** Claude Code shows the agent a pointer instead of a reply over its
+  limit, and deletes the saved file when the session ends. The harness copies these
+  files at every turn's end.
+- **Test accounts see fewer tools than staff accounts** (Whimsical's server offers a
+  customer 24 tools, and a staff account more). Always check the tool list from the test
+  account.
+- **Free plans run out mid-run:** Eraser's AI credits went after a few runs, and the
+  agent then wrote Eraser's code itself. Mark such runs (`plan_limit` in their meta).
 
 - **npm `ignore-scripts`:** Claude Code's native binary needs its install step; the
   harness runs it explicitly.
