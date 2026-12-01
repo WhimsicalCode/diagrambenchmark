@@ -30,3 +30,21 @@ def test_groups_are_containers():
 def test_definition_after_use_and_comments():
     d = parse("Within 30 days? > Decline: No // the no branch\nWithin 30 days? [shape: diamond]")
     assert d.nodes[0].is_decision and edges(d) == [("Within 30 days?", "Decline", "No")]
+
+
+def test_erd_entities_attributes_and_relationships():
+    from harness.eraser_dsl import parse_erd
+    d = parse_erd("users [icon: user] {\n  id string pk\n  teamId string fk\n}\nteams {\n id string pk\n}\n"
+                  "users.teamId > teams.id\nusers <> roles")
+    labels = {n.id: n.label for n in d.nodes}
+    assert labels["users"] == "users\nid string pk\nteamId string fk" and labels["teams"] == "teams\nid string pk"
+    assert edges(d) == [("users", "teams", ""), ("users", "roles", "")]
+
+
+def test_sequence_messages_in_order():
+    from harness.eraser_dsl import parse_sequence
+    d = parse_sequence('Web App [icon: monitor] > DB: Start transaction\nopt [label: if complete] {\n'
+                       '  DB < Server: "Done: ok"\n}\nactivate DB\nClient [label: "API: v2"]')
+    assert [(e.source, e.target, e.label, e.order) for e in d.edges] == [
+        ("Web App", "DB", "Start transaction", 0), ("Server", "DB", "Done: ok", 1)]
+    assert {n.id: n.label for n in d.nodes}["Client"] == "API: v2"

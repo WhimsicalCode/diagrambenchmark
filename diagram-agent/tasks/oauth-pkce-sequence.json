@@ -51,7 +51,8 @@
           {
             "from": [
               "client",
-              "browser"
+              "browser",
+              "server"
             ],
             "to": [
               "server"
@@ -144,7 +145,8 @@
           {
             "from": [
               "client",
-              "browser"
+              "browser",
+              "server"
             ],
             "to": [
               "server"

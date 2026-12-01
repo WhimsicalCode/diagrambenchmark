@@ -119,3 +119,83 @@ def parse(code):
                         x, y = (b, a) if arrow in ("<", "<--") else (a, b)
                         diagram.edges.append(Edge(id=f"e{len(diagram.edges)}", source=x, target=y, label=edge_label))
     return diagram
+
+
+# ---------------------------------------------------------------- ER diagrams
+
+ERD_LINK = re.compile(r"^(.+?)\s+(<>|<|>|-)\s+(.+?)(?:\s*:\s*(.*))?$")
+
+
+def parse_erd(code):
+    """Entities with their attributes (one line each: name type metadata), and
+    relationships between entities or their attributes (users.teamId > teams.id)."""
+    diagram = Diagram(tool="eraser", source="Eraser ERD code")
+    entities, current = {}, None
+    for raw in code.splitlines():
+        line = re.sub(r"//.*$", "", raw).strip()
+        if not line or DIRECTIVES.match(line):
+            continue
+        opening = re.match(r"^(.+?)(\s*\[[^\]]*\])?\s*\{(.*?)(\})?\s*$", line)
+        if opening:
+            name = opening.group(1).strip().strip('"')
+            _, props = _properties(opening.group(1) + (opening.group(2) or ""))
+            entities[name] = {"label": clean_label(props.get("label") or name), "attributes": []}
+            if opening.group(3).strip():
+                entities[name]["attributes"].append(opening.group(3).strip())
+            current = None if opening.group(4) else name
+            continue
+        if line == "}":
+            current = None
+            continue
+        if current:
+            entities[current]["attributes"].append(line)
+            continue
+        link = ERD_LINK.match(line)
+        if link:
+            a, b = (side.split(".")[0].strip().strip('"') for side in (link.group(1), link.group(3)))
+            diagram.edges.append(Edge(id=f"r{len(diagram.edges)}", source=a, target=b, label=clean_label(link.group(4) or "")))
+            for name in (a, b):
+                entities.setdefault(name, {"label": name, "attributes": []})
+    for name, entity in entities.items():
+        diagram.nodes.append(Node(id=name, label="\n".join([entity["label"]] + entity["attributes"]), kind="entity"))
+    return diagram
+
+
+# ---------------------------------------------------------------- sequence diagrams
+
+SEQ_ARROW = re.compile(r"\s*(<-->|<--|-->|<>|--|>|<|-)\s*")
+BLOCKS = re.compile(r"^(loop|alt|else|opt|par|and|break)\b.*\{\s*$|^\}\s*$", re.I)
+
+
+def parse_sequence(code):
+    """Columns (participants) and messages, in order: `A > B: message`, read top to bottom."""
+    diagram = Diagram(tool="eraser", source="Eraser sequence diagram code")
+    columns = {}
+
+    def column(text):
+        name, props = _properties(text)
+        name = name.strip().strip('"')
+        if name and name not in columns:
+            columns[name] = Node(id=name, label=name, kind="participant")
+            diagram.nodes.append(columns[name])
+        if name and props.get("label"):
+            columns[name].label = clean_label(props["label"])
+        return name
+
+    for raw in code.splitlines():
+        line = re.sub(r"//.*$", "", raw).strip()
+        if not line or DIRECTIVES.match(line) or BLOCKS.match(line) or re.match(r"^(activate|deactivate)\b", line):
+            continue
+        parts = _split_outside(line, ":")
+        head, message = parts[0], ":".join(parts[1:]).strip()
+        pieces = SEQ_ARROW.split(head, maxsplit=1)
+        if len(pieces) != 3:
+            column(head)
+            continue
+        a, arrow, b = column(pieces[0]), pieces[1], column(pieces[2])
+        source, target = (b, a) if arrow in ("<", "<--") else (a, b)
+        if source and target:
+            diagram.edges.append(Edge(id=f"m{len(diagram.edges)}", source=source, target=target,
+                                      label=clean_label(re.sub(r"\[[^\]]*\]\s*$", "", message).strip().strip('"')),
+                                      order=len(diagram.edges)))
+    return diagram

@@ -69,6 +69,33 @@ async def drawio(page, xml):
     return png, geometry
 
 
+async def drawio_viewer(page, link):
+    """What draw.io's viewer shows for its link: for Mermaid types its server leaves to the
+    viewer. Cropped to the drawing, with the standard margin."""
+    await page.set_viewport_size({"width": 2400, "height": 1800})
+    await page.goto("https://viewer.diagrams.net/?lightbox=1&nav=0&toolbar=0" + link[link.index("#"):],
+                    wait_until="networkidle", timeout=90000)
+    await page.wait_for_timeout(3000)
+    bounds = await page.evaluate("""() => {
+      let b = null;
+      const page = [window.innerWidth * 0.95, window.innerHeight * 0.95];
+      for (const g of document.querySelectorAll('svg rect, svg ellipse, svg path, svg polygon, svg foreignObject, svg text')) {
+        const r = g.getBoundingClientRect();
+        if (r.width < 1 && r.height < 1) continue;
+        if (r.width >= page[0] && r.height >= page[1]) continue;  // the page's background
+        b = b ? [Math.min(b[0], r.left), Math.min(b[1], r.top), Math.max(b[2], r.right), Math.max(b[3], r.bottom)]
+              : [r.left, r.top, r.right, r.bottom];
+      }
+      return b;
+    }""")
+    if not bounds:
+        raise RuntimeError("draw.io's viewer drew nothing")
+    x, y = max(bounds[0] - MARGIN, 0), max(bounds[1] - MARGIN, 0)
+    png = await page.screenshot(clip={"x": x, "y": y, "width": bounds[2] - bounds[0] + 2 * MARGIN,
+                                      "height": bounds[3] - bounds[1] + 2 * MARGIN})
+    return png, None
+
+
 # ---------------------------------------------------------------- Excalidraw
 
 EXCALIDRAW_PAGE = """<!doctype html><html><body style="margin:0;background:#fff"><div id="d"></div></body></html>"""
@@ -178,7 +205,8 @@ async def _in_browser(render, payload):
         page = await browser.new_page(viewport={"width": 1600, "height": 1200}, device_scale_factor=1)
         try:
             png, geometry = await render(page, payload)
-            geometry["renderer_browser"] = browser.version
+            if isinstance(geometry, dict):
+                geometry["renderer_browser"] = browser.version
             return png, geometry
         finally:
             await browser.close()
@@ -189,9 +217,15 @@ def render_snapshot(tool_id, tool, calls, out_dir):
     Whimsical's snapshot shows the board as it is now, so it's taken right after the turn."""
     from harness import readback, readback_mcp
     out_dir = Path(out_dir)
-    if tool_id == "drawio":
+    if tool_id == "drawio" and readback.last_drawio_xml(calls):
         png, geometry = asyncio.run(_in_browser(drawio, readback.last_drawio_xml(calls)))
         source = "draw.io's own engine (viewer-static), in Chrome"
+    elif tool_id == "drawio":
+        link = readback.last_drawio_link(calls)
+        if not link:
+            raise RuntimeError("no draw.io diagram or link to draw")
+        png, geometry = asyncio.run(_in_browser(drawio_viewer, link))
+        source = "draw.io's viewer (viewer.diagrams.net, from draw.io's link), in Chrome; its own scale"
     elif tool_id == "excalidraw":
         png, geometry = asyncio.run(_in_browser(excalidraw, readback.last_excalidraw_elements(calls)))
         source = f"Excalidraw's exportToSvg, @excalidraw/excalidraw {EXCALIDRAW_VERSION}, in Chrome"

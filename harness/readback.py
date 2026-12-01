@@ -18,9 +18,19 @@ DRAWIO_WRITE_TOOLS = ("create_diagram", "create_semantic_diagram")
 
 
 def drawio_from_transcript(calls):
-    """The last diagram draw.io drew: the XML in its result, or the XML the agent sent."""
+    """The last diagram draw.io drew: the XML in its result, or the XML the agent sent. For
+    Mermaid types draw.io's server doesn't convert (mind maps, …), its reply is the Mermaid
+    code, which draw.io's viewer converts: read with Mermaid's own parser."""
     xml, source = _last_drawio(calls)
     if not xml:
+        code = last_drawio_mermaid(calls)
+        if code:
+            from harness import mermaid
+            _, _, diagram = mermaid.render(code)
+            diagram.tool = "drawio"
+            diagram.source = ("Mermaid code returned by draw.io (converted by draw.io's viewer); structure read with "
+                              + diagram.source)
+            return diagram
         return Diagram(tool="drawio", notes=["no successful draw.io diagram in the transcript"])
     diagram = drawio_from_xml(xml)
     diagram.source = source
@@ -29,6 +39,30 @@ def drawio_from_transcript(calls):
 
 def last_drawio_xml(calls):
     return _last_drawio(calls)[0]
+
+
+def last_drawio_mermaid(calls):
+    """Mermaid code draw.io returned unconverted, from the last successful draw."""
+    for call in reversed(calls):
+        if call["name"].endswith(DRAWIO_WRITE_TOOLS) and not call["is_error"]:
+            try:
+                reply = json.loads(call["result"].split("\n", 1)[0])
+            except (ValueError, AttributeError):
+                continue
+            if reply.get("xml"):
+                return None
+            if reply.get("mermaid"):
+                return reply["mermaid"]
+    return None
+
+
+def last_drawio_link(calls):
+    for call in reversed(calls):
+        if call["name"].endswith(DRAWIO_WRITE_TOOLS) and not call["is_error"]:
+            match = re.search(r"https://app\.diagrams\.net/\S+", call["result"] or "")
+            if match:
+                return match.group(0)
+    return None
 
 
 def _last_drawio(calls):
@@ -189,17 +223,59 @@ def excalidraw_from_elements(elements):
             arrow["label"]["text"] = f"{arrow['label'].get('text', '')} {text}".strip()
         else:
             diagram.notes.append(f"free text not attached to a shape or arrow: {text!r}")
+    lifelines = _lifelines(arrows, diagram.nodes)  # a sequence diagram: participants' vertical lines
     for a in arrows:
+        if a["id"] in lifelines:
+            continue
         points = a.get("points") or [[0, 0], [a.get("width", 0), a.get("height", 0)]]
         start = (a.get("x", 0) + points[0][0], a.get("y", 0) + points[0][1])
         end = (a.get("x", 0) + points[-1][0], a.get("y", 0) + points[-1][1])
-        source = (a.get("startBinding") or {}).get("elementId") or nearest_node(diagram.nodes, start)
-        target = (a.get("endBinding") or {}).get("elementId") or nearest_node(diagram.nodes, end)
+        if lifelines:  # a message runs between lifelines: each end belongs to the nearest one
+            source, target = _on_lifeline(lifelines, start), _on_lifeline(lifelines, end)
+        else:
+            source = (a.get("startBinding") or {}).get("elementId") or nearest_node(diagram.nodes, start) \
+                or column_above(diagram.nodes, start)
+            target = (a.get("endBinding") or {}).get("elementId") or nearest_node(diagram.nodes, end) \
+                or column_above(diagram.nodes, end)
         if a.get("startArrowhead") and not a.get("endArrowhead"):
             source, target = target, source
         diagram.edges.append(Edge(id=a["id"], source=source, target=target,
-                                  label=clean_label((a.get("label") or {}).get("text", ""))))
+                                  label=clean_label((a.get("label") or {}).get("text", "")),
+                                  order=(start[1] + end[1]) / 2))  # top to bottom: a sequence diagram's order
     return diagram
+
+
+def _lifelines(arrows, nodes, min_length=150):
+    """Lines without arrowheads that drop vertically from the bottom of a shape:
+    {line id: (participant id, x)}. Two or more make the diagram a sequence diagram."""
+    found = {}
+    for a in arrows:
+        points = a.get("points") or []
+        if len(points) < 2 or a.get("endArrowhead") or a.get("startArrowhead"):
+            continue
+        xs = [a.get("x", 0) + p[0] for p in points]
+        ys = [a.get("y", 0) + p[1] for p in points]
+        if max(xs) - min(xs) > 10 or max(ys) - min(ys) < min_length:
+            continue
+        top = (sum(xs) / len(xs), min(ys))
+        owner = next((n for n in nodes if n.box() and not n.is_container and n.box()[0] <= top[0] <= n.box()[2]
+                      and abs(n.box()[3] - top[1]) <= 40), None)
+        if owner:
+            found[a["id"]] = (owner.id, top[0])
+    return found if len({o for o, _ in found.values()}) >= 2 else {}
+
+
+def _on_lifeline(lifelines, point, tolerance=80):
+    owner, x = min(lifelines.values(), key=lambda item: abs(item[1] - point[0]))
+    return owner if abs(x - point[0]) <= tolerance else None
+
+
+def column_above(nodes, point):
+    """For an arrow end on a lifeline: the shape above it whose column holds it (the
+    participant at the top of the lifeline)."""
+    above = [n for n in nodes if n.box() and not n.is_container and n.box()[0] <= point[0] <= n.box()[2]
+             and n.box()[3] <= point[1]]
+    return min(above, key=lambda n: n.box()[1]).id if above else None
 
 
 def _contains(outer, inner):

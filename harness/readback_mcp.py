@@ -102,8 +102,26 @@ def whimsical(tool_id, tool, calls):
         if not cursor:
             break
     diagram = whimsical_from_fetch(rows, connectors)
-    diagram.source = "board read back through Whimsical's MCP fetch (detailed)"
+    for node in diagram.nodes:  # a table's cells come only with the table's own read
+        if node.kind == "table":
+            text, is_error = call_tool(tool_id, tool, "fetch", {"id": node.id})
+            if is_error:
+                diagram.notes.append(f"table {node.id} not read: {text[:150]}")
+                continue
+            node.label = whimsical_table_text(json.loads(text).get("text", "") if text.lstrip().startswith("{") else text)
+    diagram.source = "board read back through Whimsical's MCP fetch (detailed; tables fetched one by one)"
     return diagram
+
+
+def whimsical_table_text(markdown):
+    """A table's cells, one row per line, header first: "Employee", "int EmployeeId PK", …"""
+    rows = []
+    for line in markdown.splitlines():
+        if not line.startswith("|") or re.match(r"^\|[\s|:-]+\|$", line):
+            continue
+        cells = [re.sub(r"\*\*|__", "", c).strip() for c in line.strip("|").split("|")]
+        rows.append(" ".join(c for c in cells if c))
+    return "\n".join(r for r in rows if r)
 
 
 def whimsical_from_fetch(rows, connector_lines):
@@ -118,7 +136,7 @@ def whimsical_from_fetch(rows, connector_lines):
         kind, oid, parent, x, y, w, h = row[:7]
         text = ",".join(row[9:])
         kinds[oid] = kind
-        if not (kind.startswith(("shape", "mindmap")) or kind in ("note", "text", "sticky")):
+        if not (kind.startswith(("shape", "mindmap")) or kind in ("note", "text", "sticky", "table", "sd-actor")):
             continue
         label = clean_label(SUFFIX.sub("", text))
         if kind == "text":  # free text: a lane title or a stray label, not a step
@@ -141,6 +159,7 @@ def whimsical_from_fetch(rows, connector_lines):
         to_end = re.search(r"to_endpoint=(\w+)", rest)
         if from_end and to_end and from_end.group(1) != "none" and to_end.group(1) == "none":
             a, b = b, a
+        dy = re.search(r'fromRel=\{[^}]*"dy":\s*(-?[\d.]+)', rest)  # sequence messages: height on the lifeline
         labels = re.search(r"labels=(\[.*?\])(?: style=|$)", rest)
         text = ""
         if labels:
@@ -148,7 +167,8 @@ def whimsical_from_fetch(rows, connector_lines):
                 text = " ".join(l.get("text", "") for l in json.loads(labels.group(1)))
             except ValueError:
                 pass
-        diagram.edges.append(Edge(id=cid.strip(), source=a, target=b, label=text.strip()))
+        diagram.edges.append(Edge(id=cid.strip(), source=a, target=b, label=text.strip(),
+                                  order=float(dy.group(1)) if dy else None))
     return diagram
 
 
@@ -231,11 +251,29 @@ def eraser_definition(tool_id, tool, calls):
 ERASER_CODE_WRITES = ("manually_create_diagram", "manually_update_diagram")
 
 
+def eraser_code(kind, code):
+    """Eraser's diagram languages: ER and sequence diagrams have their own; flowcharts and
+    architecture diagrams share one (nodes, groups, connections)."""
+    from harness import eraser_dsl
+    if kind == "entity-relationship-diagram":
+        return eraser_dsl.parse_erd(code)
+    if kind == "sequence-diagram":
+        return eraser_dsl.parse_sequence(code)
+    diagram = eraser_dsl.parse(code)
+    if kind not in (None, "flowchart-diagram", "cloud-architecture-diagram"):
+        diagram.notes.append(f"{kind}: read as a flowchart")
+    return diagram
+
+
 def eraser_code_from_transcript(calls):
-    """The last diagram code the agent wrote and Eraser accepted."""
-    for call in reversed(calls):
+    """The last diagram code the agent wrote and Eraser accepted, and the diagram's type
+    (updates don't repeat it: it's taken from the call that created the diagram)."""
+    for i in range(len(calls) - 1, -1, -1):
+        call = calls[i]
         if call["name"].endswith(ERASER_CODE_WRITES) and not call["is_error"] and call["input"].get("code"):
-            return call["input"].get("diagramType"), call["input"]["code"]
+            kind = call["input"].get("diagramType") or next(
+                (c["input"]["diagramType"] for c in reversed(calls[:i]) if c["input"].get("diagramType")), None)
+            return kind, call["input"]["code"]
     return None, None
 
 
@@ -246,16 +284,14 @@ def eraser(tool_id, tool, calls):
     except Exception as error:  # e.g. the file was archived after the run
         data, problem = None, f"get_diagram failed: {error!r}"
     if data and data.get("code") and not data.get("freeformDefinition"):
-        if data.get("diagramType") not in ("flowchart-diagram", "cloud-architecture-diagram"):
-            return Diagram(tool=tool_id, notes=[f"{data.get('diagramType')}: only flowcharts are read yet"])
-        diagram = eraser_dsl.parse(data["code"])
-        diagram.source = "Eraser flowchart code read back through Eraser's MCP get_diagram"
+        diagram = eraser_code(data.get("diagramType"), data["code"])
+        diagram.source = f"{data.get('diagramType')} code read back through Eraser's MCP get_diagram"
         return diagram
     if not data:
         kind, code = eraser_code_from_transcript(calls)
-        if code and kind in (None, "flowchart-diagram", "cloud-architecture-diagram"):
-            diagram = eraser_dsl.parse(code)
-            diagram.source = "Eraser flowchart code the agent wrote and Eraser accepted (from the transcript)"
+        if code:
+            diagram = eraser_code(kind, code)
+            diagram.source = f"{kind} code the agent wrote and Eraser accepted (from the transcript)"
             diagram.notes.append(problem)
             return diagram
         return Diagram(tool=tool_id, notes=[problem])
