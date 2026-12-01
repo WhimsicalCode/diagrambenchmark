@@ -111,3 +111,16 @@ def test_invisible_arrows_dont_count():
         {"type": "arrow", "id": "ghost", "x": 100, "y": 40, "points": [[0, 0], [0, 0]], "opacity": 0},
     ]
     assert [e.id for e in excalidraw_from_elements(elements).edges] == ["a"]
+
+
+def test_reply_saved_by_the_client_is_read_in_full(tmp_path):
+    from harness.transcript import tool_calls
+    (tmp_path / "mcp-drawio-create_diagram-1.txt").write_text('[{"type": "text", "text": "<mxGraphModel/>"}]')
+    events = [
+        {"message": {"content": [{"type": "tool_use", "id": "t1", "name": "mcp__drawio__create_diagram", "input": {}}]}},
+        {"message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content":
+            "Error: result (96,514 characters) exceeds maximum allowed tokens. Output has been saved to "
+            "/gone/tool-results/mcp-drawio-create_diagram-1.txt. Format: JSON array"}]}},
+    ]
+    call = tool_calls(events, saved_dir=tmp_path)[0]
+    assert call["result"] == "<mxGraphModel/>" and call["result_truncated"]

@@ -229,6 +229,6 @@ if __name__ == "__main__":
         meta = json.loads((run_dir / "meta.json").read_text())
         events = transcript.load(run_dir / "transcript.jsonl")
         for n in range(1, len(transcript.turns(events)) + 1):
-            calls = transcript.tool_calls(transcript.up_to_turn(events, n))
+            calls = transcript.tool_calls(transcript.up_to_turn(events, n), saved_dir=run_dir / "tool-results")
             record = render_snapshot(meta["tool"], load_tools()[meta["tool"]], calls, run_dir / f"turn-{n}")
             print(run_dir, n, record["source"])

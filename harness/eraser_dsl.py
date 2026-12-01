@@ -43,11 +43,15 @@ def _properties(text):
     return text[:match.start()].strip(), props
 
 
-def parse(code):
-    diagram = Diagram(tool="eraser", source="Eraser flowchart code")
-    nodes, groups = {}, set()
+DIRECTIVES = re.compile(r"^(direction|colorMode|styleMode|typeface|title|cloudProvider|notation)\b", re.I)
 
-    def node(text):
+
+def parse(code):
+    """Nodes, groups (as containers, members pointing to them), and connections."""
+    diagram = Diagram(tool="eraser", source="Eraser diagram code")
+    nodes, groups = {}, {}
+
+    def node(text, parent=None):
         name, props = _properties(text)
         name = name.strip().strip('"')
         if not name:
@@ -55,8 +59,10 @@ def parse(code):
         if name in groups:
             return name
         if name not in nodes:
-            nodes[name] = Node(id=name, label=name)
+            nodes[name] = Node(id=name, label=name, parent=parent)
             diagram.nodes.append(nodes[name])
+        elif parent and not nodes[name].parent:
+            nodes[name].parent = parent
         if props.get("label"):
             nodes[name].label = clean_label(props["label"])
         if props.get("shape"):
@@ -68,35 +74,48 @@ def parse(code):
     for line in lines:  # groups first, so a connection to a group isn't read as a step
         group = re.match(r"^(.+?)(\s*\[[^\]]*\])?\s*\{", line)
         if group:
-            groups.add(group.group(1).strip().strip('"'))
+            name = group.group(1).strip().strip('"')
+            _, props = _properties(group.group(1) + (group.group(2) or ""))
+            groups[name] = Node(id=name, label=clean_label(props.get("label") or name), is_container=True)
+    stack = []  # the groups the current line sits in
     for line in lines:
-        if not line or line == "}":
+        if not line or DIRECTIVES.match(line):
             continue
-        group = re.match(r"^(.+?)(\s*\[[^\]]*\])?\s*\{(.*?)\}?\s*$", line)
+        group = re.match(r"^(.+?)(\s*\[[^\]]*\])?\s*\{(.*?)(\})?\s*$", line)
         if group:
+            name = group.group(1).strip().strip('"')
+            container = groups[name]
+            container.parent = stack[-1] if stack else None
+            if container not in diagram.nodes:
+                diagram.nodes.append(container)
             for member in _split_outside(group.group(3), ","):
                 if member.strip():
-                    node(member)
+                    node(member, parent=name)
+            if not group.group(4):
+                stack.append(name)
             continue
+        if line == "}":
+            if stack:
+                stack.pop()
+            continue
+        parent = stack[-1] if stack else None
         pieces = CONNECTOR.split(line)
-        if len(pieces) == 1:  # a definition, or members of a group listed with commas
+        if len(pieces) == 1:  # a definition, or members listed with commas
             for member in _split_outside(line, ","):
-                node(member)
+                node(member, parent=parent)
             continue
         label = ""
         last = _split_outside(pieces[-1], ":")
         if len(last) > 1:
             pieces[-1], label = last[0], clean_label(":".join(last[1:]).strip().strip('"'))
         for i in range(0, len(pieces) - 2, 2):
-            sources = [node(s) for s in _split_outside(pieces[i], ",")]
-            targets = [node(t) for t in _split_outside(pieces[i + 2], ",")]
+            sources = [node(x, parent=parent) for x in _split_outside(pieces[i], ",")]
+            targets = [node(x, parent=parent) for x in _split_outside(pieces[i + 2], ",")]
             arrow = pieces[i + 1]
             edge_label = label if i + 2 == len(pieces) - 1 else ""
-            for s in sources:
-                for t in targets:
-                    if s and t:
-                        a, b = (t, s) if arrow in ("<", "<--") else (s, t)
-                        diagram.edges.append(Edge(id=f"e{len(diagram.edges)}", source=a, target=b, label=edge_label))
-    for name in groups:
-        diagram.notes.append(f"group: {name!r}")
+            for a in sources:
+                for b in targets:
+                    if a and b:
+                        x, y = (b, a) if arrow in ("<", "<--") else (a, b)
+                        diagram.edges.append(Edge(id=f"e{len(diagram.edges)}", source=x, target=y, label=edge_label))
     return diagram

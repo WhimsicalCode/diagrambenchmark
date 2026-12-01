@@ -143,6 +143,13 @@ def run_session(benchmark, tool_id, tool, prompts, model, out_dir, after_turn=No
             timed_out = not watchdog.is_alive() and proc.returncode != 0
             watchdog.cancel()
             exit_code = "timeout" if timed_out else proc.returncode
+        # Replies too big for the client are saved to files it points the agent to: keep
+        # them with the run, so the diagram can be read from them (transcript.tool_calls).
+        saved = list(config_dir.glob("projects/*/*/tool-results/*")) + list(config_dir.glob("projects/*/tool-results/*"))
+        if saved:
+            (out_dir / "tool-results").mkdir(exist_ok=True)
+            for path in saved:
+                shutil.copy2(path, out_dir / "tool-results" / path.name)
         return {
             "benchmark": benchmark, "tool": tool_id, "mcp_url": tool["mcp_url"], "model": model,
             "claude_code_version": CLAUDE_CODE_VERSION, "exit_code": exit_code,

@@ -48,7 +48,7 @@ def test_pep_lifecycle():
 
 def chinook_tables():
     spec = checklist("chinook-er")
-    return spec, {k: (t["name"], t["columns"]) for k, t in spec["tables"].items()}
+    return spec, {k: (t["name"], t["key_columns"] + t["columns"]) for k, t in spec["tables"].items()}
 
 
 def test_chinook_as_tables_with_column_rows():
@@ -69,14 +69,19 @@ def test_chinook_as_single_shapes_and_missing_column():
     nodes = [(k, name + "\n" + "\n".join(f"{c} PK" if i == 0 else c for i, c in enumerate(cols)))
              for k, (name, cols) in tables.items()]
     assert score(diagram(nodes, [tuple(r) for r in spec["relations"]]), spec)["passed"]
-    nodes[0] = (nodes[0][0], nodes[0][1].rsplit("\n", 1)[0])
+    nodes[0] = (nodes[0][0], nodes[0][1].rsplit("\n", 1)[0])  # drops a non-key column: still passes
     result = score(diagram(nodes, [tuple(r) for r in spec["relations"]]), spec)
-    assert not result["passed"] and result["missing_columns"]
+    assert result["passed"] and result["other_columns_shown"] != "0/0"
+    name, columns = tables["album"]
+    nodes = [(k, n + "\n" + "\n".join(c for c in cols if c != "ArtistId")) if k == "album" else (k, n + "\n" + "\n".join(cols))
+             for k, (n, cols) in tables.items()]  # drops a foreign key: fails
+    result = score(diagram(nodes, [tuple(r) for r in spec["relations"]]), spec)
+    assert not result["passed"] and result["missing_key_columns"] == {"Album": ["ArtistId"]}
 
 
 def test_chinook_review_table():
     spec = checklist("chinook-er", 1)
-    nodes = [(k, t["name"] + "\n" + "\n".join(t["columns"])) for k, t in spec["tables"].items() if k != "review"]
+    nodes = [(k, t["name"] + "\n" + "\n".join(t["key_columns"] + t["columns"])) for k, t in spec["tables"].items() if k != "review"]
     nodes.append(("review", "Review\nReviewId\nCustomerId\nTrackId\nRating INTEGER\nComment TEXT\nReviewDate DATE"))
     assert score(diagram(nodes, [tuple(r) for r in spec["relations"]]), spec)["passed"]
 

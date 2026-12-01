@@ -26,55 +26,55 @@
           },
           "s1": {
             "all": [
-              "transparen|modalit|section 1"
+              "transparen|modalit|section 1(?![0-9])|(?<![a-z0-9])s1(?![0-9])"
             ],
             "none": [
-              "section [2-5]"
+              "section [2-5](?![0-9])|(?<![a-z0-9])s[2-5](?![0-9])"
             ]
           },
           "s2": {
             "all": [
-              "information and access|access to personal data|section 2"
+              "information (and|&) access|access to personal data|section 2(?![0-9])|(?<![a-z0-9])s2(?![0-9])"
             ],
             "none": [
-              "section [13-5]"
+              "section [13-5](?![0-9])|(?<![a-z0-9])s[13-5](?![0-9])"
             ]
           },
           "s3": {
             "all": [
-              "rectification and erasure|section 3"
+              "rectification (and|&) erasure|section 3(?![0-9])|(?<![a-z0-9])s3(?![0-9])"
             ],
             "none": [
-              "section [124-5]",
+              "section [124-5](?![0-9])|(?<![a-z0-9])s[124-5](?![0-9])",
               "notif"
             ]
           },
           "s4": {
             "all": [
-              "object|automated|section 4"
+              "object|automated|section 4(?![0-9])|(?<![a-z0-9])s4(?![0-9])"
             ],
             "none": [
-              "section [1-35]",
+              "section [1-35](?![0-9])|(?<![a-z0-9])s[1-35](?![0-9])",
               "art(icle)?\\.?\\s*2[12]"
             ]
           },
           "s5": {
             "all": [
-              "restrictions|section 5"
+              "restrictions|section 5(?![0-9])|(?<![a-z0-9])s5(?![0-9])"
             ],
             "none": [
               "processing",
-              "section [1-4]"
+              "section [1-4](?![0-9])|(?<![a-z0-9])s[1-4](?![0-9])"
             ]
           },
           "a12": {
             "all": [
-              "art(icle)?\\.?\\s*12(?<![a-z0-9])(?![a-z0-9])|transparent information"
+              "art(icle)?\\.?\\s*12(?![0-9])|transparent information"
             ]
           },
           "a13": {
             "all": [
-              "art(icle)?\\.?\\s*13(?<![a-z0-9])(?![a-z0-9])|collected from|(obtained|collected) directly|from the data subject"
+              "art(icle)?\\.?\\s*13(?![0-9])|collected from|(obtained|collected) directly|from the data subject"
             ],
             "none": [
               "not (been )?(obtained|collected)|indirect"
@@ -82,17 +82,17 @@
           },
           "a14": {
             "all": [
-              "art(icle)?\\.?\\s*14(?<![a-z0-9])(?![a-z0-9])|not (been )?(obtained|collected)|indirect"
+              "art(icle)?\\.?\\s*14(?![0-9])|not (been )?(obtained|collected)|indirect"
             ]
           },
           "a15": {
             "all": [
-              "art(icle)?\\.?\\s*15(?<![a-z0-9])(?![a-z0-9])|right of access|access by"
+              "art(icle)?\\.?\\s*15(?![0-9])|right of access|access by"
             ]
           },
           "a16": {
             "all": [
-              "art(icle)?\\.?\\s*16(?<![a-z0-9])(?![a-z0-9])|rectification"
+              "art(icle)?\\.?\\s*16(?![0-9])|rectification"
             ],
             "none": [
               "erasure|notif|section"
@@ -100,7 +100,7 @@
           },
           "a17": {
             "all": [
-              "art(icle)?\\.?\\s*17(?<![a-z0-9])(?![a-z0-9])|erasure|forgotten"
+              "art(icle)?\\.?\\s*17(?![0-9])|erasure|forgotten"
             ],
             "none": [
               "rectification|notif|section"
@@ -108,7 +108,7 @@
           },
           "a18": {
             "all": [
-              "art(icle)?\\.?\\s*18(?<![a-z0-9])(?![a-z0-9])|restriction of processing"
+              "art(icle)?\\.?\\s*18(?![0-9])|restriction of processing"
             ],
             "none": [
               "notif"
@@ -116,17 +116,17 @@
           },
           "a19": {
             "all": [
-              "art(icle)?\\.?\\s*19(?<![a-z0-9])(?![a-z0-9])|notification|notify"
+              "art(icle)?\\.?\\s*19(?![0-9])|notification|notify"
             ]
           },
           "a20": {
             "all": [
-              "art(icle)?\\.?\\s*20(?<![a-z0-9])(?![a-z0-9])|portab"
+              "art(icle)?\\.?\\s*20(?![0-9])|portab"
             ]
           },
           "a21": {
             "all": [
-              "art(icle)?\\.?\\s*21(?<![a-z0-9])(?![a-z0-9])|right to object"
+              "art(icle)?\\.?\\s*21(?![0-9])|right to object"
             ],
             "none": [
               "automat"
@@ -134,7 +134,7 @@
           },
           "a22": {
             "all": [
-              "art(icle)?\\.?\\s*22(?<![a-z0-9])(?![a-z0-9])|automated|profiling"
+              "art(icle)?\\.?\\s*22(?![0-9])|automated|profiling"
             ],
             "none": [
               "right to object and"
@@ -142,7 +142,7 @@
           },
           "a23": {
             "all": [
-              "art(icle)?\\.?\\s*23(?<![a-z0-9])(?![a-z0-9])|restrictions"
+              "art(icle)?\\.?\\s*23(?![0-9])|restrictions"
             ],
             "none": [
               "processing"
@@ -248,55 +248,55 @@
           },
           "s1": {
             "all": [
-              "transparen|modalit|section 1"
+              "transparen|modalit|section 1(?![0-9])|(?<![a-z0-9])s1(?![0-9])"
             ],
             "none": [
-              "section [2-5]"
+              "section [2-5](?![0-9])|(?<![a-z0-9])s[2-5](?![0-9])"
             ]
           },
           "s2": {
             "all": [
-              "information and access|access to personal data|section 2"
+              "information (and|&) access|access to personal data|section 2(?![0-9])|(?<![a-z0-9])s2(?![0-9])"
             ],
             "none": [
-              "section [13-5]"
+              "section [13-5](?![0-9])|(?<![a-z0-9])s[13-5](?![0-9])"
             ]
           },
           "s3": {
             "all": [
-              "rectification and erasure|section 3"
+              "rectification (and|&) erasure|section 3(?![0-9])|(?<![a-z0-9])s3(?![0-9])"
             ],
             "none": [
-              "section [124-5]",
+              "section [124-5](?![0-9])|(?<![a-z0-9])s[124-5](?![0-9])",
               "notif"
             ]
           },
           "s4": {
             "all": [
-              "object|automated|section 4"
+              "object|automated|section 4(?![0-9])|(?<![a-z0-9])s4(?![0-9])"
             ],
             "none": [
-              "section [1-35]",
+              "section [1-35](?![0-9])|(?<![a-z0-9])s[1-35](?![0-9])",
               "art(icle)?\\.?\\s*2[12]"
             ]
           },
           "s5": {
             "all": [
-              "restrictions|section 5"
+              "restrictions|section 5(?![0-9])|(?<![a-z0-9])s5(?![0-9])"
             ],
             "none": [
               "processing",
-              "section [1-4]"
+              "section [1-4](?![0-9])|(?<![a-z0-9])s[1-4](?![0-9])"
             ]
           },
           "a12": {
             "all": [
-              "art(icle)?\\.?\\s*12(?<![a-z0-9])(?![a-z0-9])|transparent information"
+              "art(icle)?\\.?\\s*12(?![0-9])|transparent information"
             ]
           },
           "a13": {
             "all": [
-              "art(icle)?\\.?\\s*13(?<![a-z0-9])(?![a-z0-9])|collected from|(obtained|collected) directly|from the data subject"
+              "art(icle)?\\.?\\s*13(?![0-9])|collected from|(obtained|collected) directly|from the data subject"
             ],
             "none": [
               "not (been )?(obtained|collected)|indirect"
@@ -304,17 +304,17 @@
           },
           "a14": {
             "all": [
-              "art(icle)?\\.?\\s*14(?<![a-z0-9])(?![a-z0-9])|not (been )?(obtained|collected)|indirect"
+              "art(icle)?\\.?\\s*14(?![0-9])|not (been )?(obtained|collected)|indirect"
             ]
           },
           "a15": {
             "all": [
-              "art(icle)?\\.?\\s*15(?<![a-z0-9])(?![a-z0-9])|right of access|access by"
+              "art(icle)?\\.?\\s*15(?![0-9])|right of access|access by"
             ]
           },
           "a16": {
             "all": [
-              "art(icle)?\\.?\\s*16(?<![a-z0-9])(?![a-z0-9])|rectification"
+              "art(icle)?\\.?\\s*16(?![0-9])|rectification"
             ],
             "none": [
               "erasure|notif|section"
@@ -322,7 +322,7 @@
           },
           "a17": {
             "all": [
-              "art(icle)?\\.?\\s*17(?<![a-z0-9])(?![a-z0-9])|erasure|forgotten"
+              "art(icle)?\\.?\\s*17(?![0-9])|erasure|forgotten"
             ],
             "none": [
               "rectification|notif|section"
@@ -330,7 +330,7 @@
           },
           "a18": {
             "all": [
-              "art(icle)?\\.?\\s*18(?<![a-z0-9])(?![a-z0-9])|restriction of processing"
+              "art(icle)?\\.?\\s*18(?![0-9])|restriction of processing"
             ],
             "none": [
               "notif"
@@ -338,17 +338,17 @@
           },
           "a19": {
             "all": [
-              "art(icle)?\\.?\\s*19(?<![a-z0-9])(?![a-z0-9])|notification|notify"
+              "art(icle)?\\.?\\s*19(?![0-9])|notification|notify"
             ]
           },
           "a20": {
             "all": [
-              "art(icle)?\\.?\\s*20(?<![a-z0-9])(?![a-z0-9])|portab"
+              "art(icle)?\\.?\\s*20(?![0-9])|portab"
             ]
           },
           "a21": {
             "all": [
-              "art(icle)?\\.?\\s*21(?<![a-z0-9])(?![a-z0-9])|right to object"
+              "art(icle)?\\.?\\s*21(?![0-9])|right to object"
             ],
             "none": [
               "automat"
@@ -356,7 +356,7 @@
           },
           "a22": {
             "all": [
-              "art(icle)?\\.?\\s*22(?<![a-z0-9])(?![a-z0-9])|automated|profiling"
+              "art(icle)?\\.?\\s*22(?![0-9])|automated|profiling"
             ],
             "none": [
               "right to object and"
@@ -364,7 +364,7 @@
           },
           "a23": {
             "all": [
-              "art(icle)?\\.?\\s*23(?<![a-z0-9])(?![a-z0-9])|restrictions"
+              "art(icle)?\\.?\\s*23(?![0-9])|restrictions"
             ],
             "none": [
               "processing"

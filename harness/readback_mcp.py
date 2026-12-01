@@ -7,7 +7,7 @@ import io
 import json
 import re
 
-from harness.graph import Diagram, Edge, Node
+from harness.graph import Diagram, Edge, Node, clean_label
 
 
 async def _call(url, token, name, arguments, want_image=False):
@@ -31,9 +31,26 @@ async def _call(url, token, name, arguments, want_image=False):
                 return "\n".join(getattr(c, "text", "") or "" for c in result.content), result.is_error
 
 
+# Every read-back reply is recorded with the turn (readback-raw.json), so a turn can be
+# read again later, with a better reader, from exactly what the tool returned then.
+RECORDING = None  # a list while recording
+REPLAY = None     # {key: reply} while re-reading a turn from its recording
+
+
+def _key(name, arguments):
+    return name + " " + json.dumps(arguments, sort_keys=True)
+
+
 def call_tool(tool_id, tool, name, arguments):
     from harness.claude import mcp_token
-    return asyncio.run(_call(tool["mcp_url"], mcp_token(tool_id, tool), name, arguments))
+    if REPLAY is not None:
+        if _key(name, arguments) not in REPLAY:
+            raise RuntimeError(f"not in the turn's recording: {name} {arguments}")
+        return REPLAY[_key(name, arguments)]
+    reply = asyncio.run(_call(tool["mcp_url"], mcp_token(tool_id, tool), name, arguments))
+    if RECORDING is not None:
+        RECORDING.append({"tool": name, "arguments": arguments, "text": reply[0], "is_error": reply[1]})
+    return reply
 
 
 def call_image(tool_id, tool, name, arguments):
@@ -44,7 +61,7 @@ def call_image(tool_id, tool, name, arguments):
 # ---------------------------------------------------------------- Whimsical
 
 WHIMSICAL_WRITES = ("add_board_content", "edit", "auto_layout", "arrange")
-SUFFIX = re.compile(r"\s*\[(?:deco|props|group|options|selected|label|locked|@)[:\s].*$")
+SUFFIX = re.compile(r"\s*\[(?:[a-z_]+:|@|group:).*$")  # trailing [deco: …] [props: …] [url: …] tags
 
 
 def whimsical_board_id(calls):
@@ -90,20 +107,30 @@ def whimsical(tool_id, tool, calls):
 
 
 def whimsical_from_fetch(rows, connector_lines):
+    """Rows of the detailed fetch: type,id,parentId,x,y,width,height,color,locked,text.
+    Shapes and notes are steps; a shape holding others ("[group: n members]") is a container;
+    mind-map nodes link to their parent node; free text is noted, not a step."""
     diagram = Diagram(tool="whimsical")
+    kinds = {}
     for row in rows:
         if len(row) < 10:
             continue
-        kind, oid, _parent, x, y, w, h = row[:7]
+        kind, oid, parent, x, y, w, h = row[:7]
         text = ",".join(row[9:])
-        if not (kind.startswith("shape") or kind in ("note", "text")):
+        kinds[oid] = kind
+        if not (kind.startswith(("shape", "mindmap")) or kind in ("note", "text", "sticky")):
             continue
-        label = SUFFIX.sub("", text).strip()
+        label = clean_label(SUFFIX.sub("", text))
         if kind == "text":  # free text: a lane title or a stray label, not a step
             diagram.notes.append(f"free text: {label!r}")
             continue
         diagram.nodes.append(Node(id=oid, label=label, kind=kind, x=float(x), y=float(y), w=float(w), h=float(h),
-                                  is_decision=kind == "shape:diamond", is_container="[group:" in text))
+                                  is_decision=kind == "shape:diamond", is_container="[group:" in text,
+                                  parent=parent or None))
+    for n in diagram.nodes:
+        if n.kind.startswith("mindmap") and n.parent and kinds.get(n.parent, "").startswith("mindmap"):
+            diagram.edges.append(Edge(id=f"mm-{n.id}", source=n.parent, target=n.id))
+            n.parent = None  # a mind-map parent is a link, not a container
     for line in connector_lines:
         cid, _, rest = line.partition(": ")
         ends = re.match(r"(\S+) -- (\S+)", rest)
@@ -219,14 +246,14 @@ def eraser(tool_id, tool, calls):
     except Exception as error:  # e.g. the file was archived after the run
         data, problem = None, f"get_diagram failed: {error!r}"
     if data and data.get("code") and not data.get("freeformDefinition"):
-        if data.get("diagramType") != "flowchart-diagram":
+        if data.get("diagramType") not in ("flowchart-diagram", "cloud-architecture-diagram"):
             return Diagram(tool=tool_id, notes=[f"{data.get('diagramType')}: only flowcharts are read yet"])
         diagram = eraser_dsl.parse(data["code"])
         diagram.source = "Eraser flowchart code read back through Eraser's MCP get_diagram"
         return diagram
     if not data:
         kind, code = eraser_code_from_transcript(calls)
-        if code and kind in (None, "flowchart-diagram"):
+        if code and kind in (None, "flowchart-diagram", "cloud-architecture-diagram"):
             diagram = eraser_dsl.parse(code)
             diagram.source = "Eraser flowchart code the agent wrote and Eraser accepted (from the transcript)"
             diagram.notes.append(problem)

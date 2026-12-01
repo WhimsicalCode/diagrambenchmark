@@ -7,7 +7,8 @@ checked:
   required connection there, decisions' branches labelled; `undirected` for diagrams
   whose arrows don't carry the meaning; `groups` (shapes that must share a container)
   and `below` (a step under all the others) for layout requests.
-- tables and relations (ER diagrams): every table with its columns, every relationship.
+- tables and relations (ER diagrams): every table with its key columns (primary and
+  foreign keys), every relationship; other columns are counted, not required.
 - participants and messages (sequence diagrams): every participant, the messages in
   order.
 """
@@ -18,7 +19,7 @@ SEARCH_LIMIT = 20000  # leaf evaluations in the shape-to-step search
 
 
 def _label_matches(label, rule):
-    text = label.lower()
+    text = re.sub(r"\s+", " ", label.lower())  # a line break in a label is a space
     return all(re.search(p, text) for p in rule.get("all", [])) and \
         not any(re.search(p, text) for p in rule.get("none", []))
 
@@ -121,10 +122,11 @@ def _ids(value):
 
 
 def _graph(diagram, checklist):
-    """Who follows whom. With `undirected`, both ways; and an edge to a container
-    counts as an edge to everything in it (e.g. "all services" -> database)."""
+    """Who follows whom; with `undirected`, both ways. An edge to or from a container
+    counts for everything in it ("all services" -> database, Draft -> "Rejected or
+    Withdrawn")."""
     undirected = checklist.get("undirected")
-    within = descendants(containers(diagram)) if undirected else {}
+    within = descendants(containers(diagram))
     following = {}
     for e in diagram.edges:
         if not (e.source and e.target):
@@ -241,9 +243,9 @@ def table_text(diagram, node, parents):
 
 def score_er(diagram, checklist):
     parents = containers(diagram)
-    first_line = lambda n: _norm(re.split(r"[\n|:(\[]", n.label.strip() or " ")[0])
+    first_line = lambda n: _norm(re.split(r"\n|\||:|\(|\[|-{3,}|\s{2,}", n.label.strip() or " ")[0])
     tops = [n for n in diagram.nodes if n.id not in parents or n.is_container]
-    tables, missing_tables, missing_columns = {}, [], {}
+    tables, missing_tables, missing_columns, shown, total_columns = {}, [], {}, 0, 0
     for key, spec in checklist["tables"].items():
         pattern = spec.get("name_pattern")
         found = [n for n in tops if (re.search(pattern, first_line(n)) if pattern else first_line(n) == _norm(spec["name"]))]
@@ -253,10 +255,14 @@ def score_er(diagram, checklist):
         node = max(found, key=lambda n: len(table_text(diagram, n, parents)))
         tables[key] = node.id
         text = table_text(diagram, node, parents)
-        lacking = [c for c in spec.get("columns", []) if _norm(c) not in _norm(text)]
-        lacking += [p for p in spec.get("column_patterns", []) if not re.search(p, text.lower())]
+        # keys (primary and foreign) decide the pass; other columns are counted
+        lacking = [c for c in spec.get("key_columns", []) if _norm(c) not in _norm(text)]
+        lacking += [p for p in spec.get("key_patterns", []) if not re.search(p, text.lower())]
         if lacking:
             missing_columns[spec["name"]] = lacking
+        others = spec.get("columns", [])
+        total_columns += len(others)
+        shown += sum(1 for c in others if _norm(c) in _norm(text))
     owner = {}  # every node to the table it belongs to (a column row belongs to its table)
     for key, node_id in tables.items():
         owner[node_id] = key
@@ -272,7 +278,8 @@ def score_er(diagram, checklist):
     return {
         "passed": not (missing_tables or missing_columns or missing_relations),
         "steps_found": f"{total - len(missing_tables)}/{total}",
-        "missing_steps": missing_tables, "missing_columns": missing_columns,
+        "missing_steps": missing_tables, "missing_key_columns": missing_columns,
+        "other_columns_shown": f"{shown}/{total_columns}",
         "missing_connections": missing_relations,
         "mapping": {k: (v, diagram.node(v).label[:60]) for k, v in tables.items()},
     }

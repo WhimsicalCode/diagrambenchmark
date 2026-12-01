@@ -16,23 +16,30 @@
         "tables": {
           "album": {
             "name": "Album",
-            "columns": [
+            "key_columns": [
               "AlbumId",
-              "Title",
               "ArtistId"
+            ],
+            "columns": [
+              "Title"
             ]
           },
           "artist": {
             "name": "Artist",
+            "key_columns": [
+              "ArtistId"
+            ],
             "columns": [
-              "ArtistId",
               "Name"
             ]
           },
           "customer": {
             "name": "Customer",
-            "columns": [
+            "key_columns": [
               "CustomerId",
+              "SupportRepId"
+            ],
+            "columns": [
               "FirstName",
               "LastName",
               "Company",
@@ -43,18 +50,19 @@
               "PostalCode",
               "Phone",
               "Fax",
-              "Email",
-              "SupportRepId"
+              "Email"
             ]
           },
           "employee": {
             "name": "Employee",
-            "columns": [
+            "key_columns": [
               "EmployeeId",
+              "ReportsTo"
+            ],
+            "columns": [
               "LastName",
               "FirstName",
               "Title",
-              "ReportsTo",
               "BirthDate",
               "HireDate",
               "Address",
@@ -69,16 +77,20 @@
           },
           "genre": {
             "name": "Genre",
+            "key_columns": [
+              "GenreId"
+            ],
             "columns": [
-              "GenreId",
               "Name"
             ]
           },
           "invoice": {
             "name": "Invoice",
-            "columns": [
+            "key_columns": [
               "InvoiceId",
-              "CustomerId",
+              "CustomerId"
+            ],
+            "columns": [
               "InvoiceDate",
               "BillingAddress",
               "BillingCity",
@@ -90,43 +102,52 @@
           },
           "invoiceline": {
             "name": "InvoiceLine",
-            "columns": [
+            "key_columns": [
               "InvoiceLineId",
               "InvoiceId",
-              "TrackId",
+              "TrackId"
+            ],
+            "columns": [
               "UnitPrice",
               "Quantity"
             ]
           },
           "mediatype": {
             "name": "MediaType",
+            "key_columns": [
+              "MediaTypeId"
+            ],
             "columns": [
-              "MediaTypeId",
               "Name"
             ]
           },
           "playlist": {
             "name": "Playlist",
+            "key_columns": [
+              "PlaylistId"
+            ],
             "columns": [
-              "PlaylistId",
               "Name"
             ]
           },
           "playlisttrack": {
             "name": "PlaylistTrack",
-            "columns": [
+            "key_columns": [
               "PlaylistId",
               "TrackId"
-            ]
+            ],
+            "columns": []
           },
           "track": {
             "name": "Track",
-            "columns": [
+            "key_columns": [
               "TrackId",
-              "Name",
               "AlbumId",
-              "MediaTypeId",
               "GenreId",
+              "MediaTypeId"
+            ],
+            "columns": [
+              "Name",
               "Composer",
               "Milliseconds",
               "Bytes",
@@ -188,23 +209,30 @@
         "tables": {
           "album": {
             "name": "Album",
-            "columns": [
+            "key_columns": [
               "AlbumId",
-              "Title",
               "ArtistId"
+            ],
+            "columns": [
+              "Title"
             ]
           },
           "artist": {
             "name": "Artist",
+            "key_columns": [
+              "ArtistId"
+            ],
             "columns": [
-              "ArtistId",
               "Name"
             ]
           },
           "customer": {
             "name": "Customer",
-            "columns": [
+            "key_columns": [
               "CustomerId",
+              "SupportRepId"
+            ],
+            "columns": [
               "FirstName",
               "LastName",
               "Company",
@@ -215,18 +243,19 @@
               "PostalCode",
               "Phone",
               "Fax",
-              "Email",
-              "SupportRepId"
+              "Email"
             ]
           },
           "employee": {
             "name": "Employee",
-            "columns": [
+            "key_columns": [
               "EmployeeId",
+              "ReportsTo"
+            ],
+            "columns": [
               "LastName",
               "FirstName",
               "Title",
-              "ReportsTo",
               "BirthDate",
               "HireDate",
               "Address",
@@ -241,16 +270,20 @@
           },
           "genre": {
             "name": "Genre",
+            "key_columns": [
+              "GenreId"
+            ],
             "columns": [
-              "GenreId",
               "Name"
             ]
           },
           "invoice": {
             "name": "Invoice",
-            "columns": [
+            "key_columns": [
               "InvoiceId",
-              "CustomerId",
+              "CustomerId"
+            ],
+            "columns": [
               "InvoiceDate",
               "BillingAddress",
               "BillingCity",
@@ -262,43 +295,52 @@
           },
           "invoiceline": {
             "name": "InvoiceLine",
-            "columns": [
+            "key_columns": [
               "InvoiceLineId",
               "InvoiceId",
-              "TrackId",
+              "TrackId"
+            ],
+            "columns": [
               "UnitPrice",
               "Quantity"
             ]
           },
           "mediatype": {
             "name": "MediaType",
+            "key_columns": [
+              "MediaTypeId"
+            ],
             "columns": [
-              "MediaTypeId",
               "Name"
             ]
           },
           "playlist": {
             "name": "Playlist",
+            "key_columns": [
+              "PlaylistId"
+            ],
             "columns": [
-              "PlaylistId",
               "Name"
             ]
           },
           "playlisttrack": {
             "name": "PlaylistTrack",
-            "columns": [
+            "key_columns": [
               "PlaylistId",
               "TrackId"
-            ]
+            ],
+            "columns": []
           },
           "track": {
             "name": "Track",
-            "columns": [
+            "key_columns": [
               "TrackId",
-              "Name",
               "AlbumId",
-              "MediaTypeId",
               "GenreId",
+              "MediaTypeId"
+            ],
+            "columns": [
+              "Name",
               "Composer",
               "Milliseconds",
               "Bytes",
@@ -308,8 +350,8 @@
           "review": {
             "name": "Review",
             "name_pattern": "review",
-            "columns": [],
-            "column_patterns": [
+            "key_columns": [],
+            "key_patterns": [
               "rating|score|stars",
               "comment|text|body|content",
               "date|_at|time|created|posted"

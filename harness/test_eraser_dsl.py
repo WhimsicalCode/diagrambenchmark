@@ -19,9 +19,11 @@ def test_connections_labels_branches_and_chains():
                         ("Issue", "Bug", ""), ("Bug", "Duplicate?", ""), ("B", "A", "")]
 
 
-def test_groups_arent_steps():
-    d = parse("Loop {\n  Issue1, Issue2\n  Issue3\n}\nOuter [color: blue] {\n Inner {\n  X\n }\n}\nLoop > X")
-    assert {n.id for n in d.nodes} == {"Issue1", "Issue2", "Issue3", "X"}
+def test_groups_are_containers():
+    d = parse("direction down\nLoop {\n  Issue1, Issue2\n  Issue3\n}\nOuter [color: blue] {\n Inner {\n  X\n }\n}\nLoop > X")
+    steps = {n.id: n.parent for n in d.nodes if not n.is_container}
+    assert steps == {"Issue1": "Loop", "Issue2": "Loop", "Issue3": "Loop", "X": "Inner"}
+    assert {n.id: n.parent for n in d.nodes if n.is_container} == {"Loop": None, "Outer": None, "Inner": "Outer"}
     assert edges(d) == [("Loop", "X", "")]
 
 

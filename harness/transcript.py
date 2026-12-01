@@ -1,6 +1,10 @@
 """Reading Claude Code's stream-json transcript: tool calls, their results, totals."""
 
 import json
+import re
+from pathlib import Path
+
+SAVED = re.compile(r"Output has been saved to (\S+?\.(?:txt|json))")
 
 
 def load(path):
@@ -26,8 +30,26 @@ def up_to_turn(events, n):
     return [e for t in turns(events)[:n] for e in t]
 
 
-def tool_calls(events):
-    """Every tool call in order, with its input, result text and error flag."""
+def full_result(text, saved_dir=None):
+    """A reply the client saved to a file because it was too big for the agent: the file's
+    content, from where the client put it or from the run's copy (saved_dir)."""
+    match = SAVED.search(text or "")
+    if not match:
+        return text
+    for path in (Path(match.group(1)), Path(saved_dir or ".") / Path(match.group(1)).name):
+        if path.exists():
+            raw = path.read_text()
+            try:
+                return "\n".join(c.get("text", "") for c in json.loads(raw) if isinstance(c, dict))
+            except ValueError:
+                return raw
+    return text
+
+
+def tool_calls(events, saved_dir=None):
+    """Every tool call in order, with its input, result text and error flag. A result the
+    client saved to a file is read back in full; `result_truncated` says the agent saw
+    only a pointer to it."""
     calls, by_id = [], {}
     for e in events:
         content = (e.get("message") or {}).get("content")
@@ -41,7 +63,9 @@ def tool_calls(events):
                 by_id[block["id"]] = call
             elif block.get("type") == "tool_result" and block.get("tool_use_id") in by_id:
                 call = by_id[block["tool_use_id"]]
-                call["result"] = result_text(block.get("content"))
+                text = result_text(block.get("content"))
+                call["result"] = full_result(text, saved_dir)
+                call["result_truncated"] = call["result"] != text
                 call["is_error"] = bool(block.get("is_error"))
     return calls
 
@@ -76,5 +100,6 @@ def summary(events, previous_cost=0.0):
         "usage": result.get("usage"),
         "tool_calls": len(calls),
         "tool_errors": sum(1 for c in calls if c["is_error"]),
+        "replies_too_big_for_agent": sum(1 for c in calls if SAVED.search(c["result"] or "") or c.get("result_truncated")),
         "tool_call_names": [c["name"] for c in calls],
     }

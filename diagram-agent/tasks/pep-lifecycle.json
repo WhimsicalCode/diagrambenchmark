@@ -227,18 +227,6 @@
           {
             "any": [
               [
-                "draft",
-                "provisional"
-              ],
-              [
-                "accepted",
-                "provisional"
-              ]
-            ]
-          },
-          {
-            "any": [
-              [
                 "final",
                 "superseded"
               ],
@@ -249,6 +237,22 @@
               [
                 "accepted",
                 "superseded"
+              ]
+            ]
+          },
+          {
+            "any": [
+              [
+                "draft",
+                "provisional"
+              ],
+              [
+                "accepted",
+                "provisional"
+              ],
+              [
+                "decision",
+                "provisional"
               ]
             ]
           },

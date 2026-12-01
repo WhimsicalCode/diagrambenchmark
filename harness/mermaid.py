@@ -1,8 +1,10 @@
 """Mermaid code drawn by the Mermaid library itself, pinned, in Chrome: the picture, the
-structure (steps, decisions, connections, labels) and the exact geometry, in one pass.
+structure, and for flowcharts the exact geometry, in one pass.
 
 Used for the tools that store Mermaid code (Mermaid Chart, Diagramzu): what they show
-is what Mermaid draws from that code.
+is what Mermaid draws from that code. Reads flowcharts (with subgraphs as groups),
+sequence diagrams (participants, messages in order), ER diagrams (entities with their
+attributes, relationships) and mind maps (the tree).
 """
 
 import asyncio
@@ -17,53 +19,85 @@ RENDER = r"""async ([code, margin, module]) => {
   const mermaid = (await import(module)).default;
   mermaid.initialize({startOnLoad: false, securityLevel: 'strict', theme: 'default'});
   const parsed = await mermaid.mermaidAPI.getDiagramFromText(code);
-  const db = parsed.db;
-  const vertices = db.getVertices ? Object.fromEntries(db.getVertices()) : {};
-  const edges = db.getEdges ? db.getEdges() : [];
+  const db = parsed.db, type = parsed.type;
   const {svg} = await mermaid.render('m', code);
   const host = document.getElementById('d');
   host.innerHTML = svg;
   const el = host.querySelector('svg');
   el.style.maxWidth = 'none';
-  await document.fonts.ready;
-  const r0 = el.getBoundingClientRect();
   host.style.padding = margin + 'px';
   host.style.display = 'inline-block';
+  await document.fonts.ready;
   const r = el.getBoundingClientRect();
   const box = b => [b.left, b.top, b.right, b.bottom];
-  const shapes = [], connectors = [];
-  for (const g of el.querySelectorAll('g.node')) {
-    const m = g.id.match(/flowchart-(.+)-\d+$/);  // ids look like '<render id>-flowchart-<vertex>-<n>'
-    const id = m && m[1] in vertices ? m[1] : g.id;
-    const label = g.querySelector('.nodeLabel, .label');
-    shapes.push({id, box: box((g.querySelector('rect, polygon, circle, ellipse, path') || g).getBoundingClientRect()),
-                 text_box: label ? box(label.getBoundingClientRect()) : null,
-                 container: false});
-  }
-  for (const g of el.querySelectorAll('g.cluster')) {
-    shapes.push({id: g.id, box: box(g.getBoundingClientRect()), text_box: null, container: true});
-  }
-  const paths = [...el.querySelectorAll('path.flowchart-link, .edgePaths path')];
-  edges.forEach((e, i) => {
-    const dataId = q => q.getAttribute('data-id') || q.id;
-    const p = paths.find(q => dataId(q) === e.id) ||
-              paths.find(q => dataId(q).startsWith('L_' + e.start + '_' + e.end + '_')) || paths[i];
-    const pts = [];
-    if (p) {
-      const m = p.getScreenCTM(), n = 24, len = p.getTotalLength();
-      for (let k = 0; k <= n; k++) {
-        const q = p.getPointAtLength(len * k / n);
-        pts.push([q.x * m.a + q.y * m.c + m.e, q.x * m.b + q.y * m.d + m.f]);
-      }
+  const boxOf = suffix => {  // the drawn element whose id ends with '-<suffix>'
+    const g = [...el.querySelectorAll('g[id]')].find(g => g.id.endsWith('-' + suffix) || g.id === suffix);
+    return g ? box((g.querySelector('rect, polygon, circle, ellipse, path') || g).getBoundingClientRect()) : null;
+  };
+  const out = {type, width: r.width + 2 * margin, height: r.height + 2 * margin, steps: [], links: [], groups: []};
+
+  if (type.startsWith('flowchart') || type === 'graph') {
+    const vertices = db.getVertices ? Object.fromEntries(db.getVertices()) : {};
+    for (const [id, v] of Object.entries(vertices)) {
+      const g = [...el.querySelectorAll('g.node')].find(g => (g.id.match(/flowchart-(.+)-\d+$/) || [])[1] === id);
+      out.steps.push({id, label: v.text || id, type: v.type || '',
+                      box: g ? box((g.querySelector('rect, polygon, circle, ellipse, path') || g).getBoundingClientRect()) : null});
     }
-    const labelEl = p && el.querySelector(`g.edgeLabel g.label[data-id="${dataId(p)}"]`);
-    const lb = labelEl && (labelEl.querySelector('foreignObject, text') || labelEl).getBoundingClientRect();
-    connectors.push({id: e.id || ('e' + i), source: e.start, target: e.end, points: pts,
-                     label: e.text || '', label_box: lb && lb.width > 0 ? box(lb) : null});
-  });
-  const steps = Object.entries(vertices).map(([id, v]) => ({id, label: v.text || id, type: v.type || ''}));
-  return {width: r.width + 2 * margin, height: r.height + 2 * margin, shapes, connectors, steps,
-          diagram_type: parsed.type};
+    for (const s of (db.getSubGraphs ? db.getSubGraphs() : [])) {
+      out.groups.push({id: s.id, label: s.title || s.id, members: s.nodes, box: boxOf(s.id)});
+    }
+    for (const e of (db.getEdges ? db.getEdges() : [])) out.links.push({id: e.id, from: e.start, to: e.end, label: e.text || ''});
+    // exact geometry of what was drawn, for the layout checks
+    const shapes = [], connectors = [];
+    for (const g of el.querySelectorAll('g.node')) {
+      const m = g.id.match(/flowchart-(.+)-\d+$/);
+      const label = g.querySelector('.nodeLabel, .label');
+      shapes.push({id: m && m[1] in vertices ? m[1] : g.id,
+                   box: box((g.querySelector('rect, polygon, circle, ellipse, path') || g).getBoundingClientRect()),
+                   text_box: label ? box(label.getBoundingClientRect()) : null, container: false});
+    }
+    for (const g of el.querySelectorAll('g.cluster')) shapes.push({id: g.id, box: box(g.getBoundingClientRect()), text_box: null, container: true});
+    const paths = [...el.querySelectorAll('path.flowchart-link, .edgePaths path')];
+    const dataId = q => q.getAttribute('data-id') || q.id;
+    out.links.forEach((e, i) => {
+      const p = paths.find(q => dataId(q) === e.id) || paths.find(q => dataId(q).startsWith('L_' + e.from + '_' + e.to + '_')) || paths[i];
+      const pts = [];
+      if (p) {
+        const m = p.getScreenCTM(), n = 24, len = p.getTotalLength();
+        for (let k = 0; k <= n; k++) { const q = p.getPointAtLength(len * k / n); pts.push([q.x * m.a + q.y * m.c + m.e, q.x * m.b + q.y * m.d + m.f]); }
+      }
+      const labelEl = p && el.querySelector(`g.edgeLabel g.label[data-id="${dataId(p)}"]`);
+      const lb = labelEl && (labelEl.querySelector('foreignObject, text') || labelEl).getBoundingClientRect();
+      connectors.push({id: e.id || ('e' + i), source: e.from, target: e.to, points: pts, label_box: lb && lb.width > 0 ? box(lb) : null});
+    });
+    out.geometry = {width: out.width, height: out.height, shapes, connectors};
+  } else if (type === 'sequence') {
+    for (const [id, a] of db.getActors().entries()) out.steps.push({id, label: a.description || id, type: a.type || 'participant', box: null});
+    db.getMessages().forEach((m, i) => {
+      // 2 is a note; 10 to 23 are loops, alternatives, boxes and activations: not messages
+      if (m.from && m.to && m.message !== undefined && m.type !== 2 && !(m.type >= 10 && m.type <= 23)) out.links.push({id: 'm' + i, from: m.from, to: m.to, label: m.message || '', order: i});
+    });
+  } else if (type === 'er') {
+    const entities = db.getEntities();
+    const pairs = entities instanceof Map ? [...entities.entries()] : Object.entries(entities);
+    const byInternal = {};
+    for (const [key, e] of pairs) {
+      byInternal[e.id || key] = key;
+      const attrs = (e.attributes || []).map(a => [a.name, a.type, (a.keys || []).join(' ')].filter(Boolean).join(' '));
+      out.steps.push({id: key, label: [e.alias || e.label || key, ...attrs].join('\n'), type: 'entity', box: boxOf(e.id || key)});
+    }
+    db.getRelationships().forEach((rel, i) => out.links.push({id: 'r' + i, from: byInternal[rel.entityA] || rel.entityA,
+                                                              to: byInternal[rel.entityB] || rel.entityB, label: rel.roleA || ''}));
+  } else if (type === 'mindmap') {
+    const walk = (n, parent) => {
+      const id = 'node_' + n.id;
+      out.steps.push({id, label: n.descr || '', type: 'mindmap', box: boxOf(id)});
+      if (parent) out.links.push({id: 'l' + n.id, from: parent, to: id, label: ''});
+      (n.children || []).forEach(c => walk(c, id));
+    };
+    walk(db.getMindmap(), null);
+  }
+  return out;
 }"""
 
 
@@ -76,20 +110,29 @@ async def _render(page, code, margin):
 
 
 def render(code, margin=None):
-    """(png, geometry, diagram) for a piece of Mermaid code."""
+    """(png, geometry or None, diagram) for a piece of Mermaid code."""
     from harness.render import _in_browser
     png, out = asyncio.run(_in_browser(lambda page, c: _render(page, c, margin), code))
-    boxes = {s["id"]: s["box"] for s in out["shapes"]}
-    diagram = Diagram(tool="mermaid", source=f"Mermaid code, drawn by mermaid {MERMAID_VERSION}")
+    diagram = Diagram(tool="mermaid", source=f"Mermaid code ({out['type']}), drawn by mermaid {MERMAID_VERSION}")
+    parent = {}
+    for group in out["groups"]:
+        for member in group["members"]:
+            parent[member] = group["id"]
+    for group in out["groups"]:
+        b = group["box"]
+        diagram.nodes.append(Node(id=group["id"], label=clean_label(group["label"]), kind="subgraph",
+                                  x=b[0] if b else None, y=b[1] if b else None,
+                                  w=b[2] - b[0] if b else None, h=b[3] - b[1] if b else None,
+                                  is_container=True, parent=parent.get(group["id"])))
     for step in out["steps"]:
-        b = boxes.get(step["id"])
+        b = step["box"]
         diagram.nodes.append(Node(id=step["id"], label=clean_label(step["label"]), kind=step["type"],
                                   x=b[0] if b else None, y=b[1] if b else None,
                                   w=b[2] - b[0] if b else None, h=b[3] - b[1] if b else None,
-                                  is_decision=step["type"] in ("diamond", "hexagon")))
-    for c in out["connectors"]:
-        diagram.edges.append(Edge(id=c["id"], source=c["source"], target=c["target"], label=clean_label(c["label"])))
-    if out.get("diagram_type") not in ("flowchart-v2", "flowchart", "flowchart-elk", "graph"):
-        diagram.notes.append(f"Mermaid diagram type {out.get('diagram_type')!r}: only flowcharts are read as steps")
-    geometry = {k: out[k] for k in ("width", "height", "shapes", "connectors")}
-    return png, geometry, diagram
+                                  is_decision=step["type"] in ("diamond", "hexagon"), parent=parent.get(step["id"])))
+    for link in out["links"]:
+        diagram.edges.append(Edge(id=link["id"], source=link["from"], target=link["to"],
+                                  label=clean_label(link["label"]), order=link.get("order")))
+    if out["type"] not in ("flowchart-v2", "flowchart", "flowchart-elk", "graph", "sequence", "er", "mindmap"):
+        diagram.notes.append(f"Mermaid diagram type {out['type']!r}: not read yet")
+    return png, out.get("geometry"), diagram

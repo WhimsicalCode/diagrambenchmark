@@ -83,8 +83,11 @@ def pep_lifecycle():
     turn1 = {"nodes": status, "edges": transitions + [["draft", "accepted"], ["draft", "rejected"]]}
     decision = {"all": ["council|delegate|decid|decision|review|pronounce|resolution"],
                 "none": ["defer", "withdr", "supersed", word("final")]}
+    # the new decision step may also lead to Provisional, a decision outcome too
+    turn2_transitions = [t for t in transitions if not (isinstance(t, dict) and ["draft", "provisional"] in t["any"])]
+    turn2_transitions.append({"any": [["draft", "provisional"], ["accepted", "provisional"], ["decision", "provisional"]]})
     turn2 = {"nodes": {**status, "decision": decision},
-             "edges": transitions + [["draft", "decision"], ["decision", "accepted"], ["decision", "rejected"]]}
+             "edges": turn2_transitions + [["draft", "decision"], ["decision", "accepted"], ["decision", "rejected"]]}
     return {
         "id": "pep-lifecycle", "status": "fixed", "kind": "flowchart", "size": "medium",
         "source": {"title": "PEP 1, PEP Purpose and Guidelines: sections PEP Workflow to PEP Review & Resolution",
@@ -115,11 +118,14 @@ def chinook_er():
     for create in creates:
         name = re.match(r"CREATE TABLE \[(\w+)\]", create).group(1)
         columns = re.findall(r"^\s*\[(\w+)\]\s+[A-Z]", create, re.M)
-        tables[name.lower()] = {"name": name, "columns": columns}
+        keys = re.findall(r"PRIMARY KEY\s*\(([^)]*)\)", create) + re.findall(r"FOREIGN KEY \(\[(\w+)\]\)", create)
+        keys = [k for group in keys for k in re.findall(r"\w+", group)]
+        tables[name.lower()] = {"name": name, "key_columns": list(dict.fromkeys(keys)),
+                                "columns": [c for c in columns if c not in keys]}
         for target in re.findall(r"REFERENCES \[(\w+)\]", create):
             relations.append([name.lower(), target.lower()])
-    review = {"name": "Review", "name_pattern": "review", "columns": [],
-              "column_patterns": ["rating|score|stars", "comment|text|body|content", "date|_at|time|created|posted"]}
+    review = {"name": "Review", "name_pattern": "review", "key_columns": [],
+              "key_patterns": ["rating|score|stars", "comment|text|body|content", "date|_at|time|created|posted"]}
     return {
         "id": "chinook-er", "status": "fixed", "kind": "er", "size": "medium",
         "source": {"title": "Chinook sample database, SQLite schema (the CREATE TABLE statements)",
@@ -293,15 +299,16 @@ ERASURE_EXCEPTIONS = [
 
 
 def gdpr_mindmap():
-    art = lambda n: rf"art(icle)?\.?\s*{n}{word('')}"
+    art = lambda n: rf"art(icle)?\.?\s*{n}(?![0-9])"
+    section = lambda n: rf"section {n}(?![0-9])|(?<![a-z0-9])s{n}(?![0-9])"
     rules = {
         "root": {"all": ["gdpr|data subject|your data|rights|personal data"],
                  "none": ["section", "article|art\\.", "access|rectif|erasure|portab|object|automat|restrict|transparen"]},
-        "s1": {"all": ["transparen|modalit|section 1"], "none": ["section [2-5]"]},
-        "s2": {"all": ["information and access|access to personal data|section 2"], "none": ["section [13-5]"]},
-        "s3": {"all": ["rectification and erasure|section 3"], "none": ["section [124-5]", "notif"]},
-        "s4": {"all": ["object|automated|section 4"], "none": ["section [1-35]", "art(icle)?\\.?\\s*2[12]"]},
-        "s5": {"all": ["restrictions|section 5"], "none": ["processing", "section [1-4]"]},
+        "s1": {"all": ["transparen|modalit|" + section(1)], "none": [section("[2-5]")]},
+        "s2": {"all": ["information (and|&) access|access to personal data|" + section(2)], "none": [section("[13-5]")]},
+        "s3": {"all": ["rectification (and|&) erasure|" + section(3)], "none": [section("[124-5]"), "notif"]},
+        "s4": {"all": ["object|automated|" + section(4)], "none": [section("[1-35]"), "art(icle)?\\.?\\s*2[12]"]},
+        "s5": {"all": ["restrictions|" + section(5)], "none": ["processing", section("[1-4]")]},
         "a12": {"all": [art(12) + "|transparent information"]},
         "a13": {"all": [art(13) + "|collected from|(obtained|collected) directly|from the data subject"],
                 "none": ["not (been )?(obtained|collected)|indirect"]},

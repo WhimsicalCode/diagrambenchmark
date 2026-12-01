@@ -62,17 +62,25 @@ def clean_label(value):
     """Plain text from a label that may hold HTML, entities or line breaks."""
     if not value:
         return ""
-    text = re.sub(r"<br\s*/?>|</(div|p)>", " ", value, flags=re.I)
+    text = re.sub(r"<br\s*/?>|</(div|p|li|tr)>", "\n", value, flags=re.I)
     text = re.sub(r"<[^>]+>", "", text)
-    return re.sub(r"\s+", " ", html.unescape(text)).strip()
+    lines = (re.sub(r"[ \t\r\f\v\xa0]+", " ", line).strip() for line in html.unescape(text).split("\n"))
+    return "\n".join(line for line in lines if line)  # line breaks kept: a table's name is its first line
 
 
 def nearest_node(nodes, point, tolerance=40):
-    """The node whose box is closest to a loose connector end, within a tolerance."""
+    """The node whose box is closest to a loose connector end, within a tolerance: a step
+    first, else a container (an arrow to a group box means everything in it)."""
+    steps = [n for n in nodes if not n.is_container]
+    found = _nearest(steps, point, tolerance)
+    return found if found else _nearest([n for n in nodes if n.is_container], point, tolerance)
+
+
+def _nearest(nodes, point, tolerance):
     best, best_d = None, tolerance
     for n in nodes:
         b = n.box()
-        if b is None or n.is_container:
+        if b is None:
             continue
         dx = max(b[0] - point[0], 0, point[0] - b[2])
         dy = max(b[1] - point[1], 0, point[1] - b[3])
