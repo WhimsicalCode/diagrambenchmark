@@ -115,12 +115,12 @@ def run_one(task_id, task, tool_id, tool, model, out_dir, judge):
     meta["task"] = task_id
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=1))
     try:
+        result = score_run(out_dir)  # scored first: a judge problem can't stop the score
         if judge:
             from harness.judge import judge_run
             for turn_dir in sorted(out_dir.glob("turn-*")):
                 if (turn_dir / "render.png").exists():
                     judge_run(turn_dir)
-        result = score_run(out_dir)
     finally:
         cleanup(out_dir, tool_id, tool)  # even when scoring fails: free plans cap files
     for t in result["turns"]:

@@ -47,7 +47,7 @@ def judge_table(judges, geometry):
     rows = []
     for model, verdict in judges.items():
         for q in QUESTIONS:
-            answer = verdict["answers"].get(q, {})
+            answer = (verdict.get("answers") or {}).get(q, {})
             truth = geometry.get(q) if geometry else None
             diff = truth is not None and truth != answer.get("count")
             rows.append(f"<tr class='{'diff' if diff else ''}'><td>{e(QUESTION_NAMES[q])}</td>"

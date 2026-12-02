@@ -147,6 +147,9 @@ def main():
         (case_dir / "render.json").write_text(json.dumps({"geometry": geo, "truth": truth}, indent=1))
         verdicts = judge.judge_run(case_dir)
         for model, verdict in verdicts.items():
+            if not verdict.get("answers"):
+                print(f"{name}: no verdict ({verdict.get('error')})")
+                continue
             answers = {q: verdict["answers"][q]["count"] for q in judge.QUESTIONS}
             rows.append((name, model, {q: truth[q] for q in judge.QUESTIONS}, answers))
     agree_count = agree_presence = total = 0
