@@ -21,12 +21,5 @@ the question that fits it best.
 5. crossings: places where two connectors cross each other. Two connectors joining at a
    shape they share don't count.
 
-Reply with JSON only, in this form:
-
-{"connector_through_shape": {"count": 0, "where": ""},
- "label_overlaps": {"count": 0, "where": ""},
- "overlapping_shapes": {"count": 0, "where": ""},
- "text_cut_off": {"count": 0, "where": ""},
- "crossings": {"count": 0, "where": ""}}
-
-In "where", name the shapes or labels involved, in a few words, so a person can check.
+For each question, give the count, and in "where" the shapes or labels involved, in a
+few words, so a person can check. Leave "where" empty when the count is 0.

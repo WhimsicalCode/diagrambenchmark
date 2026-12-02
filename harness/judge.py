@@ -17,30 +17,54 @@ from harness.claude import api_key
 
 PROMPT = Path(__file__).resolve().parent.parent / "diagram-agent" / "judges" / "layout.md"
 JUDGES = ["claude-opus-5-5"]  # the panel grows to several vendors before the protocol freeze
+# List prices per million tokens (input, output), from platform.claude.com/docs/en/about-claude/pricing,
+# read 2026-12-02: a verdict's cost is computed from its token counts.
+PRICES = {"claude-opus-5-5": (4.0, 20.0)}
 QUESTIONS = ["connector_through_shape", "label_overlaps", "overlapping_shapes", "text_cut_off", "crossings"]
 
 
-def ask_claude(model, png, prompt):
+# The judge's answer follows this schema (structured outputs, output_config.format), so it
+# always parses.
+ANSWER_SCHEMA = {
+    "type": "object",
+    "properties": {q: {"type": "object",
+                       "properties": {"count": {"type": "integer"}, "where": {"type": "string"}},
+                       "required": ["count", "where"], "additionalProperties": False} for q in QUESTIONS},
+    "required": QUESTIONS,
+    "additionalProperties": False,
+}
+
+
+def ask_claude(model, png, prompt, attempts=2):
     body = {
-        "model": model, "max_tokens": 1500,
+        "model": model, "max_tokens": 4000,
+        "output_config": {"format": {"type": "json_schema", "schema": ANSWER_SCHEMA}},
         "messages": [{"role": "user", "content": [
             {"type": "image", "source": {"type": "base64", "media_type": "image/png",
                                          "data": base64.b64encode(png).decode()}},
             {"type": "text", "text": prompt}]}],
     }
-    request = urllib.request.Request(
-        "https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(),
-        headers={"x-api-key": api_key("diagram-agent-judges"), "anthropic-version": "2023-06-01",
-                 "content-type": "application/json"})
-    try:
-        with urllib.request.urlopen(request, timeout=300) as response:
-            reply = json.loads(response.read())
-    except urllib.error.HTTPError as error:
-        raise SystemExit(f"{model}: HTTP {error.code} {error.read().decode()[:300]}")
-    text = "".join(b.get("text", "") for b in reply["content"])
-    start, end = text.find("{"), text.rfind("}")
-    return {"answers": json.loads(text[start:end + 1]), "raw": text, "usage": reply.get("usage"),
-            "model": reply.get("model")}
+    for attempt in range(1, attempts + 1):
+        request = urllib.request.Request(
+            "https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(),
+            headers={"x-api-key": api_key("diagram-agent-judges"), "anthropic-version": "2023-06-01",
+                     "content-type": "application/json"})
+        try:
+            with urllib.request.urlopen(request, timeout=300) as response:
+                reply = json.loads(response.read())
+        except urllib.error.HTTPError as error:
+            raise SystemExit(f"{model}: HTTP {error.code} {error.read().decode()[:300]}")
+        text = "".join(b.get("text", "") for b in reply["content"] if b.get("type") == "text")
+        try:
+            answer = json.loads(text)
+        except ValueError:
+            continue  # e.g. cut short by max_tokens: ask again
+        usage = reply.get("usage") or {}
+        price_in, price_out = PRICES.get(model, (0, 0))
+        cost = (usage.get("input_tokens", 0) * price_in + usage.get("output_tokens", 0) * price_out) / 1e6
+        return {"answers": answer, "usage": usage, "model": reply.get("model"), "cost_usd": round(cost, 5),
+                "attempts": attempt, "stop_reason": reply.get("stop_reason")}
+    return {"answers": None, "error": f"no complete answer after {attempts} attempts", "model": model}
 
 
 def judge_run(run_dir):
@@ -54,5 +78,9 @@ def judge_run(run_dir):
 
 if __name__ == "__main__":
     for run_dir in sys.argv[1:]:
+        if not (Path(run_dir) / "render.png").exists():
+            print(run_dir, "no picture to judge")
+            continue
         for model, verdict in judge_run(run_dir).items():
-            print(run_dir, model, {q: verdict["answers"][q]["count"] for q in QUESTIONS})
+            print(run_dir, model, {q: verdict["answers"][q]["count"] for q in QUESTIONS} if verdict["answers"]
+                  else verdict["error"])

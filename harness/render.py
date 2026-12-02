@@ -65,7 +65,7 @@ async def drawio(page, xml):
         if owner and label["label_box"]:
             owner["label_box"] = _union(owner.get("label_box"), label["label_box"])
     geometry["connectors"] = [c for c in geometry["connectors"] if not c.get("label_of")]
-    png = await page.screenshot(clip={"x": 0, "y": 0, "width": geometry["width"], "height": geometry["height"]})
+    png = await whole(page, geometry["width"], geometry["height"])
     return png, geometry
 
 
@@ -143,7 +143,7 @@ EXCALIDRAW_RENDER = """async ([raw, margin, module]) => {
 async def excalidraw(page, elements):
     await page.set_content(EXCALIDRAW_PAGE)
     geometry = await page.evaluate(EXCALIDRAW_RENDER, [elements, MARGIN, EXCALIDRAW_MODULE])
-    png = await page.screenshot(clip={"x": 0, "y": 0, "width": geometry["width"], "height": geometry["height"]})
+    png = await whole(page, geometry["width"], geometry["height"])
     return png, geometry
 
 
@@ -180,6 +180,16 @@ def eraser(tool_id, tool, calls):
 
 
 # ---------------------------------------------------------------- shared
+
+async def whole(page, width, height, limit=16000):
+    """The whole drawing: the window is resized to it first, or the picture stops at the
+    window's edge."""
+    import math
+    width, height = min(math.ceil(width), limit), min(math.ceil(height), limit)
+    await page.set_viewport_size({"width": max(width, 1), "height": max(height, 1)})
+    await page.wait_for_timeout(300)  # let the browser paint at the new size
+    return await page.screenshot(clip={"x": 0, "y": 0, "width": width, "height": height})
+
 
 def _union(a, b):
     if not a:
@@ -256,13 +266,28 @@ def render_snapshot(tool_id, tool, calls, out_dir):
 
 
 if __name__ == "__main__":
-    # Re-render every turn of runs on tools read from the transcript (draw.io, Excalidraw).
-    from harness import transcript
+    # Redraw every turn of runs: from the transcript, or from the replies recorded with
+    # the turn for tools read from their server (pictures that are the vendor's own
+    # snapshot or export can't be redrawn later, and are skipped).
+    from harness import readback_mcp, transcript
     from harness.run import load_tools
     for run_dir in map(Path, sys.argv[1:]):
         meta = json.loads((run_dir / "meta.json").read_text())
+        tool = load_tools()[meta["tool"]]
+        if meta["tool"] in ("whimsical", "eraser"):
+            print(run_dir, "the vendor's own picture: not redrawn")
+            continue
         events = transcript.load(run_dir / "transcript.jsonl")
         for n in range(1, len(transcript.turns(events)) + 1):
             calls = transcript.tool_calls(transcript.up_to_turn(events, n), saved_dir=run_dir / "tool-results")
-            record = render_snapshot(meta["tool"], load_tools()[meta["tool"]], calls, run_dir / f"turn-{n}")
-            print(run_dir, n, record["source"])
+            raw = run_dir / f"turn-{n}" / "readback-raw.json"
+            if tool["readback"] != "transcript" and raw.exists():
+                readback_mcp.REPLAY = {readback_mcp._key(r["tool"], r["arguments"]): (r["text"], r["is_error"])
+                                       for r in json.loads(raw.read_text())}
+            try:
+                record = render_snapshot(meta["tool"], tool, calls, run_dir / f"turn-{n}")
+                print(run_dir, n, record["source"])
+            except Exception as error:
+                print(run_dir, n, "not redrawn:", repr(error)[:120])
+            finally:
+                readback_mcp.REPLAY = None

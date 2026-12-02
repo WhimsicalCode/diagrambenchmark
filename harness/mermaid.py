@@ -114,7 +114,8 @@ async def _render(page, code, margin):
     from harness.render import MARGIN
     await page.set_content(PAGE)
     out = await page.evaluate(RENDER, [code, margin if margin is not None else MARGIN, MODULE])
-    png = await page.screenshot(clip={"x": 0, "y": 0, "width": out["width"], "height": out["height"]})
+    from harness.render import whole
+    png = await whole(page, out["width"], out["height"])
     return png, out
 
 
