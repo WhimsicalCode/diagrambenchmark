@@ -1,0 +1,214 @@
+{
+ "task": "oauth-pkce-sequence",
+ "turn": 2,
+ "expected_passed": true,
+ "diagram": {
+  "product": "whimsical",
+  "nodes": [
+   {
+    "id": "NQd9MxwmknSiS7ssw4rc7C",
+    "label": "Resource Server",
+    "kind": "sd-actor",
+    "x": 511.0,
+    "y": -739.0,
+    "w": 192.0,
+    "h": 50.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "KSLFL85XNed7mKDoDagMDM",
+    "label": "Authorization Server",
+    "kind": "sd-actor",
+    "x": 255.0,
+    "y": -739.0,
+    "w": 192.0,
+    "h": 74.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "6LWfSftdBYgrw6cxjnvZts",
+    "label": "Client",
+    "kind": "sd-actor",
+    "x": -131.0,
+    "y": -739.0,
+    "w": 192.0,
+    "h": 50.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "89WSXz4JGCvAmMz7MxM9HP",
+    "label": "User-Agent",
+    "kind": "sd-actor",
+    "x": -515.0,
+    "y": -739.0,
+    "w": 192.0,
+    "h": 50.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "NftCvRTMTjtPdkn6ygL3WN",
+    "label": "Resource Owner",
+    "kind": "sd-actor",
+    "x": -877.0,
+    "y": -739.0,
+    "w": 192.0,
+    "h": 50.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "KG8UepFe5Bysj2NpDFfFVk",
+    "source": "6LWfSftdBYgrw6cxjnvZts",
+    "target": "NQd9MxwmknSiS7ssw4rc7C",
+    "label": "API request with access token",
+    "order": 1478.0
+   },
+   {
+    "id": "9VkKVxywedS4Vr4FK6otGa",
+    "source": "NQd9MxwmknSiS7ssw4rc7C",
+    "target": "6LWfSftdBYgrw6cxjnvZts",
+    "label": "Error: access token expired or invalid",
+    "order": 1550.0
+   },
+   {
+    "id": "9viMVcBCs3qM64cRiMGvv3",
+    "source": "6LWfSftdBYgrw6cxjnvZts",
+    "target": "NQd9MxwmknSiS7ssw4rc7C",
+    "label": "Retry API request with new access token",
+    "order": 1982.0
+   },
+   {
+    "id": "M5XqDzZdBv9N29mMQj5FWu",
+    "source": "6LWfSftdBYgrw6cxjnvZts",
+    "target": "KSLFL85XNed7mKDoDagMDM",
+    "label": "Refresh request: \ngrant_type=refresh_token, \nrefresh_token, client authentication",
+    "order": 1646.0
+   },
+   {
+    "id": "R14KPwoKysjrHkLEMtQvqF",
+    "source": "KSLFL85XNed7mKDoDagMDM",
+    "target": "KSLFL85XNed7mKDoDagMDM",
+    "label": "Authenticate client, validate \nrefresh token",
+    "order": 1730.0
+   },
+   {
+    "id": "M6QkXSjGnfauTGdZWRApqD",
+    "source": "KSLFL85XNed7mKDoDagMDM",
+    "target": "6LWfSftdBYgrw6cxjnvZts",
+    "label": "New access token and optional new \nrefresh token, or error if invalid",
+    "order": 1898.0
+   },
+   {
+    "id": "UUWFiLYhzhm8Wyd1q1rSAw",
+    "source": "89WSXz4JGCvAmMz7MxM9HP",
+    "target": "KSLFL85XNed7mKDoDagMDM",
+    "label": "(A) client_id, scope, state, redirect_uri, \ncode_challenge, t_m",
+    "order": 434.0
+   },
+   {
+    "id": "HDV4hzGkPtjJ3NzCyd7o6y",
+    "source": "KSLFL85XNed7mKDoDagMDM",
+    "target": "KSLFL85XNed7mKDoDagMDM",
+    "label": "Record code_challenge and t_m",
+    "order": 506.0
+   },
+   {
+    "id": "2i827wdLesM5jiGsZSUC9W",
+    "source": "KSLFL85XNed7mKDoDagMDM",
+    "target": "89WSXz4JGCvAmMz7MxM9HP",
+    "label": "(B) Authentication and consent prompt",
+    "order": 638.0
+   },
+   {
+    "id": "6uzrmqfk9w11AxzqCa47YL",
+    "source": "89WSXz4JGCvAmMz7MxM9HP",
+    "target": "KSLFL85XNed7mKDoDagMDM",
+    "label": "(B) Credentials and decision",
+    "order": 854.0
+   },
+   {
+    "id": "RRJ3GSQbx56V1iN8z4pZLq",
+    "source": "KSLFL85XNed7mKDoDagMDM",
+    "target": "89WSXz4JGCvAmMz7MxM9HP",
+    "label": "(C) Redirect to redirect_uri \nwith code and state",
+    "order": 938.0
+   },
+   {
+    "id": "9Je5M8EAbKEgWEFFZ6zwAe",
+    "source": "6LWfSftdBYgrw6cxjnvZts",
+    "target": "KSLFL85XNed7mKDoDagMDM",
+    "label": "(D) Token request: code, redirect_uri, \ncode_verifier, client authentication",
+    "order": 1130.0
+   },
+   {
+    "id": "LakfjDYXtvPwHFo8gXnZQq",
+    "source": "KSLFL85XNed7mKDoDagMDM",
+    "target": "KSLFL85XNed7mKDoDagMDM",
+    "label": "(E) Authenticate client, validate code, \nmatch redirect_uri, check t(code_verifier) \nequals code_challenge",
+    "order": 1202.0
+   },
+   {
+    "id": "TMNqxR1xLhnBgy6s1ZJQRD",
+    "source": "KSLFL85XNed7mKDoDagMDM",
+    "target": "6LWfSftdBYgrw6cxjnvZts",
+    "label": "(E) Access token and optional refresh \ntoken, or error if invalid",
+    "order": 1394.0
+   },
+   {
+    "id": "BsVkb6fxpY6cwev6vNVijt",
+    "source": "6LWfSftdBYgrw6cxjnvZts",
+    "target": "6LWfSftdBYgrw6cxjnvZts",
+    "label": "Create code_verifier, derive \ncode_challenge = t(code_verifier)",
+    "order": 194.0
+   },
+   {
+    "id": "RTVjf3yHcWJx1eXnwPFVGN",
+    "source": "6LWfSftdBYgrw6cxjnvZts",
+    "target": "89WSXz4JGCvAmMz7MxM9HP",
+    "label": "(A) Redirect to authorization endpoint",
+    "order": 350.0
+   },
+   {
+    "id": "DYwTmvUipxxGbcW2BLHSH4",
+    "source": "89WSXz4JGCvAmMz7MxM9HP",
+    "target": "6LWfSftdBYgrw6cxjnvZts",
+    "label": "(C) Request redirect_uri with \ncode and state",
+    "order": 1034.0
+   },
+   {
+    "id": "JihCZbSqMckDhCFffAuTEj",
+    "source": "NftCvRTMTjtPdkn6ygL3WN",
+    "target": "89WSXz4JGCvAmMz7MxM9HP",
+    "label": "Clicks login",
+    "order": 134.0
+   },
+   {
+    "id": "GcBCsDFHbcHHWX5apSjNJe",
+    "source": "89WSXz4JGCvAmMz7MxM9HP",
+    "target": "NftCvRTMTjtPdkn6ygL3WN",
+    "label": "Show login and consent",
+    "order": 710.0
+   },
+   {
+    "id": "MfJSXPLneeqv684Q9ccZfY",
+    "source": "NftCvRTMTjtPdkn6ygL3WN",
+    "target": "89WSXz4JGCvAmMz7MxM9HP",
+    "label": "Authenticate, grant or deny access",
+    "order": 782.0
+   }
+  ],
+  "source": "board read back through Whimsical's MCP fetch (detailed; tables fetched one by one)",
+  "notes": []
+ }
+}

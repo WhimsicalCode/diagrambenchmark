@@ -82,7 +82,8 @@ def pep_lifecycle():
     ]
     turn1 = {"nodes": status, "edges": transitions + [["draft", "accepted"], ["draft", "rejected"]]}
     decision = {"all": ["council|delegate|decid|decision|review|pronounce|resolution"],
-                "none": ["defer", "withdr", "supersed", word("final")]}
+                # "Final" the status, not "Final review & decision"
+                "none": ["defer", "withdr", "supersed", word("final") + r"(?!\s*(review|decision))"]}
     # the new decision step may also lead to Provisional, a decision outcome too
     turn2_transitions = [t for t in transitions if not (isinstance(t, dict) and ["draft", "provisional"] in t["any"])]
     turn2_transitions.append({"any": [["draft", "provisional"], ["accepted", "provisional"], ["decision", "provisional"]]})

@@ -1,0 +1,249 @@
+{
+ "task": "chinook-er",
+ "turn": 2,
+ "expected_passed": true,
+ "diagram": {
+  "product": "whimsical",
+  "nodes": [
+   {
+    "id": "PbCTnSLKrf7Y9Njcf8YkoX",
+    "label": "Review\nint ReviewId PK\nint CustomerId FK\nint TrackId FK\nint Rating \\(1-5\\)\nstring Comment\ndatetime ReviewDate",
+    "kind": "table",
+    "x": -180.0,
+    "y": 300.0,
+    "w": 241.0,
+    "h": 224.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "71uXupRmLkdn1eqENf9z7Z",
+    "label": "Employee\nint EmployeeId PK\nstring LastName\nstring FirstName\nstring Title\nint ReportsTo FK\ndatetime BirthDate\ndatetime HireDate\nstring Address\nstring City\nstring State\nstring Country\nstring PostalCode\nstring Phone\nstring Fax\nstring Email",
+    "kind": "table",
+    "x": 436.0,
+    "y": -1000.0,
+    "w": 231.0,
+    "h": 512.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "PdYAwWj9p5SMGWkdKBLVk5",
+    "label": "Customer\nint CustomerId PK\nstring FirstName\nstring LastName\nstring Company\nstring Address\nstring City\nstring State\nstring Country\nstring PostalCode\nstring Phone\nstring Fax\nstring Email\nint SupportRepId FK",
+    "kind": "table",
+    "x": 424.0,
+    "y": -364.0,
+    "w": 244.0,
+    "h": 448.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "BiQFACnTRrzhQsmm8qJZU3",
+    "label": "Invoice\nint InvoiceId PK\nint CustomerId FK\ndatetime InvoiceDate\nstring BillingAddress\nstring BillingCity\nstring BillingState\nstring BillingCountry\nstring BillingPostalCode\nnumeric Total",
+    "kind": "table",
+    "x": 412.0,
+    "y": 260.0,
+    "w": 264.0,
+    "h": 320.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "QtfkznJAZgXpgGzEnVvivs",
+    "label": "InvoiceLine\nint InvoiceLineId PK\nint InvoiceId FK\nint TrackId FK\nnumeric UnitPrice\nint Quantity",
+    "kind": "table",
+    "x": 100.0,
+    "y": 848.0,
+    "w": 248.0,
+    "h": 192.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "68Ua8HmFLhfPbWGvsmQC3e",
+    "label": "PlaylistTrack\nint PlaylistId PK, FK\nint TrackId PK, FK",
+    "kind": "table",
+    "x": -272.0,
+    "y": 848.0,
+    "w": 264.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Pc1QmoLEhLPCfJEn7W7ChW",
+    "label": "Playlist\nint PlaylistId PK\nstring Name",
+    "kind": "table",
+    "x": 64.0,
+    "y": -580.0,
+    "w": 203.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Km2yETbMXgsPX5pd2r5QMK",
+    "label": "MediaType\nint MediaTypeId PK\nstring Name",
+    "kind": "table",
+    "x": -248.0,
+    "y": -580.0,
+    "w": 240.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "3wrJCKKe6mKj7fPkcx54n6",
+    "label": "Genre\nint GenreId PK\nstring Name",
+    "kind": "table",
+    "x": -500.0,
+    "y": -580.0,
+    "w": 180.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "KtRRwR78QUozUzdt5RGJRY",
+    "label": "Track\nint TrackId PK\nstring Name\nint AlbumId FK\nint MediaTypeId FK\nint GenreId FK\nstring Composer\nint Milliseconds\nint Bytes\nnumeric UnitPrice",
+    "kind": "table",
+    "x": -524.0,
+    "y": 260.0,
+    "w": 225.0,
+    "h": 320.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "BjaNVqsGsuffEdnuGL5U78",
+    "label": "Album\nint AlbumId PK\nstring Title\nint ArtistId FK",
+    "kind": "table",
+    "x": -752.0,
+    "y": -208.0,
+    "w": 188.0,
+    "h": 128.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "LHJNHbd9HEhzut8e8LhvF9",
+    "label": "Artist\nint ArtistId PK\nstring Name",
+    "kind": "table",
+    "x": -752.0,
+    "y": -580.0,
+    "w": 180.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "CCNwgYnBh3hmdTbmaaKKFj",
+    "source": "PdYAwWj9p5SMGWkdKBLVk5",
+    "target": "PbCTnSLKrf7Y9Njcf8YkoX",
+    "label": "writes",
+    "order": null
+   },
+   {
+    "id": "YZbumisNEANyTA2bztkA3T",
+    "source": "KtRRwR78QUozUzdt5RGJRY",
+    "target": "PbCTnSLKrf7Y9Njcf8YkoX",
+    "label": "reviewed in",
+    "order": null
+   },
+   {
+    "id": "FCXo7PXYmT8X8vR7sRusZZ",
+    "source": "71uXupRmLkdn1eqENf9z7Z",
+    "target": "PdYAwWj9p5SMGWkdKBLVk5",
+    "label": "supports",
+    "order": null
+   },
+   {
+    "id": "KooeXQUGdXUKx5sW4VkNit",
+    "source": "71uXupRmLkdn1eqENf9z7Z",
+    "target": "71uXupRmLkdn1eqENf9z7Z",
+    "label": "manages",
+    "order": null
+   },
+   {
+    "id": "38CebfZLCVqpLaNgQUbVJ9",
+    "source": "PdYAwWj9p5SMGWkdKBLVk5",
+    "target": "BiQFACnTRrzhQsmm8qJZU3",
+    "label": "billed",
+    "order": null
+   },
+   {
+    "id": "BUU6UvMCKLe7hyqJzbCNKa",
+    "source": "BiQFACnTRrzhQsmm8qJZU3",
+    "target": "QtfkznJAZgXpgGzEnVvivs",
+    "label": "contains",
+    "order": null
+   },
+   {
+    "id": "KDkEQkMcb3oK1TDVp6kfzm",
+    "source": "KtRRwR78QUozUzdt5RGJRY",
+    "target": "QtfkznJAZgXpgGzEnVvivs",
+    "label": "sold_in",
+    "order": null
+   },
+   {
+    "id": "BV795JZh8NQc8WCM6XAgnn",
+    "source": "KtRRwR78QUozUzdt5RGJRY",
+    "target": "68Ua8HmFLhfPbWGvsmQC3e",
+    "label": "in",
+    "order": null
+   },
+   {
+    "id": "5TYokgEKVuSZBdaRwZJC5f",
+    "source": "Pc1QmoLEhLPCfJEn7W7ChW",
+    "target": "68Ua8HmFLhfPbWGvsmQC3e",
+    "label": "includes",
+    "order": null
+   },
+   {
+    "id": "UV6vxLwyEGPekXc7L4rcid",
+    "source": "Km2yETbMXgsPX5pd2r5QMK",
+    "target": "KtRRwR78QUozUzdt5RGJRY",
+    "label": "formats",
+    "order": null
+   },
+   {
+    "id": "3sCXy8tpxVpGXRfVMm3W3S",
+    "source": "3wrJCKKe6mKj7fPkcx54n6",
+    "target": "KtRRwR78QUozUzdt5RGJRY",
+    "label": "classifies",
+    "order": null
+   },
+   {
+    "id": "Rjn3o72a7z6UfWhWbMXaMi",
+    "source": "BjaNVqsGsuffEdnuGL5U78",
+    "target": "KtRRwR78QUozUzdt5RGJRY",
+    "label": "contains",
+    "order": null
+   },
+   {
+    "id": "Kk84Ax7kJqdKjcCNLKbBcu",
+    "source": "LHJNHbd9HEhzut8e8LhvF9",
+    "target": "BjaNVqsGsuffEdnuGL5U78",
+    "label": "has",
+    "order": null
+   }
+  ],
+  "source": "board read back through Whimsical's MCP fetch (detailed; tables fetched one by one)",
+  "notes": []
+ }
+}

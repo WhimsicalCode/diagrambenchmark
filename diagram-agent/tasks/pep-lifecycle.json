@@ -191,7 +191,7 @@
               "defer",
               "withdr",
               "supersed",
-              "(?<![a-z0-9])final(?![a-z0-9])"
+              "(?<![a-z0-9])final(?![a-z0-9])(?!\\s*(review|decision))"
             ]
           }
         },

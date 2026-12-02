@@ -1,0 +1,270 @@
+{
+ "task": "supabase-architecture",
+ "turn": 2,
+ "expected_passed": false,
+ "diagram": {
+  "product": "whimsical",
+  "nodes": [
+   {
+    "id": "BuMd8kEUoNQR8wfE3zwyXV",
+    "label": "imgproxy",
+    "kind": "shape:rect",
+    "x": 638.0,
+    "y": 392.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "NyNKgDCc9VtMk3FDZxqahf",
+    "label": "db (Postgres 17)",
+    "kind": "shape:cylinder",
+    "x": -757.0,
+    "y": 392.0,
+    "w": 192.0,
+    "h": 120.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "GRf8fKgh6iK5yRQ4aTHYqS",
+    "label": "meta (postgres-meta)",
+    "kind": "shape:rect",
+    "x": -124.0,
+    "y": 44.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "LKxmTGQxutoK7skagZfdob"
+   },
+   {
+    "id": "PUs7NCr41NdNnjZ2Dc6S3y",
+    "label": "functions (edge-runtime; also calls api-gw)",
+    "kind": "shape:rect",
+    "x": 613.0,
+    "y": -148.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "LKxmTGQxutoK7skagZfdob"
+   },
+   {
+    "id": "4JeAL7rC6W8FkRoYyjjttm",
+    "label": "studio (also calls api-gw)",
+    "kind": "shape:rect",
+    "x": -156.0,
+    "y": -148.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "LKxmTGQxutoK7skagZfdob"
+   },
+   {
+    "id": "GuLNexCnxh9zHZ64TnFFPs",
+    "label": "realtime",
+    "kind": "shape:rect",
+    "x": 85.0,
+    "y": -148.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "LKxmTGQxutoK7skagZfdob"
+   },
+   {
+    "id": "6TvgQp2mw34zUk4qh4ykVJ",
+    "label": "rest (PostgREST)",
+    "kind": "shape:rect",
+    "x": -420.0,
+    "y": -148.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "LKxmTGQxutoK7skagZfdob"
+   },
+   {
+    "id": "F3mjhQnCmCbzw9kivefp9Q",
+    "label": "storage",
+    "kind": "shape:rect",
+    "x": 349.0,
+    "y": -148.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "LKxmTGQxutoK7skagZfdob"
+   },
+   {
+    "id": "4hz3Y1ATpVxeX4Vb2R39J4",
+    "label": "auth (GoTrue)",
+    "kind": "shape:rect",
+    "x": -684.0,
+    "y": -148.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "LKxmTGQxutoK7skagZfdob"
+   },
+   {
+    "id": "LKxmTGQxutoK7skagZfdob",
+    "label": "Services behind the API gateway",
+    "kind": "shape:rect",
+    "x": -708.0,
+    "y": -188.0,
+    "w": 1537.0,
+    "h": 352.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "GXWsG86Dh8pLSbYKftVNgk",
+    "label": "supavisor (pooler)",
+    "kind": "shape:rect",
+    "x": -829.0,
+    "y": -512.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "XSL5J3AdwvWwsXzSShv3zq",
+    "label": "api-gw (Envoy)",
+    "kind": "shape:rect",
+    "x": 541.0,
+    "y": -512.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "LQoLZHVqKzzjGuRi1krNgw",
+    "source": "F3mjhQnCmCbzw9kivefp9Q",
+    "target": "BuMd8kEUoNQR8wfE3zwyXV",
+    "label": "image transforms",
+    "order": null
+   },
+   {
+    "id": "Fg2sfouU2MhpdM7f8SefGq",
+    "source": "GXWsG86Dh8pLSbYKftVNgk",
+    "target": "NyNKgDCc9VtMk3FDZxqahf",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "44gj5eEaheG5iFv5YYRMG1",
+    "source": "4hz3Y1ATpVxeX4Vb2R39J4",
+    "target": "NyNKgDCc9VtMk3FDZxqahf",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "SDiB4x526QruurCUNKVCTU",
+    "source": "6TvgQp2mw34zUk4qh4ykVJ",
+    "target": "NyNKgDCc9VtMk3FDZxqahf",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "K5F9x5tfGKDbQ3iW5hMPNu",
+    "source": "GuLNexCnxh9zHZ64TnFFPs",
+    "target": "NyNKgDCc9VtMk3FDZxqahf",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "L53ARuYnXPp7thoosutxNr",
+    "source": "F3mjhQnCmCbzw9kivefp9Q",
+    "target": "NyNKgDCc9VtMk3FDZxqahf",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "JKnStnnJFrAhHbrqQqxFVS",
+    "source": "GRf8fKgh6iK5yRQ4aTHYqS",
+    "target": "NyNKgDCc9VtMk3FDZxqahf",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "Pfu9imtaeM59aLUMRv6JZX",
+    "source": "PUs7NCr41NdNnjZ2Dc6S3y",
+    "target": "NyNKgDCc9VtMk3FDZxqahf",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "ReiFjitGBhoF8aoDXEdiL2",
+    "source": "XSL5J3AdwvWwsXzSShv3zq",
+    "target": "GRf8fKgh6iK5yRQ4aTHYqS",
+    "label": "/pg/",
+    "order": null
+   },
+   {
+    "id": "Dhk9o4Acdna6tAU65LFQqp",
+    "source": "4JeAL7rC6W8FkRoYyjjttm",
+    "target": "GRf8fKgh6iK5yRQ4aTHYqS",
+    "label": "pg-meta API",
+    "order": null
+   },
+   {
+    "id": "DR1ktNtdXc8dyAg3JnDnCC",
+    "source": "XSL5J3AdwvWwsXzSShv3zq",
+    "target": "PUs7NCr41NdNnjZ2Dc6S3y",
+    "label": "/functions/v1/",
+    "order": null
+   },
+   {
+    "id": "Qnze1j7yFfBrhc5mJH6Ydk",
+    "source": "XSL5J3AdwvWwsXzSShv3zq",
+    "target": "4JeAL7rC6W8FkRoYyjjttm",
+    "label": "/ , /mcp",
+    "order": null
+   },
+   {
+    "id": "Am8z9cc7Z5Dws3MN42VT5s",
+    "source": "XSL5J3AdwvWwsXzSShv3zq",
+    "target": "GuLNexCnxh9zHZ64TnFFPs",
+    "label": "/realtime/v1/",
+    "order": null
+   },
+   {
+    "id": "Y2jcQH3xL9noKVD8kmj35R",
+    "source": "XSL5J3AdwvWwsXzSShv3zq",
+    "target": "6TvgQp2mw34zUk4qh4ykVJ",
+    "label": "/rest/v1/, /graphql/v1",
+    "order": null
+   },
+   {
+    "id": "TNiifRvgH3FBxQ7N1aLEDd",
+    "source": "XSL5J3AdwvWwsXzSShv3zq",
+    "target": "F3mjhQnCmCbzw9kivefp9Q",
+    "label": "/storage/v1/",
+    "order": null
+   },
+   {
+    "id": "Je2cDMWwuMDsvY8fTU7fc6",
+    "source": "XSL5J3AdwvWwsXzSShv3zq",
+    "target": "4hz3Y1ATpVxeX4Vb2R39J4",
+    "label": "/auth/v1/",
+    "order": null
+   }
+  ],
+  "source": "board read back through Whimsical's MCP fetch (detailed; tables fetched one by one)",
+  "notes": []
+ }
+}

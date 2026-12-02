@@ -1,0 +1,279 @@
+{
+ "task": "pep-lifecycle",
+ "turn": 2,
+ "expected_passed": true,
+ "diagram": {
+  "product": "whimsical",
+  "nodes": [
+   {
+    "id": "Ryav4WEsf3fhsh4cDgaPg7",
+    "label": "Final review & decision: Steering Council or PEP-Delegate",
+    "kind": "shape:diamond",
+    "x": 196.0,
+    "y": 6.0,
+    "w": 192.0,
+    "h": 288.0,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "7kV3MHCePvUCcFQV4pAtjv",
+    "label": "Draft",
+    "kind": "shape:rect",
+    "x": -308.0,
+    "y": -210.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "4huRRo2gCco5FUwKwmqDab",
+    "label": "Deferred",
+    "kind": "shape:rect",
+    "x": -44.0,
+    "y": 6.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Q5DiwxhoxcDUDLtM5bdYAk",
+    "label": "Accepted",
+    "kind": "shape:rect",
+    "x": 164.0,
+    "y": 414.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "962mCHHo9au2myLfH5q9aT",
+    "label": "Withdrawn",
+    "kind": "shape:rect",
+    "x": -540.0,
+    "y": 630.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "29steyDFxNUgQosyo6LNQL",
+    "label": "Idea vetted on Discourse; sponsor found",
+    "kind": "shape:pill",
+    "x": -308.0,
+    "y": -354.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "HQ2pt21jM4fN7iz9M4FUJE",
+    "label": "Rejected",
+    "kind": "shape:rect",
+    "x": 284.0,
+    "y": 630.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "X7n8pQhzR7BsfMG4pHz9Pk",
+    "label": "Final",
+    "kind": "shape:rect",
+    "x": -276.0,
+    "y": 630.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "kZyK3FrmBfDHnRAra4pek",
+    "label": "Active (Informational/Process PEPs never completed, e.g. PEP 1)",
+    "kind": "shape:rect",
+    "x": -661.0,
+    "y": 98.0,
+    "w": 192.0,
+    "h": 104.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "AjNjJffDTqthiPgncAoqCQ",
+    "label": "Superseded",
+    "kind": "shape:rect",
+    "x": -629.0,
+    "y": 822.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "LVu3ENkFzBnfKW9kNAvaio",
+    "label": "Provisional",
+    "kind": "shape:rect",
+    "x": -308.0,
+    "y": 150.0,
+    "w": 192.0,
+    "h": 96.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "3b1e1DRNjDpMxoYQ9cN71t",
+    "source": "Ryav4WEsf3fhsh4cDgaPg7",
+    "target": "Q5DiwxhoxcDUDLtM5bdYAk",
+    "label": "Approves",
+    "order": null
+   },
+   {
+    "id": "DxiiJwmeiQan2kqWQ4PEpZ",
+    "source": "7kV3MHCePvUCcFQV4pAtjv",
+    "target": "Ryav4WEsf3fhsh4cDgaPg7",
+    "label": "Authors/sponsor open a Steering Council issue (or Council initiates review)",
+    "order": null
+   },
+   {
+    "id": "HbUpEkZa8fcBwTwkskyN2U",
+    "source": "Ryav4WEsf3fhsh4cDgaPg7",
+    "target": "HQ2pt21jM4fN7iz9M4FUJE",
+    "label": "Rejects",
+    "order": null
+   },
+   {
+    "id": "PAyPqjcc25MRxf1sZS1JR2",
+    "source": "29steyDFxNUgQosyo6LNQL",
+    "target": "7kV3MHCePvUCcFQV4pAtjv",
+    "label": "PR approved by PEP\neditors; number assigned,\nsquash-merged to main",
+    "order": null
+   },
+   {
+    "id": "Cbm8DrzCHSKciWm44YT3k1",
+    "source": "7kV3MHCePvUCcFQV4pAtjv",
+    "target": "LVu3ENkFzBnfKW9kNAvaio",
+    "label": "Approved, but more user\nfeedback needed before\nstability",
+    "order": null
+   },
+   {
+    "id": "MfRiahF6JDa8BNqsrQyPAH",
+    "source": "7kV3MHCePvUCcFQV4pAtjv",
+    "target": "4huRRo2gCco5FUwKwmqDab",
+    "label": "No progress, or no PEP-\nDelegate found (author or\neditor)",
+    "order": null
+   },
+   {
+    "id": "EHwEnWicUSeysRzME2Kf7M",
+    "source": "7kV3MHCePvUCcFQV4pAtjv",
+    "target": "kZyK3FrmBfDHnRAra4pek",
+    "label": "Process/Informational\nPEP approved, never\nmeant to finish",
+    "order": null
+   },
+   {
+    "id": "FD37SZDp6hNKPuDxWZLA7m",
+    "source": "7kV3MHCePvUCcFQV4pAtjv",
+    "target": "962mCHHo9au2myLfH5q9aT",
+    "label": "Author withdraws",
+    "order": null
+   },
+   {
+    "id": "HquJKhZ99iSLF1NpGeFTNY",
+    "source": "4huRRo2gCco5FUwKwmqDab",
+    "target": "7kV3MHCePvUCcFQV4pAtjv",
+    "label": "PEP editor reassigns",
+    "order": null
+   },
+   {
+    "id": "3gtX8p9tcbNa9W8mxduEaT",
+    "source": "Q5DiwxhoxcDUDLtM5bdYAk",
+    "target": "7kV3MHCePvUCcFQV4pAtjv",
+    "label": "PEP-Delegate steps down\nor is asked to",
+    "order": null
+   },
+   {
+    "id": "6w7EiySmqeeEB3M35X4p1u",
+    "source": "HQ2pt21jM4fN7iz9M4FUJE",
+    "target": "7kV3MHCePvUCcFQV4pAtjv",
+    "label": "PEP-Delegate asked to\nstep down overrules\nrejection",
+    "order": null
+   },
+   {
+    "id": "RiX3SNAV2NQDX4MQdZdkK2",
+    "source": "Q5DiwxhoxcDUDLtM5bdYAk",
+    "target": "962mCHHo9au2myLfH5q9aT",
+    "label": "Flaws found in\nimplementation (not yet\nin a release)",
+    "order": null
+   },
+   {
+    "id": "CNVif4h65YKLFWZKP6QYN3",
+    "source": "Q5DiwxhoxcDUDLtM5bdYAk",
+    "target": "X7n8pQhzR7BsfMG4pHz9Pk",
+    "label": "Reference\nimplementation complete\nand merged",
+    "order": null
+   },
+   {
+    "id": "Ukncu2jyEmo1JeuzJwQYYx",
+    "source": "Q5DiwxhoxcDUDLtM5bdYAk",
+    "target": "HQ2pt21jM4fN7iz9M4FUJE",
+    "label": "Flaws found in\nimplementation (not yet\nin a release)",
+    "order": null
+   },
+   {
+    "id": "5Z13JGMCssXtB43E3cNnVe",
+    "source": "LVu3ENkFzBnfKW9kNAvaio",
+    "target": "962mCHHo9au2myLfH5q9aT",
+    "label": "Withdrawn, even after\nrelease",
+    "order": null
+   },
+   {
+    "id": "Qtvbmx1FcDHgCYjYQkT7bW",
+    "source": "LVu3ENkFzBnfKW9kNAvaio",
+    "target": "HQ2pt21jM4fN7iz9M4FUJE",
+    "label": "Rejected, even after\nrelease",
+    "order": null
+   },
+   {
+    "id": "TguCJfSKSa7NgvYGSJxyLF",
+    "source": "LVu3ENkFzBnfKW9kNAvaio",
+    "target": "X7n8pQhzR7BsfMG4pHz9Pk",
+    "label": "Feedback gathered;\ndesign considered final",
+    "order": null
+   },
+   {
+    "id": "MMZgevLQNX9JFMfavghoJx",
+    "source": "X7n8pQhzR7BsfMG4pHz9Pk",
+    "target": "AjNjJffDTqthiPgncAoqCQ",
+    "label": "Replaced by a newer PEP",
+    "order": null
+   },
+   {
+    "id": "ADb4f6aexrRZj7e5kVRtPT",
+    "source": "kZyK3FrmBfDHnRAra4pek",
+    "target": "AjNjJffDTqthiPgncAoqCQ",
+    "label": "Replaced by a newer PEP",
+    "order": null
+   }
+  ],
+  "source": "board read back through Whimsical's MCP fetch (detailed; tables fetched one by one)",
+  "notes": []
+ }
+}
