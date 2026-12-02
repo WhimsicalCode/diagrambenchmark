@@ -3,7 +3,7 @@
  "turn": 1,
  "expected_passed": true,
  "diagram": {
-  "tool": "eraser",
+  "product": "eraser",
   "nodes": [
    {
     "id": "B13",

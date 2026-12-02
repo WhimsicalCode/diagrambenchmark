@@ -99,7 +99,7 @@ def run_card(run_dir):
         return ""
     status = "<span class='pass'>Passed every turn</span>" if score["passed"] else "<span class='fail'>Failed a turn</span>"
     columns = "".join(turn_column(run_dir, t) for t in score["turns"])
-    return f"""<div class="run-wrap"><h3>{e(meta['tool'])} · {e(run_dir.name)} · {status} · {e(meta['model'])}</h3>
+    return f"""<div class="run-wrap"><h3>{e(meta['product'])} · {e(run_dir.name)} · {status} · {e(meta['model'])}</h3>
 <div class="run" style="grid-template-columns:repeat({len(score['turns'])},minmax(0,1fr))">{columns}</div>
 <p class="muted">Raw files: {e(run_dir)}</p></div>"""
 
@@ -116,7 +116,7 @@ def calibration_section():
         cards.append(f"""<div class="run-wrap run"><div><h3>{e(case.name)}</h3>
 <img src='../calibration/{e(case.name)}/render.png'></div><div>
 {judge_table(load(case / 'judges.json'), truth)}</div></div>""")
-    return ("<h2>Judge calibration: diagrams with planted flaws</h2><p>Each case is drawn by the tool's own "
+    return ("<h2>Judge calibration: diagrams with planted flaws</h2><p>Each case is drawn by the product's own "
             "renderer with flaws placed on purpose; the geometry gives the right answer. These cases were used "
             "to tune the prompt, so their agreement isn't evidence; a held-out set will be.</p>" + "".join(cards))
 
@@ -126,13 +126,13 @@ def summary(runs):
     for run_dir in runs:
         score = load(run_dir / "score.json")
         if score and "turns" in score:
-            rows.setdefault(score["tool"], []).append(score)
-    out = ["<table><tr><th>Tool</th><th>Turn</th><th>Runs</th><th>Passed checklist</th><th>Tool calls</th>"
+            rows.setdefault(score["product"], []).append(score)
+    out = ["<table><tr><th>Product</th><th>Turn</th><th>Runs</th><th>Passed checklist</th><th>Tool calls</th>"
            "<th>Time (s)</th><th>Steps moved</th></tr>"]
-    for tool, results in sorted(rows.items()):
+    for product, results in sorted(rows.items()):
         for n in range(max(len(r["turns"]) for r in results)):
             turns = [r["turns"][n] for r in results if len(r["turns"]) > n]
-            out.append(f"<tr><td>{e(tool)}</td><td>{n + 1}</td><td>{len(turns)}</td>"
+            out.append(f"<tr><td>{e(product)}</td><td>{n + 1}</td><td>{len(turns)}</td>"
                        f"<td>{sum(t['passed'] for t in turns)}</td>"
                        f"<td>{e(', '.join(str(t['session'].get('tool_calls', 0)) for t in turns))}</td>"
                        f"<td>{e(', '.join(format(t['session'].get('duration_ms', 0) / 1000, '.1f') for t in turns))}</td>"

@@ -1,7 +1,7 @@
 """Layout judges: pinned vision models answer the layout questions from the picture alone.
 
 The judge sees the image and the prompt in diagram-agent/judges/layout.md, nothing
-else: not the tool, not the task, not the checklist.
+else: not the product, not the task, not the checklist.
 
     uv run -m harness.judge <run dir>...
 """

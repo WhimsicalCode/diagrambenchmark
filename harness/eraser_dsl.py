@@ -48,7 +48,7 @@ DIRECTIVES = re.compile(r"^(direction|colorMode|styleMode|typeface|title|cloudPr
 
 def parse(code):
     """Nodes, groups (as containers, members pointing to them), and connections."""
-    diagram = Diagram(tool="eraser", source="Eraser diagram code")
+    diagram = Diagram(product="eraser", source="Eraser diagram code")
     nodes, groups = {}, {}
 
     def node(text, parent=None):
@@ -129,7 +129,7 @@ ERD_LINK = re.compile(r"^(.+?)\s+(<>|<|>|-)\s+(.+?)(?:\s*:\s*(.*))?$")
 def parse_erd(code):
     """Entities with their attributes (one line each: name type metadata), and
     relationships between entities or their attributes (users.teamId > teams.id)."""
-    diagram = Diagram(tool="eraser", source="Eraser ERD code")
+    diagram = Diagram(product="eraser", source="Eraser ERD code")
     entities, current = {}, None
     for raw in code.splitlines():
         line = re.sub(r"//.*$", "", raw).strip()
@@ -186,7 +186,7 @@ def _split_arrow(head):
 
 def parse_sequence(code):
     """Columns (participants) and messages, in order: `A > B: message`, read top to bottom."""
-    diagram = Diagram(tool="eraser", source="Eraser sequence diagram code")
+    diagram = Diagram(product="eraser", source="Eraser sequence diagram code")
     columns = {}
 
     def column(text):

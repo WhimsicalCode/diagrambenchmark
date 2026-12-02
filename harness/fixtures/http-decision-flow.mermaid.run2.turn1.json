@@ -3,7 +3,7 @@
  "turn": 1,
  "expected_passed": true,
  "diagram": {
-  "tool": "mermaid",
+  "product": "mermaid",
   "nodes": [
    {
     "id": "B13",

@@ -1,6 +1,6 @@
-"""Run a task on a tool, read each result back, score it.
+"""Run a task on a product, read each result back, score it.
 
-    uv run -m harness.run run --task spike-refund-edit --tool drawio --runs 3
+    uv run -m harness.run run --task spike-refund-edit --product drawio --runs 3
     uv run -m harness.run score <run dir>
     uv run -m harness.run report --task spike-refund-edit
 
@@ -30,8 +30,8 @@ DATA_DIR = Path(os.environ.get("TDB_DATA_DIR", "~/.local/share/thediagrambenchma
 DEFAULT_MODEL = "claude-sonnet-5-5"
 
 
-def load_tools():
-    return json.loads((BENCHMARK / "tools.json").read_text())
+def load_products():
+    return json.loads((BENCHMARK / "products.json").read_text())
 
 
 def task_path(task_id):
@@ -50,14 +50,14 @@ def load_task(task_id):
     return task
 
 
-def read_back(tool_id, tool, calls):
-    if tool["readback"] == "transcript":
-        return readback.READERS[tool_id](calls)
+def read_back(product_id, product, calls):
+    if product["readback"] == "transcript":
+        return readback.READERS[product_id](calls)
     from harness import readback_mcp
-    return readback_mcp.READERS[tool_id](tool_id, tool, calls)
+    return readback_mcp.READERS[product_id](product_id, product, calls)
 
 
-def snapshot(out_dir, tool_id, tool, n):
+def snapshot(out_dir, product_id, product, n):
     """The diagram as it stands at the end of turn n: read back and drawn."""
     from harness.render import render_snapshot
     calls = transcript.tool_calls(transcript.up_to_turn(transcript.load(out_dir / "transcript.jsonl"), n),
@@ -67,51 +67,51 @@ def snapshot(out_dir, tool_id, tool, n):
     from harness import readback_mcp
     readback_mcp.RECORDING = []
     try:
-        diagram = read_back(tool_id, tool, calls)
+        diagram = read_back(product_id, product, calls)
     except Exception as error:  # the run goes on; the turn is scored as not read back
-        diagram = Diagram(tool=tool_id, notes=[f"read-back failed: {error!r}"])
+        diagram = Diagram(product=product_id, notes=[f"read-back failed: {error!r}"])
     finally:
         if readback_mcp.RECORDING:
             (turn_dir / "readback-raw.json").write_text(json.dumps(readback_mcp.RECORDING, indent=1))
         readback_mcp.RECORDING = None
     (turn_dir / "diagram.json").write_text(json.dumps(diagram.to_dict(), indent=1))
     try:
-        render_snapshot(tool_id, tool, calls, turn_dir)
+        render_snapshot(product_id, product, calls, turn_dir)
     except (Exception, SystemExit) as error:  # a diagram that can't be drawn is scored without a picture
         (turn_dir / "render-error.txt").write_text(repr(error))
 
 
-def completed(task_id, tool_id):
-    """Runs of a task on a tool that finished and were scored."""
-    folder = DATA_DIR / "runs" / task_id / tool_id
+def completed(task_id, product_id):
+    """Runs of a task on a product that finished and were scored."""
+    folder = DATA_DIR / "runs" / task_id / product_id
     return len(list(folder.glob("*/score.json"))) if folder.exists() else 0
 
 
-def run(task_ids, tool_ids, runs, model, judge=True, top_up=False):
-    tools = load_tools()
+def run(task_ids, product_ids, runs, model, judge=True, top_up=False):
+    products = load_products()
     tasks = {task_id: load_task(task_id) for task_id in task_ids}
-    order = [(task_id, tool_id, n) for task_id in task_ids for tool_id in tool_ids
-             for n in range((completed(task_id, tool_id) if top_up else 0) + 1, runs + 1)]
-    random.shuffle(order)  # randomized run order across tasks and tools (rule 7)
+    order = [(task_id, product_id, n) for task_id in task_ids for product_id in product_ids
+             for n in range((completed(task_id, product_id) if top_up else 0) + 1, runs + 1)]
+    random.shuffle(order)  # randomized run order across tasks and products (rule 7)
     (DATA_DIR / "runs").mkdir(parents=True, exist_ok=True)
     (DATA_DIR / "runs" / f"order-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json").write_text(
         json.dumps(order, indent=1))
-    for i, (task_id, tool_id, n) in enumerate(order, start=1):
+    for i, (task_id, product_id, n) in enumerate(order, start=1):
         task = tasks[task_id]
         stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-        out_dir = DATA_DIR / "runs" / task_id / tool_id / f"{stamp}-{n}"
-        print(f"[{i}/{len(order)}] {task_id} · {tool_id} run {n}: {out_dir}", flush=True)
+        out_dir = DATA_DIR / "runs" / task_id / product_id / f"{stamp}-{n}"
+        print(f"[{i}/{len(order)}] {task_id} · {product_id} run {n}: {out_dir}", flush=True)
         try:
-            run_one(task_id, task, tool_id, tools[tool_id], model, out_dir, judge)
+            run_one(task_id, task, product_id, products[product_id], model, out_dir, judge)
         except Exception as error:  # one broken run doesn't stop the batch
             out_dir.mkdir(parents=True, exist_ok=True)
             (out_dir / "harness-error.txt").write_text(traceback.format_exc())
             print(f"  harness error, see {out_dir / 'harness-error.txt'}: {error!r}", flush=True)
 
 
-def run_one(task_id, task, tool_id, tool, model, out_dir, judge):
-    meta = run_session(BENCHMARK_ID, tool_id, tool, [t["prompt"] for t in task["turns"]], model, out_dir,
-                       after_turn=lambda turn: snapshot(out_dir, tool_id, tool, turn))
+def run_one(task_id, task, product_id, product, model, out_dir, judge):
+    meta = run_session(BENCHMARK_ID, product_id, product, [t["prompt"] for t in task["turns"]], model, out_dir,
+                       after_turn=lambda turn: snapshot(out_dir, product_id, product, turn))
     meta["task"] = task_id
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=1))
     try:
@@ -122,7 +122,7 @@ def run_one(task_id, task, tool_id, tool, model, out_dir, judge):
                 if (turn_dir / "render.png").exists():
                     judge_run(turn_dir)
     finally:
-        cleanup(out_dir, tool_id, tool)  # even when scoring fails: free plans cap files
+        cleanup(out_dir, product_id, product)  # even when scoring fails: free plans cap files
     for t in result["turns"]:
         moved = t.get("stability", {}).get("steps_moved")
         print(f"  turn {t['turn']}: passed={t['passed']} steps={t['steps_found']} "
@@ -130,45 +130,45 @@ def run_one(task_id, task, tool_id, tool, model, out_dir, judge):
               + (f" moved={moved}" if moved is not None else ""), flush=True)
 
 
-def cleanup(out_dir, tool_id, tool):
+def cleanup(out_dir, product_id, product):
     """Free plans cap how many files an account may hold (Eraser's: 3). Once a run is read
     back, drawn and scored, the file it created is deleted, so every run starts from the
     same account state. What was deleted is recorded in the run's meta."""
-    if tool_id != "eraser":
+    if product_id != "eraser":
         return
     from harness import readback_mcp
     calls = transcript.tool_calls(transcript.load(out_dir / "transcript.jsonl"))
     file_id, _ = readback_mcp.eraser_ids(calls)
     if not file_id:
         return
-    text, is_error = readback_mcp.call_tool(tool_id, tool, "delete_file", {"fileId": file_id})
+    text, is_error = readback_mcp.call_tool(product_id, product, "delete_file", {"fileId": file_id})
     meta = json.loads((out_dir / "meta.json").read_text())
     meta["cleanup"] = {"deleted_file": file_id, "ok": not is_error, "reply": text[:200]}
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=1))
 
 
 def reread(out_dir):
-    """Read every turn again with the current readers: tools read from the transcript
-    from the transcript, tools read from their server from the replies recorded then."""
+    """Read every turn again with the current readers: products read from the transcript
+    from the transcript, products read from their server from the replies recorded then."""
     from harness import readback_mcp
     out_dir = Path(out_dir)
     meta = json.loads((out_dir / "meta.json").read_text())
-    tool_id, tool = meta["tool"], load_tools()[meta["tool"]]
+    product_id, product = meta["product"], load_products()[meta["product"]]
     events = transcript.load(out_dir / "transcript.jsonl")
     for turn_dir in sorted(out_dir.glob("turn-*")):
         n = int(turn_dir.name.split("-")[1])
         calls = transcript.tool_calls(transcript.up_to_turn(events, n), saved_dir=out_dir / "tool-results")
         raw = turn_dir / "readback-raw.json"
-        if tool["readback"] != "transcript":
+        if product["readback"] != "transcript":
             if not raw.exists():
                 print(f"{turn_dir}: no recorded replies, kept as it was")
                 continue
             readback_mcp.REPLAY = {readback_mcp._key(r["tool"], r["arguments"]): (r["text"], r["is_error"])
                                    for r in json.loads(raw.read_text())}
         try:
-            diagram = read_back(tool_id, tool, calls)
+            diagram = read_back(product_id, product, calls)
         except Exception as error:
-            diagram = Diagram(tool=tool_id, notes=[f"read-back failed: {error!r}"])
+            diagram = Diagram(product=product_id, notes=[f"read-back failed: {error!r}"])
         finally:
             readback_mcp.REPLAY = None
         (turn_dir / "diagram.json").write_text(json.dumps(diagram.to_dict(), indent=1))
@@ -199,7 +199,7 @@ def score_run(out_dir):
         (turn_dir / "score.json").write_text(json.dumps(result, indent=1))
         results.append(result)
         previous = (diagram, result)
-    summary = {"task": meta["task"], "tool": meta["tool"], "passed": all(r["passed"] for r in results),
+    summary = {"task": meta["task"], "product": meta["product"], "passed": all(r["passed"] for r in results),
                "turns": results}
     (out_dir / "score.json").write_text(json.dumps(summary, indent=1))
     return summary
@@ -209,13 +209,13 @@ def report(task_id):
     rows = {}
     for score_file in sorted((DATA_DIR / "runs" / task_id).glob("*/*/score.json")):
         result = json.loads(score_file.read_text())
-        rows.setdefault(result["tool"], []).append(result)
-    print("| Tool | Turn | Runs | Passed | Tool calls | Time (s) | Steps moved |")
+        rows.setdefault(result["product"], []).append(result)
+    print("| Product | Turn | Runs | Passed | Tool calls | Time (s) | Steps moved |")
     print("|---|---|---|---|---|---|---|")
-    for tool_id, results in sorted(rows.items()):
+    for product_id, results in sorted(rows.items()):
         for n in range(len(results[0]["turns"])):
             turn = [r["turns"][n] for r in results if len(r["turns"]) > n]
-            print(f"| {tool_id} | {n + 1} | {len(turn)} | {sum(t['passed'] for t in turn)} "
+            print(f"| {product_id} | {n + 1} | {len(turn)} | {sum(t['passed'] for t in turn)} "
                   f"| {', '.join(str(t['session']['tool_calls']) for t in turn)} "
                   f"| {', '.join(format(t['session']['duration_ms'] / 1000, '.1f') for t in turn)} "
                   f"| {', '.join(str(t.get('stability', {}).get('steps_moved', '-')) for t in turn)} |")
@@ -226,11 +226,11 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("run")
     p.add_argument("--task", required=True, action="append", help="repeat for several tasks")
-    p.add_argument("--tool", required=True, action="append")
+    p.add_argument("--product", required=True, action="append")
     p.add_argument("--runs", type=int, default=1)
     p.add_argument("--model", default=DEFAULT_MODEL)
     p.add_argument("--no-judge", action="store_true")
-    p.add_argument("--top-up", action="store_true", help="only the runs missing to reach --runs per task and tool")
+    p.add_argument("--top-up", action="store_true", help="only the runs missing to reach --runs per task and product")
     p = sub.add_parser("score")
     p.add_argument("run_dir")
     p = sub.add_parser("reread", help="read every turn again with the current readers, then score")
@@ -239,7 +239,7 @@ def main():
     p.add_argument("--task", required=True)
     args = parser.parse_args()
     if args.command == "run":
-        run(args.task, args.tool, args.runs, args.model, judge=not args.no_judge, top_up=args.top_up)
+        run(args.task, args.product, args.runs, args.model, judge=not args.no_judge, top_up=args.top_up)
     elif args.command == "score":
         print(json.dumps(score_run(args.run_dir), indent=1))
     elif args.command == "reread":

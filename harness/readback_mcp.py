@@ -1,5 +1,5 @@
-"""Read-back for tools that keep a board: after the session, the harness reads the board
-through the tool's own MCP read tool, with the test account's token."""
+"""Read-back for products that keep a board: after the session, the harness reads the board
+through the product's own MCP read tool, with the test account's token."""
 
 import asyncio
 import csv
@@ -32,7 +32,7 @@ async def _call(url, token, name, arguments, want_image=False):
 
 
 # Every read-back reply is recorded with the turn (readback-raw.json), so a turn can be
-# read again later, with a better reader, from exactly what the tool returned then.
+# read again later, with a better reader, from exactly what the product returned then.
 RECORDING = None  # a list while recording
 REPLAY = None     # {key: reply} while re-reading a turn from its recording
 
@@ -41,21 +41,21 @@ def _key(name, arguments):
     return name + " " + json.dumps(arguments, sort_keys=True)
 
 
-def call_tool(tool_id, tool, name, arguments):
+def call_tool(product_id, product, name, arguments):
     from harness.claude import mcp_token
     if REPLAY is not None:
         if _key(name, arguments) not in REPLAY:
             raise RuntimeError(f"not in the turn's recording: {name} {arguments}")
         return REPLAY[_key(name, arguments)]
-    reply = asyncio.run(_call(tool["mcp_url"], mcp_token(tool_id, tool), name, arguments))
+    reply = asyncio.run(_call(product["mcp_url"], mcp_token(product_id, product), name, arguments))
     if RECORDING is not None:
         RECORDING.append({"tool": name, "arguments": arguments, "text": reply[0], "is_error": reply[1]})
     return reply
 
 
-def call_image(tool_id, tool, name, arguments):
+def call_image(product_id, product, name, arguments):
     from harness.claude import mcp_token
-    return asyncio.run(_call(tool["mcp_url"], mcp_token(tool_id, tool), name, arguments, want_image=True))
+    return asyncio.run(_call(product["mcp_url"], mcp_token(product_id, product), name, arguments, want_image=True))
 
 
 # ---------------------------------------------------------------- Whimsical
@@ -80,18 +80,18 @@ def whimsical_board_id(calls):
     return None
 
 
-def whimsical(tool_id, tool, calls):
+def whimsical(product_id, product, calls):
     board = whimsical_board_id(calls)
     if not board:
-        return Diagram(tool=tool_id, notes=["no board written to in the transcript"])
+        return Diagram(product=product_id, notes=["no board written to in the transcript"])
     rows, connectors, cursor = [], [], None
     while True:
         arguments = {"id": board, "detail": "detailed", "expand_groups": True, "spatial": False, "limit": 200}
         if cursor:
             arguments["cursor"] = cursor
-        text, is_error = call_tool(tool_id, tool, "fetch", arguments)
+        text, is_error = call_tool(product_id, product, "fetch", arguments)
         if is_error:
-            return Diagram(tool=tool_id, notes=[f"fetch failed: {text[:300]}"])
+            return Diagram(product=product_id, notes=[f"fetch failed: {text[:300]}"])
         body = json.loads(text).get("text", "") if text.lstrip().startswith("{") else text
         table, _, connector_part = body.partition("\nConnectors:\n")
         header = table.find("type,id,parentId")
@@ -104,7 +104,7 @@ def whimsical(tool_id, tool, calls):
     diagram = whimsical_from_fetch(rows, connectors)
     for node in diagram.nodes:  # a table's cells come only with the table's own read
         if node.kind == "table":
-            text, is_error = call_tool(tool_id, tool, "fetch", {"id": node.id})
+            text, is_error = call_tool(product_id, product, "fetch", {"id": node.id})
             if is_error:
                 diagram.notes.append(f"table {node.id} not read: {text[:150]}")
                 continue
@@ -128,7 +128,7 @@ def whimsical_from_fetch(rows, connector_lines):
     """Rows of the detailed fetch: type,id,parentId,x,y,width,height,color,locked,text.
     Shapes and notes are steps; a shape holding others ("[group: n members]") is a container;
     mind-map nodes link to their parent node; free text is noted, not a step."""
-    diagram = Diagram(tool="whimsical")
+    diagram = Diagram(product="whimsical")
     kinds, titles = {}, {}
     for row in rows:
         if len(row) < 10:
@@ -199,11 +199,11 @@ def diagramzu_id(calls):
     return None
 
 
-def diagramzu_code(tool_id, tool, calls):
+def diagramzu_code(product_id, product, calls):
     diagram_id = diagramzu_id(calls)
     if not diagram_id:
         return None, "no diagram created or updated in the transcript"
-    text, is_error = call_tool(tool_id, tool, "get_diagram", {"id": diagram_id})
+    text, is_error = call_tool(product_id, product, "get_diagram", {"id": diagram_id})
     if is_error:
         return None, f"get_diagram failed: {text[:300]}"
     lines = text.splitlines()
@@ -215,13 +215,13 @@ def diagramzu_code(tool_id, tool, calls):
     return "\n".join(lines[start:end]).strip(), None
 
 
-def diagramzu(tool_id, tool, calls):
+def diagramzu(product_id, product, calls):
     from harness import mermaid
-    code, problem = diagramzu_code(tool_id, tool, calls)
+    code, problem = diagramzu_code(product_id, product, calls)
     if not code:
-        return Diagram(tool=tool_id, notes=[problem])
+        return Diagram(product=product_id, notes=[problem])
     _, _, diagram = mermaid.render(code)
-    diagram.tool = tool_id
+    diagram.product = product_id
     diagram.source = "Mermaid code read back through Diagramzu's MCP get_diagram, " + diagram.source
     return diagram
 
@@ -247,11 +247,11 @@ def eraser_ids(calls):
     return None, None
 
 
-def eraser_definition(tool_id, tool, calls):
+def eraser_definition(product_id, product, calls):
     file_id, diagram_id = eraser_ids(calls)
     if not diagram_id:
         return None, None, "no diagram created or changed in the transcript"
-    text, is_error = call_tool(tool_id, tool, "get_diagram", {"fileId": file_id, "diagramId": diagram_id,
+    text, is_error = call_tool(product_id, product, "get_diagram", {"fileId": file_id, "diagramId": diagram_id,
                                                               "includeFreeformDefinition": True})
     if is_error:
         return None, None, f"get_diagram failed: {text[:300]}"
@@ -288,10 +288,10 @@ def eraser_code_from_transcript(calls):
     return None, None
 
 
-def eraser(tool_id, tool, calls):
+def eraser(product_id, product, calls):
     from harness import eraser_dsl
     try:
-        data, _, problem = eraser_definition(tool_id, tool, calls)
+        data, _, problem = eraser_definition(product_id, product, calls)
     except Exception as error:  # e.g. the file was archived after the run
         data, problem = None, f"get_diagram failed: {error!r}"
     if data and data.get("code") and not data.get("freeformDefinition"):
@@ -305,11 +305,11 @@ def eraser(tool_id, tool, calls):
             diagram.source = f"{kind} code the agent wrote and Eraser accepted (from the transcript)"
             diagram.notes.append(problem)
             return diagram
-        return Diagram(tool=tool_id, notes=[problem])
+        return Diagram(product=product_id, notes=[problem])
     definition = data.get("freeformDefinition")
     if not definition:
-        return Diagram(tool=tool_id, notes=[f"{data.get('diagramType')}: no definition to read"])
-    diagram = Diagram(tool=tool_id, source="freeform definition read back through Eraser's MCP get_diagram")
+        return Diagram(product=product_id, notes=[f"{data.get('diagramType')}: no definition to read"])
+    diagram = Diagram(product=product_id, source="freeform definition read back through Eraser's MCP get_diagram")
     for e in definition.get("elements", []):
         if e.get("tag") == "Shape":
             label = " ".join(t.get("text", "") for t in e.get("texts", []))

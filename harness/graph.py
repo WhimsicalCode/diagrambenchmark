@@ -1,4 +1,4 @@
-"""The diagram as data: the common shape every tool's read-back is converted into."""
+"""The diagram as data: the common shape every product's read-back is converted into."""
 
 from dataclasses import dataclass, field, asdict
 import html
@@ -9,7 +9,7 @@ import re
 class Node:
     id: str
     label: str
-    kind: str = ""  # the tool's own shape type, e.g. "rhombus", "diamond"
+    kind: str = ""  # the product's own shape type, e.g. "rhombus", "diamond"
     x: float | None = None
     y: float | None = None
     w: float | None = None
@@ -39,7 +39,7 @@ class Edge:
 
 @dataclass
 class Diagram:
-    tool: str
+    product: str
     nodes: list[Node] = field(default_factory=list)
     edges: list[Edge] = field(default_factory=list)
     source: str = ""  # where the read-back came from, e.g. "tool result of create_diagram"
@@ -53,7 +53,7 @@ class Diagram:
 
     @classmethod
     def from_dict(cls, data):
-        return cls(tool=data["tool"], nodes=[Node(**n) for n in data["nodes"]],
+        return cls(product=data["product"], nodes=[Node(**n) for n in data["nodes"]],
                    edges=[Edge(**e) for e in data["edges"]], source=data.get("source", ""),
                    notes=data.get("notes", []))
 

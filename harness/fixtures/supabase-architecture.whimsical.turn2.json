@@ -3,7 +3,7 @@
  "turn": 2,
  "expected_passed": true,
  "diagram": {
-  "tool": "whimsical",
+  "product": "whimsical",
   "nodes": [
    {
     "id": "RXx2o92ZDVr6Ui4pLuYK64",

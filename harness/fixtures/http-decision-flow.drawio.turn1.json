@@ -3,7 +3,7 @@
  "turn": 1,
  "expected_passed": true,
  "diagram": {
-  "tool": "drawio",
+  "product": "drawio",
   "nodes": [
    {
     "id": "B13",

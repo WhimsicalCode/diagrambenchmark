@@ -565,7 +565,7 @@ MOVED = 40  # diagram units (1 px in our pictures): about two thirds of a typica
 def stability(before, after, mapping_before, mapping_after):
     """How far the steps that were there before moved when the diagram was edited.
 
-    Positions come from the tool's own read-back. A shift of the whole diagram isn't
+    Positions come from the product's own read-back. A shift of the whole diagram isn't
     movement: the median shift is taken out first, so only changes in the layout count."""
     moves = []
     for step, before_match in mapping_before.items():

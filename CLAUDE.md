@@ -1,9 +1,13 @@
 # The Diagram Benchmark
 
-Quarterly, automated tests of diagramming and whiteboard tools, run by Whimsical and
+Quarterly, automated tests of diagramming and whiteboard products, run by Whimsical and
 published at `thediagrambenchmark.com`. Planned benchmarks: Diagram Agent (first),
 Canvas Speed, Screen-to-Wireframe. The Diagram Agent harness is being built
 (`harness/`, `diagram-agent/`); nothing is published yet.
+
+**Words:** the diagramming and whiteboard apps under test are **products** (code,
+options, data and docs: `product`, `--product`, `products.json`). **Tool** means only an
+MCP tool or the agent's tool calls.
 
 ## Start here
 

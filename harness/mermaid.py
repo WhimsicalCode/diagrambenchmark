@@ -1,7 +1,7 @@
 """Mermaid code drawn by the Mermaid library itself, pinned, in Chrome: the picture, the
 structure, and for flowcharts the exact geometry, in one pass.
 
-Used for the tools that store Mermaid code (Mermaid Chart, Diagramzu): what they show
+Used for the products that store Mermaid code (Mermaid Chart, Diagramzu): what they show
 is what Mermaid draws from that code. Reads flowcharts (with subgraphs as groups),
 sequence diagrams (participants, messages in order), ER diagrams (entities with their
 attributes, relationships), mind maps (the tree) and timelines (each period with its
@@ -123,7 +123,7 @@ def render(code, margin=None):
     """(png, geometry or None, diagram) for a piece of Mermaid code."""
     from harness.render import _in_browser
     png, out = asyncio.run(_in_browser(lambda page, c: _render(page, c, margin), code))
-    diagram = Diagram(tool="mermaid", source=f"Mermaid code ({out['type']}), drawn by mermaid {MERMAID_VERSION}")
+    diagram = Diagram(product="mermaid", source=f"Mermaid code ({out['type']}), drawn by mermaid {MERMAID_VERSION}")
     parent = {}
     for group in out["groups"]:
         for member in group["members"]:

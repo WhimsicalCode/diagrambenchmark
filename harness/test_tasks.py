@@ -16,7 +16,7 @@ def checklist(task_id, turn=0):
 
 def diagram(nodes, edges, **kw):
     """nodes: [(id, label)] or [(id, label, dict)]; edges: [(a, b)] or [(a, b, label)]."""
-    out = Diagram(tool="test")
+    out = Diagram(product="test")
     for i, n in enumerate(nodes):
         extra = n[2] if len(n) > 2 else {}
         out.nodes.append(Node(id=n[0], label=n[1], x=extra.pop("x", 0), y=extra.pop("y", i * 100),

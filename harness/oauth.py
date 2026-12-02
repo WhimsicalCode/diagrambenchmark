@@ -1,7 +1,7 @@
 """OAuth for MCP servers that need a sign-in, owned by the harness, not the agent client.
 
-`uv run -m harness.login <tool>` signs the test account in once, in a browser.
-After that, `access_token(<tool>)` hands a valid token to each session and to the
+`uv run -m harness.login <product>` signs the test account in once, in a browser.
+After that, `access_token(<product>)` hands a valid token to each session and to the
 read-back, refreshing it when it expires. Tokens live in <private dir>/tokens/, outside
 the repository.
 """
@@ -29,35 +29,35 @@ async def identify(request):
 REDIRECT_URI = f"http://127.0.0.1:{CALLBACK_PORT}/callback"
 
 
-def _path(tool_id):
-    return PRIVATE_DIR / "tokens" / f"{tool_id}.json"
+def _path(product_id):
+    return PRIVATE_DIR / "tokens" / f"{product_id}.json"
 
 
-def _load(tool_id):
-    path = _path(tool_id)
+def _load(product_id):
+    path = _path(product_id)
     return json.loads(path.read_text()) if path.exists() else {}
 
 
-def _save(tool_id, data):
-    path = _path(tool_id)
+def _save(product_id, data):
+    path = _path(product_id)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=1))
     path.chmod(0o600)
 
 
-def access_token(tool_id, server_url=None):
-    data = _load(tool_id)
+def access_token(product_id, server_url=None):
+    data = _load(product_id)
     if not data.get("tokens"):
-        raise SystemExit(f"{tool_id}: not signed in. Run: uv run -m harness.login {tool_id}")
+        raise SystemExit(f"{product_id}: not signed in. Run: uv run -m harness.login {product_id}")
     if data.get("expires_at") and time.time() > data["expires_at"] - 300:
-        data = _refresh(tool_id, data)
+        data = _refresh(product_id, data)
     return data["tokens"]["access_token"]
 
 
-def _refresh(tool_id, data):
+def _refresh(product_id, data):
     tokens = data["tokens"]
     if not tokens.get("refresh_token"):
-        raise SystemExit(f"{tool_id}: token expired. Run: uv run -m harness.login {tool_id}")
+        raise SystemExit(f"{product_id}: token expired. Run: uv run -m harness.login {product_id}")
     form = {"grant_type": "refresh_token", "refresh_token": tokens["refresh_token"],
             "client_id": data["client_info"]["client_id"]}
     if data["client_info"].get("client_secret"):
@@ -72,11 +72,11 @@ def _refresh(tool_id, data):
     fresh.setdefault("refresh_token", tokens["refresh_token"])
     data["tokens"] = fresh
     data["expires_at"] = time.time() + fresh["expires_in"] if fresh.get("expires_in") else None
-    _save(tool_id, data)
+    _save(product_id, data)
     return data
 
 
-async def _login(tool_id, server_url):
+async def _login(product_id, server_url):
     from mcp import ClientSession
     from mcp.client.auth import OAuthClientProvider, TokenStorage
     from mcp.client.streamable_http import streamable_http_client
@@ -143,12 +143,12 @@ async def _login(tool_id, server_url):
     metadata = provider.context.oauth_metadata
     data["token_endpoint"] = str(metadata.token_endpoint) if metadata else None
     data["resource"] = provider.context.get_resource_url()
-    _save(tool_id, data)
-    print(f"{tool_id}: signed in, {len(tools.tools)} tools available.")
+    _save(product_id, data)
+    print(f"{product_id}: signed in, {len(tools.tools)} tools available.")
 
 
 if __name__ == "__main__":
-    print("This is now: uv run -m harness.login <tool>")
+    print("This is now: uv run -m harness.login <product>")
     if len(sys.argv) == 3 and sys.argv[1] == "login":
         from harness.login import login
         login(sys.argv[2])

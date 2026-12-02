@@ -1,4 +1,4 @@
-"""The picture people see, drawn by each tool's own renderer, with the same framing.
+"""The picture people see, drawn by each product's own renderer, with the same framing.
 
 Every image is at 1 pixel per diagram unit, on white, with a MARGIN-pixel border. Where
 the renderer exposes it (draw.io, Excalidraw), the exact geometry of what was drawn is
@@ -149,25 +149,25 @@ async def excalidraw(page, elements):
 
 # ---------------------------------------------------------------- Whimsical
 
-def whimsical(tool, board_id):
+def whimsical(product, board_id):
     """Whimsical's own board snapshot (fetch with image=true), reframed with the margin."""
     from harness.readback_mcp import call_image
-    return _reframe(call_image("whimsical", tool, "fetch", {"id": board_id, "image": True})), None
+    return _reframe(call_image("whimsical", product, "fetch", {"id": board_id, "image": True})), None
 
 
 # ---------------------------------------------------------------- Eraser
 
-def eraser(tool_id, tool, calls):
+def eraser(product_id, product, calls):
     """Eraser's own PNG export, scaled to 1 px per unit and reframed. No geometry: Eraser
     routes connectors again when it draws them, so its definition's points and boxes don't
     match the picture (checked 2026-11-30); its layout is judged from the picture alone."""
     from PIL import Image
     from harness import readback_mcp
-    data, ids, problem = readback_mcp.eraser_definition(tool_id, tool, calls)
+    data, ids, problem = readback_mcp.eraser_definition(product_id, product, calls)
     if not data:
         raise RuntimeError(problem)
     file_id, diagram_id = ids
-    png = readback_mcp.call_image(tool_id, tool, "export_diagram", {
+    png = readback_mcp.call_image(product_id, product, "export_diagram", {
         "fileId": file_id, "diagramId": diagram_id, "format": "png", "theme": "light", "background": True})
     elements = (data.get("freeformDefinition") or {}).get("elements", [])
     xs = [v for e in elements if e.get("tag") == "Shape" for v in (e["x"], e["x"] + e.get("width", 0))]
@@ -222,42 +222,42 @@ async def _in_browser(render, payload):
             await browser.close()
 
 
-def render_snapshot(tool_id, tool, calls, out_dir):
+def render_snapshot(product_id, product, calls, out_dir):
     """Draw the diagram as it stands after `calls`, into out_dir/render.png and render.json.
     Whimsical's snapshot shows the board as it is now, so it's taken right after the turn."""
     from harness import readback, readback_mcp
     out_dir = Path(out_dir)
-    if tool_id == "drawio" and readback.last_drawio_xml(calls):
+    if product_id == "drawio" and readback.last_drawio_xml(calls):
         png, geometry = asyncio.run(_in_browser(drawio, readback.last_drawio_xml(calls)))
         source = "draw.io's own engine (viewer-static), in Chrome"
-    elif tool_id == "drawio":
+    elif product_id == "drawio":
         link = readback.last_drawio_link(calls)
         if not link:
             raise RuntimeError("no draw.io diagram or link to draw")
         png, geometry = asyncio.run(_in_browser(drawio_viewer, link))
         source = "draw.io's viewer (viewer.diagrams.net, from draw.io's link), in Chrome; its own scale"
-    elif tool_id == "excalidraw":
+    elif product_id == "excalidraw":
         png, geometry = asyncio.run(_in_browser(excalidraw, readback.last_excalidraw_elements(calls)))
         source = f"Excalidraw's exportToSvg, @excalidraw/excalidraw {EXCALIDRAW_VERSION}, in Chrome"
-    elif tool_id == "whimsical":
-        png, geometry = whimsical(tool, readback_mcp.whimsical_board_id(calls))
+    elif product_id == "whimsical":
+        png, geometry = whimsical(product, readback_mcp.whimsical_board_id(calls))
         source = "Whimsical's board snapshot (MCP fetch, image=true)"
-    elif tool_id in ("mermaid", "diagramzu"):
+    elif product_id in ("mermaid", "diagramzu"):
         from harness import mermaid
-        if tool_id == "mermaid":
+        if product_id == "mermaid":
             code = readback.last_mermaid_code(calls)
         else:
-            code, _ = readback_mcp.diagramzu_code(tool_id, tool, calls)
+            code, _ = readback_mcp.diagramzu_code(product_id, product, calls)
         if not code:
             raise RuntimeError("no Mermaid code to draw")
         png, geometry, _ = mermaid.render(code)
         source = (f"Mermaid {mermaid.MERMAID_VERSION}, default theme, in Chrome"
-                  + (" (not Diagramzu's own colour preset)" if tool_id == "diagramzu" else ""))
-    elif tool_id == "eraser":
-        png, geometry = eraser(tool_id, tool, calls)
+                  + (" (not Diagramzu's own colour preset)" if product_id == "diagramzu" else ""))
+    elif product_id == "eraser":
+        png, geometry = eraser(product_id, product, calls)
         source = "Eraser's PNG export (MCP export_diagram), scaled to 1 px per unit"
     else:
-        raise SystemExit(f"no renderer for {tool_id}")
+        raise SystemExit(f"no renderer for {product_id}")
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "render.png").write_bytes(png)
     record = {"source": source, "scale": "1 px per diagram unit", "margin_px": MARGIN, "geometry": geometry}
@@ -267,25 +267,25 @@ def render_snapshot(tool_id, tool, calls, out_dir):
 
 if __name__ == "__main__":
     # Redraw every turn of runs: from the transcript, or from the replies recorded with
-    # the turn for tools read from their server (pictures that are the vendor's own
+    # the turn for products read from their server (pictures that are the vendor's own
     # snapshot or export can't be redrawn later, and are skipped).
     from harness import readback_mcp, transcript
-    from harness.run import load_tools
+    from harness.run import load_products
     for run_dir in map(Path, sys.argv[1:]):
         meta = json.loads((run_dir / "meta.json").read_text())
-        tool = load_tools()[meta["tool"]]
-        if meta["tool"] in ("whimsical", "eraser"):
+        product = load_products()[meta["product"]]
+        if meta["product"] in ("whimsical", "eraser"):
             print(run_dir, "the vendor's own picture: not redrawn")
             continue
         events = transcript.load(run_dir / "transcript.jsonl")
         for n in range(1, len(transcript.turns(events)) + 1):
             calls = transcript.tool_calls(transcript.up_to_turn(events, n), saved_dir=run_dir / "tool-results")
             raw = run_dir / f"turn-{n}" / "readback-raw.json"
-            if tool["readback"] != "transcript" and raw.exists():
+            if product["readback"] != "transcript" and raw.exists():
                 readback_mcp.REPLAY = {readback_mcp._key(r["tool"], r["arguments"]): (r["text"], r["is_error"])
                                        for r in json.loads(raw.read_text())}
             try:
-                record = render_snapshot(meta["tool"], tool, calls, run_dir / f"turn-{n}")
+                record = render_snapshot(meta["product"], product, calls, run_dir / f"turn-{n}")
                 print(run_dir, n, record["source"])
             except Exception as error:
                 print(run_dir, n, "not redrawn:", repr(error)[:120])

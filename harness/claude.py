@@ -2,7 +2,7 @@
 
 Every session gets the same setup: a fresh config directory, an empty working
 directory, no built-in tools, no personal settings, instructions or hooks (--bare), and
-only the MCP server of the tool under test. Secrets come from the private directory,
+only the MCP server of the product under test. Secrets come from the private directory,
 never from the repository, and the MCP config holding them is deleted after the run.
 """
 
@@ -45,22 +45,22 @@ def private_env():
     return values
 
 
-def mcp_token(tool_id, tool):
-    """The test account's credential for a tool's MCP server: an OAuth token kept by the
-    harness, or a token the tool issues (in the private env file, under tool["token_env"])."""
-    if tool["auth"] == "token":
-        token = os.environ.get(tool["token_env"]) or private_env().get(tool["token_env"])
+def mcp_token(product_id, product):
+    """The test account's credential for a product's MCP server: an OAuth token kept by the
+    harness, or a token the product issues (in the private env file, under product["token_env"])."""
+    if product["auth"] == "token":
+        token = os.environ.get(product["token_env"]) or private_env().get(product["token_env"])
         if not token:
-            raise SystemExit(f"No {tool['token_env']} in the environment or in {PRIVATE_DIR / 'env'}")
+            raise SystemExit(f"No {product['token_env']} in the environment or in {PRIVATE_DIR / 'env'}")
         return token
     from harness import oauth
-    return oauth.access_token(tool_id, tool["mcp_url"])
+    return oauth.access_token(product_id, product["mcp_url"])
 
 
-def mcp_headers(tool_id, tool):
-    if tool["auth"] == "none":
+def mcp_headers(product_id, product):
+    if product["auth"] == "none":
         return {}
-    return {"Authorization": f"Bearer {mcp_token(tool_id, tool)}"}
+    return {"Authorization": f"Bearer {mcp_token(product_id, product)}"}
 
 
 def api_key(benchmark):
@@ -82,7 +82,7 @@ def keep_saved_replies(config_dir, out_dir):
         shutil.copy2(path, out_dir / "tool-results" / path.name)
 
 
-def run_session(benchmark, tool_id, tool, prompts, model, out_dir, after_turn=None, max_turns=60, timeout_s=1200):
+def run_session(benchmark, product_id, product, prompts, model, out_dir, after_turn=None, max_turns=60, timeout_s=1200):
     """One conversation: each prompt is a user message, sent when the agent has finished the
     previous one. after_turn(n) runs between messages, e.g. to save the diagram as it stood."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -92,12 +92,12 @@ def run_session(benchmark, tool_id, tool, prompts, model, out_dir, after_turn=No
         config_dir, work_dir = scratch / "config", scratch / "work"
         config_dir.mkdir()
         work_dir.mkdir()
-        server = {"type": "http", "url": tool["mcp_url"]}
-        headers = mcp_headers(tool_id, tool)
+        server = {"type": "http", "url": product["mcp_url"]}
+        headers = mcp_headers(product_id, product)
         if headers:
             server["headers"] = headers
         mcp_config = scratch / "mcp.json"
-        mcp_config.write_text(json.dumps({"mcpServers": {tool_id: server}}))
+        mcp_config.write_text(json.dumps({"mcpServers": {product_id: server}}))
         mcp_config.chmod(0o600)
         command = [
             str(claude_binary()), "--bare", "-p",
@@ -105,7 +105,7 @@ def run_session(benchmark, tool_id, tool, prompts, model, out_dir, after_turn=No
             "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
             "--tools", "",
             "--strict-mcp-config", "--mcp-config", str(mcp_config),
-            "--allowedTools", f"mcp__{tool_id}",
+            "--allowedTools", f"mcp__{product_id}",
             "--no-session-persistence",
             "--max-turns", str(max_turns),
         ]
@@ -154,7 +154,7 @@ def run_session(benchmark, tool_id, tool, prompts, model, out_dir, after_turn=No
             watchdog.cancel()
             exit_code = "timeout" if timed_out else proc.returncode
         return {
-            "benchmark": benchmark, "tool": tool_id, "mcp_url": tool["mcp_url"], "model": model,
+            "benchmark": benchmark, "product": product_id, "mcp_url": product["mcp_url"], "model": model,
             "claude_code_version": CLAUDE_CODE_VERSION, "exit_code": exit_code,
             "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started)),
             "wall_time_s": round(time.time() - started, 1), "turns_completed": len(turn_ends),

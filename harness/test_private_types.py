@@ -6,7 +6,7 @@ from harness.score import adjusted_rand, score
 
 
 def diagram(nodes, edges=()):
-    d = Diagram(tool="test")
+    d = Diagram(product="test")
     for n in nodes:
         n = dict(n)
         d.nodes.append(Node(id=n.pop("id"), label=n.pop("label"), **n))

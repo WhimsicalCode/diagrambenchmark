@@ -18,7 +18,7 @@ def flowchart(steps, arrows):
     nodes = [Node(id=i, label=label, x=0, y=n * 100, w=100, h=50, is_decision=i.endswith("?"))
              for n, (i, label) in enumerate(steps.items())]
     edges = [Edge(id=f"e{n}", source=a, target=b, label=label) for n, (a, b, label) in enumerate(arrows)]
-    return Diagram(tool="test", nodes=nodes, edges=edges)
+    return Diagram(product="test", nodes=nodes, edges=edges)
 
 
 STEPS = {

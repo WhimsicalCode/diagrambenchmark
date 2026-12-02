@@ -3,7 +3,7 @@
  "turn": 1,
  "expected_passed": true,
  "diagram": {
-  "tool": "diagramzu",
+  "product": "diagramzu",
   "nodes": [
    {
     "id": "B13",

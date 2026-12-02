@@ -3,7 +3,7 @@
  "turn": 2,
  "expected_passed": true,
  "diagram": {
-  "tool": "excalidraw",
+  "product": "excalidraw",
   "nodes": [
    {
     "id": "c",

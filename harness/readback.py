@@ -1,8 +1,8 @@
-"""Read each tool's result back as a Diagram.
+"""Read each product's result back as a Diagram.
 
-Tools that keep no board (draw.io's and Excalidraw's MCP apps) are read from the
-transcript: the diagram is in their tool calls and results. Tools that keep a board are
-read from the board itself after the session, through the tool's own read path.
+Products that keep no board (draw.io's and Excalidraw's MCP apps) are read from the
+transcript: the diagram is in their tool calls and results. Products that keep a board are
+read from the board itself after the session, through the product's own read path.
 """
 
 import json
@@ -27,11 +27,11 @@ def drawio_from_transcript(calls):
         if code:
             from harness import mermaid
             _, _, diagram = mermaid.render(code)
-            diagram.tool = "drawio"
+            diagram.product = "drawio"
             diagram.source = ("Mermaid code returned by draw.io (converted by draw.io's viewer); structure read with "
                               + diagram.source)
             return diagram
-        return Diagram(tool="drawio", notes=["no successful draw.io diagram in the transcript"])
+        return Diagram(product="drawio", notes=["no successful draw.io diagram in the transcript"])
     diagram = drawio_from_xml(xml)
     diagram.source = source
     return diagram
@@ -85,7 +85,7 @@ def _last_drawio(calls):
 def drawio_from_xml(xml):
     root = ET.fromstring(xml)
     cells = {c.get("id"): c for c in root.iter("mxCell")}
-    diagram = Diagram(tool="drawio")
+    diagram = Diagram(product="drawio")
 
     def offset(cell):
         """Absolute position of a cell's parent, for cells placed inside containers."""
@@ -144,7 +144,7 @@ def excalidraw_from_transcript(calls):
     notes = []
     final = last_excalidraw_elements(calls, notes)
     if final is None:
-        return Diagram(tool="excalidraw", notes=["no successful create_view call in the transcript"])
+        return Diagram(product="excalidraw", notes=["no successful create_view call in the transcript"])
     diagram = excalidraw_from_elements(final)
     diagram.source = "elements of the last create_view call, checkpoints resolved"
     diagram.notes = notes + diagram.notes
@@ -194,7 +194,7 @@ def _visible(e):
 
 def excalidraw_from_elements(elements):
     elements = [e for e in elements if _visible(e)]
-    diagram = Diagram(tool="excalidraw")
+    diagram = Diagram(product="excalidraw")
     for e in elements:
         if e.get("type") in SHAPES:
             diagram.nodes.append(Node(
@@ -330,9 +330,9 @@ def mermaid_chart_from_transcript(calls):
     from harness import mermaid
     code = last_mermaid_code(calls)
     if not code:
-        return Diagram(tool="mermaid", notes=["no Mermaid code rendered or saved in the transcript"])
+        return Diagram(product="mermaid", notes=["no Mermaid code rendered or saved in the transcript"])
     _, _, diagram = mermaid.render(code)
-    diagram.tool = "mermaid"
+    diagram.product = "mermaid"
     diagram.source = "Mermaid code of the last render or save in the transcript, " + diagram.source
     return diagram
 

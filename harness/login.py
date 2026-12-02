@@ -1,12 +1,12 @@
-"""Sign the test accounts in, whatever each tool needs.
+"""Sign the test accounts in, whatever each product needs.
 
-    uv run -m harness.login <tool>     sign in: a browser for OAuth tools, a hidden prompt
-                                       for tools that issue a token; then check it connects
-    uv run -m harness.login logout <tool>
-    uv run -m harness.login status     every tool: how it signs in, and whether it is
+    uv run -m harness.login <product>     sign in: a browser for OAuth products, a hidden prompt
+                                       for products that issue a token; then check it connects
+    uv run -m harness.login logout <product>
+    uv run -m harness.login status     every product: how it signs in, and whether it is
 
 Credentials stay in the private folder (~/.config/thediagrambenchmark): OAuth tokens in
-tokens/<tool>.json, issued tokens in env under the tool's `token_env` name.
+tokens/<product>.json, issued tokens in env under the product's `token_env` name.
 """
 
 import asyncio
@@ -30,7 +30,7 @@ def set_env(name, value):
     path.chmod(0o600)
 
 
-def check_connection(tool_id, tool):
+def check_connection(product_id, product):
     """Connect with the stored credential and list the tools: nothing is created."""
     import httpx2
     from mcp import ClientSession
@@ -40,10 +40,10 @@ def check_connection(tool_id, tool):
 
     async def connect():
         headers = {"User-Agent": USER_AGENT}
-        if tool["auth"] != "none":
-            headers["Authorization"] = f"Bearer {mcp_token(tool_id, tool)}"
+        if product["auth"] != "none":
+            headers["Authorization"] = f"Bearer {mcp_token(product_id, product)}"
         async with httpx2.AsyncClient(headers=headers, timeout=60) as http:
-            async with streamable_http_client(tool["mcp_url"], http_client=http) as streams:
+            async with streamable_http_client(product["mcp_url"], http_client=http) as streams:
                 async with ClientSession(streams[0], streams[1]) as session:
                     await session.initialize()
                     return len((await session.list_tools()).tools)
@@ -51,49 +51,49 @@ def check_connection(tool_id, tool):
     return asyncio.run(connect())
 
 
-def login(tool_id):
-    from harness.run import load_tools
-    tool = load_tools()[tool_id]
-    if tool["auth"] == "none":
-        print(f"{tool['name']}: no account, nothing to sign in.")
+def login(product_id):
+    from harness.run import load_products
+    product = load_products()[product_id]
+    if product["auth"] == "none":
+        print(f"{product['name']}: no account, nothing to sign in.")
         return
-    if tool["auth"] == "oauth":
+    if product["auth"] == "oauth":
         from harness import oauth
         (PRIVATE_DIR / "tokens").mkdir(parents=True, exist_ok=True)
         (PRIVATE_DIR / "tokens").chmod(0o700)
-        asyncio.run(oauth._login(tool_id, tool["mcp_url"]))
+        asyncio.run(oauth._login(product_id, product["mcp_url"]))
         return
-    if tool.get("token_help"):
-        print(f"Create a token at {tool['token_help']} (it's shown only once).")
-    token = getpass.getpass(f"Paste the {tool['name']} token, then press Enter (input hidden): ").strip()
+    if product.get("token_help"):
+        print(f"Create a token at {product['token_help']} (it's shown only once).")
+    token = getpass.getpass(f"Paste the {product['name']} token, then press Enter (input hidden): ").strip()
     if not token:
         raise SystemExit("No token given, nothing changed.")
-    if tool.get("token_prefix") and not token.startswith(tool["token_prefix"]):
-        raise SystemExit(f"{tool['name']} tokens start with {tool['token_prefix']!r}: nothing changed.")
-    set_env(tool["token_env"], token)
-    print(f"{tool['name']}: token saved. Checking it connects…")
-    print(f"{tool['name']}: connected, {check_connection(tool_id, tool)} tools available.")
+    if product.get("token_prefix") and not token.startswith(product["token_prefix"]):
+        raise SystemExit(f"{product['name']} tokens start with {product['token_prefix']!r}: nothing changed.")
+    set_env(product["token_env"], token)
+    print(f"{product['name']}: token saved. Checking it connects…")
+    print(f"{product['name']}: connected, {check_connection(product_id, product)} tools available.")
 
 
-def logout(tool_id):
-    from harness.run import load_tools
-    tool = load_tools()[tool_id]
-    if tool["auth"] == "oauth":
-        path = PRIVATE_DIR / "tokens" / f"{tool_id}.json"
+def logout(product_id):
+    from harness.run import load_products
+    product = load_products()[product_id]
+    if product["auth"] == "oauth":
+        path = PRIVATE_DIR / "tokens" / f"{product_id}.json"
         path.unlink(missing_ok=True)
-    elif tool["auth"] == "token":
-        set_env(tool["token_env"], None)
-    print(f"{tool['name']}: signed out here. Revoke the access in the tool's own settings too, "
+    elif product["auth"] == "token":
+        set_env(product["token_env"], None)
+    print(f"{product['name']}: signed out here. Revoke the access in the product's own settings too, "
           "or delete the account, to make the old credential useless.")
 
 
 def status():
-    from harness.run import load_tools
-    for tool_id, tool in load_tools().items():
-        if tool["auth"] == "none":
+    from harness.run import load_products
+    for product_id, product in load_products().items():
+        if product["auth"] == "none":
             state = "no account needed"
-        elif tool["auth"] == "oauth":
-            path = PRIVATE_DIR / "tokens" / f"{tool_id}.json"
+        elif product["auth"] == "oauth":
+            path = PRIVATE_DIR / "tokens" / f"{product_id}.json"
             if not path.exists():
                 state = "not signed in"
             else:
@@ -101,8 +101,8 @@ def status():
                 state = "signed in" + (" (token refreshes itself)" if not expires or expires > time.time()
                                        else " (token expired, refreshes at next use)")
         else:
-            state = "token saved" if private_env().get(tool["token_env"]) else "no token"
-        print(f"{tool_id:12} {tool['auth']:6} {state}")
+            state = "token saved" if private_env().get(product["token_env"]) else "no token"
+        print(f"{product_id:12} {product['auth']:6} {state}")
 
 
 if __name__ == "__main__":
