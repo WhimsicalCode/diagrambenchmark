@@ -34,6 +34,8 @@
     "mcp_url": "https://mcp.diagramzu.ai/mcp",
     "auth": "token",
     "token_env": "MCP_TOKEN_DIAGRAMZU",
-    "readback": "mcp"
+    "readback": "mcp",
+    "token_help": "https://diagramzu.ai/app/settings/connections",
+    "token_prefix": "dz_live_"
   }
 }

@@ -1,6 +1,6 @@
 """OAuth for MCP servers that need a sign-in, owned by the harness, not the agent client.
 
-`uv run -m harness.oauth login <tool>` signs the test account in once, in a browser.
+`uv run -m harness.login <tool>` signs the test account in once, in a browser.
 After that, `access_token(<tool>)` hands a valid token to each session and to the
 read-back, refreshing it when it expires. Tokens live in <private dir>/tokens/, outside
 the repository.
@@ -48,7 +48,7 @@ def _save(tool_id, data):
 def access_token(tool_id, server_url=None):
     data = _load(tool_id)
     if not data.get("tokens"):
-        raise SystemExit(f"{tool_id}: not signed in. Run: uv run -m harness.oauth login {tool_id}")
+        raise SystemExit(f"{tool_id}: not signed in. Run: uv run -m harness.login {tool_id}")
     if data.get("expires_at") and time.time() > data["expires_at"] - 300:
         data = _refresh(tool_id, data)
     return data["tokens"]["access_token"]
@@ -57,7 +57,7 @@ def access_token(tool_id, server_url=None):
 def _refresh(tool_id, data):
     tokens = data["tokens"]
     if not tokens.get("refresh_token"):
-        raise SystemExit(f"{tool_id}: token expired. Run: uv run -m harness.oauth login {tool_id}")
+        raise SystemExit(f"{tool_id}: token expired. Run: uv run -m harness.login {tool_id}")
     form = {"grant_type": "refresh_token", "refresh_token": tokens["refresh_token"],
             "client_id": data["client_info"]["client_id"]}
     if data["client_info"].get("client_secret"):
@@ -148,8 +148,7 @@ async def _login(tool_id, server_url):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] != "login":
-        raise SystemExit("usage: uv run -m harness.oauth login <tool>")
-    from harness.run import load_tools
-    tool_id = sys.argv[2]
-    asyncio.run(_login(tool_id, load_tools()[tool_id]["mcp_url"]))
+    print("This is now: uv run -m harness.login <tool>")
+    if len(sys.argv) == 3 and sys.argv[1] == "login":
+        from harness.login import login
+        login(sys.argv[2])

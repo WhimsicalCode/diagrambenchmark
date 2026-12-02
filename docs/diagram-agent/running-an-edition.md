@@ -89,7 +89,7 @@ read back:
 
 - `auth: none`: no account (draw.io, Excalidraw).
 - `auth: oauth`: sign the test account in once with
-  `uv run -m harness.oauth login <tool>`; a browser opens; the harness keeps and
+  `uv run -m harness.login <tool>`; a browser opens; the harness keeps and
   refreshes the token.
 - `auth: token`: a token the tool issues, in `env` under the name in `token_env`.
 - `readback: transcript`: the diagram is read from the session's tool calls.
@@ -123,8 +123,7 @@ Benchmark"): some tools put the workspace name in every reply.
 
 ### 2 weeks before
 
-6. **Buy the plans, sign the accounts in** (`harness.oauth login <tool>`, tokens in
-   `env`), and add the test accounts' names to `redact.json`.
+6. **Buy the plans, sign the accounts in** (`uv run -m harness.login <tool>`), and add the test accounts' names to `redact.json`.
 7. **Smoke test every tool** on the test task:
    `uv run -m harness.run run --task spike-refund-edit --tool <tool> --runs 1`.
    Then open the report (`uv run -m harness.report --open`) and check each run: was
@@ -185,7 +184,7 @@ Benchmark"): some tools put the workspace name in every reply.
 | `uv run -m harness.calibrate` | the judge against planted-flaw diagrams |
 | `uv run -m harness.report --open` | local report page of every run |
 | `uv run -m harness.redact <run dir> <out dir>` | redact a run for publication |
-| `uv run -m harness.oauth login <tool>` | sign a test account in |
+| `uv run -m harness.login <tool>` | sign a test account in |
 | `uv run -m harness.private commit/verify <edition>` | private-task fingerprints |
 | `uv run -m pytest harness` | the tests (scorer, readers, geometry) |
 
