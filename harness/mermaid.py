@@ -4,7 +4,8 @@ structure, and for flowcharts the exact geometry, in one pass.
 Used for the tools that store Mermaid code (Mermaid Chart, Diagramzu): what they show
 is what Mermaid draws from that code. Reads flowcharts (with subgraphs as groups),
 sequence diagrams (participants, messages in order), ER diagrams (entities with their
-attributes, relationships) and mind maps (the tree).
+attributes, relationships), mind maps (the tree) and timelines (each period with its
+events and section, placed where its date is drawn).
 """
 
 import asyncio
@@ -88,6 +89,14 @@ RENDER = r"""async ([code, margin, module]) => {
     }
     db.getRelationships().forEach((rel, i) => out.links.push({id: 'r' + i, from: byInternal[rel.entityA] || rel.entityA,
                                                               to: byInternal[rel.entityB] || rel.entityB, label: rel.roleA || ''}));
+  } else if (type === 'timeline') {
+    const texts = [...el.querySelectorAll('text')];
+    db.getTasks().forEach((t, i) => {
+      const period = (t.task || '').trim();
+      const drawn = texts.find(x => x.textContent.replace(/\s+/g, ' ').trim() === period);
+      out.steps.push({id: 't' + i, label: [t.section, period + ':', ...(t.events || []).map(e => e.trim())].filter(Boolean).join(' '),
+                      type: 'timeline', box: drawn ? box(drawn.getBoundingClientRect()) : null});
+    });
   } else if (type === 'mindmap') {
     const walk = (n, parent) => {
       const id = 'node_' + n.id;
@@ -133,6 +142,6 @@ def render(code, margin=None):
     for link in out["links"]:
         diagram.edges.append(Edge(id=link["id"], source=link["from"], target=link["to"],
                                   label=clean_label(link["label"]), order=link.get("order")))
-    if out["type"] not in ("flowchart-v2", "flowchart", "flowchart-elk", "graph", "sequence", "er", "mindmap"):
+    if out["type"] not in ("flowchart-v2", "flowchart", "flowchart-elk", "graph", "sequence", "er", "mindmap", "timeline"):
         diagram.notes.append(f"Mermaid diagram type {out['type']!r}: not read yet")
     return png, out.get("geometry"), diagram

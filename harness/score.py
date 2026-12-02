@@ -11,6 +11,12 @@ checked:
   foreign keys), every relationship; other columns are counted, not required.
 - participants and messages (sequence diagrams): every participant, the messages in
   order.
+- lanes (swimlanes): each lane found by its title, steps in their lane (`lane` on a
+  step), `handoffs` between lanes, `top_lane` for a lane that must come first.
+- absent, texts, no_texts (edits that delete or rename): steps that must be gone, words
+  that must appear somewhere (a shape or a connector's label), words that must not.
+- timeline: milestones found with their dates, in order along the timeline.
+- clusters: notes found word for word, grouped like the answer key, each group titled.
 """
 
 import re
@@ -208,23 +214,77 @@ def _below(diagram, checklist, mapping):
     return problems
 
 
+def _lanes(diagram, checklist, mapping):
+    """Swimlanes: every lane found (a container, by its title), every step with a `lane`
+    inside it, every handoff (a connection from a step in one lane to a step in another),
+    and the `top_lane` first (topmost for lanes laid out in rows, leftmost for columns)."""
+    lanes = checklist.get("lanes")
+    if not lanes:
+        return []
+    parents = containers(diagram)
+    within = descendants(parents)
+    found = {k: [c.id for c in diagram.nodes if c.is_container and _label_matches(c.label, r)]
+             for k, r in lanes.items()}
+    problems = [f"lane {k} not found" for k, ids in found.items() if not ids]
+    for step, rule in checklist["nodes"].items():
+        if rule.get("lane") and _ids(mapping.get(step)) and found.get(rule["lane"]):
+            if not any(set(ancestors(i, parents)) & set(found[rule["lane"]]) for i in _ids(mapping.get(step))):
+                problems.append(f"{step} isn't in lane {rule['lane']}")
+    following = _graph(diagram, {})
+    members = {k: set().union(*(within.get(c, set()) for c in ids)) if ids else set() for k, ids in found.items()}
+    for a, b in checklist.get("handoffs", []):
+        if not any(t in members.get(b, ()) for s in members.get(a, ()) for t in following.get(s, ())):
+            problems.append(f"no handoff from lane {a} to lane {b}")
+    top = checklist.get("top_lane")
+    if top and found.get(top):
+        boxes = {k: diagram.node(ids[0]).box() for k, ids in found.items() if ids and diagram.node(ids[0]).box()}
+        if top not in boxes or len(boxes) < 2:
+            problems.append(f"lane {top}: no positions to check")
+        else:
+            rows = sorted(b[2] - b[0] for b in boxes.values())[len(boxes) // 2] >= \
+                sorted(b[3] - b[1] for b in boxes.values())[len(boxes) // 2]
+            axis = 1 if rows else 0  # lanes as rows: compare tops; as columns: compare lefts
+            if any(b[axis] < boxes[top][axis] for k, b in boxes.items() if k != top):
+                problems.append(f"lane {top} doesn't come first")
+    return problems
+
+
+def _all_text(diagram):
+    return re.sub(r"\s+", " ", " ".join([n.label for n in diagram.nodes] + [e.label for e in diagram.edges]).lower())
+
+
+def _wording(diagram, checklist):
+    """Steps that must be gone, words that must appear, words that must not."""
+    steps = [n for n in diagram.nodes if not n.is_container]
+    text = _all_text(diagram)
+    problems = [f"{k} should be gone" for k, rule in checklist.get("absent", {}).items()
+                if any(_label_matches(n.label, rule) for n in steps)]
+    problems += [f"missing words: {p}" for p in checklist.get("texts", []) if not re.search(p, text)]
+    problems += [f"words that should be gone: {p}" for p in checklist.get("no_texts", []) if re.search(p, text)]
+    return problems
+
+
 def score_steps(diagram, checklist):
     mapping = match_nodes(diagram, checklist)
     missing_edges, unlabelled = _check(diagram, checklist, mapping)
     groups_missing = _groups(diagram, checklist, mapping)
     below = _below(diagram, checklist, mapping)
+    lanes = _lanes(diagram, checklist, mapping)
+    wording = _wording(diagram, checklist)
     missing_nodes = [s for s, n in mapping.items() if not n]
     matched = set().union(*(_ids(v) for v in mapping.values())) if mapping else set()
     rules = checklist["nodes"]
     decisions = [s for s, rule in rules.items() if rule.get("decision")]
     return {
-        "passed": not (missing_nodes or missing_edges or unlabelled or groups_missing or below),
+        "passed": not (missing_nodes or missing_edges or unlabelled or groups_missing or below or lanes or wording),
         "steps_found": f"{len(rules) - len(missing_nodes)}/{len(rules)}",
         "missing_steps": missing_nodes,
         "missing_connections": missing_edges,
         "unlabelled_branches": unlabelled,
         "missing_groups": [g["members"] for g in groups_missing],
         "position_problems": below,
+        "lane_problems": lanes,
+        "wording_problems": wording,
         "decision_shapes": sum(1 for s in decisions if mapping.get(s) and any(
             diagram.node(i).is_decision for i in _ids(mapping[s]))),
         "extra_nodes": len([n for n in diagram.nodes if not n.is_container and n.id not in matched]),
@@ -324,7 +384,163 @@ def score_sequence(diagram, checklist):
     }
 
 
+# ---------------------------------------------------------------- timelines
+
+def score_timeline(diagram, checklist):
+    """Every milestone found with its date, in order along the timeline. The date may be
+    in the milestone's own shape, in a shape connected to it, or in the nearest shape
+    holding a date (an axis label)."""
+    items = checklist["timeline"]
+    nodes = [n for n in diagram.nodes if not n.is_container]
+    found, missing, undated = [], [], []
+    used = set()
+    for item in items:
+        candidates = [n for n in nodes if n.id not in used and _label_matches(n.label, {"all": [item["label"]]})]
+        if not candidates:
+            missing.append(item["label"])
+            continue
+        node = candidates[0]
+        used.add(node.id)
+        found.append((item, node))
+        if not _dated(diagram, nodes, node, item["date"]):
+            undated.append(item["label"])
+    order_problems = []
+    placed = [(i, n.center()) for i, (_, n) in enumerate(found) if n.center()]
+    if len(placed) >= 2:
+        xs, ys = [c[0] for _, c in placed], [c[1] for _, c in placed]
+        axis = 0 if max(xs) - min(xs) >= max(ys) - min(ys) else 1
+        values = [c[axis] for _, c in placed]
+        if any(b < a - 1 for a, b in zip(values, values[1:])):
+            order_problems.append("milestones aren't in date order along the timeline")
+    elif found:
+        order_problems.append("no positions to check the order")
+    return {
+        "passed": not (missing or undated or order_problems),
+        "steps_found": f"{len(found)}/{len(items)}",
+        "missing_steps": missing, "missing_dates": undated, "position_problems": order_problems,
+        "mapping": {item["label"]: (n.id, n.label[:60]) for item, n in found},
+    }
+
+
+def _dated(diagram, nodes, node, date_pattern):
+    text = lambda n: re.sub(r"\s+", " ", n.label.lower())
+    if re.search(date_pattern, text(node)):
+        return True
+    linked = {e.target for e in diagram.edges if e.source == node.id} | {e.source for e in diagram.edges if e.target == node.id}
+    if any(re.search(date_pattern, text(n)) for n in nodes if n.id in linked):
+        return True
+    center = node.center()
+    dated = [n for n in nodes if n is not node and n.center() and re.search(date_pattern, text(n))]
+    if center and dated:
+        nearest = min(dated, key=lambda n: (n.center()[0] - center[0]) ** 2 + (n.center()[1] - center[1]) ** 2)
+        others = [n for n in nodes if n is not node and n.center() and n is not nearest]
+        d = lambda a, b: ((a.center()[0] - b.center()[0]) ** 2 + (a.center()[1] - b.center()[1]) ** 2) ** 0.5
+        # the date's shape must be this milestone's closest neighbour, not another's
+        return all(d(nearest, node) <= d(nearest, o) for o in others if not re.search(date_pattern, text(o)))
+    return False
+
+
+# ---------------------------------------------------------------- note clusters
+
+def score_clusters(diagram, checklist):
+    """Every note found word for word; the notes grouped like the answer key (adjusted
+    Rand index); every group titled. Groups are containers (sections, frames, zones), or
+    notes standing close together when there are none."""
+    spec = checklist["clusters"]
+    notes = spec["notes"]
+    nodes = [n for n in diagram.nodes if not n.is_container]
+    words = lambda t: set(re.findall(r"[a-z0-9']+", t.lower()))
+    taken, matched, missing = set(), {}, []
+    for i, note in enumerate(notes):
+        target = words(note["text"])
+        best = max((n for n in nodes if n.id not in taken),
+                   key=lambda n: len(target & words(n.label)) / max(len(target), 1), default=None)
+        if best and len(target & words(best.label)) / max(len(target), 1) >= spec.get("min_overlap", 0.8):
+            taken.add(best.id)
+            matched[i] = best
+        else:
+            missing.append(note["text"][:60])
+    parents = containers(diagram)
+    groups = {}
+    if any(n.id in parents for n in matched.values()):
+        for i, n in matched.items():
+            groups[i] = parents.get(n.id, "(ungrouped)")
+    else:
+        groups = _by_proximity(matched)
+    truth = [notes[i]["group"] for i in matched]
+    predicted = [groups[i] for i in matched]
+    ari = adjusted_rand(truth, predicted) if matched else 0.0
+    untitled = []
+    for group in set(predicted):
+        container = diagram.node(group)
+        if container and container.label.strip():
+            continue
+        members = [matched[i] for i in matched if groups[i] == group]
+        if not container and _title_near(diagram, nodes, members, set(taken)):
+            continue
+        untitled.append(group)
+    threshold = spec.get("min_agreement", 0.8)
+    return {
+        "passed": not missing and ari >= threshold and not untitled,
+        "steps_found": f"{len(matched)}/{len(notes)}",
+        "missing_steps": missing, "groups": len(set(predicted)), "agreement": round(ari, 3),
+        "agreement_needed": threshold, "untitled_groups": len(untitled),
+    }
+
+
+def _by_proximity(matched):
+    """Notes whose edges are less than half a typical note apart belong together (chains
+    of such neighbours make one group)."""
+    items = [(i, n) for i, n in matched.items() if n.center()]
+    sizes = sorted(max(n.w or 0, n.h or 0) for _, n in items) or [0]
+    reach = 0.5 * sizes[len(sizes) // 2]
+    group = {i: i for i, _ in items}
+
+    def root(i):
+        while group[i] != i:
+            i = group[i]
+        return i
+
+    for a, (i, n) in enumerate(items):
+        for j, m in items[a + 1:]:
+            gap = max(abs(n.center()[0] - m.center()[0]) - ((n.w or 0) + (m.w or 0)) / 2,
+                      abs(n.center()[1] - m.center()[1]) - ((n.h or 0) + (m.h or 0)) / 2, 0)
+            if gap <= reach:
+                group[root(i)] = root(j)
+    return {i: f"near-{root(i)}" for i, _ in items} | {i: "(no position)" for i in matched if i not in group}
+
+
+def _title_near(diagram, nodes, members, notes):
+    """A shape that isn't a note, just above or at the top of a group of notes."""
+    boxes = [m.box() for m in members if m.box()]
+    if not boxes:
+        return False
+    left, top, right = min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes)
+    return any(n.id not in notes and n.center() and left - 40 <= n.center()[0] <= right + 40
+               and top - 160 <= n.center()[1] <= top + 20 for n in nodes)
+
+
+def adjusted_rand(truth, predicted):
+    """Adjusted Rand index of two groupings of the same items (1 = identical, 0 = chance)."""
+    from collections import Counter
+    from math import comb
+    n = len(truth)
+    if n < 2:
+        return 1.0
+    pairs = Counter(zip(truth, predicted))
+    index = sum(comb(c, 2) for c in pairs.values())
+    a = sum(comb(c, 2) for c in Counter(truth).values())
+    b = sum(comb(c, 2) for c in Counter(predicted).values())
+    expected = a * b / comb(n, 2)
+    maximum = (a + b) / 2
+    return 1.0 if maximum == expected else (index - expected) / (maximum - expected)
+
+
 def score(diagram, checklist):
+    if "timeline" in checklist:
+        return score_timeline(diagram, checklist)
+    if "clusters" in checklist:
+        return score_clusters(diagram, checklist)
     if "tables" in checklist:
         return score_er(diagram, checklist)
     if "messages" in checklist:

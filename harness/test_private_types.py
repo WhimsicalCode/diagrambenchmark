@@ -1,0 +1,130 @@
+"""The checks the private tasks use (swimlanes, deletions and renames, timelines, note
+clusters), on made-up diagrams: the private tasks themselves are never in the repository."""
+
+from harness.graph import Diagram, Edge, Node
+from harness.score import adjusted_rand, score
+
+
+def diagram(nodes, edges=()):
+    d = Diagram(tool="test")
+    for n in nodes:
+        n = dict(n)
+        d.nodes.append(Node(id=n.pop("id"), label=n.pop("label"), **n))
+    d.edges = [Edge(id=f"e{i}", source=a, target=b, label=label) for i, (a, b, label) in enumerate(edges)]
+    return d
+
+
+def box(x, y, w=100, h=50):
+    return {"x": x, "y": y, "w": w, "h": h}
+
+
+# ---------------------------------------------------------------- swimlanes
+
+LANES = {"lead": {"all": ["lead"]}, "dev": {"all": ["developer"]}, "ops": {"all": ["operations|ops"]}}
+SWIM = {
+    "nodes": {"triage": {"all": ["triage"], "lane": "lead"}, "fix": {"all": ["fix"], "lane": "dev"},
+              "deploy": {"all": ["deploy"], "lane": "ops"}},
+    "edges": [["triage", "fix"], ["fix", "deploy"]],
+    "lanes": LANES, "handoffs": [["lead", "dev"], ["dev", "ops"]],
+}
+
+
+def swimlane(order=("lead", "dev", "ops"), misplace=False):
+    titles = {"lead": "Team lead", "dev": "Developer", "ops": "Operations"}
+    steps = {"lead": ("t", "Triage the bug"), "dev": ("f", "Fix it"), "ops": ("d", "Deploy")}
+    nodes = []
+    for row, lane in enumerate(order):
+        nodes.append({"id": lane, "label": titles[lane], "is_container": True, **box(0, row * 200, 900, 180)})
+        sid, text = steps[lane]
+        lane_of_step = "ops" if (misplace and lane == "dev") else lane
+        nodes.append({"id": sid, "label": text, "parent": lane_of_step, **box(300, row * 200 + 60)})
+    return diagram(nodes, [("t", "f", ""), ("f", "d", "")])
+
+
+def test_swimlane_passes_and_catches_misplaced_steps():
+    assert score(swimlane(), SWIM)["passed"]
+    result = score(swimlane(misplace=True), SWIM)
+    assert not result["passed"] and "fix isn't in lane dev" in result["lane_problems"]
+
+
+def test_lane_that_must_come_first():
+    spec = {**SWIM, "top_lane": "ops"}
+    assert not score(swimlane(), spec)["passed"]
+    assert score(swimlane(order=("ops", "lead", "dev")), spec)["passed"]
+
+
+# ---------------------------------------------------------------- deletions and renames
+
+TREE = [{"id": "q", "label": "Which do you need?"}, {"id": "a", "label": "Option A"}, {"id": "b", "label": "Option B"}]
+
+
+def test_deleted_branch_and_renamed_option():
+    spec = {"nodes": {"q": {"all": ["need"]}, "a": {"all": ["option a"]}}, "edges": [["q", "a"]],
+            "absent": {"b": {"all": ["option b"]}}, "texts": ["faster route"], "no_texts": ["slow route"]}
+    renamed = diagram(TREE[:2], [("q", "a", "Faster route")])
+    assert score(renamed, spec)["passed"]
+    still_there = diagram(TREE, [("q", "a", "Faster route"), ("q", "b", "")])
+    assert "b should be gone" in score(still_there, spec)["wording_problems"]
+    old_name = diagram(TREE[:2], [("q", "a", "Slow route")])
+    assert not score(old_name, spec)["passed"]
+
+
+# ---------------------------------------------------------------- timelines
+
+MILESTONES = {"timeline": [{"label": "kick.?off", "date": "2025-01-06|jan\\w* 6"},
+                           {"label": "beta", "date": "2025-03-03|mar\\w* 3"},
+                           {"label": "launch", "date": "2025-06-02|jun\\w* 2"}]}
+
+
+def test_timeline_dates_in_the_shapes_or_on_an_axis():
+    together = diagram([{"id": "k", "label": "Kickoff\n2025-01-06", **box(0, 0)},
+                        {"id": "b", "label": "Beta\nMar 3", **box(200, 0)},
+                        {"id": "l", "label": "Launch\nJune 2, 2025", **box(400, 0)}])
+    assert score(together, MILESTONES)["passed"]
+    axis = diagram([{"id": "k", "label": "Kickoff", **box(0, 0)}, {"id": "kd", "label": "Jan 6", **box(0, 80)},
+                    {"id": "b", "label": "Beta", **box(200, 0)}, {"id": "bd", "label": "Mar 3", **box(200, 80)},
+                    {"id": "l", "label": "Launch", **box(400, 0)}, {"id": "ld", "label": "Jun 2", **box(400, 80)}])
+    assert score(axis, MILESTONES)["passed"]
+
+
+def test_timeline_out_of_order_or_undated():
+    swapped = diagram([{"id": "k", "label": "Kickoff 2025-01-06", **box(0, 0)},
+                       {"id": "b", "label": "Beta 2025-03-03", **box(400, 0)},
+                       {"id": "l", "label": "Launch 2025-06-02", **box(200, 0)}])
+    assert score(swapped, MILESTONES)["position_problems"]
+    undated = diagram([{"id": "k", "label": "Kickoff 2025-01-06", **box(0, 0)}, {"id": "b", "label": "Beta", **box(200, 0)},
+                       {"id": "l", "label": "Launch 2025-06-02", **box(400, 0)}])
+    assert score(undated, MILESTONES)["missing_dates"] == ["beta"]
+
+
+# ---------------------------------------------------------------- note clusters
+
+NOTES = [("Where is my parcel", "shipping"), ("Parcel still not here", "shipping"), ("Tracking link broken", "shipping"),
+         ("Refund not received", "money"), ("Charged twice", "money"), ("Need an invoice copy", "money")]
+CLUSTERS = {"clusters": {"notes": [{"text": t, "group": g} for t, g in NOTES]}}
+
+
+def test_notes_grouped_in_sections():
+    nodes = [{"id": "s1", "label": "Delivery", "is_container": True, **box(0, 0, 400, 400)},
+             {"id": "s2", "label": "Payments", "is_container": True, **box(500, 0, 400, 400)}]
+    for i, (text, group) in enumerate(NOTES):
+        nodes.append({"id": f"n{i}", "label": text, "parent": "s1" if group == "shipping" else "s2",
+                      **box(20 if group == "shipping" else 520, 40 + (i % 3) * 100)})
+    result = score(diagram(nodes), CLUSTERS)
+    assert result["passed"] and result["agreement"] == 1.0
+
+
+def test_notes_grouped_by_proximity_with_titles_and_a_mistake():
+    nodes = [{"id": "t1", "label": "Delivery", **box(0, -80)}, {"id": "t2", "label": "Payments", **box(1000, -80)}]
+    for i, (text, group) in enumerate(NOTES):
+        x = 0 if group == "shipping" else 1000
+        nodes.append({"id": f"n{i}", "label": text, **box(x, (i % 3) * 60)})
+    assert score(diagram(nodes), CLUSTERS)["passed"]
+    nodes[-1] = {"id": "n5", "label": NOTES[5][0], **box(0, 180)}  # an invoice note among the deliveries
+    result = score(diagram(nodes), CLUSTERS)
+    assert not result["passed"] and result["agreement"] < 0.8
+
+
+def test_adjusted_rand():
+    assert adjusted_rand("aabb", "xxyy") == 1.0
+    assert adjusted_rand("aabb", "xyxy") < 0

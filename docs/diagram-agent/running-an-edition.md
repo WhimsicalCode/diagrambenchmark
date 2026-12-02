@@ -11,7 +11,7 @@ bottom once; then follow "An edition, step by step".
 | Agent sessions: pinned Claude Code, headless, isolated, one MCP server, several turns | built |
 | Read-back: draw.io, Excalidraw, Whimsical, Mermaid Chart, Diagramzu, Eraser | built: flowcharts, groups, ER, sequence diagrams, mind maps |
 | Read-back: Lucid, Figma (FigJam), Datadef, Miro | not built (Miro is handled last) |
-| Read-back for timelines and sticky notes (private tasks) | not built |
+| Scoring for swimlanes, deletions and renames, timelines, note clusters (private tasks) | built; not yet run on tools |
 | Positions for Eraser diagrams written as code (for "below" checks) | not built |
 | Checklist scoring, edit stability ("steps moved") | built |
 | The six fixed tasks, built from pinned sources (`diagram-agent/build_tasks.py`) | built |

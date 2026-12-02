@@ -201,9 +201,14 @@ def excalidraw_from_elements(elements):
                 id=e["id"], label=clean_label((e.get("label") or {}).get("text", "")), kind=e["type"],
                 x=e.get("x"), y=e.get("y"), w=e.get("width"), h=e.get("height"),
                 is_decision=e["type"] == "diamond"))
-    for n in diagram.nodes:  # big boxes around several others are zones, not steps
+    for e in elements:  # frames are named groups
+        if e.get("type") == "frame":
+            diagram.nodes.append(Node(id=e["id"], label=clean_label(e.get("name") or ""), kind="frame",
+                                      x=e.get("x"), y=e.get("y"), w=e.get("width"), h=e.get("height"),
+                                      is_container=True))
+    for n in diagram.nodes:  # a box around other shapes is a zone or a lane, not a step
         inside = [m for m in diagram.nodes if m is not n and _contains(n.box(), m.box())]
-        n.is_container = len(inside) >= 2
+        n.is_container = n.is_container or len(inside) >= 1
     arrows = [e for e in elements if e.get("type") in ("arrow", "line")]
     for e in elements:  # free text: a shape's label, an arrow's label, or a title
         if e.get("type") != "text":
@@ -216,6 +221,11 @@ def excalidraw_from_elements(elements):
             host = hosts[0] if hosts else None
         if host is not None:
             host.label = f"{host.label} {text}".strip()
+            continue
+        holders = [n for n in diagram.nodes if n.is_container and _contains(n.box(), (cx, cy, cx, cy))]
+        if holders:  # free text inside a group or lane, not on a step: its title
+            holder = min(holders, key=lambda n: (n.box()[2] - n.box()[0]) * (n.box()[3] - n.box()[1]))
+            holder.label = f"{holder.label}\n{text}".strip()
             continue
         arrow = _arrow_near(arrows, e)
         if arrow is not None:

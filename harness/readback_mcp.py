@@ -129,22 +129,33 @@ def whimsical_from_fetch(rows, connector_lines):
     Shapes and notes are steps; a shape holding others ("[group: n members]") is a container;
     mind-map nodes link to their parent node; free text is noted, not a step."""
     diagram = Diagram(tool="whimsical")
-    kinds = {}
+    kinds, titles = {}, {}
     for row in rows:
         if len(row) < 10:
             continue
         kind, oid, parent, x, y, w, h = row[:7]
         text = ",".join(row[9:])
         kinds[oid] = kind
+        if kind in ("section", "frame", "stack"):  # named groups (sticky-note sections, frames)
+            diagram.nodes.append(Node(id=oid, label=clean_label(SUFFIX.sub("", text)), kind=kind, x=float(x),
+                                      y=float(y), w=float(w), h=float(h), is_container=True, parent=parent or None))
+            continue
         if not (kind.startswith(("shape", "mindmap")) or kind in ("note", "text", "sticky", "table", "sd-actor")):
             continue
         label = clean_label(SUFFIX.sub("", text))
-        if kind == "text":  # free text: a lane title or a stray label, not a step
-            diagram.notes.append(f"free text: {label!r}")
+        if kind == "text":  # free text: a group's or lane's title, or a stray label: not a step
+            if parent:
+                titles.setdefault(parent, []).append(label)
+            else:
+                diagram.notes.append(f"free text: {label!r}")
             continue
         diagram.nodes.append(Node(id=oid, label=label, kind=kind, x=float(x), y=float(y), w=float(w), h=float(h),
                                   is_decision=kind == "shape:diamond", is_container="[group:" in text,
                                   parent=parent or None))
+    for n in diagram.nodes:  # a group or lane takes its title from the free text inside it
+        if n.id in titles and not n.label:
+            n.label = "\n".join(titles.pop(n.id))
+    diagram.notes += [f"free text: {t!r}" for texts in titles.values() for t in texts]
     for n in diagram.nodes:
         if n.kind.startswith("mindmap") and n.parent and kinds.get(n.parent, "").startswith("mindmap"):
             diagram.edges.append(Edge(id=f"mm-{n.id}", source=n.parent, target=n.id))
