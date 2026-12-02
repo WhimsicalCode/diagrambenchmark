@@ -1,7 +1,7 @@
 {
  "task": "supabase-architecture",
  "turn": 2,
- "expected_passed": false,
+ "expected_passed": true,
  "diagram": {
   "product": "excalidraw",
   "nodes": [

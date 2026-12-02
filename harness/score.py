@@ -202,15 +202,17 @@ def _groups(diagram, checklist, mapping):
 
 
 def _below(diagram, checklist, mapping):
-    """For each [step, "all"]: the step's centre is lower than every other step's."""
+    """For each [step, "all"]: no other step sits lower, i.e. has its centre below the
+    step's bottom edge. A step beside it on the same row is fine: "at the bottom" doesn't
+    say alone."""
     problems = []
     for step, _ in checklist.get("below", []):
         node = diagram.node(next(iter(_ids(mapping.get(step))), None)) if mapping.get(step) else None
         others = [diagram.node(i) for s, v in mapping.items() if s != step for i in _ids(v)]
         if not node or not node.center() or any(o is None or not o.center() for o in others):
             problems.append(f"{step}: no positions to check")
-        elif any(o.center()[1] >= node.center()[1] for o in others):
-            problems.append(f"{step} isn't below every other step")
+        elif any(o.center()[1] > node.box()[3] for o in others):
+            problems.append(f"{step} isn't at the bottom: another step sits lower")
     return problems
 
 
