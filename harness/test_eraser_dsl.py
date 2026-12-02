@@ -48,3 +48,11 @@ def test_sequence_messages_in_order():
     assert [(e.source, e.target, e.label, e.order) for e in d.edges] == [
         ("Web App", "DB", "Start transaction", 0), ("Server", "DB", "Done: ok", 1)]
     assert {n.id: n.label for n in d.nodes}["Client"] == "API: v2"
+
+
+def test_sequence_labels_with_hyphens_and_directives():
+    from harness.eraser_dsl import parse_sequence
+    d = parse_sequence('autoNumber on\nbrowser [label: "User-Agent (browser)", icon: globe]\n'
+                       'client > browser: Redirect\nbrowser --> authz: Request')
+    assert {n.id: n.label for n in d.nodes} == {"browser": "User-Agent (browser)", "client": "client", "authz": "authz"}
+    assert [(e.source, e.target) for e in d.edges] == [("client", "browser"), ("browser", "authz")]

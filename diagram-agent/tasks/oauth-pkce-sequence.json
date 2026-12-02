@@ -49,28 +49,32 @@
         ],
         "messages": [
           {
-            "from": [
-              "client",
-              "browser",
-              "server"
-            ],
-            "to": [
-              "server"
-            ],
-            "label": "challenge|t\\(code|transform"
-          },
-          {
-            "from": [
-              "server",
-              "browser",
-              "user"
-            ],
-            "to": [
-              "server",
-              "browser",
-              "user"
-            ],
-            "label": "authenticat|log.?in|sign.?in|consent|grant|approve|credential"
+            "together": [
+              {
+                "from": [
+                  "client",
+                  "browser",
+                  "server"
+                ],
+                "to": [
+                  "server"
+                ],
+                "label": "challenge|t\\(code|transform"
+              },
+              {
+                "from": [
+                  "server",
+                  "browser",
+                  "user"
+                ],
+                "to": [
+                  "server",
+                  "browser",
+                  "user"
+                ],
+                "label": "authenticat|log.?in|sign.?in|consent|grant|approve|credential"
+              }
+            ]
           },
           {
             "from": [
@@ -143,28 +147,32 @@
         ],
         "messages": [
           {
-            "from": [
-              "client",
-              "browser",
-              "server"
-            ],
-            "to": [
-              "server"
-            ],
-            "label": "challenge|t\\(code|transform"
-          },
-          {
-            "from": [
-              "server",
-              "browser",
-              "user"
-            ],
-            "to": [
-              "server",
-              "browser",
-              "user"
-            ],
-            "label": "authenticat|log.?in|sign.?in|consent|grant|approve|credential"
+            "together": [
+              {
+                "from": [
+                  "client",
+                  "browser",
+                  "server"
+                ],
+                "to": [
+                  "server"
+                ],
+                "label": "challenge|t\\(code|transform"
+              },
+              {
+                "from": [
+                  "server",
+                  "browser",
+                  "user"
+                ],
+                "to": [
+                  "server",
+                  "browser",
+                  "user"
+                ],
+                "label": "authenticat|log.?in|sign.?in|consent|grant|approve|credential"
+              }
+            ]
           },
           {
             "from": [

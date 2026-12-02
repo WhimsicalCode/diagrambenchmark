@@ -243,10 +243,12 @@ def oauth_sequence():
         "server": {"all": ["authori[sz]ation|auth server|authz|token endpoint|identity provider|" + word("idp")]},
     }
     messages = [
-        # the challenge reaches the server: on the request, or as a step at the server
-        {"from": ["client", "browser", "server"], "to": ["server"], "label": "challenge|t\\(code|transform"},
-        {"from": ["server", "browser", "user"], "to": ["server", "browser", "user"],
-         "label": "authenticat|log.?in|sign.?in|consent|grant|approve|credential"},
+        # before the code comes back, in either order: the challenge reaches the server (on
+        # the request, or recorded at the server), and the user authenticates
+        {"together": [
+            {"from": ["client", "browser", "server"], "to": ["server"], "label": "challenge|t\\(code|transform"},
+            {"from": ["server", "browser", "user"], "to": ["server", "browser", "user"],
+             "label": "authenticat|log.?in|sign.?in|consent|grant|approve|credential"}]},
         {"from": ["server", "browser"], "to": ["browser", "client"], "label": "code"},
         {"from": ["client"], "to": ["server"], "label": "verifier"},
         {"from": ["server"], "to": ["client"], "label": "token"},

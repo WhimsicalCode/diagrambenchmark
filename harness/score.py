@@ -10,7 +10,7 @@ checked:
 - tables and relations (ER diagrams): every table with its key columns (primary and
   foreign keys), every relationship; other columns are counted, not required.
 - participants and messages (sequence diagrams): every participant, the messages in
-  order.
+  order (messages listed under `together` may come in either order between them).
 - lanes (swimlanes): each lane found by its title, steps in their lane (`lane` on a
   step), `handoffs` between lanes, `top_lane` for a lane that must come first.
 - absent, texts, no_texts (edits that delete or rename): steps that must be gone, words
@@ -363,23 +363,32 @@ def score_sequence(diagram, checklist):
     missing = [k for k, ids in found.items() if not ids]
     messages = sorted([e for e in diagram.edges if e.source and e.target],
                       key=lambda e: (e.order is None, e.order if e.order is not None else 0))
-    position, missing_messages = 0, []
-    for wanted in checklist["messages"]:
+    def find(wanted, position):
         sources = set().union(*(found[p] for p in wanted["from"]))
         targets = set().union(*(found[p] for p in wanted["to"]))
-        hit = next((i for i in range(position, len(messages))
-                    if messages[i].source in sources and messages[i].target in targets
-                    and re.search(wanted["label"], messages[i].label.lower())), None)
-        if hit is None:
-            missing_messages.append(f"{'/'.join(wanted['from'])} -> {'/'.join(wanted['to'])}: {wanted['label']}")
-        else:
-            position = hit + 1
+        return next((i for i in range(position, len(messages))
+                     if messages[i].source in sources and messages[i].target in targets
+                     and re.search(wanted["label"], messages[i].label.lower())), None)
+
+    position, missing_messages = 0, []
+    for wanted in checklist["messages"]:
+        group = wanted["together"] if "together" in wanted else [wanted]  # "together": in any order
+        hits = []
+        for one in group:
+            hit = find(one, position)
+            if hit is None:
+                missing_messages.append(f"{'/'.join(one['from'])} -> {'/'.join(one['to'])}: {one['label']}")
+            else:
+                hits.append(hit)
+        if hits:
+            position = max(hits) + 1
     total = len(checklist["participants"])
     return {
         "passed": not (missing or missing_messages),
         "steps_found": f"{total - len(missing)}/{total}",
         "missing_steps": missing, "missing_connections": missing_messages,
-        "messages_found": f"{len(checklist['messages']) - len(missing_messages)}/{len(checklist['messages'])}",
+        "messages_found": f"{sum(len(m.get('together', [m])) for m in checklist['messages']) - len(missing_messages)}"
+                          f"/{sum(len(m.get('together', [m])) for m in checklist['messages'])}",
         "mapping": {k: (sorted(v), [diagram.node(i).label for i in sorted(v)]) for k, v in found.items()},
     }
 

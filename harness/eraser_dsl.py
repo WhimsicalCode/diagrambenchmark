@@ -43,7 +43,7 @@ def _properties(text):
     return text[:match.start()].strip(), props
 
 
-DIRECTIVES = re.compile(r"^(direction|colorMode|styleMode|typeface|title|cloudProvider|notation)\b", re.I)
+DIRECTIVES = re.compile(r"^(direction|colorMode|styleMode|typeface|title|cloudProvider|notation|autoNumber)\b", re.I)
 
 
 def parse(code):
@@ -167,6 +167,23 @@ SEQ_ARROW = re.compile(r"\s*(<-->|<--|-->|<>|--|>|<|-)\s*")
 BLOCKS = re.compile(r"^(loop|alt|else|opt|par|and|break)\b.*\{\s*$|^\}\s*$", re.I)
 
 
+def _split_arrow(head):
+    """[left, arrow, right] at the first arrow outside brackets and quotes, else [head]."""
+    depth, quoted = 0, False
+    for i, ch in enumerate(head):
+        if ch == '"':
+            quoted = not quoted
+        elif not quoted and ch == "[":
+            depth += 1
+        elif not quoted and ch == "]":
+            depth -= 1
+        elif depth == 0 and not quoted:
+            match = SEQ_ARROW.match(head, i)
+            if match and match.group(1) and (i == 0 or head[i - 1] == " " or match.group(0).startswith(" ")):
+                return [head[:i], match.group(1), head[match.end():]]
+    return [head]
+
+
 def parse_sequence(code):
     """Columns (participants) and messages, in order: `A > B: message`, read top to bottom."""
     diagram = Diagram(tool="eraser", source="Eraser sequence diagram code")
@@ -188,7 +205,7 @@ def parse_sequence(code):
             continue
         parts = _split_outside(line, ":")
         head, message = parts[0], ":".join(parts[1:]).strip()
-        pieces = SEQ_ARROW.split(head, maxsplit=1)
+        pieces = _split_arrow(head)
         if len(pieces) != 3:
             column(head)
             continue
