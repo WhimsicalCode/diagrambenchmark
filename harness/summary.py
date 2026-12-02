@@ -243,7 +243,8 @@ def build(since, notes, title):
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><style>{CSS}</style>
 <main>
 <h1>{e(title)}</h1>
-<p class="lede">The Diagram Benchmark, internal working summary: not a published result (free plans, one or two
+<p class="lede">The Diagram Benchmark, internal working summary: not a published result (free plans, at most
+{max(len([r for r in runs if (r["task"], r["product"]) == k]) for k in {(r["task"], r["product"]) for r in runs})}
 runs per task and product, protocol not frozen). In all: <b>{len(runs)} runs</b>, <b>{passed} of {len(turns)} turns
 passed</b> ({100 * passed / max(len(turns), 1):.0f}%), <b>${agent_cost + judge_cost:.2f}</b> (agent
 ${agent_cost:.2f}, judge ${judge_cost:.2f}) and <b>{wall / 60:.0f} minutes</b> of runs.</p>
