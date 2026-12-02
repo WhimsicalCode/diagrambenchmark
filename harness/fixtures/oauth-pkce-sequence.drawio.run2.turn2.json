@@ -1,0 +1,378 @@
+{
+ "task": "oauth-pkce-sequence",
+ "turn": 2,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "drawio",
+  "nodes": [
+   {
+    "id": "RO",
+    "label": "Resource Owner",
+    "kind": "shape=umlLifeline",
+    "x": 70.0,
+    "y": 20.0,
+    "w": 139.26,
+    "h": 1243.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "UA",
+    "label": "User-Agent",
+    "kind": "shape=umlLifeline",
+    "x": 295.68,
+    "y": 20.0,
+    "w": 103.45,
+    "h": 1243.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "C",
+    "label": "Client",
+    "kind": "shape=umlLifeline",
+    "x": 542.72,
+    "y": 20.0,
+    "w": 100.0,
+    "h": 1243.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "AS",
+    "label": "Authorization Server",
+    "kind": "shape=umlLifeline",
+    "x": 941.28,
+    "y": 20.0,
+    "w": 165.69,
+    "h": 1243.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "alt",
+    "label": "alt",
+    "kind": "shape=umlFrame",
+    "x": 267.68,
+    "y": 426.0,
+    "w": 867.29,
+    "h": 807.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "alt_condition",
+    "label": "[Access granted]",
+    "kind": "text",
+    "x": 325.68,
+    "y": 426.0,
+    "w": 106.82,
+    "h": 22.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "alt_else",
+    "label": "",
+    "kind": "line",
+    "x": 267.68,
+    "y": 1121.0,
+    "w": 867.29,
+    "h": 8.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "alt_else_condition",
+    "label": "[Access denied]",
+    "kind": "text",
+    "x": 275.68,
+    "y": 1127.0,
+    "w": 101.77,
+    "h": 20.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "alt_2",
+    "label": "alt",
+    "kind": "shape=umlFrame",
+    "x": 524.72,
+    "y": 638.0,
+    "w": 600.25,
+    "h": 465.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "alt_condition_2",
+    "label": "[Valid]",
+    "kind": "text",
+    "x": 582.72,
+    "y": 638.0,
+    "w": 60.0,
+    "h": 22.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "alt_else_2",
+    "label": "",
+    "kind": "line",
+    "x": 524.72,
+    "y": 1030.0,
+    "w": 600.25,
+    "h": 8.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "alt_else_condition_2",
+    "label": "[Invalid]",
+    "kind": "text",
+    "x": 532.72,
+    "y": 1036.0,
+    "w": 60.0,
+    "h": 20.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "alt_3",
+    "label": "alt",
+    "kind": "shape=umlFrame",
+    "x": 534.72,
+    "y": 858.0,
+    "w": 580.25,
+    "h": 154.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "alt_condition_3",
+    "label": "[Refresh token valid]",
+    "kind": "text",
+    "x": 592.72,
+    "y": 858.0,
+    "w": 128.5,
+    "h": 22.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "alt_else_3",
+    "label": "",
+    "kind": "line",
+    "x": 534.72,
+    "y": 939.0,
+    "w": 580.25,
+    "h": 8.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "alt_else_condition_3",
+    "label": "[Refresh token invalid or expired]",
+    "kind": "text",
+    "x": 542.72,
+    "y": 945.0,
+    "w": 200.02,
+    "h": 20.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "note",
+    "label": "Create code_verifier and code_challenge = t(code_verifier)",
+    "kind": "shape=note",
+    "x": 462.72,
+    "y": 92.0,
+    "w": 260.0,
+    "h": 31.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "note_2",
+    "label": "Record code_challenge and t_m",
+    "kind": "shape=note",
+    "x": 918.55,
+    "y": 217.0,
+    "w": 211.15,
+    "h": 31.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "note_3",
+    "label": "(E) Authenticate client, validate code, match redirect_uri, verify t(code_verifier) equals code_challenge",
+    "kind": "shape=note",
+    "x": 894.12,
+    "y": 585.0,
+    "w": 260.0,
+    "h": 31.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "note_4",
+    "label": "Access token expires",
+    "kind": "shape=note",
+    "x": 519.31,
+    "y": 719.0,
+    "w": 146.82,
+    "h": 31.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "note_5",
+    "label": "Authenticate client, validate refresh token",
+    "kind": "shape=note",
+    "x": 894.12,
+    "y": 805.0,
+    "w": 260.0,
+    "h": 31.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "msg1",
+    "source": "C",
+    "target": "UA",
+    "label": "(A) Redirect to authorization endpoint",
+    "order": null
+   },
+   {
+    "id": "msg2",
+    "source": "UA",
+    "target": "AS",
+    "label": "(A) client_id, scope, state, redirect_uri, code_challenge, t_m",
+    "order": null
+   },
+   {
+    "id": "msg3",
+    "source": "AS",
+    "target": "UA",
+    "label": "(B) Login and consent prompt",
+    "order": null
+   },
+   {
+    "id": "msg4",
+    "source": "UA",
+    "target": "RO",
+    "label": "Show prompt",
+    "order": null
+   },
+   {
+    "id": "msg5",
+    "source": "RO",
+    "target": "UA",
+    "label": "Authenticate and grant or deny",
+    "order": null
+   },
+   {
+    "id": "msg6",
+    "source": "UA",
+    "target": "AS",
+    "label": "Credentials and decision",
+    "order": null
+   },
+   {
+    "id": "msg7",
+    "source": "AS",
+    "target": "UA",
+    "label": "(C) Redirect to redirect_uri with code and state",
+    "order": null
+   },
+   {
+    "id": "msg8",
+    "source": "UA",
+    "target": "C",
+    "label": "(C) code, state",
+    "order": null
+   },
+   {
+    "id": "msg9",
+    "source": "C",
+    "target": "AS",
+    "label": "(D) Token request: code, redirect_uri, code_verifier, client auth",
+    "order": null
+   },
+   {
+    "id": "msg10",
+    "source": "AS",
+    "target": "C",
+    "label": "Access token and optional refresh token",
+    "order": null
+   },
+   {
+    "id": "msg11",
+    "source": "C",
+    "target": "AS",
+    "label": "Refresh request: grant_type=refresh_token, refresh_token, client auth",
+    "order": null
+   },
+   {
+    "id": "msg12",
+    "source": "AS",
+    "target": "C",
+    "label": "New access token and optional new refresh token",
+    "order": null
+   },
+   {
+    "id": "msg13",
+    "source": "AS",
+    "target": "C",
+    "label": "Error invalid_grant, restart authorization",
+    "order": null
+   },
+   {
+    "id": "msg14",
+    "source": "AS",
+    "target": "C",
+    "label": "Error, access denied",
+    "order": null
+   },
+   {
+    "id": "msg15",
+    "source": "AS",
+    "target": "UA",
+    "label": "Redirect to redirect_uri with error and state",
+    "order": null
+   },
+   {
+    "id": "msg16",
+    "source": "UA",
+    "target": "C",
+    "label": "error, state",
+    "order": null
+   }
+  ],
+  "source": "result of mcp__drawio__create_diagram",
+  "notes": []
+ }
+}

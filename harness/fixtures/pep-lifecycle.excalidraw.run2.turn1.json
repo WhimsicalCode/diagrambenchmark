@@ -1,0 +1,242 @@
+{
+ "task": "pep-lifecycle",
+ "turn": 1,
+ "expected_passed": false,
+ "diagram": {
+  "tool": "excalidraw",
+  "nodes": [
+   {
+    "id": "idea",
+    "label": "Idea\n(vet on Discourse,\nfind a sponsor)",
+    "kind": "rectangle",
+    "x": 0,
+    "y": 230,
+    "w": 240,
+    "h": 90,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "draft",
+    "label": "Draft\n(PEP number assigned)",
+    "kind": "rectangle",
+    "x": 420,
+    "y": 230,
+    "w": 220,
+    "h": 90,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "active",
+    "label": "Active",
+    "kind": "rectangle",
+    "x": 880,
+    "y": -100,
+    "w": 200,
+    "h": 80,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "acc",
+    "label": "Accepted",
+    "kind": "rectangle",
+    "x": 880,
+    "y": 40,
+    "w": 200,
+    "h": 80,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "prov",
+    "label": "Provisional",
+    "kind": "rectangle",
+    "x": 880,
+    "y": 240,
+    "w": 200,
+    "h": 80,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "final",
+    "label": "Final",
+    "kind": "rectangle",
+    "x": 1320,
+    "y": 140,
+    "w": 200,
+    "h": 80,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "sup",
+    "label": "Superseded",
+    "kind": "rectangle",
+    "x": 1320,
+    "y": 400,
+    "w": 200,
+    "h": 80,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "def",
+    "label": "Deferred",
+    "kind": "rectangle",
+    "x": 100,
+    "y": 520,
+    "w": 220,
+    "h": 80,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "wd",
+    "label": "Withdrawn",
+    "kind": "rectangle",
+    "x": 560,
+    "y": 600,
+    "w": 200,
+    "h": 80,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "rej",
+    "label": "Rejected",
+    "kind": "rectangle",
+    "x": 880,
+    "y": 600,
+    "w": 200,
+    "h": 80,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n1",
+    "label": "Draft -> Accepted/Provisional/Rejected happens when authors (and sponsor)\nask the Steering Council for review, or the Council starts it.\nIf no PEP-Delegate/reviewer is found, the PEP is Deferred.\nIf a PEP-Delegate steps down or is removed, any prior decision\nis overruled and the PEP reverts to Draft.",
+    "kind": "rectangle",
+    "x": 0,
+    "y": 740,
+    "w": 720,
+    "h": 130,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n2",
+    "label": "Accepted can also go to Rejected/Withdrawn, but only if implementation\nreveals fundamental flaws AND the change is not yet in a Python release.\nReleased changes need the normal deprecation process instead.\nOn Accepted/Rejected/Withdrawn, add a Resolution header linking the decision.",
+    "kind": "rectangle",
+    "x": 760,
+    "y": 740,
+    "w": 760,
+    "h": 130,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "a_id",
+    "source": "idea",
+    "target": "draft",
+    "label": "",
+    "order": 275.0
+   },
+   {
+    "id": "a_act",
+    "source": "draft",
+    "target": "active",
+    "label": "Informational/Process\nPEP never 'completed'",
+    "order": 85.0
+   },
+   {
+    "id": "a_acc",
+    "source": "draft",
+    "target": "acc",
+    "label": "Council / PEP-Delegate\naccepts",
+    "order": 170.0
+   },
+   {
+    "id": "a_prov",
+    "source": "draft",
+    "target": "prov",
+    "label": "accepted\nprovisionally",
+    "order": 280.0
+   },
+   {
+    "id": "a_fin1",
+    "source": "acc",
+    "target": "final",
+    "label": "reference impl.\nmerged",
+    "order": 125.0
+   },
+   {
+    "id": "a_fin2",
+    "source": "prov",
+    "target": "final",
+    "label": "user feedback\nin; design stable",
+    "order": 240.0
+   },
+   {
+    "id": "a_sup",
+    "source": "final",
+    "target": "sup",
+    "label": "newer PEP\nreplaces it",
+    "order": 310.0
+   },
+   {
+    "id": "a_def",
+    "source": "draft",
+    "target": "def",
+    "label": "no progress\n(author/editor)",
+    "order": 437.5
+   },
+   {
+    "id": "a_back",
+    "source": "def",
+    "target": "draft",
+    "label": "",
+    "order": 420.0
+   },
+   {
+    "id": "a_wd",
+    "source": "draft",
+    "target": "wd",
+    "label": "author\nwithdraws",
+    "order": 460.0
+   },
+   {
+    "id": "a_rej",
+    "source": "draft",
+    "target": "rej",
+    "label": "Council /\nDelegate rejects",
+    "order": 460.0
+   },
+   {
+    "id": "a_prrej",
+    "source": "prov",
+    "target": "rej",
+    "label": "Rejected/Withdrawn,\neven after release",
+    "order": 460.0
+   }
+  ],
+  "source": "elements of the last create_view call, checkpoints resolved",
+  "notes": []
+ }
+}

@@ -1,0 +1,1952 @@
+{
+ "task": "http-decision-flow",
+ "turn": 1,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "diagramzu",
+  "nodes": [
+   {
+    "id": "B13",
+    "label": "B13 Service available?",
+    "kind": "diamond",
+    "x": 71.66490173339844,
+    "y": 41.041744232177734,
+    "w": 25.78314208984375,
+    "h": 25.783138275146484,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B12",
+    "label": "B12 Known method?",
+    "kind": "diamond",
+    "x": 86.52104187011719,
+    "y": 80.36753845214844,
+    "w": 25.78314208984375,
+    "h": 25.78313446044922,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B11",
+    "label": "B11 URI too long?",
+    "kind": "diamond",
+    "x": 101.3771743774414,
+    "y": 119.69332885742188,
+    "w": 25.78313446044922,
+    "h": 25.78314208984375,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B10",
+    "label": "B10 Method allowed?",
+    "kind": "diamond",
+    "x": 116.23330688476562,
+    "y": 159.01913452148438,
+    "w": 25.78314208984375,
+    "h": 25.783126831054688,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B9",
+    "label": "B9 Content-MD5 present?",
+    "kind": "diamond",
+    "x": 101.3771743774414,
+    "y": 198.3449249267578,
+    "w": 25.78313446044922,
+    "h": 25.783126831054688,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B9a",
+    "label": "B9a Content-MD5 valid?",
+    "kind": "diamond",
+    "x": 111.03262329101562,
+    "y": 237.67071533203125,
+    "w": 25.78314208984375,
+    "h": 25.78314208984375,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B9b",
+    "label": "B9b Malformed?",
+    "kind": "diamond",
+    "x": 92.67507934570312,
+    "y": 276.99652099609375,
+    "w": 22.65790557861328,
+    "h": 22.65789794921875,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B8",
+    "label": "B8 Authorized?",
+    "kind": "diamond",
+    "x": 106.54248809814453,
+    "y": 313.19708251953125,
+    "w": 22.65790557861328,
+    "h": 22.65789794921875,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B7",
+    "label": "B7 Forbidden?",
+    "kind": "diamond",
+    "x": 120.6173095703125,
+    "y": 349.39764404296875,
+    "w": 22.65789794921875,
+    "h": 22.65789794921875,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B6",
+    "label": "B6 Okay Content-* headers?",
+    "kind": "diamond",
+    "x": 132.92208862304688,
+    "y": 385.59820556640625,
+    "w": 28.908370971679688,
+    "h": 28.908355712890625,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B5",
+    "label": "B5 Known Content-Type?",
+    "kind": "diamond",
+    "x": 119.62857818603516,
+    "y": 428.0492248535156,
+    "w": 25.78313446044922,
+    "h": 25.78314208984375,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B4",
+    "label": "B4 Request entity too large?",
+    "kind": "diamond",
+    "x": 134.9463348388672,
+    "y": 467.3750305175781,
+    "w": 25.78314208984375,
+    "h": 25.78314208984375,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "B3",
+    "label": "B3 OPTIONS?",
+    "kind": "diamond",
+    "x": 122.43412780761719,
+    "y": 506.7008361816406,
+    "w": 22.657913208007812,
+    "h": 22.657928466796875,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "C3",
+    "label": "C3 Accept exists?",
+    "kind": "diamond",
+    "x": 135.5202178955078,
+    "y": 542.9013671875,
+    "w": 25.78314208984375,
+    "h": 25.78314208984375,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "C4",
+    "label": "C4 Acceptable media type available?",
+    "kind": "diamond",
+    "x": 123.50762176513672,
+    "y": 582.2271728515625,
+    "w": 28.908363342285156,
+    "h": 28.90838623046875,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "D4",
+    "label": "D4 Accept-Language exists?",
+    "kind": "diamond",
+    "x": 146.25277709960938,
+    "y": 624.67822265625,
+    "w": 25.78314208984375,
+    "h": 25.78314208984375,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "D5",
+    "label": "D5 Acceptable language available?",
+    "kind": "diamond",
+    "x": 134.2401885986328,
+    "y": 664.0040283203125,
+    "w": 28.908370971679688,
+    "h": 28.9083251953125,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "E5",
+    "label": "E5 Accept-Charset exists?",
+    "kind": "diamond",
+    "x": 156.9853515625,
+    "y": 706.4550170898438,
+    "w": 25.783126831054688,
+    "h": 25.78314208984375,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "E6",
+    "label": "E6 Acceptable charset available?",
+    "kind": "diamond",
+    "x": 144.97274780273438,
+    "y": 745.7808227539062,
+    "w": 28.908370971679688,
+    "h": 28.90838623046875,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "F6",
+    "label": "F6 Accept-Encoding exists?",
+    "kind": "diamond",
+    "x": 167.71792602539062,
+    "y": 788.2318725585938,
+    "w": 25.783126831054688,
+    "h": 25.7830810546875,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "F7",
+    "label": "F7 Acceptable encoding available?",
+    "kind": "diamond",
+    "x": 155.705322265625,
+    "y": 827.5576171875,
+    "w": 28.908370971679688,
+    "h": 28.90838623046875,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "G7",
+    "label": "G7 Resource exists?",
+    "kind": "diamond",
+    "x": 178.4504852294922,
+    "y": 870.0086669921875,
+    "w": 25.78314208984375,
+    "h": 25.78314208984375,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "G8",
+    "label": "G8 If-Match exists?",
+    "kind": "diamond",
+    "x": 191.88009643554688,
+    "y": 909.33447265625,
+    "w": 25.783126831054688,
+    "h": 25.78314208984375,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "G9",
+    "label": "G9 If-Match: * exists?",
+    "kind": "diamond",
+    "x": 184.1321258544922,
+    "y": 948.6602783203125,
+    "w": 25.78314208984375,
+    "h": 25.7830810546875,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "G11",
+    "label": "G11 ETag in If-Match?",
+    "kind": "diamond",
+    "x": 174.33323669433594,
+    "y": 987.9860229492188,
+    "w": 25.78314208984375,
+    "h": 25.78314208984375,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "H7",
+    "label": "H7 If-Match: * exists?",
+    "kind": "diamond",
+    "x": 130.38748168945312,
+    "y": 1239.5670166015625,
+    "w": 25.783126831054688,
+    "h": 25.7830810546875,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "H10",
+    "label": "H10 If-Unmodified-Since exists?",
+    "kind": "diamond",
+    "x": 199.2654266357422,
+    "y": 1027.311767578125,
+    "w": 28.908370971679688,
+    "h": 28.908447265625,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "H11",
+    "label": "H11 If-Unmodified-Since is a valid date?",
+    "kind": "diamond",
+    "x": 188.39222717285156,
+    "y": 1069.7628173828125,
+    "w": 32.033599853515625,
+    "h": 32.03369140625,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "H12",
+    "label": "H12 Last-Modified > If-Unmodified-Since?",
+    "kind": "diamond",
+    "x": 177.16094970703125,
+    "y": 1115.339111328125,
+    "w": 32.03358459472656,
+    "h": 32.0335693359375,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "I4",
+    "label": "I4 Moved permanently?",
+    "kind": "diamond",
+    "x": 53.903282165527344,
+    "y": 1320.302001953125,
+    "w": 25.78313446044922,
+    "h": 25.783203125,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "I7",
+    "label": "I7 PUT?",
+    "kind": "diamond",
+    "x": 117.41363525390625,
+    "y": 1280.9761962890625,
+    "w": 22.65789794921875,
+    "h": 22.657958984375,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "I12",
+    "label": "I12 If-None-Match exists?",
+    "kind": "diamond",
+    "x": 219.51341247558594,
+    "y": 1160.9154052734375,
+    "w": 25.78314208984375,
+    "h": 25.7830810546875,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "I13",
+    "label": "I13 If-None-Match: * exists?",
+    "kind": "diamond",
+    "x": 209.83387756347656,
+    "y": 1200.2412109375,
+    "w": 25.78314208984375,
+    "h": 25.7830810546875,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "J18",
+    "label": "J18 GET or HEAD?",
+    "kind": "diamond",
+    "x": 188.82994079589844,
+    "y": 1278.8927001953125,
+    "w": 25.78314208984375,
+    "h": 25.783203125,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "K5",
+    "label": "K5 Moved permanently?",
+    "kind": "diamond",
+    "x": 176.74966430664062,
+    "y": 1360.6695556640625,
+    "w": 25.783126831054688,
+    "h": 25.783203125,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "K7",
+    "label": "K7 Previously existed?",
+    "kind": "diamond",
+    "x": 143.85916137695312,
+    "y": 1320.302001953125,
+    "w": 25.783126831054688,
+    "h": 25.783203125,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "K13",
+    "label": "K13 ETag in If-None-Match?",
+    "kind": "diamond",
+    "x": 219.6103973388672,
+    "y": 1239.5670166015625,
+    "w": 25.783126831054688,
+    "h": 25.7830810546875,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "L5",
+    "label": "L5 Moved temporarily?",
+    "kind": "diamond",
+    "x": 191.6057891845703,
+    "y": 1404.162353515625,
+    "w": 25.78314208984375,
+    "h": 25.7830810546875,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "L7",
+    "label": "L7 POST?",
+    "kind": "diamond",
+    "x": 106.65121459960938,
+    "y": 1362.7530517578125,
+    "w": 22.65789794921875,
+    "h": 22.657958984375,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "L13",
+    "label": "L13 If-Modified-Since exists?",
+    "kind": "diamond",
+    "x": 262.9730224609375,
+    "y": 1278.8927001953125,
+    "w": 25.78314208984375,
+    "h": 25.783203125,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "L14",
+    "label": "L14 If-Modified-Since is a valid date?",
+    "kind": "diamond",
+    "x": 248.75759887695312,
+    "y": 1318.218505859375,
+    "w": 28.908355712890625,
+    "h": 28.908447265625,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "L15",
+    "label": "L15 If-Modified-Since > now?",
+    "kind": "diamond",
+    "x": 267.63427734375,
+    "y": 1360.6695556640625,
+    "w": 25.78314208984375,
+    "h": 25.783203125,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "L17",
+    "label": "L17 Last-Modified > If-Modified-Since?",
+    "kind": "diamond",
+    "x": 276.62945556640625,
+    "y": 1402.078857421875,
+    "w": 28.90838623046875,
+    "h": 28.9083251953125,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "M5",
+    "label": "M5 POST?",
+    "kind": "diamond",
+    "x": 176.16432189941406,
+    "y": 1448.176025390625,
+    "w": 22.657913208007812,
+    "h": 22.6578369140625,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "M7",
+    "label": "M7 Server allows POST to missing resource?",
+    "kind": "diamond",
+    "x": 118.17469024658203,
+    "y": 1399.995361328125,
+    "w": 32.033592224121094,
+    "h": 32.0335693359375,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "M16",
+    "label": "M16 DELETE?",
+    "kind": "diamond",
+    "x": 275.7207946777344,
+    "y": 1448.176025390625,
+    "w": 22.65789794921875,
+    "h": 22.6578369140625,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "M20",
+    "label": "M20 DELETE enacted?",
+    "kind": "diamond",
+    "x": 298.86553955078125,
+    "y": 1488.54345703125,
+    "w": 25.783111572265625,
+    "h": 25.783203125,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "M20b",
+    "label": "M20b Did the DELETE complete?",
+    "kind": "diamond",
+    "x": 281.66546630859375,
+    "y": 1535.1614990234375,
+    "w": 28.90838623046875,
+    "h": 28.9083251953125,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "N5",
+    "label": "N5 Server allows POST to missing resource?",
+    "kind": "diamond",
+    "x": 187.68780517578125,
+    "y": 1484.3765869140625,
+    "w": 32.03358459472656,
+    "h": 32.0335693359375,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "N11",
+    "label": "N11 Redirect?",
+    "kind": "diamond",
+    "x": 158.04913330078125,
+    "y": 1537.6617431640625,
+    "w": 22.65789794921875,
+    "h": 22.6578369140625,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "N16",
+    "label": "N16 POST?",
+    "kind": "diamond",
+    "x": 237.3185272216797,
+    "y": 1490.626953125,
+    "w": 22.657913208007812,
+    "h": 22.657958984375,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "O14",
+    "label": "O14 Conflict?",
+    "kind": "diamond",
+    "x": 229.4730224609375,
+    "y": 1577.612548828125,
+    "w": 22.657913208007812,
+    "h": 22.6578369140625,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "O16",
+    "label": "O16 PUT?",
+    "kind": "diamond",
+    "x": 239.96560668945312,
+    "y": 1539.3284912109375,
+    "w": 22.657928466796875,
+    "h": 22.657958984375,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "O18",
+    "label": "O18 Multiple representations?",
+    "kind": "diamond",
+    "x": 252.75872802734375,
+    "y": 1698.1943359375,
+    "w": 25.78314208984375,
+    "h": 25.7830810546875,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "O20",
+    "label": "O20 Response includes an entity?",
+    "kind": "diamond",
+    "x": 270.31561279296875,
+    "y": 1655.7432861328125,
+    "w": 28.90838623046875,
+    "h": 28.9083251953125,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "P3",
+    "label": "P3 Conflict?",
+    "kind": "diamond",
+    "x": 69.54072570800781,
+    "y": 1362.7530517578125,
+    "w": 22.65790557861328,
+    "h": 22.657958984375,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "P11",
+    "label": "P11 New resource?",
+    "kind": "diamond",
+    "x": 135.1207275390625,
+    "y": 1616.41748046875,
+    "w": 25.78314208984375,
+    "h": 25.7830810546875,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e1",
+    "label": "503 Service Unavailable",
+    "kind": "stadium",
+    "x": 58.02324676513672,
+    "y": 80.36753845214844,
+    "w": 23.223968505859375,
+    "h": 9.375686645507812,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e2",
+    "label": "501 Not Implemented",
+    "kind": "stadium",
+    "x": 72.87937927246094,
+    "y": 119.69332885742188,
+    "w": 23.223968505859375,
+    "h": 9.375686645507812,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e3",
+    "label": "414 Request-URI Too Long",
+    "kind": "stadium",
+    "x": 87.73551940917969,
+    "y": 159.01913452148438,
+    "w": 23.223960876464844,
+    "h": 9.375686645507812,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e4",
+    "label": "405 Method Not Allowed",
+    "kind": "stadium",
+    "x": 132.30392456054688,
+    "y": 198.3449249267578,
+    "w": 23.223968505859375,
+    "h": 9.375686645507812,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e5",
+    "label": "400 Bad Request",
+    "kind": "stadium",
+    "x": 120.47660064697266,
+    "y": 276.99652099609375,
+    "w": 22.394264221191406,
+    "h": 6.25042724609375,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e6",
+    "label": "400 Bad Request",
+    "kind": "stadium",
+    "x": 78.87439727783203,
+    "y": 313.19708251953125,
+    "w": 22.394264221191406,
+    "h": 6.250457763671875,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e7",
+    "label": "401 Unauthorized",
+    "kind": "stadium",
+    "x": 92.11951446533203,
+    "y": 349.39764404296875,
+    "w": 23.223968505859375,
+    "h": 9.37567138671875,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e8",
+    "label": "403 Forbidden",
+    "kind": "stadium",
+    "x": 105.25401306152344,
+    "y": 385.59820556640625,
+    "w": 22.394256591796875,
+    "h": 6.250457763671875,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e9",
+    "label": "501 Not Implemented",
+    "kind": "stadium",
+    "x": 150.55531311035156,
+    "y": 428.0492248535156,
+    "w": 23.223968505859375,
+    "h": 9.375701904296875,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e10",
+    "label": "415 Unsupported Media Type",
+    "kind": "stadium",
+    "x": 104.6020278930664,
+    "y": 467.3750305175781,
+    "w": 25.07048797607422,
+    "h": 12.50091552734375,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e11",
+    "label": "413 Request Entity Too Large",
+    "kind": "stadium",
+    "x": 150.23562622070312,
+    "y": 506.7008361816406,
+    "w": 23.223983764648438,
+    "h": 9.375701904296875,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s1",
+    "label": "200 OK",
+    "kind": "stadium",
+    "x": 107.85213470458984,
+    "y": 542.9013671875,
+    "w": 22.394264221191406,
+    "h": 6.25048828125,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e12",
+    "label": "406 Not Acceptable",
+    "kind": "stadium",
+    "x": 117.75499725341797,
+    "y": 624.67822265625,
+    "w": 23.223976135253906,
+    "h": 9.37567138671875,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e13",
+    "label": "406 Not Acceptable",
+    "kind": "stadium",
+    "x": 128.487548828125,
+    "y": 706.4550170898438,
+    "w": 23.223983764648438,
+    "h": 9.37567138671875,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e14",
+    "label": "406 Not Acceptable",
+    "kind": "stadium",
+    "x": 139.22012329101562,
+    "y": 788.2318725585938,
+    "w": 23.223968505859375,
+    "h": 9.37567138671875,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e15",
+    "label": "406 Not Acceptable",
+    "kind": "stadium",
+    "x": 149.95269775390625,
+    "y": 870.0086669921875,
+    "w": 23.223968505859375,
+    "h": 9.37567138671875,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e16",
+    "label": "412 Precondition Failed",
+    "kind": "stadium",
+    "x": 168.92111206054688,
+    "y": 1027.311767578125,
+    "w": 25.07049560546875,
+    "h": 12.5009765625,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e17",
+    "label": "412 Precondition Failed",
+    "kind": "stadium",
+    "x": 145.21514892578125,
+    "y": 1278.8927001953125,
+    "w": 25.070480346679688,
+    "h": 12.5009765625,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e18",
+    "label": "412 Precondition Failed",
+    "kind": "stadium",
+    "x": 175.67250061035156,
+    "y": 1160.9154052734375,
+    "w": 25.07049560546875,
+    "h": 12.5008544921875,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s2",
+    "label": "301 Moved Permanently",
+    "kind": "stadium",
+    "x": 41.042930603027344,
+    "y": 1360.6695556640625,
+    "w": 23.223968505859375,
+    "h": 9.375732421875,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s3",
+    "label": "304 Not Modified",
+    "kind": "stadium",
+    "x": 175.366455078125,
+    "y": 1318.218505859375,
+    "w": 23.223953247070312,
+    "h": 9.375732421875,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e19",
+    "label": "412 Precondition Failed",
+    "kind": "stadium",
+    "x": 203.79913330078125,
+    "y": 1318.218505859375,
+    "w": 25.07049560546875,
+    "h": 12.5009765625,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s4",
+    "label": "301 Moved Permanently",
+    "kind": "stadium",
+    "x": 163.10800170898438,
+    "y": 1399.995361328125,
+    "w": 23.223953247070312,
+    "h": 9.375732421875,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s5",
+    "label": "307 Temporary Redirect",
+    "kind": "stadium",
+    "x": 206.89511108398438,
+    "y": 1448.176025390625,
+    "w": 23.223953247070312,
+    "h": 9.3756103515625,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e20",
+    "label": "404 Not Found",
+    "kind": "stadium",
+    "x": 90.50660705566406,
+    "y": 1399.995361328125,
+    "w": 22.394248962402344,
+    "h": 6.25048828125,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s6",
+    "label": "304 Not Modified",
+    "kind": "stadium",
+    "x": 303.5223388671875,
+    "y": 1448.176025390625,
+    "w": 23.223968505859375,
+    "h": 9.3756103515625,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e23",
+    "label": "410 Gone",
+    "kind": "stadium",
+    "x": 160.01971435546875,
+    "y": 1484.3765869140625,
+    "w": 22.394256591796875,
+    "h": 6.2503662109375,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e21",
+    "label": "404 Not Found",
+    "kind": "stadium",
+    "x": 116.02850341796875,
+    "y": 1448.176025390625,
+    "w": 22.394256591796875,
+    "h": 6.2503662109375,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e22",
+    "label": "500 Internal Server Error",
+    "kind": "stadium",
+    "x": 315.71746826171875,
+    "y": 1535.1614990234375,
+    "w": 23.223968505859375,
+    "h": 9.375732421875,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s7",
+    "label": "202 Accepted",
+    "kind": "stadium",
+    "x": 291.8232727050781,
+    "y": 1577.612548828125,
+    "w": 22.394256591796875,
+    "h": 6.25048828125,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e24",
+    "label": "410 Gone",
+    "kind": "stadium",
+    "x": 211.3641815185547,
+    "y": 1535.1614990234375,
+    "w": 22.394256591796875,
+    "h": 6.25048828125,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s8",
+    "label": "303 See Other",
+    "kind": "stadium",
+    "x": 149.2943878173828,
+    "y": 1577.612548828125,
+    "w": 22.394256591796875,
+    "h": 6.25048828125,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e25",
+    "label": "409 Conflict",
+    "kind": "stadium",
+    "x": 232.88201904296875,
+    "y": 1616.41748046875,
+    "w": 22.394256591796875,
+    "h": 6.25048828125,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s9",
+    "label": "300 Multiple Choices",
+    "kind": "stadium",
+    "x": 267.98211669921875,
+    "y": 1737.52001953125,
+    "w": 23.22393798828125,
+    "h": 9.375732421875,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s10",
+    "label": "200 OK",
+    "kind": "stadium",
+    "x": 240.37913513183594,
+    "y": 1737.52001953125,
+    "w": 22.394271850585938,
+    "h": 6.25048828125,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s11",
+    "label": "204 No Content",
+    "kind": "stadium",
+    "x": 283.68548583984375,
+    "y": 1698.1943359375,
+    "w": 22.394256591796875,
+    "h": 6.2503662109375,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e26",
+    "label": "409 Conflict",
+    "kind": "stadium",
+    "x": 62.706695556640625,
+    "y": 1399.995361328125,
+    "w": 22.394256591796875,
+    "h": 6.25048828125,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s12",
+    "label": "201 Created",
+    "kind": "stadium",
+    "x": 132.88693237304688,
+    "y": 1655.7432861328125,
+    "w": 22.394256591796875,
+    "h": 6.2503662109375,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "L_B13_B12_0",
+    "source": "B13",
+    "target": "B12",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_B13_e1_0",
+    "source": "B13",
+    "target": "e1",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_B12_B11_0",
+    "source": "B12",
+    "target": "B11",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_B12_e2_0",
+    "source": "B12",
+    "target": "e2",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_B11_e3_0",
+    "source": "B11",
+    "target": "e3",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_B11_B10_0",
+    "source": "B11",
+    "target": "B10",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_B10_B9_0",
+    "source": "B10",
+    "target": "B9",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_B10_e4_0",
+    "source": "B10",
+    "target": "e4",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_B9_B9a_0",
+    "source": "B9",
+    "target": "B9a",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_B9_B9b_0",
+    "source": "B9",
+    "target": "B9b",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_B9a_B9b_0",
+    "source": "B9a",
+    "target": "B9b",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_B9a_e5_0",
+    "source": "B9a",
+    "target": "e5",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_B9b_e6_0",
+    "source": "B9b",
+    "target": "e6",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_B9b_B8_0",
+    "source": "B9b",
+    "target": "B8",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_B8_B7_0",
+    "source": "B8",
+    "target": "B7",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_B8_e7_0",
+    "source": "B8",
+    "target": "e7",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_B7_e8_0",
+    "source": "B7",
+    "target": "e8",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_B7_B6_0",
+    "source": "B7",
+    "target": "B6",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_B6_B5_0",
+    "source": "B6",
+    "target": "B5",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_B6_e9_0",
+    "source": "B6",
+    "target": "e9",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_B5_B4_0",
+    "source": "B5",
+    "target": "B4",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_B5_e10_0",
+    "source": "B5",
+    "target": "e10",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_B4_e11_0",
+    "source": "B4",
+    "target": "e11",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_B4_B3_0",
+    "source": "B4",
+    "target": "B3",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_B3_s1_0",
+    "source": "B3",
+    "target": "s1",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_B3_C3_0",
+    "source": "B3",
+    "target": "C3",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_C3_C4_0",
+    "source": "C3",
+    "target": "C4",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_C3_D4_0",
+    "source": "C3",
+    "target": "D4",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_C4_D4_0",
+    "source": "C4",
+    "target": "D4",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_C4_e12_0",
+    "source": "C4",
+    "target": "e12",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_D4_D5_0",
+    "source": "D4",
+    "target": "D5",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_D4_E5_0",
+    "source": "D4",
+    "target": "E5",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_D5_E5_0",
+    "source": "D5",
+    "target": "E5",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_D5_e13_0",
+    "source": "D5",
+    "target": "e13",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_E5_E6_0",
+    "source": "E5",
+    "target": "E6",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_E5_F6_0",
+    "source": "E5",
+    "target": "F6",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_E6_F6_0",
+    "source": "E6",
+    "target": "F6",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_E6_e14_0",
+    "source": "E6",
+    "target": "e14",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_F6_F7_0",
+    "source": "F6",
+    "target": "F7",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_F6_G7_0",
+    "source": "F6",
+    "target": "G7",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_F7_G7_0",
+    "source": "F7",
+    "target": "G7",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_F7_e15_0",
+    "source": "F7",
+    "target": "e15",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_G7_G8_0",
+    "source": "G7",
+    "target": "G8",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_G7_H7_0",
+    "source": "G7",
+    "target": "H7",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_G8_G9_0",
+    "source": "G8",
+    "target": "G9",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_G8_H10_0",
+    "source": "G8",
+    "target": "H10",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_G9_H10_0",
+    "source": "G9",
+    "target": "H10",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_G9_G11_0",
+    "source": "G9",
+    "target": "G11",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_G11_H10_0",
+    "source": "G11",
+    "target": "H10",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_G11_e16_0",
+    "source": "G11",
+    "target": "e16",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_H7_e17_0",
+    "source": "H7",
+    "target": "e17",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_H7_I7_0",
+    "source": "H7",
+    "target": "I7",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_H10_H11_0",
+    "source": "H10",
+    "target": "H11",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_H10_I12_0",
+    "source": "H10",
+    "target": "I12",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_H11_H12_0",
+    "source": "H11",
+    "target": "H12",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_H11_I12_0",
+    "source": "H11",
+    "target": "I12",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_H12_e18_0",
+    "source": "H12",
+    "target": "e18",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_H12_I12_0",
+    "source": "H12",
+    "target": "I12",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_I4_s2_0",
+    "source": "I4",
+    "target": "s2",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_I4_P3_0",
+    "source": "I4",
+    "target": "P3",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_I7_I4_0",
+    "source": "I7",
+    "target": "I4",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_I7_K7_0",
+    "source": "I7",
+    "target": "K7",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_I12_I13_0",
+    "source": "I12",
+    "target": "I13",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_I12_L13_0",
+    "source": "I12",
+    "target": "L13",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_I13_J18_0",
+    "source": "I13",
+    "target": "J18",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_I13_K13_0",
+    "source": "I13",
+    "target": "K13",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_J18_s3_0",
+    "source": "J18",
+    "target": "s3",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_J18_e19_0",
+    "source": "J18",
+    "target": "e19",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_K5_s4_0",
+    "source": "K5",
+    "target": "s4",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_K5_L5_0",
+    "source": "K5",
+    "target": "L5",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_K7_K5_0",
+    "source": "K7",
+    "target": "K5",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_K7_L7_0",
+    "source": "K7",
+    "target": "L7",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_K13_J18_0",
+    "source": "K13",
+    "target": "J18",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_K13_L13_0",
+    "source": "K13",
+    "target": "L13",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_L5_s5_0",
+    "source": "L5",
+    "target": "s5",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_L5_M5_0",
+    "source": "L5",
+    "target": "M5",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_L7_M7_0",
+    "source": "L7",
+    "target": "M7",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_L7_e20_0",
+    "source": "L7",
+    "target": "e20",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_L13_L14_0",
+    "source": "L13",
+    "target": "L14",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_L13_M16_0",
+    "source": "L13",
+    "target": "M16",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_L14_L15_0",
+    "source": "L14",
+    "target": "L15",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_L14_M16_0",
+    "source": "L14",
+    "target": "M16",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_L15_M16_0",
+    "source": "L15",
+    "target": "M16",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_L15_L17_0",
+    "source": "L15",
+    "target": "L17",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_L17_M16_0",
+    "source": "L17",
+    "target": "M16",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_L17_s6_0",
+    "source": "L17",
+    "target": "s6",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_M5_N5_0",
+    "source": "M5",
+    "target": "N5",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_M5_e23_0",
+    "source": "M5",
+    "target": "e23",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_M7_N11_0",
+    "source": "M7",
+    "target": "N11",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_M7_e21_0",
+    "source": "M7",
+    "target": "e21",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_M16_M20_0",
+    "source": "M16",
+    "target": "M20",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_M16_N16_0",
+    "source": "M16",
+    "target": "N16",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_M20_M20b_0",
+    "source": "M20",
+    "target": "M20b",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_M20_e22_0",
+    "source": "M20",
+    "target": "e22",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_M20b_O20_0",
+    "source": "M20b",
+    "target": "O20",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_M20b_s7_0",
+    "source": "M20b",
+    "target": "s7",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_N5_N11_0",
+    "source": "N5",
+    "target": "N11",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_N5_e24_0",
+    "source": "N5",
+    "target": "e24",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_N11_s8_0",
+    "source": "N11",
+    "target": "s8",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_N11_P11_0",
+    "source": "N11",
+    "target": "P11",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_N16_N11_0",
+    "source": "N16",
+    "target": "N11",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_N16_O16_0",
+    "source": "N16",
+    "target": "O16",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_O14_e25_0",
+    "source": "O14",
+    "target": "e25",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_O14_P11_0",
+    "source": "O14",
+    "target": "P11",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_O16_O14_0",
+    "source": "O16",
+    "target": "O14",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_O16_O18_0",
+    "source": "O16",
+    "target": "O18",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_O18_s9_0",
+    "source": "O18",
+    "target": "s9",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_O18_s10_0",
+    "source": "O18",
+    "target": "s10",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_O20_O18_0",
+    "source": "O20",
+    "target": "O18",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_O20_s11_0",
+    "source": "O20",
+    "target": "s11",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_P3_e26_0",
+    "source": "P3",
+    "target": "e26",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_P3_P11_0",
+    "source": "P3",
+    "target": "P11",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "L_P11_s12_0",
+    "source": "P11",
+    "target": "s12",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "L_P11_O20_0",
+    "source": "P11",
+    "target": "O20",
+    "label": "No",
+    "order": null
+   }
+  ],
+  "source": "Mermaid code read back through Diagramzu's MCP get_diagram, Mermaid code (flowchart-v2), drawn by mermaid 12.4.0",
+  "notes": []
+ }
+}

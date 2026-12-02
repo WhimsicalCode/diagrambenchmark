@@ -1,0 +1,277 @@
+{
+ "task": "pep-lifecycle",
+ "turn": 2,
+ "expected_passed": false,
+ "diagram": {
+  "tool": "drawio",
+  "nodes": [
+   {
+    "id": "Idea",
+    "label": "Idea vetted on Discourse",
+    "kind": "rounded=1",
+    "x": 25.0,
+    "y": 0.0,
+    "w": 140.0,
+    "h": 60.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Draft",
+    "label": "Draft",
+    "kind": "rounded=1",
+    "x": 25.0,
+    "y": 106.0,
+    "w": 140.0,
+    "h": 76.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Review",
+    "label": "Steering Council or PEP-Delegate reviews the PEP",
+    "kind": "rounded=1",
+    "x": 25.0,
+    "y": 228.0,
+    "w": 140.0,
+    "h": 76.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Decision",
+    "label": "Council or\nPEP-Delegate decides",
+    "kind": "rhombus",
+    "x": 0.0,
+    "y": 340.0,
+    "w": 190.0,
+    "h": 90.0,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Accepted",
+    "label": "Accepted",
+    "kind": "rounded=1",
+    "x": 25.0,
+    "y": 476.0,
+    "w": 140.0,
+    "h": 76.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Provisional",
+    "label": "Provisional",
+    "kind": "rounded=1",
+    "x": 469.0,
+    "y": 347.0,
+    "w": 140.0,
+    "h": 76.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Rejected",
+    "label": "Rejected",
+    "kind": "rounded=1",
+    "x": 469.0,
+    "y": 476.0,
+    "w": 140.0,
+    "h": 76.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Withdrawn",
+    "label": "Withdrawn",
+    "kind": "rounded=1",
+    "x": 469.0,
+    "y": 598.0,
+    "w": 140.0,
+    "h": 76.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Deferred",
+    "label": "Deferred",
+    "kind": "rounded=1",
+    "x": 469.0,
+    "y": 106.0,
+    "w": 140.0,
+    "h": 76.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Final",
+    "label": "Final",
+    "kind": "rounded=1",
+    "x": 25.0,
+    "y": 598.0,
+    "w": 140.0,
+    "h": 76.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Superseded",
+    "label": "Superseded",
+    "kind": "rounded=1",
+    "x": 25.0,
+    "y": 720.0,
+    "w": 140.0,
+    "h": 76.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Active",
+    "label": "Active",
+    "kind": "rounded=1",
+    "x": 469.0,
+    "y": 228.0,
+    "w": 140.0,
+    "h": 76.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "Idea-Draft",
+    "source": "Idea",
+    "target": "Draft",
+    "label": "Sponsor found, editors approve PR, number assigned",
+    "order": null
+   },
+   {
+    "id": "Draft-Review",
+    "source": "Draft",
+    "target": "Review",
+    "label": "Authors and sponsor open Steering Council issue, or Council initiates review",
+    "order": null
+   },
+   {
+    "id": "Review-Decision",
+    "source": "Review",
+    "target": "Decision",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "Decision-Accepted",
+    "source": "Decision",
+    "target": "Accepted",
+    "label": "Approve",
+    "order": null
+   },
+   {
+    "id": "Decision-Provisional",
+    "source": "Decision",
+    "target": "Provisional",
+    "label": "Approve, needs user feedback first",
+    "order": null
+   },
+   {
+    "id": "Decision-Rejected",
+    "source": "Decision",
+    "target": "Rejected",
+    "label": "Reject",
+    "order": null
+   },
+   {
+    "id": "Draft-Withdrawn",
+    "source": "Draft",
+    "target": "Withdrawn",
+    "label": "Author decides idea is bad or competing proposal is better",
+    "order": null
+   },
+   {
+    "id": "Draft-Deferred",
+    "source": "Draft",
+    "target": "Deferred",
+    "label": "No progress or no PEP-Delegate found",
+    "order": null
+   },
+   {
+    "id": "Deferred-Draft",
+    "source": "Deferred",
+    "target": "Draft",
+    "label": "PEP editor reassigns",
+    "order": null
+   },
+   {
+    "id": "Accepted-Final",
+    "source": "Accepted",
+    "target": "Final",
+    "label": "Reference implementation complete and merged",
+    "order": null
+   },
+   {
+    "id": "Provisional-Final",
+    "source": "Provisional",
+    "target": "Final",
+    "label": "Feedback gathered, design considered final",
+    "order": null
+   },
+   {
+    "id": "Accepted-Rejected",
+    "source": "Accepted",
+    "target": "Rejected",
+    "label": "Fundamental flaws found, not yet in a release",
+    "order": null
+   },
+   {
+    "id": "Accepted-Withdrawn",
+    "source": "Accepted",
+    "target": "Withdrawn",
+    "label": "Author withdraws, not yet in a release",
+    "order": null
+   },
+   {
+    "id": "Provisional-Rejected",
+    "source": "Provisional",
+    "target": "Rejected",
+    "label": "Rejected or withdrawn, even after a release",
+    "order": null
+   },
+   {
+    "id": "Accepted-Draft",
+    "source": "Accepted",
+    "target": "Draft",
+    "label": "PEP-Delegate steps down or is removed",
+    "order": null
+   },
+   {
+    "id": "Final-Superseded",
+    "source": "Final",
+    "target": "Superseded",
+    "label": "Replaced by a newer PEP",
+    "order": null
+   },
+   {
+    "id": "Draft-Active",
+    "source": "Draft",
+    "target": "Active",
+    "label": "Informational or Process PEP never meant to be completed",
+    "order": null
+   }
+  ],
+  "source": "result of mcp__drawio__create_diagram",
+  "notes": []
+ }
+}

@@ -1,0 +1,153 @@
+{
+ "task": "oauth-pkce-sequence",
+ "turn": 1,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "diagramzu",
+  "nodes": [
+   {
+    "id": "RO",
+    "label": "Resource Owner",
+    "kind": "actor",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "UA",
+    "label": "User-Agent (Browser)",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "C",
+    "label": "Client",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "AS",
+    "label": "Authorization Server",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "m2",
+    "source": "C",
+    "target": "UA",
+    "label": "(A) Redirect to authorization endpoint",
+    "order": 2
+   },
+   {
+    "id": "m3",
+    "source": "UA",
+    "target": "AS",
+    "label": "client_id, scope, state, redirect_uri,\ncode_challenge, code_challenge_method",
+    "order": 3
+   },
+   {
+    "id": "m5",
+    "source": "AS",
+    "target": "UA",
+    "label": "(B) Login / consent prompt",
+    "order": 5
+   },
+   {
+    "id": "m6",
+    "source": "UA",
+    "target": "RO",
+    "label": "Authenticate and grant or deny?",
+    "order": 6
+   },
+   {
+    "id": "m7",
+    "source": "RO",
+    "target": "UA",
+    "label": "Credentials and decision",
+    "order": 7
+   },
+   {
+    "id": "m8",
+    "source": "UA",
+    "target": "AS",
+    "label": "Submit credentials and decision",
+    "order": 8
+   },
+   {
+    "id": "m10",
+    "source": "AS",
+    "target": "UA",
+    "label": "(C) Redirect to redirect_uri with code and state",
+    "order": 10
+   },
+   {
+    "id": "m11",
+    "source": "UA",
+    "target": "C",
+    "label": "GET redirect_uri?code=...&state=...",
+    "order": 11
+   },
+   {
+    "id": "m12",
+    "source": "C",
+    "target": "AS",
+    "label": "(D) POST token endpoint: code, redirect_uri,\ncode_verifier, client authentication",
+    "order": 12
+   },
+   {
+    "id": "m15",
+    "source": "AS",
+    "target": "C",
+    "label": "Access token (and optional refresh token)",
+    "order": 15
+   },
+   {
+    "id": "m17",
+    "source": "AS",
+    "target": "C",
+    "label": "Error (access denied)",
+    "order": 17
+   },
+   {
+    "id": "m20",
+    "source": "AS",
+    "target": "UA",
+    "label": "Redirect to redirect_uri with error and state",
+    "order": 20
+   },
+   {
+    "id": "m21",
+    "source": "UA",
+    "target": "C",
+    "label": "error=access_denied",
+    "order": 21
+   }
+  ],
+  "source": "Mermaid code read back through Diagramzu's MCP get_diagram, Mermaid code (sequence), drawn by mermaid 12.4.0",
+  "notes": []
+ }
+}

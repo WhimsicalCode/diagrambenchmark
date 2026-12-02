@@ -1,0 +1,279 @@
+{
+ "task": "pep-lifecycle",
+ "turn": 2,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "mermaid",
+  "nodes": [
+   {
+    "id": "Idea",
+    "label": "Idea vetted on Discourse, sponsor found",
+    "kind": "stadium",
+    "x": 135.7696990966797,
+    "y": 41.211212158203125,
+    "w": 29.148941040039062,
+    "h": 14.534564971923828,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Draft",
+    "label": "Draft",
+    "kind": "square",
+    "x": 138.837646484375,
+    "y": 78.75883483886719,
+    "w": 23.0130615234375,
+    "h": 7.267280578613281,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Decision",
+    "label": "Steering Council or PEP-Delegate decides",
+    "kind": "hexagon",
+    "x": 181.8789825439453,
+    "y": 115.0952377319336,
+    "w": 37.37458801269531,
+    "h": 25.13268280029297,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Accepted",
+    "label": "Accepted",
+    "kind": "",
+    "x": 209.0015106201172,
+    "y": 162.6353759765625,
+    "w": 23.013046264648438,
+    "h": 7.26727294921875,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Provisional",
+    "label": "Provisional",
+    "kind": "",
+    "x": 167.1026153564453,
+    "y": 162.6353759765625,
+    "w": 23.013046264648438,
+    "h": 7.26727294921875,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Rejected",
+    "label": "Rejected",
+    "kind": "",
+    "x": 283.37652587890625,
+    "y": 201.9998016357422,
+    "w": 23.013031005859375,
+    "h": 7.2672882080078125,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Withdrawn",
+    "label": "Withdrawn",
+    "kind": "",
+    "x": 103.36639404296875,
+    "y": 201.9998016357422,
+    "w": 23.01305389404297,
+    "h": 7.2672882080078125,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Deferred",
+    "label": "Deferred",
+    "kind": "",
+    "x": 124.3030776977539,
+    "y": 115.0952377319336,
+    "w": 23.01305389404297,
+    "h": 7.267280578613281,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Final",
+    "label": "Final",
+    "kind": "",
+    "x": 192.34732055664062,
+    "y": 201.9998016357422,
+    "w": 23.0130615234375,
+    "h": 7.2672882080078125,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Superseded",
+    "label": "Superseded",
+    "kind": "",
+    "x": 116.28960418701172,
+    "y": 228.64649963378906,
+    "w": 23.01305389404297,
+    "h": 7.2672882080078125,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Active",
+    "label": "Active",
+    "kind": "",
+    "x": 44.849639892578125,
+    "y": 149.31201171875,
+    "w": 23.01305389404297,
+    "h": 7.2672882080078125,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "L_Idea_Draft_0",
+    "source": "Idea",
+    "target": "Draft",
+    "label": "Author submits PR; editors approve, assign number, merge",
+    "order": null
+   },
+   {
+    "id": "L_Draft_Decision_0",
+    "source": "Draft",
+    "target": "Decision",
+    "label": "Authors/sponsor open Steering Council issue, or Council initiates review",
+    "order": null
+   },
+   {
+    "id": "L_Decision_Accepted_0",
+    "source": "Decision",
+    "target": "Accepted",
+    "label": "Approves",
+    "order": null
+   },
+   {
+    "id": "L_Decision_Provisional_0",
+    "source": "Decision",
+    "target": "Provisional",
+    "label": "Approves provisionally, pending user feedback",
+    "order": null
+   },
+   {
+    "id": "L_Decision_Rejected_0",
+    "source": "Decision",
+    "target": "Rejected",
+    "label": "Rejects",
+    "order": null
+   },
+   {
+    "id": "L_Draft_Withdrawn_0",
+    "source": "Draft",
+    "target": "Withdrawn",
+    "label": "Author decides idea is bad or a competitor is better",
+    "order": null
+   },
+   {
+    "id": "L_Draft_Deferred_0",
+    "source": "Draft",
+    "target": "Deferred",
+    "label": "No progress, or no PEP-Delegate found; author or editor defers",
+    "order": null
+   },
+   {
+    "id": "L_Deferred_Draft_0",
+    "source": "Deferred",
+    "target": "Draft",
+    "label": "PEP editor reassigns",
+    "order": null
+   },
+   {
+    "id": "L_Accepted_Final_0",
+    "source": "Accepted",
+    "target": "Final",
+    "label": "Reference implementation complete and merged to main repo",
+    "order": null
+   },
+   {
+    "id": "L_Accepted_Rejected_0",
+    "source": "Accepted",
+    "target": "Rejected",
+    "label": "Implementation reveals fundamental flaws, change NOT yet released",
+    "order": null
+   },
+   {
+    "id": "L_Accepted_Withdrawn_0",
+    "source": "Accepted",
+    "target": "Withdrawn",
+    "label": "Same flaws, author withdraws, NOT yet released",
+    "order": null
+   },
+   {
+    "id": "L_Provisional_Final_0",
+    "source": "Provisional",
+    "target": "Final",
+    "label": "Feedback gathered; design considered stable",
+    "order": null
+   },
+   {
+    "id": "L_Provisional_Rejected_0",
+    "source": "Provisional",
+    "target": "Rejected",
+    "label": "Rejected, even after release",
+    "order": null
+   },
+   {
+    "id": "L_Provisional_Withdrawn_0",
+    "source": "Provisional",
+    "target": "Withdrawn",
+    "label": "Withdrawn, even after release",
+    "order": null
+   },
+   {
+    "id": "L_Accepted_Draft_0",
+    "source": "Accepted",
+    "target": "Draft",
+    "label": "PEP-Delegate steps down or is removed: overrules prior decision",
+    "order": null
+   },
+   {
+    "id": "L_Rejected_Draft_0",
+    "source": "Rejected",
+    "target": "Draft",
+    "label": "PEP-Delegate removed: overrules prior decision",
+    "order": null
+   },
+   {
+    "id": "L_Final_Superseded_0",
+    "source": "Final",
+    "target": "Superseded",
+    "label": "Replaced by a newer PEP, mostly Informational",
+    "order": null
+   },
+   {
+    "id": "L_Draft_Active_0",
+    "source": "Draft",
+    "target": "Active",
+    "label": "Informational/Process PEP never meant to be completed",
+    "order": null
+   },
+   {
+    "id": "L_Active_Superseded_0",
+    "source": "Active",
+    "target": "Superseded",
+    "label": "Replaced by a newer PEP",
+    "order": null
+   }
+  ],
+  "source": "Mermaid code of the last render or save in the transcript, Mermaid code (flowchart-v2), drawn by mermaid 12.4.0",
+  "notes": []
+ }
+}

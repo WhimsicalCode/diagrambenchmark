@@ -1,0 +1,265 @@
+{
+ "task": "supabase-architecture",
+ "turn": 1,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "excalidraw",
+  "nodes": [
+   {
+    "id": "gw",
+    "label": "api-gw\n(Envoy :8000)",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 300,
+    "w": 150,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "studio",
+    "label": "studio",
+    "kind": "rectangle",
+    "x": 300,
+    "y": 0,
+    "w": 160,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "meta",
+    "label": "meta",
+    "kind": "rectangle",
+    "x": 300,
+    "y": 90,
+    "w": 160,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "auth",
+    "label": "auth (gotrue)",
+    "kind": "rectangle",
+    "x": 300,
+    "y": 180,
+    "w": 160,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "rest",
+    "label": "rest (PostgREST)",
+    "kind": "rectangle",
+    "x": 300,
+    "y": 270,
+    "w": 160,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "rt",
+    "label": "realtime",
+    "kind": "rectangle",
+    "x": 300,
+    "y": 360,
+    "w": 160,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "fn",
+    "label": "functions",
+    "kind": "rectangle",
+    "x": 300,
+    "y": 450,
+    "w": 160,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "st",
+    "label": "storage",
+    "kind": "rectangle",
+    "x": 300,
+    "y": 540,
+    "w": 160,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "img",
+    "label": "imgproxy",
+    "kind": "rectangle",
+    "x": 300,
+    "y": 650,
+    "w": 160,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "db",
+    "label": "db\n(Postgres 17)",
+    "kind": "rectangle",
+    "x": 800,
+    "y": 290,
+    "w": 160,
+    "h": 130,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "sv",
+    "label": "supavisor (pooler)",
+    "kind": "rectangle",
+    "x": 800,
+    "y": 650,
+    "w": 160,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "g1",
+    "source": "gw",
+    "target": "studio",
+    "label": "",
+    "order": 180.0
+   },
+   {
+    "id": "g2",
+    "source": "gw",
+    "target": "meta",
+    "label": "",
+    "order": 225.0
+   },
+   {
+    "id": "g3",
+    "source": "gw",
+    "target": "auth",
+    "label": "",
+    "order": 270.0
+   },
+   {
+    "id": "g4",
+    "source": "gw",
+    "target": "rest",
+    "label": "",
+    "order": 315.0
+   },
+   {
+    "id": "g5",
+    "source": "gw",
+    "target": "rt",
+    "label": "",
+    "order": 360.0
+   },
+   {
+    "id": "g6",
+    "source": "gw",
+    "target": "fn",
+    "label": "",
+    "order": 405.0
+   },
+   {
+    "id": "g7",
+    "source": "gw",
+    "target": "st",
+    "label": "",
+    "order": 450.0
+   },
+   {
+    "id": "sm",
+    "source": "studio",
+    "target": "meta",
+    "label": "",
+    "order": 75.0
+   },
+   {
+    "id": "si",
+    "source": "st",
+    "target": "img",
+    "label": "image resize",
+    "order": 625.0
+   },
+   {
+    "id": "d0",
+    "source": "studio",
+    "target": "db",
+    "label": "",
+    "order": 170.0
+   },
+   {
+    "id": "d1",
+    "source": "meta",
+    "target": "db",
+    "label": "",
+    "order": 220.0
+   },
+   {
+    "id": "d2",
+    "source": "auth",
+    "target": "db",
+    "label": "",
+    "order": 272.5
+   },
+   {
+    "id": "d3",
+    "source": "rest",
+    "target": "db",
+    "label": "",
+    "order": 330.0
+   },
+   {
+    "id": "d4",
+    "source": "rt",
+    "target": "db",
+    "label": "",
+    "order": 387.5
+   },
+   {
+    "id": "d5",
+    "source": "fn",
+    "target": "db",
+    "label": "",
+    "order": 442.5
+   },
+   {
+    "id": "d6",
+    "source": "st",
+    "target": "db",
+    "label": "",
+    "order": 492.5
+   },
+   {
+    "id": "d7",
+    "source": "sv",
+    "target": "db",
+    "label": "",
+    "order": 535.0
+   }
+  ],
+  "source": "elements of the last create_view call, checkpoints resolved",
+  "notes": []
+ }
+}

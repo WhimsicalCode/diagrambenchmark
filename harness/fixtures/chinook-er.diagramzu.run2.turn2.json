@@ -1,0 +1,249 @@
+{
+ "task": "chinook-er",
+ "turn": 2,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "diagramzu",
+  "nodes": [
+   {
+    "id": "Artist",
+    "label": "Artist\nArtistId INTEGER PK\nName NVARCHAR",
+    "kind": "entity",
+    "x": 43.954349517822266,
+    "y": 184.33978271484375,
+    "w": 56.68777084350586,
+    "h": 32.83648681640625,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Album",
+    "label": "Album\nAlbumId INTEGER PK\nTitle NVARCHAR\nArtistId INTEGER FK",
+    "kind": "entity",
+    "x": 43.222251892089844,
+    "y": 297.7633056640625,
+    "w": 58.15196990966797,
+    "h": 43.782012939453125,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Track",
+    "label": "Track\nTrackId INTEGER PK\nName NVARCHAR\nAlbumId INTEGER FK\nMediaTypeId INTEGER FK\nGenreId INTEGER FK\nComposer NVARCHAR\nMilliseconds INTEGER\nBytes INTEGER\nUnitPrice NUMERIC",
+    "kind": "entity",
+    "x": 112.2197036743164,
+    "y": 422.1323547363281,
+    "w": 65.79300689697266,
+    "h": 109.45498657226562,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Genre",
+    "label": "Genre\nGenreId INTEGER PK\nName NVARCHAR",
+    "kind": "entity",
+    "x": 111.6156234741211,
+    "y": 363.4363098144531,
+    "w": 57.67589569091797,
+    "h": 32.836517333984375,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "MediaType",
+    "label": "MediaType\nMediaTypeId INTEGER PK\nName NVARCHAR",
+    "kind": "entity",
+    "x": 179.53292846679688,
+    "y": 363.4363098144531,
+    "w": 65.79301452636719,
+    "h": 32.836517333984375,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Playlist",
+    "label": "Playlist\nPlaylistId INTEGER PK\nName NVARCHAR",
+    "kind": "entity",
+    "x": 42.05009078979492,
+    "y": 498.7508544921875,
+    "w": 59.9282112121582,
+    "h": 32.83648681640625,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "PlaylistTrack",
+    "label": "PlaylistTrack\nPlaylistId INTEGER PK FK\nTrackId INTEGER PK FK",
+    "kind": "entity",
+    "x": 62.023826599121094,
+    "y": 562.567626953125,
+    "w": 62.28453063964844,
+    "h": 32.83648681640625,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "InvoiceLine",
+    "label": "InvoiceLine\nInvoiceLineId INTEGER PK\nInvoiceId INTEGER FK\nTrackId INTEGER FK\nUnitPrice NUMERIC\nQuantity INTEGER",
+    "kind": "entity",
+    "x": 153.99342346191406,
+    "y": 562.567626953125,
+    "w": 64.34481811523438,
+    "h": 65.6729736328125,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Invoice",
+    "label": "Invoice\nInvoiceId INTEGER PK\nCustomerId INTEGER FK\nInvoiceDate DATETIME\nBillingAddress NVARCHAR\nBillingCity NVARCHAR\nBillingState NVARCHAR\nBillingCountry NVARCHAR\nBillingPostalCode NVARCHAR\nTotal NUMERIC",
+    "kind": "entity",
+    "x": 217.26210021972656,
+    "y": 422.1323547363281,
+    "w": 74.64622497558594,
+    "h": 109.45498657226562,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Customer",
+    "label": "Customer\nCustomerId INTEGER PK\nFirstName NVARCHAR\nLastName NVARCHAR\nCompany NVARCHAR\nAddress NVARCHAR\nCity NVARCHAR\nState NVARCHAR\nCountry NVARCHAR\nPostalCode NVARCHAR\nPhone NVARCHAR\nFax NVARCHAR\nEmail NVARCHAR\nSupportRepId INTEGER FK",
+    "kind": "entity",
+    "x": 270.405029296875,
+    "y": 243.0358123779297,
+    "w": 67.52926635742188,
+    "h": 153.2370147705078,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Employee",
+    "label": "Employee\nEmployeeId INTEGER PK\nLastName NVARCHAR\nFirstName NVARCHAR\nTitle NVARCHAR\nReportsTo INTEGER FK\nBirthDate DATETIME\nHireDate DATETIME\nAddress NVARCHAR\nCity NVARCHAR\nState NVARCHAR\nCountry NVARCHAR\nPostalCode NVARCHAR\nPhone NVARCHAR\nFax NVARCHAR\nEmail NVARCHAR",
+    "kind": "entity",
+    "x": 271.98126220703125,
+    "y": 42.04827880859375,
+    "w": 64.37680053710938,
+    "h": 175.12799072265625,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "Review",
+    "label": "Review\nReviewId INTEGER PK\nCustomerId INTEGER FK\nTrackId INTEGER FK\nRating INTEGER\nComment NVARCHAR\nReviewDate DATETIME",
+    "kind": "entity",
+    "x": 228.57965087890625,
+    "y": 562.567626953125,
+    "w": 94.9730224609375,
+    "h": 76.61846923828125,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "r0",
+    "source": "Artist",
+    "target": "Album",
+    "label": "has",
+    "order": null
+   },
+   {
+    "id": "r1",
+    "source": "Album",
+    "target": "Track",
+    "label": "contains",
+    "order": null
+   },
+   {
+    "id": "r2",
+    "source": "Genre",
+    "target": "Track",
+    "label": "classifies",
+    "order": null
+   },
+   {
+    "id": "r3",
+    "source": "MediaType",
+    "target": "Track",
+    "label": "format of",
+    "order": null
+   },
+   {
+    "id": "r4",
+    "source": "Playlist",
+    "target": "PlaylistTrack",
+    "label": "includes",
+    "order": null
+   },
+   {
+    "id": "r5",
+    "source": "Track",
+    "target": "PlaylistTrack",
+    "label": "listed in",
+    "order": null
+   },
+   {
+    "id": "r6",
+    "source": "Track",
+    "target": "InvoiceLine",
+    "label": "sold in",
+    "order": null
+   },
+   {
+    "id": "r7",
+    "source": "Invoice",
+    "target": "InvoiceLine",
+    "label": "has",
+    "order": null
+   },
+   {
+    "id": "r8",
+    "source": "Customer",
+    "target": "Invoice",
+    "label": "places",
+    "order": null
+   },
+   {
+    "id": "r9",
+    "source": "Employee",
+    "target": "Customer",
+    "label": "supports",
+    "order": null
+   },
+   {
+    "id": "r10",
+    "source": "Employee",
+    "target": "Employee",
+    "label": "manages",
+    "order": null
+   },
+   {
+    "id": "r11",
+    "source": "Customer",
+    "target": "Review",
+    "label": "writes",
+    "order": null
+   },
+   {
+    "id": "r12",
+    "source": "Track",
+    "target": "Review",
+    "label": "reviewed in",
+    "order": null
+   }
+  ],
+  "source": "Mermaid code read back through Diagramzu's MCP get_diagram, Mermaid code (er), drawn by mermaid 12.4.0",
+  "notes": []
+ }
+}

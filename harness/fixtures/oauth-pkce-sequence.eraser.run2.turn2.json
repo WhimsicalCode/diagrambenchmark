@@ -1,0 +1,289 @@
+{
+ "task": "oauth-pkce-sequence",
+ "turn": 2,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "eraser",
+  "nodes": [
+   {
+    "id": "owner",
+    "label": "Resource Owner",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "browser",
+    "label": "User-Agent (browser)",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "client",
+    "label": "Client",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "authz",
+    "label": "Authorization Endpoint",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "token",
+    "label": "Token Endpoint",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "resource",
+    "label": "Resource Server",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "m0",
+    "source": "client",
+    "target": "client",
+    "label": "Create secret code_verifier and derive code_challenge = t(code_verifier) with method t_m",
+    "order": 0
+   },
+   {
+    "id": "m1",
+    "source": "client",
+    "target": "browser",
+    "label": "(A) Redirect to authorization endpoint with client_id, scope, state, redirect_uri, code_challenge, code_challenge_method",
+    "order": 1
+   },
+   {
+    "id": "m2",
+    "source": "browser",
+    "target": "authz",
+    "label": "Authorization request",
+    "order": 2
+   },
+   {
+    "id": "m3",
+    "source": "authz",
+    "target": "browser",
+    "label": "(B) Login prompt",
+    "order": 3
+   },
+   {
+    "id": "m4",
+    "source": "browser",
+    "target": "owner",
+    "label": "Show login prompt",
+    "order": 4
+   },
+   {
+    "id": "m5",
+    "source": "owner",
+    "target": "browser",
+    "label": "Enter credentials",
+    "order": 5
+   },
+   {
+    "id": "m6",
+    "source": "browser",
+    "target": "authz",
+    "label": "Submit credentials",
+    "order": 6
+   },
+   {
+    "id": "m7",
+    "source": "authz",
+    "target": "browser",
+    "label": "Ask to grant or deny access",
+    "order": 7
+   },
+   {
+    "id": "m8",
+    "source": "browser",
+    "target": "owner",
+    "label": "Show consent screen",
+    "order": 8
+   },
+   {
+    "id": "m9",
+    "source": "owner",
+    "target": "browser",
+    "label": "Grant or deny",
+    "order": 9
+   },
+   {
+    "id": "m10",
+    "source": "browser",
+    "target": "authz",
+    "label": "Consent decision",
+    "order": 10
+   },
+   {
+    "id": "m11",
+    "source": "authz",
+    "target": "authz",
+    "label": "Record code_challenge and code_challenge_method",
+    "order": 11
+   },
+   {
+    "id": "m12",
+    "source": "authz",
+    "target": "browser",
+    "label": "(C) Redirect to redirect_uri with authorization code and state",
+    "order": 12
+   },
+   {
+    "id": "m13",
+    "source": "browser",
+    "target": "client",
+    "label": "Forward authorization code and state",
+    "order": 13
+   },
+   {
+    "id": "m14",
+    "source": "authz",
+    "target": "browser",
+    "label": "Redirect to redirect_uri with error and state",
+    "order": 14
+   },
+   {
+    "id": "m15",
+    "source": "browser",
+    "target": "client",
+    "label": "Forward error",
+    "order": 15
+   },
+   {
+    "id": "m16",
+    "source": "client",
+    "target": "token",
+    "label": "(D) Token request with authorization code, redirect_uri, code_verifier, client authentication",
+    "order": 16
+   },
+   {
+    "id": "m17",
+    "source": "token",
+    "target": "token",
+    "label": "(E) Authenticate client, validate code, check redirect_uri matches",
+    "order": 17
+   },
+   {
+    "id": "m18",
+    "source": "token",
+    "target": "token",
+    "label": "Transform code_verifier with t_m and compare to stored code_challenge",
+    "order": 18
+   },
+   {
+    "id": "m19",
+    "source": "token",
+    "target": "client",
+    "label": "Access token and optional refresh token",
+    "order": 19
+   },
+   {
+    "id": "m20",
+    "source": "token",
+    "target": "client",
+    "label": "Error such as access_denied or invalid_grant",
+    "order": 20
+   },
+   {
+    "id": "m21",
+    "source": "client",
+    "target": "resource",
+    "label": "Resource request with access token",
+    "order": 21
+   },
+   {
+    "id": "m22",
+    "source": "resource",
+    "target": "client",
+    "label": "401 invalid_token, access token expired",
+    "order": 22
+   },
+   {
+    "id": "m23",
+    "source": "client",
+    "target": "token",
+    "label": "Refresh request with grant_type=refresh_token, refresh token, client authentication",
+    "order": 23
+   },
+   {
+    "id": "m24",
+    "source": "token",
+    "target": "token",
+    "label": "Validate refresh token",
+    "order": 24
+   },
+   {
+    "id": "m25",
+    "source": "token",
+    "target": "client",
+    "label": "New access token and optional new refresh token",
+    "order": 25
+   },
+   {
+    "id": "m26",
+    "source": "client",
+    "target": "resource",
+    "label": "Retry resource request with new access token",
+    "order": 26
+   },
+   {
+    "id": "m27",
+    "source": "token",
+    "target": "client",
+    "label": "invalid_grant error",
+    "order": 27
+   },
+   {
+    "id": "m28",
+    "source": "client",
+    "target": "client",
+    "label": "Restart authorization flow",
+    "order": 28
+   }
+  ],
+  "source": "sequence-diagram code read back through Eraser's MCP get_diagram",
+  "notes": []
+ }
+}

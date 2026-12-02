@@ -1,0 +1,175 @@
+{
+ "task": "oauth-pkce-sequence",
+ "turn": 1,
+ "expected_passed": true,
+ "diagram": {
+  "tool": "excalidraw",
+  "nodes": [
+   {
+    "id": "h1",
+    "label": "User",
+    "kind": "rectangle",
+    "x": 40,
+    "y": 50,
+    "w": 120,
+    "h": 44,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "h2",
+    "label": "User-Agent",
+    "kind": "rectangle",
+    "x": 310,
+    "y": 50,
+    "w": 140,
+    "h": 44,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "h3",
+    "label": "Client",
+    "kind": "rectangle",
+    "x": 600,
+    "y": 50,
+    "w": 120,
+    "h": 44,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "h4",
+    "label": "Auth Server",
+    "kind": "rectangle",
+    "x": 860,
+    "y": 50,
+    "w": 160,
+    "h": 44,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n1",
+    "label": "PKCE: create code_verifier,\ncode_challenge = t(code_verifier)",
+    "kind": "rectangle",
+    "x": 535,
+    "y": 212,
+    "w": 300,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n2",
+    "label": "record code_challenge + t_m",
+    "kind": "rectangle",
+    "x": 800,
+    "y": 378,
+    "w": 280,
+    "h": 40,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n3",
+    "label": "(E) authenticate client, validate code, match redirect_uri,\nt(code_verifier) == code_challenge ? else deny",
+    "kind": "rectangle",
+    "x": 590,
+    "y": 738,
+    "w": 500,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "m1",
+    "source": "h1",
+    "target": "h2",
+    "label": "click Login",
+    "order": 140.0
+   },
+   {
+    "id": "m2",
+    "source": "h2",
+    "target": "h3",
+    "label": "login request",
+    "order": 185.0
+   },
+   {
+    "id": "m3",
+    "source": "h3",
+    "target": "h2",
+    "label": "(A) redirect to /authorize",
+    "order": 305.0
+   },
+   {
+    "id": "m4",
+    "source": "h2",
+    "target": "h4",
+    "label": "(A) client_id, scope, state, redirect_uri, code_challenge, t_m",
+    "order": 350.0
+   },
+   {
+    "id": "m5",
+    "source": "h4",
+    "target": "h2",
+    "label": "(B) login + consent page",
+    "order": 455.0
+   },
+   {
+    "id": "m6",
+    "source": "h1",
+    "target": "h2",
+    "label": "(B) credentials, grant",
+    "order": 500.0
+   },
+   {
+    "id": "m7",
+    "source": "h2",
+    "target": "h4",
+    "label": "(B) submit credentials + consent",
+    "order": 545.0
+   },
+   {
+    "id": "m8",
+    "source": "h4",
+    "target": "h2",
+    "label": "(C) 302 redirect_uri?code & state",
+    "order": 605.0
+   },
+   {
+    "id": "m9",
+    "source": "h2",
+    "target": "h3",
+    "label": "(C) GET ?code & state",
+    "order": 650.0
+   },
+   {
+    "id": "m10",
+    "source": "h3",
+    "target": "h4",
+    "label": "(D) POST /token + code_verifier",
+    "order": 710.0
+   },
+   {
+    "id": "m11",
+    "source": "h4",
+    "target": "h3",
+    "label": "(E) access + refresh token",
+    "order": 840.0
+   }
+  ],
+  "source": "elements of the last create_view call, checkpoints resolved",
+  "notes": []
+ }
+}
