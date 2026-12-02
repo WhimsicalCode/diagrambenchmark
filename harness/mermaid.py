@@ -25,6 +25,10 @@ RENDER = r"""async ([code, margin, module]) => {
   const host = document.getElementById('d');
   host.innerHTML = svg;
   const el = host.querySelector('svg');
+  // Mermaid sizes the drawing to 100% of its container; with none, a browser falls back to
+  // 300 px wide and shrinks everything. Draw at Mermaid's own size, from its viewBox.
+  const vb = el.viewBox.baseVal;
+  if (vb && vb.width) { el.setAttribute('width', vb.width); el.setAttribute('height', vb.height); }
   el.style.maxWidth = 'none';
   host.style.padding = margin + 'px';
   host.style.display = 'inline-block';

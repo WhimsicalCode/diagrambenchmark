@@ -7,6 +7,7 @@ else: not the product, not the task, not the checklist.
 """
 
 import base64
+import io
 import json
 import sys
 import urllib.error
@@ -35,7 +36,25 @@ ANSWER_SCHEMA = {
 }
 
 
+MAX_SIDE = 8000  # the API's largest image side, in pixels
+
+
+def fit(png):
+    """The picture scaled down to the API's largest side, if it's bigger (a 57-decision
+    flowchart drawn by Mermaid is over 13,000 px tall). Returns the PNG and the scale."""
+    from PIL import Image
+    image = Image.open(io.BytesIO(png))
+    scale = min(1.0, MAX_SIDE / max(image.size))
+    if scale == 1.0:
+        return png, 1.0
+    image = image.resize((max(1, round(image.width * scale)), max(1, round(image.height * scale))), Image.LANCZOS)
+    buffer = io.BytesIO()
+    image.save(buffer, "PNG", optimize=True)
+    return buffer.getvalue(), scale
+
+
 def ask_claude(model, png, prompt, attempts=2):
+    png, scale = fit(png)
     body = {
         "model": model, "max_tokens": 4000,
         "output_config": {"format": {"type": "json_schema", "schema": ANSWER_SCHEMA}},
@@ -63,7 +82,8 @@ def ask_claude(model, png, prompt, attempts=2):
         price_in, price_out = PRICES.get(model, (0, 0))
         cost = (usage.get("input_tokens", 0) * price_in + usage.get("output_tokens", 0) * price_out) / 1e6
         return {"answers": answer, "usage": usage, "model": reply.get("model"), "cost_usd": round(cost, 5),
-                "attempts": attempt, "stop_reason": reply.get("stop_reason")}
+                "attempts": attempt, "stop_reason": reply.get("stop_reason"),
+                **({"picture_scaled": round(scale, 3)} if scale < 1 else {})}
     return {"answers": None, "error": f"no complete answer after {attempts} attempts", "model": model}
 
 
