@@ -1,6 +1,6 @@
 """A shareable one-file summary of a round of runs: results per task and product, time, cost,
-layout flaws, with a few pictures. No account details: board links and IDs aren't in it,
-and pictures carry nothing but the diagrams.
+layout defects, a picture per product and the reason for every failure. No account details:
+board links and IDs aren't in it, and pictures carry nothing but the diagrams.
 
     uv run -m harness.summary --since 2026-12-01 --notes notes.html --out summary.html
 """
@@ -16,27 +16,62 @@ from pathlib import Path
 from harness.judge import QUESTIONS
 from harness.run import DATA_DIR, load_task, load_products
 
-TASK_NAMES = {
-    "pep-lifecycle": "PEP lifecycle (flowchart from a 2,500-word process document)",
-    "chinook-er": "Chinook database (ER diagram from SQL)",
-    "supabase-architecture": "Supabase self-hosting (architecture from a docker-compose file)",
-    "oauth-pkce-sequence": "OAuth with PKCE (sequence diagram from two RFCs)",
-    "gdpr-rights-mindmap": "GDPR rights (mind map from the law's structure)",
-    "http-decision-flow": "HTTP decision flow (57 decisions: the scale test)",
+TASKS = {
+    "pep-lifecycle": ("PEP lifecycle", "Flowchart of statuses from a 2,500-word process document; then add the "
+                      "decision step."),
+    "chinook-er": ("Chinook database", "ER diagram of 11 tables from SQL; then add a Review table."),
+    "supabase-architecture": ("Supabase self-hosting", "Architecture from a docker-compose file; then group the "
+                              "services behind the gateway, database at the bottom."),
+    "oauth-pkce-sequence": ("OAuth with PKCE", "Sequence diagram from two RFCs; then add the token refresh."),
+    "gdpr-rights-mindmap": ("GDPR rights", "Mind map of the law's chapter on rights; then add five exceptions under "
+                            "one branch."),
+    "http-decision-flow": ("HTTP decision flow", "57 decisions with their yes and no branches: the scale test. "
+                           "One turn."),
 }
+# what a failed turn missed, in the order it's worth reading
+REASONS = [("missing_steps", "Missing step"), ("missing_connections", "Missing connection"),
+           ("unlabelled_branches", "Unlabelled branch"), ("missing_groups", "Missing group"),
+           ("missing_key_columns", "Missing key column"), ("missing_dates", "Missing date"),
+           ("position_problems", ""), ("lane_problems", ""), ("wording_problems", "")]
 CSS = """
-body{font:15px/1.5 -apple-system,system-ui,sans-serif;max-width:1100px;margin:40px auto;padding:0 24px;color:#1b1f24}
-h1{font-size:28px;margin-bottom:4px}h2{font-size:20px;margin-top:44px;border-bottom:1px solid #e3e3e3;padding-bottom:6px}
-.lede{color:#4a5260;font-size:16px}table{border-collapse:collapse;margin:12px 0;width:100%}
-th,td{border:1px solid #e3e3e3;padding:6px 9px;text-align:left;vertical-align:top}th{background:#f6f7f9;font-weight:600}
-td.c{text-align:center}.pass{color:#1e7f3e;font-weight:700}.fail{color:#c9302c;font-weight:700}.na{color:#9aa0a6}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
-.card{border:1px solid #e3e3e3;border-radius:8px;padding:12px}
-.card img{width:100%;max-height:520px;object-fit:contain;border:1px solid #eee;background:#fff}
-.muted{color:#6a737d;font-size:13px}.kpi{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}
-.kpi div{background:#f6f7f9;border-radius:8px;padding:12px 16px;min-width:150px}.kpi b{display:block;font-size:22px}
+:root{--ink:#16191d;--muted:#59616c;--line:#e3e6ea;--soft:#f6f7f9;--pass:#1f7a3d;--fail:#c2352f;--na:#aab0b8}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--ink);margin:0;
+  font-feature-settings:"kern"}
+::selection{background:#d4e6da}
+main{max-width:1080px;margin:0 auto;padding:56px 28px 80px}
+h1{font-size:28px;line-height:1.2;letter-spacing:-0.01em;font-weight:650;margin:0 0 12px;text-wrap:balance}
+h2{font-size:20px;font-weight:650;margin:56px 0 14px;letter-spacing:-0.005em}
+h3{font-size:15px;font-weight:650;margin:28px 0 6px}
+p,ul{max-width:72ch}ul{padding-left:20px}li{margin:6px 0}li::marker{color:var(--muted)}
+.lede{font-size:16.5px;color:var(--muted);margin:0 0 8px}.lede b{color:var(--ink);font-weight:600}
+.note{color:var(--muted);font-size:13.5px;max-width:none}
+code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);padding:1px 4px;border-radius:3px}
+.scroll{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-size:13px;font-weight:600;color:var(--muted);border-bottom:1px solid #c9ced4;white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.task{min-width:260px}td.task b{font-weight:600}.desc{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+td.marks{white-space:nowrap}.run{display:inline-flex;gap:3px;margin-right:9px;vertical-align:middle}
+.t{display:inline-block;width:12px;height:12px;border-radius:2px}
+.t.pass{background:var(--pass)}.t.fail{border:2px solid var(--fail)}.t.na{border:1.5px dashed var(--na)}
+.count{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13.5px;margin:4px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.figures{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:36px 28px;margin-top:20px}
+figure{margin:0}
+figure .frame{background:var(--soft);border-radius:6px;padding:10px;height:340px;display:flex;align-items:center;
+  justify-content:center}
+figure img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;box-shadow:0 1px 3px rgba(22,25,29,.12)}
+figcaption{margin-top:10px;font-size:14px}figcaption b{font-weight:600}
+.status{font-size:12.5px;font-weight:600;margin-left:6px}.status.pass{color:var(--pass)}.status.fail{color:var(--fail)}
+.why{display:block;font-size:13.5px;margin-top:2px}.src{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+footer{margin-top:64px;color:var(--muted);font-size:13px}
+@media (max-width:640px){main{padding:32px 18px 56px}h1{font-size:25px}}
+@media print{main{padding:0}h2{break-after:avoid}tr,figure{break-inside:avoid}}
 """
-
 
 def load(path):
     return json.loads(path.read_text()) if path.exists() else None
@@ -69,12 +104,30 @@ def limited(run):
     return bool(run["meta"].get("plan_limit"))
 
 
-def mark(run, t):
+def reasons(t, most=3):
+    """Why a turn failed, in a line: what the checklist found missing or wrong."""
+    found = [f"{label}: {item}" if label else item
+             for key, label in REASONS for item in t.get(key) or []]
+    found = [x.replace(" -> ", " → ") for x in found]
+    if not found and not t["passed"]:
+        found = [f"{t.get('steps_found', '?')} steps found"]
+    return "; ".join(found[:most]) + (f"; {len(found) - most} more" if len(found) > most else "")
+
+
+def outcome(run, t):
+    """A turn's state ("pass", "fail" or "na") and the sentence that explains it."""
     if limited(run):
-        return "<span class='na' title='the free plan ran out during this run'>L</span>"
+        return "na", "not counted: the free plan ran out during this run"
     if unreadable(run, t["turn"]):
-        return "<span class='na' title='read before its reader existed'>–</span>"
-    return "<span class='pass'>✓</span>" if t["passed"] else "<span class='fail'>✗</span>"
+        return "na", "not counted: read before this product's reader existed"
+    return ("pass", "passed") if t["passed"] else ("fail", reasons(t))
+
+
+def mark(run, t, n):
+    state, why = outcome(run, t)
+    step = "first diagram" if t["turn"] == 1 else "the change"
+    label = html.escape(f"Run {n}, {step}: {why}", quote=True)
+    return f"<i class='t {state}' role='img' aria-label='{label}' title='{label}'></i>"
 
 
 DEFECTS = ["connector_through_shape", "label_overlaps", "overlapping_shapes", "text_cut_off"]
@@ -109,7 +162,7 @@ def picture(path, width=900):
 def build(since, notes, title):
     runs = runs_since(since)
     products = [t for t in load_products() if any(r["product"] == t for r in runs)]
-    tasks = [t for t in TASK_NAMES if any(r["task"] == t for r in runs)]
+    tasks = [t for t in TASKS if any(r["task"] == t for r in runs)]
     e = html.escape
 
     agent_cost = sum(t["session"].get("cost_usd") or 0 for r in runs for t in r["score"]["turns"])
@@ -119,16 +172,24 @@ def build(since, notes, title):
     turns = [t for r in runs if not limited(r) for t in r["score"]["turns"] if not unreadable(r, t["turn"])]
 
     # results: per task and product, every run's turns
-    head = "".join(f"<th>{e(load_products()[t]['name'])}</th>" for t in products)
+    name = {p: load_products()[p]["name"] for p in products}
+    head = "".join(f"<th>{e(name[p])}</th>" for p in products)
     rows = []
     for task in tasks:
         cells = []
         for product in products:
             mine = [r for r in runs if r["task"] == task and r["product"] == product]
-            marks = " · ".join(" ".join(mark(r, t) for t in r["score"]["turns"]) for r in mine)
-            cells.append(f"<td class='c'>{marks or '<span class=na>not run</span>'}</td>")
-        rows.append(f"<tr><td>{e(TASK_NAMES[task])}</td>{''.join(cells)}</tr>")
-    results = f"<table><tr><th>Task</th>{head}</tr>{''.join(rows)}</table>"
+            if not mine:
+                cells.append("<td class='marks'><span class='count'>not run</span></td>")
+                continue
+            marks = "".join(f"<span class='run'>{''.join(mark(r, t, n) for t in r['score']['turns'])}</span>"
+                            for n, r in enumerate(mine, start=1))
+            counted = [t for r in mine for t in r["score"]["turns"] if outcome(r, t)[0] != "na"]
+            count = f"{sum(t['passed'] for t in counted)}/{len(counted)}" if counted else "none counted"
+            cells.append(f"<td class='marks'>{marks}<span class='count'>{count}</span></td>")
+        task_name, desc = TASKS[task]
+        rows.append(f"<tr><td class='task'><b>{e(task_name)}</b><span class='desc'>{e(desc)}</span></td>{''.join(cells)}</tr>")
+    results = f"<div class='scroll'><table><tr><th>Task</th>{head}</tr>{''.join(rows)}</table></div>"
 
     # per product: pass rate, time, cost, layout flags
     product_rows = []
@@ -136,26 +197,28 @@ def build(since, notes, title):
         mine = [r for r in runs if r["product"] == product]
         tturns = [t for r in mine if not limited(r) for t in r["score"]["turns"] if not unreadable(r, t["turn"])]
         times = [(t["session"].get("duration_ms") or 0) / 1000 for t in tturns]
-        flags = [judge_flags(td)[0] for r in mine for td in sorted(r["dir"].glob("turn-*"))]
-        flags = [f for f in flags if f is not None]
-        crossings = [judge_flags(td, ["crossings"])[0] for r in mine for td in sorted(r["dir"].glob("turn-*"))]
-        crossings = [c for c in crossings if c is not None]
+        turn_dirs = [td for r in mine for td in sorted(r["dir"].glob("turn-*"))]
+        flags = [f for f in (judge_flags(td)[0] for td in turn_dirs) if f is not None]
+        crossings = [c for c in (judge_flags(td, ["crossings"])[0] for td in turn_dirs) if c is not None]
         cost = sum(t["session"].get("cost_usd") or 0 for t in tturns)
+        passed = sum(t["passed"] for t in tturns)
         product_rows.append(
-            f"<tr><td>{e(load_products()[product]['name'])}</td><td>{sum(t['passed'] for t in tturns)}/{len(tturns)}</td>"
-            f"<td>{statistics.median(times):.0f} s ({min(times):.0f}–{max(times):.0f})</td>"
-            f"<td>{statistics.median([t['session'].get('tool_calls', 0) for t in tturns]):.0f}</td>"
-            f"<td>${cost / max(len(tturns), 1):.3f}</td>"
-            f"<td>{sum(1 for f in flags if f)}/{len(flags)}</td>"
-            f"<td>{statistics.median(crossings) if crossings else '–':g}</td></tr>" if crossings else
-            f"<td>{sum(1 for f in flags if f)}/{len(flags)}</td><td>–</td></tr>")
-    per_product = ("<table><tr><th>Product</th><th>Turns passed</th><th>Time per turn, median (range)</th>"
-                "<th>Tool calls per turn, median</th><th>Agent cost per turn</th><th>Pictures with a defect: a line through "
-                "a box, a label over text, overlapping boxes, cut-off text (judge)</th><th>Crossing lines per picture, "
-                "median (judge)</th></tr>" + "".join(product_rows) + "</table>")
+            f"<tr><td>{e(name[product])}</td>"
+            f"<td class='n'>{passed}/{len(tturns)} <span class='count' style='display:inline'>"
+            f"{100 * passed / max(len(tturns), 1):.0f}%</span></td>"
+            f"<td class='n'>{statistics.median(times):.0f} s <span class='count' style='display:inline'>"
+            f"{min(times):.0f}–{max(times):.0f}</span></td>"
+            f"<td class='n'>{statistics.median([t['session'].get('tool_calls', 0) for t in tturns]):.0f}</td>"
+            f"<td class='n'>${cost / max(len(tturns), 1):.3f}</td>"
+            f"<td class='n'>{sum(1 for f in flags if f)}/{len(flags)}</td>"
+            f"<td class='n'>{f'{statistics.median(crossings):g}' if crossings else '–'}</td></tr>")
+    per_product = ("<div class='scroll'><table><tr><th>Product</th><th class='n'>Turns passed</th>"
+                   "<th class='n'>Time per turn</th><th class='n'>Tool calls per turn</th><th class='n'>Agent cost "
+                   "per turn</th><th class='n'>Pictures with a defect</th><th class='n'>Crossings per picture</th>"
+                   "</tr>" + "".join(product_rows) + "</table></div>")
 
     # one picture per product: the architecture task after its edit, the most legible at this size
-    cards = []
+    figures = []
     for product in products:
         mine = [r for r in runs if r["product"] == product and r["task"] == "supabase-architecture" and not limited(r)] or \
                [r for r in runs if r["product"] == product and not limited(r)]
@@ -165,32 +228,48 @@ def build(since, notes, title):
         turn_dir = sorted(r["dir"].glob("turn-*"))[-1]
         src = picture(turn_dir / "render.png")
         if src:
-            t = r["score"]["turns"][-1]
-            status = "passed" if t["passed"] else "failed"
-            cards.append(f"<div class='card'><b>{e(load_products()[product]['name'])}</b> · {e(TASK_NAMES[r['task']].split(' (')[0])}"
-                         f" · {status}<img src='{src}'><div class='muted'>{e((load(turn_dir / 'render.json') or {}).get('source', ''))}</div></div>")
+            state, why = outcome(r, r["score"]["turns"][-1])
+            source = (load(turn_dir / "render.json") or {}).get("source", "")
+            figures.append(
+                f"<figure><div class='frame'><img src='{src}' alt='{e(name[product])}: {e(TASKS[r['task']][0])}'>"
+                f"</div><figcaption><b>{e(name[product])}</b><span class='status {state}'>{e(why if state == 'pass' else 'failed')}"
+                f"</span>{f'<span class=why>{e(why)}</span>' if state == 'fail' else ''}"
+                f"<span class='src'>Drawn by {e(source)}</span></figcaption></figure>")
 
+    top, _, bottom = notes.partition("<!-- after the results -->")
     generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    return f"""<!doctype html><meta charset="utf-8"><title>{e(title)}</title><style>{CSS}</style>
+    passed = sum(t["passed"] for t in turns)
+    return f"""<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><style>{CSS}</style>
+<main>
 <h1>{e(title)}</h1>
-<p class="lede">Internal working summary of The Diagram Benchmark's Diagram Agent test. Not a published result:
-free plans, one or two runs per task and product, protocol not frozen. Generated {generated}.</p>
-<div class="kpi"><div><b>{len(runs)}</b>runs</div><div><b>{len(turns)}</b>turns scored</div>
-<div><b>{sum(t['passed'] for t in turns)}/{len(turns)}</b>turns passed</div>
-<div><b>${agent_cost + judge_cost:.2f}</b>total cost (agent ${agent_cost:.2f}, judge ${judge_cost:.2f})</div>
-<div><b>{wall / 60:.0f} min</b>run time, end to end ({agent_time / 60:.0f} min in the agent)</div></div>
-{notes}
+<p class="lede">The Diagram Benchmark, internal working summary: not a published result (free plans, one or two
+runs per task and product, protocol not frozen). In all: <b>{len(runs)} runs</b>, <b>{passed} of {len(turns)} turns
+passed</b> ({100 * passed / max(len(turns), 1):.0f}%), <b>${agent_cost + judge_cost:.2f}</b> (agent
+${agent_cost:.2f}, judge ${judge_cost:.2f}) and <b>{wall / 60:.0f} minutes</b> of runs.</p>
+{top}
 <h2>Results by task and product</h2>
-<p class="muted">Each mark is one turn: the first diagram, then the requested change. Runs are separated by "·".
-"–": a turn read before its product's reader existed; "L": the free plan ran out during the run. Both are left out
-of every count.</p>
+<div class="legend"><span><i class="t pass"></i>passed</span><span><i class="t fail"></i>failed</span>
+<span><i class="t na"></i>not counted</span><span>Each group is one run: the first diagram, then the change.
+Hover a square for the reason.</span></div>
 {results}
-<h2>By product</h2>{per_product}
+<p class="note">"Not counted": the free plan ran out during the run (Eraser), or the turn was read before the
+product's reader existed. Four more tasks are private and change every edition, so no vendor, Whimsical included, can
+tune for them; they aren't in this round.</p>
+<h2>By product</h2>
+{per_product}
+<p class="note">Turns that weren't counted are left out. Time and tool calls: median per turn, then the range. Agent cost:
+the model's list price. Pictures with a defect: the judge saw at least one line through a box, label over text,
+overlapping boxes or cut-off text. Crossings: median number of crossing lines per picture, counted apart since some
+can't be avoided.</p>
 <h2>What the diagrams look like</h2>
-<p class="muted">The architecture task after its edit ("group the services behind the gateway, database at the bottom"),
-each drawn by the product's own renderer.</p><div class="cards">{''.join(cards)}</div>
+<p class="note">The architecture task after its change ("group the services behind the gateway, database at the
+bottom"), each drawn by the product's own renderer.</p>
+<div class="figures">{''.join(figures)}</div>
+{bottom}
+<footer>Generated {generated} by <code>harness.summary</code>.</footer>
+</main>
 """
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
