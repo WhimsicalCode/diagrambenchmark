@@ -51,7 +51,7 @@ Chrome (renders pictures through Playwright). Then `uv sync` in the repository.
 ~/.config/thediagrambenchmark/          chmod 700
   env                                   chmod 600, KEY=value lines (below)
   redact.json                           test-account strings to replace in logs
-  tokens/<tool>.json                    OAuth tokens, written by `harness.oauth login`
+  tokens/<tool>.json                    OAuth tokens, written by `harness.login`
   private-tasks/<edition>/p1.json ...   the edition's private tasks
 ```
 
