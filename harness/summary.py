@@ -33,43 +33,61 @@ REASONS = [("missing_steps", "Missing step"), ("missing_connections", "Missing c
            ("unlabelled_branches", "Unlabelled branch"), ("missing_groups", "Missing group"),
            ("missing_key_columns", "Missing key column"), ("missing_dates", "Missing date"),
            ("position_problems", ""), ("lane_problems", ""), ("wording_problems", "")]
+FONTS = Path(__file__).resolve().parent.parent / "web" / "src" / "assets" / "fonts"
+
+
+def font_faces():
+    """Dinsical (headings, variable) and Monsical (text), from the repository's fonts
+    (SIL Open Font License), embedded so the page stays one file."""
+    faces = [("Dinsical", "Dinsical-wght.woff2", "100 900"), ("Monsical", "Monsical-Regular.woff2", "400"),
+             ("Monsical", "Monsical-Bold.woff2", "700")]
+    return "".join(
+        f"@font-face{{font-family:'{family}';src:url(data:font/woff2;base64,"
+        f"{base64.b64encode((FONTS / name).read_bytes()).decode()}) format('woff2');font-weight:{weight};"
+        f"font-display:swap}}" for family, name, weight in faces if (FONTS / name).exists())
+
+
 CSS = """
-:root{--ink:#16191d;--muted:#59616c;--line:#e3e6ea;--soft:#f6f7f9;--pass:#1f7a3d;--fail:#c2352f;--na:#aab0b8}
+:root{--ink:#1a1630;--muted:#5f5a72;--line:#e3e6ea;--soft:#f6f7f9;--pass:#1f7a3d;--fail:#c2352f;--na:#aab0b8}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--ink);margin:0;
-  font-feature-settings:"kern"}
+body{font:14px/1.65 "Monsical",ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);margin:0;
+  -webkit-font-smoothing:antialiased}
+h1,h2,h3,th,.task b,figcaption b,.lede b,li>b:first-child{font-family:"Dinsical",system-ui,sans-serif}
 ::selection{background:#d4e6da}
 main{max-width:1080px;margin:0 auto;padding:56px 28px 80px}
-h1{font-size:28px;line-height:1.2;letter-spacing:-0.01em;font-weight:650;margin:0 0 12px;text-wrap:balance}
-h2{font-size:20px;font-weight:650;margin:56px 0 14px;letter-spacing:-0.005em}
-h3{font-size:15px;font-weight:650;margin:28px 0 6px}
+h1{font-size:32px;line-height:1.15;letter-spacing:-0.025em;font-weight:700;margin:0 0 12px;text-wrap:balance}
+h2{font-size:22px;font-weight:700;margin:56px 0 14px;letter-spacing:-0.02em}
+h3{font-size:16px;font-weight:700;margin:28px 0 6px}
 p,ul{max-width:72ch}ul{padding-left:20px}li{margin:6px 0}li::marker{color:var(--muted)}
-.lede{font-size:16.5px;color:var(--muted);margin:0 0 8px}.lede b{color:var(--ink);font-weight:600}
-.note{color:var(--muted);font-size:13.5px;max-width:none}
-code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);padding:1px 4px;border-radius:3px}
+.lede{font-size:15px;color:var(--muted);margin:0 0 8px}.lede b{color:var(--ink);font-weight:600;font-size:16px}
+li>b:first-child{font-weight:600;font-size:15px}
+.note{color:var(--muted);font-size:12.5px;max-width:none}
+code{font:inherit;background:var(--soft);padding:1px 4px;border-radius:3px}
 .scroll{overflow-x:auto;margin:12px 0}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
-th{font-size:13px;font-weight:600;color:var(--muted);border-bottom:1px solid #c9ced4;white-space:nowrap}
+th{font-size:13.5px;font-weight:600;color:var(--muted);border-bottom:1px solid #c9ced4;white-space:nowrap}
 td.n,th.n{text-align:right;white-space:nowrap}
-td.task{min-width:260px}td.task b{font-weight:600}.desc{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+td.task{min-width:280px}td.task b{font-weight:650;font-size:15px}
+.desc{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
 td.marks{white-space:nowrap}.run{display:inline-flex;gap:3px;margin-right:9px;vertical-align:middle}
 .t{display:inline-block;width:12px;height:12px;border-radius:2px}
 .t.pass{background:var(--pass)}.t.fail{border:2px solid var(--fail)}.t.na{border:1.5px dashed var(--na)}
-.count{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
-.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13.5px;margin:4px 0 0}
+.count{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin:4px 0 0}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .figures{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:36px 28px;margin-top:20px}
 figure{margin:0}
 figure .frame{background:var(--soft);border-radius:6px;padding:10px;height:340px;display:flex;align-items:center;
   justify-content:center}
 figure img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;box-shadow:0 1px 3px rgba(22,25,29,.12)}
-figcaption{margin-top:10px;font-size:14px}figcaption b{font-weight:600}
-.status{font-size:12.5px;font-weight:600;margin-left:6px}.status.pass{color:var(--pass)}.status.fail{color:var(--fail)}
-.why{display:block;font-size:13.5px;margin-top:2px}.src{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
-footer{margin-top:64px;color:var(--muted);font-size:13px}
-@media (max-width:640px){main{padding:32px 18px 56px}h1{font-size:25px}}
+figcaption{margin-top:12px;font-size:13px}figcaption b{font-weight:650;font-size:16px;margin-right:8px}
+.tally{display:inline-flex;align-items:center;gap:3px;vertical-align:1px}.tally span{margin-left:6px;color:var(--muted)}
+.why{display:block;margin-top:6px}.why em{font-style:normal;font-weight:700}.why em.pass{color:var(--pass)}
+.why em.fail{color:var(--fail)}.src{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+footer{margin-top:64px;color:var(--muted);font-size:12px}
+@media (max-width:640px){main{padding:32px 18px 56px}h1{font-size:26px}}
 @media print{main{padding:0}h2{break-after:avoid}tr,figure{break-inside:avoid}}
 """
 
@@ -217,30 +235,40 @@ def build(since, notes, title):
                    "per turn</th><th class='n'>Pictures with a defect</th><th class='n'>Crossings per picture</th>"
                    "</tr>" + "".join(product_rows) + "</table></div>")
 
-    # one picture per product: the architecture task after its edit, the most legible at this size
+    # one picture per product: the architecture task after its edit, the most legible at this size;
+    # the caption gives that turn's result over every run, since one picture is one run
     figures = []
     for product in products:
-        mine = [r for r in runs if r["product"] == product and r["task"] == "supabase-architecture" and not limited(r)] or \
-               [r for r in runs if r["product"] == product and not limited(r)]
-        if not mine:
+        mine = [r for r in runs if r["product"] == product and r["task"] == "supabase-architecture"] or \
+               [r for r in runs if r["product"] == product]
+        shown = [r for r in mine if not limited(r)]
+        if not shown:
             continue
-        r = mine[-1]
+        r = shown[-1]
         turn_dir = sorted(r["dir"].glob("turn-*"))[-1]
         src = picture(turn_dir / "render.png")
-        if src:
-            state, why = outcome(r, r["score"]["turns"][-1])
-            source = (load(turn_dir / "render.json") or {}).get("source", "")
-            figures.append(
-                f"<figure><div class='frame'><img src='{src}' alt='{e(name[product])}: {e(TASKS[r['task']][0])}'>"
-                f"</div><figcaption><b>{e(name[product])}</b><span class='status {state}'>{e(why if state == 'pass' else 'failed')}"
-                f"</span>{f'<span class=why>{e(why)}</span>' if state == 'fail' else ''}"
-                f"<span class='src'>Drawn by {e(source)}</span></figcaption></figure>")
+        if not src:
+            continue
+        last = [(n, run, run["score"]["turns"][-1]) for n, run in enumerate(mine, start=1)]
+        squares = "".join(mark(run, t, n) for n, run, t in last)
+        counted = [t for _, run, t in last if outcome(run, t)[0] != "na"]
+        tally = f"passed in {sum(t['passed'] for t in counted)} of {len(counted)} run{'s' if len(counted) != 1 else ''}"
+        state, why = outcome(r, r["score"]["turns"][-1])
+        pictured = mine.index(r) + 1
+        source = (load(turn_dir / "render.json") or {}).get("source", "")
+        figures.append(
+            f"<figure><div class='frame'><img src='{src}' alt='{e(name[product])}: {e(TASKS[r['task']][0])}'>"
+            f"</div><figcaption><b>{e(name[product])}</b><span class='tally'>{squares}<span>{tally}</span></span>"
+            f"<span class='why'>Pictured, run {pictured}: <em class='{state}'>{'passed' if state == 'pass' else 'failed'}"
+            f"</em>{'' if state == 'pass' else ', ' + e(why[0].lower() + why[1:])}</span>"
+            f"<span class='src'>Drawn by {e(source)}</span></figcaption></figure>")
 
     top, _, bottom = notes.partition("<!-- after the results -->")
     generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     passed = sum(t["passed"] for t in turns)
     return f"""<!doctype html><html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><style>{CSS}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title>
+<style>{font_faces()}{CSS}</style>
 <main>
 <h1>{e(title)}</h1>
 <p class="lede">The Diagram Benchmark, internal working summary: not a published result (free plans, at most
@@ -265,7 +293,7 @@ overlapping boxes or cut-off text. Crossings: median number of crossing lines pe
 can't be avoided.</p>
 <h2>What the diagrams look like</h2>
 <p class="note">The architecture task after its change ("group the services behind the gateway, database at the
-bottom"), each drawn by the product's own renderer.</p>
+bottom"), each drawn by the product's own renderer. One picture is one run: the squares give that turn in every run.</p>
 <div class="figures">{''.join(figures)}</div>
 {bottom}
 <footer>Generated {generated} by <code>harness.summary</code>.</footer>
