@@ -115,10 +115,23 @@ def run(task_ids, product_ids, runs, model, judge=True, top_up=False):
             print(f"  harness error, see {out_dir / 'harness-error.txt'}: {error!r}", flush=True)
 
 
+def naming_the_product(prompt, product):
+    """The first message names the product, as people do when they ask ("Use Excalidraw."):
+    with tool search, an agent that isn't told may answer in text without opening the
+    product. The same sentence for every product, at the end of the instruction paragraph,
+    before the source text."""
+    sentence = f"Use {product['name']}."
+    head, sep, rest = prompt.partition("\n\n")
+    return f"{head.rstrip()} {sentence}{sep}{rest}", sentence
+
+
 def run_one(task_id, task, product_id, product, model, out_dir, judge):
-    meta = run_session(BENCHMARK_ID, product_id, product, [t["prompt"] for t in task["turns"]], model, out_dir,
+    prompts = [t["prompt"] for t in task["turns"]]
+    prompts[0], sentence = naming_the_product(prompts[0], product)
+    meta = run_session(BENCHMARK_ID, product_id, product, prompts, model, out_dir,
                        after_turn=lambda turn: snapshot(out_dir, product_id, product, turn))
     meta["task"] = task_id
+    meta["product_sentence"] = sentence
     meta["prompts_sha256"] = prompts_fingerprint(task)
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=1))
     try:
