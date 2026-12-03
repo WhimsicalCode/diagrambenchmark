@@ -284,7 +284,8 @@ the first runs get wrong (`harness/test_score.py`).
   directory instead. Check the init event: `apiKeySource` must be `ANTHROPIC_API_KEY`, and
   the tools `ToolSearch` plus the product's MCP tools.
 - **User-Agent:** some MCP servers' load balancers refuse requests without one
-  (Mermaid's OAuth discovery returned 403). The harness names itself on every request.
+  (Mermaid's OAuth discovery returned 403). The harness sends a generic name, `diagram-client`, on every
+  request and when registering for sign-in: it names no one and imitates no other app.
 - **MCP replies change format:** Excalidraw's checkpoint id moved from text to JSON
   between two weeks. Readers must warn, not silently read nothing.
 - **Eraser:** the free plan has 3 files and 3 AI credits; the harness archives each

@@ -18,7 +18,9 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from harness.claude import PRIVATE_DIR
 
-USER_AGENT = "TheDiagramBenchmark-harness/0.1 (+https://thediagrambenchmark.com)"
+# A plain, generic name: it says what it is (an MCP client), not who runs it, and imitates
+# no other app. Some servers refuse requests without a User-Agent (Mermaid's did).
+USER_AGENT = "diagram-client"
 CALLBACK_PORT = 33418
 
 
@@ -131,7 +133,7 @@ async def _login(product_id, server_url):
 
     provider = OAuthClientProvider(
         server_url=server_url,
-        client_metadata=OAuthClientMetadata(client_name="The Diagram Benchmark harness",
+        client_metadata=OAuthClientMetadata(client_name="diagram-client",
                                             redirect_uris=[REDIRECT_URI],
                                             token_endpoint_auth_method="none"),
         storage=Storage(), redirect_handler=redirect, callback_handler=callback)
