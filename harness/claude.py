@@ -1,7 +1,8 @@
 """Run one agent session: pinned Claude Code, headless, isolated, one MCP server.
 
 Every session gets the same setup: a fresh config directory, an empty working
-directory, no built-in tools, no personal settings, instructions or hooks (--bare), and
+directory, no built-in tools but tool search (MCP tools load on demand, as users get them),
+no personal settings, instructions or hooks (a fresh HOME and config directory), and
 only the MCP server of the product under test. Secrets come from the private directory,
 never from the repository, and the MCP config holding them is deleted after the run.
 """
@@ -100,12 +101,16 @@ def run_session(benchmark, product_id, product, prompts, model, out_dir, after_t
         mcp_config.write_text(json.dumps({"mcpServers": {product_id: server}}))
         mcp_config.chmod(0o600)
         command = [
-            str(claude_binary()), "--bare", "-p",
+            # not --bare: it sets CLAUDE_CODE_SIMPLE, which takes tool search away; the fresh
+            # HOME, config and working directories below keep the session isolated instead
+            str(claude_binary()), "-p",
             "--model", model,
             "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
-            "--tools", "",
+            # no built-in tools but ToolSearch: with it, MCP tools load on demand, as Claude
+            # Code users get them by default (tool search); without it, they'd load upfront
+            "--tools", "ToolSearch",
             "--strict-mcp-config", "--mcp-config", str(mcp_config),
-            "--allowedTools", f"mcp__{product_id}",
+            "--allowedTools", f"mcp__{product_id}", "ToolSearch",
             "--no-session-persistence",
             "--max-turns", str(max_turns),
         ]

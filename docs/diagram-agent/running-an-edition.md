@@ -259,7 +259,11 @@ the first runs get wrong (`harness/test_score.py`).
 
 - **npm `ignore-scripts`:** Claude Code's native binary needs its install step; the
   harness runs it explicitly.
-- **`--bare` needs an API key**: it ignores Claude subscriptions, by design.
+- **Tool search, as users get it:** Claude Code loads MCP tools on demand by default (the
+  `ToolSearch` tool). `--bare` turns that off (it sets `CLAUDE_CODE_SIMPLE`), so the harness
+  doesn't use it, and keeps sessions isolated with a fresh HOME, config and working
+  directory instead. Check the init event: `apiKeySource` must be `ANTHROPIC_API_KEY`, and
+  the tools `ToolSearch` plus the product's MCP tools.
 - **User-Agent:** some MCP servers' load balancers refuse requests without one
   (Mermaid's OAuth discovery returned 403). The harness names itself on every request.
 - **MCP replies change format:** Excalidraw's checkpoint id moved from text to JSON
