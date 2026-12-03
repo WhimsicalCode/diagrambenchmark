@@ -56,6 +56,14 @@ def created(product_id, calls):
             found = re.search(r'"documentId"\s*:\s*"([0-9a-f-]{36})"', c["result"] or "")
             if found:
                 items.append({"id": found.group(1)})
+    if product_id == "datadef":
+        for c in calls:
+            if not c["is_error"] and c["name"].split("__")[-1] in ("create_diagram", "create_blank_diagram"):
+                # text from a plain client ("diagram_id: …"), JSON in Claude Code ("canvasId")
+                found = re.search(r"diagram_id:\s*([0-9a-f-]{36})", c["result"] or "") or \
+                    re.search(r'"(?:diagram_id|canvasId)"\s*:\s*"([0-9a-f-]{36})"', c["result"] or "")
+                if found:
+                    items.append({"id": found.group(1)})
     if product_id == "eraser":  # one file per run: the one the agent last created or changed
         file_id, _ = readback_mcp.eraser_ids(calls)
         if file_id:
@@ -100,6 +108,21 @@ def lucid_archive(product, document_id):
     return not is_error, ("archived (Lucid can't delete through MCP): " if not is_error else "") + text[:150]
 
 
+def datadef_empty(product, diagram_id):
+    """Datadef's MCP server can't delete a diagram (and documents no other way): its
+    contents are removed instead (every zone, node, note and so every edge), so a later
+    agent finds nothing to reuse."""
+    described, is_error = readback_mcp.call_tool("datadef", product, "canvas_describe_canvas", {"diagram_id": diagram_id})
+    if is_error:
+        return False, described[:150]
+    ids = re.findall(r'^\s*([0-9a-f]{8}-[0-9a-f-]{27})\s+(?:"|note\b)', described, re.M)  # items and notes
+    if not ids:
+        return True, "already empty"
+    text, is_error = readback_mcp.call_tool("datadef", product, "canvas_remove_nodes",
+                                            {"diagram_id": diagram_id, "nodes": ids, "keepChildren": False})
+    return not is_error, ("emptied (Datadef can't delete through MCP): " if not is_error else "") + text[:150]
+
+
 _SPACES = {}
 
 
@@ -121,6 +144,8 @@ def delete(product_id, product, item):
         return not is_error, text[:200]
     if product_id == "lucid":
         return lucid_archive(product, item["id"])
+    if product_id == "datadef":
+        return datadef_empty(product, item["id"])
     if product_id == "diagramzu":
         if not item.get("space"):
             return False, "no space id in the create reply"
@@ -174,7 +199,7 @@ if __name__ == "__main__":
     parser.add_argument("--delete", action="store_true", help="delete them (otherwise only list)")
     args = parser.parse_args()
     products = load_products()
-    product_ids = args.product or ["whimsical", "diagramzu", "mermaid", "eraser", "lucid"]
+    product_ids = args.product or ["whimsical", "diagramzu", "mermaid", "eraser", "lucid", "datadef"]
     total = 0
     for run_dir, product_id, items in left_behind(product_ids):
         total += len(items)

@@ -1,0 +1,282 @@
+{
+ "task": "supabase-architecture",
+ "turn": 1,
+ "expected_passed": false,
+ "diagram": {
+  "product": "datadef",
+  "nodes": [
+   {
+    "id": "539cd236-0f98-4a15-9fd2-69e8678648cd",
+    "label": "Supabase services",
+    "kind": "zone",
+    "x": 192.0,
+    "y": 0.0,
+    "w": 492.0,
+    "h": 815.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "35afe8c3-2bfb-43f0-b266-ddad4cd9b7bc",
+    "label": "rest",
+    "kind": "dataSource",
+    "x": 216.0,
+    "y": 188.0,
+    "w": 200.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "539cd236-0f98-4a15-9fd2-69e8678648cd"
+   },
+   {
+    "id": "7980d14a-f941-4583-a5a3-2166db11025b",
+    "label": "auth",
+    "kind": "serviceIcon",
+    "x": 280.0,
+    "y": 48.0,
+    "w": 72.0,
+    "h": 108.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "539cd236-0f98-4a15-9fd2-69e8678648cd"
+   },
+   {
+    "id": "23386816-3b62-4052-9c41-1b70a0257209",
+    "label": "studio",
+    "kind": "serviceIcon",
+    "x": 280.0,
+    "y": 272.0,
+    "w": 72.0,
+    "h": 108.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "539cd236-0f98-4a15-9fd2-69e8678648cd"
+   },
+   {
+    "id": "8539a365-4dbf-439c-8f3f-0811f5bfc3dd",
+    "label": "realtime",
+    "kind": "serviceIcon",
+    "x": 280.0,
+    "y": 404.0,
+    "w": 72.0,
+    "h": 108.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "539cd236-0f98-4a15-9fd2-69e8678648cd"
+   },
+   {
+    "id": "98f1e930-b029-4f51-b756-ac3c1535096c",
+    "label": "functions",
+    "kind": "serviceIcon",
+    "x": 280.0,
+    "y": 683.0,
+    "w": 72.0,
+    "h": 108.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "539cd236-0f98-4a15-9fd2-69e8678648cd"
+   },
+   {
+    "id": "ab28a633-defc-4574-bc04-6188c1f0ba27",
+    "label": "storage",
+    "kind": "serviceIcon",
+    "x": 301.0,
+    "y": 544.0,
+    "w": 72.0,
+    "h": 108.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "539cd236-0f98-4a15-9fd2-69e8678648cd"
+   },
+   {
+    "id": "68b01c6f-0a82-43ec-9cda-d3c0d8ea8470",
+    "label": "imgproxy",
+    "kind": "dataSource",
+    "x": 460.0,
+    "y": 593.0,
+    "w": 200.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "539cd236-0f98-4a15-9fd2-69e8678648cd"
+   },
+   {
+    "id": "f49488be-5167-4107-8c20-2555bd33e730",
+    "label": "meta",
+    "kind": "serviceIcon",
+    "x": 503.0,
+    "y": 290.0,
+    "w": 72.0,
+    "h": 108.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "539cd236-0f98-4a15-9fd2-69e8678648cd"
+   },
+   {
+    "id": "0ae4ee7f-7d68-4b61-b43b-05e218ceb9e2",
+    "label": "Data",
+    "kind": "zone",
+    "x": 808.0,
+    "y": 369.0,
+    "w": 277.0,
+    "h": 262.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "dfca44b9-a78f-4104-9469-03f10321478f",
+    "label": "supavisor",
+    "kind": "serviceIcon",
+    "x": 835.0,
+    "y": 460.0,
+    "w": 72.0,
+    "h": 108.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "0ae4ee7f-7d68-4b61-b43b-05e218ceb9e2"
+   },
+   {
+    "id": "791faa37-422e-4665-a442-46f24b86c61a",
+    "label": "db",
+    "kind": "serviceIcon",
+    "x": 989.0,
+    "y": 499.0,
+    "w": 72.0,
+    "h": 108.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "0ae4ee7f-7d68-4b61-b43b-05e218ceb9e2"
+   },
+   {
+    "id": "b21924da-3829-470a-8e20-8a90af58aa33",
+    "label": "api-gw",
+    "kind": "serviceIcon",
+    "x": 0.0,
+    "y": 337.0,
+    "w": 72.0,
+    "h": 108.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "e0",
+    "source": "b21924da-3829-470a-8e20-8a90af58aa33",
+    "target": "23386816-3b62-4052-9c41-1b70a0257209",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e1",
+    "source": "b21924da-3829-470a-8e20-8a90af58aa33",
+    "target": "7980d14a-f941-4583-a5a3-2166db11025b",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e2",
+    "source": "b21924da-3829-470a-8e20-8a90af58aa33",
+    "target": "35afe8c3-2bfb-43f0-b266-ddad4cd9b7bc",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e3",
+    "source": "b21924da-3829-470a-8e20-8a90af58aa33",
+    "target": "8539a365-4dbf-439c-8f3f-0811f5bfc3dd",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e4",
+    "source": "b21924da-3829-470a-8e20-8a90af58aa33",
+    "target": "ab28a633-defc-4574-bc04-6188c1f0ba27",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e5",
+    "source": "b21924da-3829-470a-8e20-8a90af58aa33",
+    "target": "f49488be-5167-4107-8c20-2555bd33e730",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e6",
+    "source": "b21924da-3829-470a-8e20-8a90af58aa33",
+    "target": "98f1e930-b029-4f51-b756-ac3c1535096c",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e7",
+    "source": "23386816-3b62-4052-9c41-1b70a0257209",
+    "target": "f49488be-5167-4107-8c20-2555bd33e730",
+    "label": "STUDIO_PG_META_URL",
+    "order": null
+   },
+   {
+    "id": "e8",
+    "source": "ab28a633-defc-4574-bc04-6188c1f0ba27",
+    "target": "68b01c6f-0a82-43ec-9cda-d3c0d8ea8470",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e9",
+    "source": "7980d14a-f941-4583-a5a3-2166db11025b",
+    "target": "791faa37-422e-4665-a442-46f24b86c61a",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e10",
+    "source": "35afe8c3-2bfb-43f0-b266-ddad4cd9b7bc",
+    "target": "791faa37-422e-4665-a442-46f24b86c61a",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e11",
+    "source": "8539a365-4dbf-439c-8f3f-0811f5bfc3dd",
+    "target": "791faa37-422e-4665-a442-46f24b86c61a",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e12",
+    "source": "ab28a633-defc-4574-bc04-6188c1f0ba27",
+    "target": "791faa37-422e-4665-a442-46f24b86c61a",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e13",
+    "source": "f49488be-5167-4107-8c20-2555bd33e730",
+    "target": "791faa37-422e-4665-a442-46f24b86c61a",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e14",
+    "source": "98f1e930-b029-4f51-b756-ac3c1535096c",
+    "target": "791faa37-422e-4665-a442-46f24b86c61a",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e15",
+    "source": "dfca44b9-a78f-4104-9469-03f10321478f",
+    "target": "791faa37-422e-4665-a442-46f24b86c61a",
+    "label": "",
+    "order": null
+   }
+  ],
+  "source": "Datadef's canvas, read back through its MCP canvas_describe_canvas",
+  "notes": []
+ }
+}

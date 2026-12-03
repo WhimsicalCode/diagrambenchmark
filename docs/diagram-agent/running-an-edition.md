@@ -277,6 +277,10 @@ the first runs get wrong (`harness/test_score.py`).
   renames each run's document "archived" and moves it into an `archive` folder; Lucid's
   search still finds archived documents by their content. Empty that folder (and Lucid's
   trash) by hand before the dry run and the edition.
+- **Datadef can't delete through MCP** either (and documents no other way). Cleanup
+  empties each run's diagram (every zone, node and note); the empty diagram stays in the
+  account. Delete them by hand before the dry run and the edition. Inside Claude Code,
+  Datadef's replies are JSON (`canvasId`); to a plain client, text (`diagram_id:`).
 - **Free plans run out mid-run:** Eraser's AI credits went after a few runs, and the
   agent then wrote Eraser's code itself. Mark such runs (`plan_limit` in their meta).
 

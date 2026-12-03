@@ -488,4 +488,89 @@ def lucid(product_id, product, calls):
     return diagram
 
 
-READERS = {"whimsical": whimsical, "diagramzu": diagramzu, "eraser": eraser, "lucid": lucid}
+# ---------------------------------------------------------------- Datadef
+
+UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+DATADEF_ITEM = re.compile(rf'^(\s*)({UUID})\s+"(.*)"\s+\[([^\]]*)\](.*)$')
+DATADEF_EDGE = re.compile(rf'^\s*({UUID})\s+.*?\s+→\s+({UUID})\s+.*?(?::\s+"(.*)")?\s*$')
+DATADEF_BOX = re.compile(r"x=(-?[\d.]+)\s+y=(-?[\d.]+)\s+w=([\d.]+)\s+h=([\d.]+)")
+DATADEF_MEASURE = re.compile(r'^\s+(.+?)\s+\[([^\]]+)\]\s+x=(-?[\d.]+)\s+y=(-?[\d.]+)\s+w=([\d.]+)\s+h=([\d.]+)')
+
+
+def datadef_diagram_id(calls):
+    """The diagram the agent last created or changed."""
+    for call in reversed(calls):
+        name = call["name"].split("__")[-1]
+        if call["is_error"] or "datadef" not in call["name"]:
+            continue
+        if name in ("create_diagram", "create_blank_diagram", "edit_diagram") or name.startswith("canvas_"):
+            found = call["input"].get("diagram_id") or (re.search(rf"diagram_id:\s*({UUID})", call["result"] or "")
+                                                        or re.search(rf'"(?:diagram_id|canvasId)"\s*:\s*"({UUID})"', call["result"] or ""))
+            if found:
+                return found if isinstance(found, str) else found.group(1)
+    return None
+
+
+def datadef_from_text(described, measured=""):
+    """canvas_describe_canvas (zones, nodes, columns, notes and edges, indented by zone) and
+    canvas_measure_canvas (every node's box, by label) as a Diagram."""
+    diagram = Diagram(product="datadef", source="Datadef's canvas, read back through its MCP canvas_describe_canvas")
+    stack, section = [], ""
+    for line in described.splitlines():
+        if re.match(r"^[A-Z][A-Z ]+:?$", line.strip()) or line.strip().startswith("(not in any zone)"):
+            section = line.strip()
+            if section.startswith("(not in"):
+                stack = []
+            continue
+        found = DATADEF_ITEM.match(line)
+        if found and not section.startswith("EDGES"):
+            indent, node_id, label, kind, rest = found.groups()
+            depth = len(indent) // 2
+            stack = stack[:depth]
+            parent = stack[-1] if stack else None
+            columns = re.search(r"cols:\s*(.*)$", rest)
+            text = label + ("\n" + "\n".join(c.strip() for c in columns.group(1).split(",")) if columns else "")
+            box = DATADEF_BOX.search(kind + rest)
+            x, y, w, h = (float(v) for v in box.groups()) if box else (None,) * 4
+            zone = kind.startswith("zone")
+            diagram.nodes.append(Node(id=node_id, label=text, kind=kind.split(",")[0].strip(), x=x, y=y, w=w, h=h,
+                                      is_container=zone, parent=parent))
+            if zone:
+                stack.append(node_id)
+            continue
+        note = re.match(rf'^\s*({UUID})\s+note\b.*?:\s+"(.*)"\s*$', line)
+        if note:  # free text: noted, not a step (as for Whimsical)
+            diagram.notes.append(f"free text: {note.group(2)!r}")
+            continue
+        edge = DATADEF_EDGE.match(line)
+        if edge:
+            source, target, label = edge.groups()
+            diagram.edges.append(Edge(id=f"e{len(diagram.edges)}", source=source, target=target, label=label or ""))
+    # positions: measure lists nodes by label, in order; zones' boxes are in the description already
+    by_label = {}
+    for line in measured.splitlines():
+        found = DATADEF_MEASURE.match(line)
+        if found:
+            by_label.setdefault(found.group(1), []).append(tuple(float(v) for v in found.groups()[2:]))
+    for node in diagram.nodes:
+        boxes = by_label.get(node.label.split("\n")[0])
+        if node.x is None and boxes:
+            node.x, node.y, node.w, node.h = boxes.pop(0)
+    return diagram
+
+
+def datadef(product_id, product, calls):
+    diagram_id = datadef_diagram_id(calls)
+    if not diagram_id:
+        return Diagram(product=product_id, notes=["no Datadef diagram created or changed in the transcript"])
+    described, is_error = call_tool(product_id, product, "canvas_describe_canvas",
+                                    {"diagram_id": diagram_id, "includeColumns": True})
+    if is_error:
+        return Diagram(product=product_id, notes=[f"canvas_describe_canvas failed: {described[:300]}"])
+    measured, _ = call_tool(product_id, product, "canvas_measure_canvas", {"diagram_id": diagram_id})
+    diagram = datadef_from_text(described, measured)
+    diagram.product = product_id
+    return diagram
+
+
+READERS = {"whimsical": whimsical, "diagramzu": diagramzu, "eraser": eraser, "lucid": lucid, "datadef": datadef}

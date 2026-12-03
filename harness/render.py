@@ -11,6 +11,7 @@ geometric layout checks and the judges' check both use it.
 import asyncio
 import base64
 import io
+import re
 import json
 import sys
 from pathlib import Path
@@ -264,6 +265,22 @@ def render_snapshot(product_id, product, calls, out_dir):
                                       {"document_id": document_id, "page": 1})
         png, geometry = _reframe(png), None
         source = "Lucid's PNG export (MCP lucid_export_document_as_PNG), first page"
+    elif product_id == "datadef":
+        import urllib.request
+        from harness.oauth import USER_AGENT
+        diagram_id = readback_mcp.datadef_diagram_id(calls)
+        if not diagram_id:
+            raise RuntimeError("no Datadef diagram to draw")
+        text, is_error = readback_mcp.call_tool(product_id, product, "export_diagram",
+                                                {"diagram_id": diagram_id, "format": "png"})
+        link = re.search(r"https://datadef\.io/api/export/image\S+", text or "")
+        if is_error or not link:
+            raise RuntimeError(f"Datadef export failed: {(text or '')[:200]}")
+        request = urllib.request.Request(link.group(0).rstrip(").,"), headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(request, timeout=120) as response:
+            png = response.read()
+        png, geometry = _reframe(png), None
+        source = "Datadef's PNG export (MCP export_diagram)"
     else:
         raise SystemExit(f"no renderer for {product_id}")
     out_dir.mkdir(parents=True, exist_ok=True)
