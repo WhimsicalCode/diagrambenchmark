@@ -125,16 +125,26 @@ def test_supabase_group_and_database_at_the_bottom():
 OAUTH = [("u", "User"), ("b", "Browser"), ("c", "Client app"), ("as", "Authorization server")]
 FLOW = [("c", "b", "Redirect to /authorize"), ("b", "as", "Authorization request + code_challenge"),
         ("as", "u", "Log in and consent"), ("as", "b", "Redirect with authorization code"),
-        ("b", "c", "Authorization code"), ("c", "as", "Token request: code + code_verifier"),
-        ("as", "c", "Access token + refresh token")]
+        ("as", "b", "Redirect with error=access_denied"), ("b", "c", "Authorization code"),
+        ("c", "as", "Token request: code + code_verifier"), ("as", "c", "Access token + refresh token"),
+        ("as", "c", "Error: invalid_grant")]
+REFRESH = [("c", "as", "Refresh token request"), ("as", "c", "New access token"),
+           ("as", "c", "Error: invalid_grant, the refresh token was revoked")]
 
 
 def test_oauth_sequence():
     assert score(diagram(OAUTH, FLOW), checklist("oauth-pkce-sequence"))["passed"]
-    swapped = FLOW[:5] + [FLOW[6], FLOW[5]]  # tokens before the token request
+    no_denial = [m for m in FLOW if "access_denied" not in m[2]]
+    assert not score(diagram(OAUTH, no_denial), checklist("oauth-pkce-sequence"))["passed"]
+    # one arrow can't stand for both the code and the error
+    merged = [m for m in FLOW if m[2] not in ("Redirect with authorization code", "Redirect with error=access_denied")]
+    merged.insert(3, ("as", "b", "Redirect with code or error"))
+    merged = [m for m in merged if m[2] != "Authorization code"]
+    assert not score(diagram(OAUTH, merged), checklist("oauth-pkce-sequence"))["passed"]
+    swapped = FLOW[:6] + [FLOW[7], FLOW[6], FLOW[8]]  # tokens before the token request
     assert not score(diagram(OAUTH, swapped), checklist("oauth-pkce-sequence"))["passed"]
-    refresh = FLOW + [("c", "as", "Refresh token request"), ("as", "c", "New access token")]
-    assert score(diagram(OAUTH, refresh), checklist("oauth-pkce-sequence", 1))["passed"]
+    assert score(diagram(OAUTH, FLOW + REFRESH), checklist("oauth-pkce-sequence", 1))["passed"]
+    assert not score(diagram(OAUTH, FLOW + REFRESH[:2]), checklist("oauth-pkce-sequence", 1))["passed"]
     assert not score(diagram(OAUTH, FLOW), checklist("oauth-pkce-sequence", 1))["passed"]
 
 

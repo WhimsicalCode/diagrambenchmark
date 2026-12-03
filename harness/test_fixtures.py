@@ -18,7 +18,8 @@ FIXTURES = sorted((Path(__file__).parent / "fixtures").glob("*.json"))
 @pytest.mark.parametrize("path", FIXTURES, ids=[p.stem for p in FIXTURES])
 def test_fixture_verdict(path):
     fixture = json.loads(path.read_text())
-    checklist = load_task(fixture["task"])["turns"][fixture["turn"] - 1]["checklist"]
+    # a fixture from before a task changed keeps the checklist it was checked against
+    checklist = fixture.get("checklist") or load_task(fixture["task"])["turns"][fixture["turn"] - 1]["checklist"]
     result = score(Diagram.from_dict(fixture["diagram"]), checklist)
     assert result["passed"] == fixture["expected_passed"], {
         k: result.get(k) for k in ("missing_steps", "missing_connections", "unlabelled_branches",

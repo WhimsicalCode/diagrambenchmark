@@ -4,14 +4,14 @@
   "kind": "sequence",
   "size": "medium",
   "source": {
-    "title": "RFC 6749 section 4.1 (authorization code grant) and RFC 7636 section 1.1 (PKCE)",
-    "url": "https://www.rfc-editor.org/rfc/rfc6749#section-4.1, https://www.rfc-editor.org/rfc/rfc7636#section-1.1",
+    "title": "RFC 6749 sections 4.1 (authorization code grant, with 4.1.2.1 error response) and 6 (refreshing an access token), RFC 7636 sections 1.1 (PKCE) and 4.6 (verification)",
+    "url": "https://www.rfc-editor.org/rfc/rfc6749#section-4.1, https://www.rfc-editor.org/rfc/rfc6749#section-6, https://www.rfc-editor.org/rfc/rfc7636#section-1.1, https://www.rfc-editor.org/rfc/rfc7636#section-4.6",
     "licence": "IETF Trust Legal Provisions (excerpts with attribution)",
     "edits": "the ASCII figures and page breaks removed; the steps' text verbatim"
   },
   "turns": [
     {
-      "prompt": "Draw a sequence diagram of this login flow.\n\n4.1.  Authorization Code Grant\n\n   The authorization code grant type is used to obtain both access\n   tokens and refresh tokens and is optimized for confidential clients.\n   Since this is a redirection-based flow, the client must be capable of\n   interacting with the resource owner's user-agent (typically a web\n   browser) and capable of receiving incoming requests (via redirection)\n   from the authorization server.\n\nThe flow includes the following steps:\n\n   (A)  The client initiates the flow by directing the resource owner's\n        user-agent to the authorization endpoint.  The client includes\n        its client identifier, requested scope, local state, and a\n        redirection URI to which the authorization server will send the\n        user-agent back once access is granted (or denied).\n\n   (B)  The authorization server authenticates the resource owner (via\n        the user-agent) and establishes whether the resource owner\n        grants or denies the client's access request.\n\n   (C)  Assuming the resource owner grants access, the authorization\n        server redirects the user-agent back to the client using the\n        redirection URI provided earlier (in the request or during\n        client registration).  The redirection URI includes an\n        authorization code and any local state provided by the client\n        earlier.\n\n   (D)  The client requests an access token from the authorization\n        server's token endpoint by including the authorization code\n        received in the previous step.  When making the request, the\n        client authenticates with the authorization server.  The client\n        includes the redirection URI used to obtain the authorization\n        code for verification.\n\n   (E)  The authorization server authenticates the client, validates the\n        authorization code, and ensures that the redirection URI\n        received matches the URI used to redirect the client in\n        step (C).  If valid, the authorization server responds back with\n        an access token and, optionally, a refresh token.\n\nRFC 7636 (PKCE):\n\nThis specification adds additional parameters to the OAuth 2.0\n   Authorization and Access Token Requests.\n\n   A. The client creates and records a secret named the \"code_verifier\"\n      and derives a transformed version \"t(code_verifier)\" (referred to\n      as the \"code_challenge\"), which is sent in the OAuth 2.0\n      Authorization Request along with the transformation method \"t_m\".\n\n   B. The Authorization Endpoint responds as usual but records\n      \"t(code_verifier)\" and the transformation method.\n\n   C. The client then sends the authorization code in the Access Token\n      Request as usual but includes the \"code_verifier\" secret generated\n      at (A).\n\n   D. The authorization server transforms \"code_verifier\" and compares\n      it to \"t(code_verifier)\" from (B).  Access is denied if they are\n      not equal.\n\n   An attacker who intercepts the authorization code at (B) is unable to\n   redeem it for an access token, as they are not in possession of the\n   \"code_verifier\" secret.",
+      "prompt": "Draw a sequence diagram of this login flow, including what happens when it fails.\n\n4.1.  Authorization Code Grant\n\n   The authorization code grant type is used to obtain both access\n   tokens and refresh tokens and is optimized for confidential clients.\n   Since this is a redirection-based flow, the client must be capable of\n   interacting with the resource owner's user-agent (typically a web\n   browser) and capable of receiving incoming requests (via redirection)\n   from the authorization server.\n\nThe flow includes the following steps:\n\n   (A)  The client initiates the flow by directing the resource owner's\n        user-agent to the authorization endpoint.  The client includes\n        its client identifier, requested scope, local state, and a\n        redirection URI to which the authorization server will send the\n        user-agent back once access is granted (or denied).\n\n   (B)  The authorization server authenticates the resource owner (via\n        the user-agent) and establishes whether the resource owner\n        grants or denies the client's access request.\n\n   (C)  Assuming the resource owner grants access, the authorization\n        server redirects the user-agent back to the client using the\n        redirection URI provided earlier (in the request or during\n        client registration).  The redirection URI includes an\n        authorization code and any local state provided by the client\n        earlier.\n\n   (D)  The client requests an access token from the authorization\n        server's token endpoint by including the authorization code\n        received in the previous step.  When making the request, the\n        client authenticates with the authorization server.  The client\n        includes the redirection URI used to obtain the authorization\n        code for verification.\n\n   (E)  The authorization server authenticates the client, validates the\n        authorization code, and ensures that the redirection URI\n        received matches the URI used to redirect the client in\n        step (C).  If valid, the authorization server responds back with\n        an access token and, optionally, a refresh token.\n\n4.1.2.1.  Error Response\n\n   If the request fails due to a missing, invalid, or mismatching\n   redirection URI, or if the client identifier is missing or invalid,\n   the authorization server SHOULD inform the resource owner of the\n   error and MUST NOT automatically redirect the user-agent to the\n   invalid redirection URI.\n\n   If the resource owner denies the access request or if the request\n   fails for reasons other than a missing or invalid redirection URI,\n   the authorization server informs the client by adding the following\n   parameters to the query component of the redirection URI using the\n   \"application/x-www-form-urlencoded\" format, per Appendix B:\n\n   error\n         REQUIRED.  A single ASCII [USASCII] error code from the\n         following:\n\n         invalid_request\n               The request is missing a required parameter, includes an\n               invalid parameter value, includes a parameter more than\n               once, or is otherwise malformed.\n\n         unauthorized_client\n               The client is not authorized to request an authorization\n               code using this method.\n\n         access_denied\n               The resource owner or authorization server denied the\n               request.\n\n         unsupported_response_type\n               The authorization server does not support obtaining an\n               authorization code using this method.\n\n         invalid_scope\n               The requested scope is invalid, unknown, or malformed.\n\n         server_error\n               The authorization server encountered an unexpected\n               condition that prevented it from fulfilling the request.\n               (This error code is needed because a 500 Internal Server\n               Error HTTP status code cannot be returned to the client\n               via an HTTP redirect.)\n\n         temporarily_unavailable\n               The authorization server is currently unable to handle\n               the request due to a temporary overloading or maintenance\n               of the server.  (This error code is needed because a 503\n               Service Unavailable HTTP status code cannot be returned\n               to the client via an HTTP redirect.)\n\n         Values for the \"error\" parameter MUST NOT include characters\n         outside the set %x20-21 / %x23-5B / %x5D-7E.\n\n   error_description\n         OPTIONAL.  Human-readable ASCII [USASCII] text providing\n         additional information, used to assist the client developer in\n         understanding the error that occurred.\n         Values for the \"error_description\" parameter MUST NOT include\n         characters outside the set %x20-21 / %x23-5B / %x5D-7E.\n\n   error_uri\n         OPTIONAL.  A URI identifying a human-readable web page with\n         information about the error, used to provide the client\n         developer with additional information about the error.\n         Values for the \"error_uri\" parameter MUST conform to the\n         URI-reference syntax and thus MUST NOT include characters\n         outside the set %x21 / %x23-5B / %x5D-7E.\n\n   state\n         REQUIRED if a \"state\" parameter was present in the client\n         authorization request.  The exact value received from the\n         client.\n\n   For example, the authorization server redirects the user-agent by\n   sending the following HTTP response:\n\n   HTTP/1.1 302 Found\n   Location: https://client.example.com/cb?error=access_denied&state=xyz\n\nRFC 7636 (PKCE):\n\nThis specification adds additional parameters to the OAuth 2.0\n   Authorization and Access Token Requests.\n\n   A. The client creates and records a secret named the \"code_verifier\"\n      and derives a transformed version \"t(code_verifier)\" (referred to\n      as the \"code_challenge\"), which is sent in the OAuth 2.0\n      Authorization Request along with the transformation method \"t_m\".\n\n   B. The Authorization Endpoint responds as usual but records\n      \"t(code_verifier)\" and the transformation method.\n\n   C. The client then sends the authorization code in the Access Token\n      Request as usual but includes the \"code_verifier\" secret generated\n      at (A).\n\n   D. The authorization server transforms \"code_verifier\" and compares\n      it to \"t(code_verifier)\" from (B).  Access is denied if they are\n      not equal.\n\n   An attacker who intercepts the authorization code at (B) is unable to\n   redeem it for an access token, as they are not in possession of the\n   \"code_verifier\" secret.\n\n4.6.  Server Verifies code_verifier before Returning the Tokens\n\n   Upon receipt of the request at the token endpoint, the server\n   verifies it by calculating the code challenge from the received\n   \"code_verifier\" and comparing it with the previously associated\n   \"code_challenge\", after first transforming it according to the\n   \"code_challenge_method\" method specified by the client.\n\n   If the \"code_challenge_method\" from Section 4.3 was \"S256\", the\n   received \"code_verifier\" is hashed by SHA-256, base64url-encoded, and\n   then compared to the \"code_challenge\", i.e.:\n\n   BASE64URL-ENCODE(SHA256(ASCII(code_verifier))) == code_challenge\n\n   If the \"code_challenge_method\" from Section 4.3 was \"plain\", they are\n   compared directly, i.e.:\n\n   code_verifier == code_challenge.\n\n   If the values are equal, the token endpoint MUST continue processing\n   as normal (as defined by OAuth 2.0 [RFC6749]).  If the values are not\n   equal, an error response indicating \"invalid_grant\" as described in\n   Section 5.2 of [RFC6749] MUST be returned.",
       "checklist": {
         "participants": {
           "user": {
@@ -77,15 +77,30 @@
             ]
           },
           {
-            "from": [
-              "server",
-              "browser"
-            ],
-            "to": [
-              "browser",
-              "client"
-            ],
-            "label": "code"
+            "together": [
+              {
+                "from": [
+                  "server",
+                  "browser"
+                ],
+                "to": [
+                  "browser",
+                  "client"
+                ],
+                "label": "code"
+              },
+              {
+                "from": [
+                  "server",
+                  "browser"
+                ],
+                "to": [
+                  "browser",
+                  "client"
+                ],
+                "label": "denied|error"
+              }
+            ]
           },
           {
             "from": [
@@ -97,19 +112,32 @@
             "label": "verifier"
           },
           {
-            "from": [
-              "server"
-            ],
-            "to": [
-              "client"
-            ],
-            "label": "token"
+            "together": [
+              {
+                "from": [
+                  "server"
+                ],
+                "to": [
+                  "client"
+                ],
+                "label": "token"
+              },
+              {
+                "from": [
+                  "server"
+                ],
+                "to": [
+                  "client"
+                ],
+                "label": "invalid.?grant|error|mismatch|reject"
+              }
+            ]
           }
         ]
       }
     },
     {
-      "prompt": "Add what happens when the access token expires: the client uses the refresh token to get a new one.",
+      "prompt": "Add what happens when the access token expires: the client uses the refresh token to get a new one, as this section of the same RFC describes.\n\n6.  Refreshing an Access Token\n\n   If the authorization server issued a refresh token to the client, the\n   client makes a refresh request to the token endpoint by adding the\n   following parameters using the \"application/x-www-form-urlencoded\"\n   format per Appendix B with a character encoding of UTF-8 in the HTTP\n   request entity-body:\n\n   grant_type\n         REQUIRED.  Value MUST be set to \"refresh_token\".\n\n   refresh_token\n         REQUIRED.  The refresh token issued to the client.\n\n   scope\n         OPTIONAL.  The scope of the access request as described by\n         Section 3.3.  The requested scope MUST NOT include any scope\n         not originally granted by the resource owner, and if omitted is\n         treated as equal to the scope originally granted by the\n         resource owner.\n\n   Because refresh tokens are typically long-lasting credentials used to\n   request additional access tokens, the refresh token is bound to the\n   client to which it was issued.  If the client type is confidential or\n   the client was issued client credentials (or assigned other\n   authentication requirements), the client MUST authenticate with the\n   authorization server as described in Section 3.2.1.\n\n   For example, the client makes the following HTTP request using\n   transport-layer security (with extra line breaks for display purposes\n   only):\n\n     POST /token HTTP/1.1\n     Host: server.example.com\n     Authorization: Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW\n     Content-Type: application/x-www-form-urlencoded\n\n     grant_type=refresh_token&refresh_token=tGzv3JOkF0XG5Qx2TlKWIA\n\n   The authorization server MUST:\n\n   o  require client authentication for confidential clients or for any\n      client that was issued client credentials (or with other\n      authentication requirements),\n\n   o  authenticate the client if client authentication is included and\n      ensure that the refresh token was issued to the authenticated\n      client, and\n\n   o  validate the refresh token.\n\n   If valid and authorized, the authorization server issues an access\n   token as described in Section 5.1.  If the request failed\n   verification or is invalid, the authorization server returns an error\n   response as described in Section 5.2.\n\n   The authorization server MAY issue a new refresh token, in which case\n   the client MUST discard the old refresh token and replace it with the\n   new refresh token.  The authorization server MAY revoke the old\n   refresh token after issuing a new refresh token to the client.  If a\n   new refresh token is issued, the refresh token scope MUST be\n   identical to that of the refresh token included by the client in the\n   request.",
       "checklist": {
         "participants": {
           "user": {
@@ -175,15 +203,30 @@
             ]
           },
           {
-            "from": [
-              "server",
-              "browser"
-            ],
-            "to": [
-              "browser",
-              "client"
-            ],
-            "label": "code"
+            "together": [
+              {
+                "from": [
+                  "server",
+                  "browser"
+                ],
+                "to": [
+                  "browser",
+                  "client"
+                ],
+                "label": "code"
+              },
+              {
+                "from": [
+                  "server",
+                  "browser"
+                ],
+                "to": [
+                  "browser",
+                  "client"
+                ],
+                "label": "denied|error"
+              }
+            ]
           },
           {
             "from": [
@@ -195,13 +238,26 @@
             "label": "verifier"
           },
           {
-            "from": [
-              "server"
-            ],
-            "to": [
-              "client"
-            ],
-            "label": "token"
+            "together": [
+              {
+                "from": [
+                  "server"
+                ],
+                "to": [
+                  "client"
+                ],
+                "label": "token"
+              },
+              {
+                "from": [
+                  "server"
+                ],
+                "to": [
+                  "client"
+                ],
+                "label": "invalid.?grant|error|mismatch|reject"
+              }
+            ]
           },
           {
             "from": [
@@ -213,13 +269,26 @@
             "label": "refresh"
           },
           {
-            "from": [
-              "server"
-            ],
-            "to": [
-              "client"
-            ],
-            "label": "token"
+            "together": [
+              {
+                "from": [
+                  "server"
+                ],
+                "to": [
+                  "client"
+                ],
+                "label": "token"
+              },
+              {
+                "from": [
+                  "server"
+                ],
+                "to": [
+                  "client"
+                ],
+                "label": "invalid|error|expired|revoked|reject"
+              }
+            ]
           }
         ]
       }

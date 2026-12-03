@@ -235,8 +235,14 @@ def oauth_sequence():
     steps = code_flow[code_flow.index("   The flow illustrated in Figure 3"):code_flow.index("4.1.1.  Authorization Request")]
     pkce = rfc7636[rfc7636.index("   This specification adds additional parameters"):rfc7636.index("2.  Notational Conventions")]
     unpage = lambda s: re.sub(r"\n+[^\n]*\[Page \d+\]\n\f?\n?RFC [^\n]*\n+", "\n\n", s).strip()
+    denied = rfc6749[rfc6749.index("4.1.2.1.  Error Response"):rfc6749.index("4.1.3.  Access Token Request")]
+    start = rfc7636.index("4.6.  Server Verifies code_verifier")
+    mismatch = rfc7636[start:rfc7636.index("\n5.  ", start)]
+    refreshing = rfc6749[rfc6749.index("\n6.  Refreshing an Access Token"):rfc6749.index("\n7.  Accessing Protected Resources")]
     text = (intro + "\n\n" + unpage(steps).replace("The flow illustrated in Figure 3 includes", "The flow includes")
-            + "\n\nRFC 7636 (PKCE):\n\n" + unpage(pkce).replace(", shown in abstract form in\n   Figure 2", ""))
+            + "\n\n" + unpage(denied)
+            + "\n\nRFC 7636 (PKCE):\n\n" + unpage(pkce).replace(", shown in abstract form in\n   Figure 2", "")
+            + "\n\n" + unpage(mismatch))
     participants = {
         "user": {"all": ["resource owner|" + word("user") + "|end.?user|person|customer"], "none": ["agent"]},
         "browser": {"all": ["user.?agent|browser"]},
@@ -250,23 +256,36 @@ def oauth_sequence():
             {"from": ["client", "browser", "server"], "to": ["server"], "label": "challenge|t\\(code|transform"},
             {"from": ["server", "browser", "user"], "to": ["server", "browser", "user"],
              "label": "authenticat|log.?in|sign.?in|consent|grant|approve|credential"}]},
-        {"from": ["server", "browser"], "to": ["browser", "client"], "label": "code"},
+        # then the code comes back, or, if the user denies access, an error (RFC 6749 4.1.2.1)
+        {"together": [
+            {"from": ["server", "browser"], "to": ["browser", "client"], "label": "code"},
+            {"from": ["server", "browser"], "to": ["browser", "client"], "label": "denied|error"}]},
         {"from": ["client"], "to": ["server"], "label": "verifier"},
-        {"from": ["server"], "to": ["client"], "label": "token"},
+        # then tokens, or, if the verifier doesn't match the challenge, invalid_grant (RFC 7636 4.6)
+        {"together": [
+            {"from": ["server"], "to": ["client"], "label": "token"},
+            {"from": ["server"], "to": ["client"], "label": "invalid.?grant|error|mismatch|reject"}]},
     ]
+    # the refresh request, then a new access token, or an error if the refresh fails (RFC 6749 6)
     refresh = [{"from": ["client"], "to": ["server"], "label": "refresh"},
-               {"from": ["server"], "to": ["client"], "label": "token"}]
+               {"together": [
+                   {"from": ["server"], "to": ["client"], "label": "token"},
+                   {"from": ["server"], "to": ["client"], "label": "invalid|error|expired|revoked|reject"}]}]
     turn1 = {"participants": participants, "may_merge": [["user", "browser"]], "messages": messages}
     return {
         "id": "oauth-pkce-sequence", "status": "fixed", "kind": "sequence", "size": "medium",
-        "source": {"title": "RFC 6749 section 4.1 (authorization code grant) and RFC 7636 section 1.1 (PKCE)",
-                   "url": "https://www.rfc-editor.org/rfc/rfc6749#section-4.1, https://www.rfc-editor.org/rfc/rfc7636#section-1.1",
+        "source": {"title": "RFC 6749 sections 4.1 (authorization code grant, with 4.1.2.1 error response) and 6 "
+                            "(refreshing an access token), RFC 7636 sections 1.1 (PKCE) and 4.6 (verification)",
+                   "url": "https://www.rfc-editor.org/rfc/rfc6749#section-4.1, https://www.rfc-editor.org/rfc/rfc6749#section-6, "
+                          "https://www.rfc-editor.org/rfc/rfc7636#section-1.1, https://www.rfc-editor.org/rfc/rfc7636#section-4.6",
                    "licence": "IETF Trust Legal Provisions (excerpts with attribution)",
                    "edits": "the ASCII figures and page breaks removed; the steps' text verbatim"},
         "turns": [
-            {"prompt": "Draw a sequence diagram of this login flow.\n\n" + text, "checklist": turn1},
+            {"prompt": "Draw a sequence diagram of this login flow, including what happens when it fails.\n\n"
+                       + text, "checklist": turn1},
             {"prompt": "Add what happens when the access token expires: the client uses the refresh token to get a "
-                       "new one.", "checklist": {**turn1, "messages": messages + refresh}},
+                       "new one, as this section of the same RFC describes.\n\n" + unpage(refreshing),
+             "checklist": {**turn1, "messages": messages + refresh}},
         ],
     }
 

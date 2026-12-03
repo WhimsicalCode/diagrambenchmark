@@ -149,5 +149,101 @@
   ],
   "source": "Mermaid code read back through Diagramzu's MCP get_diagram, Mermaid code (sequence), drawn by mermaid 12.4.0",
   "notes": []
- }
+ },
+ "checklist": {
+  "participants": {
+   "user": {
+    "all": [
+     "resource owner|(?<![a-z0-9])user(?![a-z0-9])|end.?user|person|customer"
+    ],
+    "none": [
+     "agent"
+    ]
+   },
+   "browser": {
+    "all": [
+     "user.?agent|browser"
+    ]
+   },
+   "client": {
+    "all": [
+     "(?<![a-z0-9])client(?![a-z0-9])|(?<![a-z0-9])app(?![a-z0-9])|application"
+    ],
+    "none": [
+     "server"
+    ]
+   },
+   "server": {
+    "all": [
+     "authori[sz]ation|auth server|authz|token endpoint|identity provider|(?<![a-z0-9])idp(?![a-z0-9])"
+    ]
+   }
+  },
+  "may_merge": [
+   [
+    "user",
+    "browser"
+   ]
+  ],
+  "messages": [
+   {
+    "together": [
+     {
+      "from": [
+       "client",
+       "browser",
+       "server"
+      ],
+      "to": [
+       "server"
+      ],
+      "label": "challenge|t\\(code|transform"
+     },
+     {
+      "from": [
+       "server",
+       "browser",
+       "user"
+      ],
+      "to": [
+       "server",
+       "browser",
+       "user"
+      ],
+      "label": "authenticat|log.?in|sign.?in|consent|grant|approve|credential"
+     }
+    ]
+   },
+   {
+    "from": [
+     "server",
+     "browser"
+    ],
+    "to": [
+     "browser",
+     "client"
+    ],
+    "label": "code"
+   },
+   {
+    "from": [
+     "client"
+    ],
+    "to": [
+     "server"
+    ],
+    "label": "verifier"
+   },
+   {
+    "from": [
+     "server"
+    ],
+    "to": [
+     "client"
+    ],
+    "label": "token"
+   }
+  ]
+ },
+ "checklist_note": "the task before 2026-12-03, without the error paths"
 }

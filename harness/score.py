@@ -19,6 +19,7 @@ checked:
 - clusters: notes found word for word, grouped like the answer key, each group titled.
 """
 
+import itertools
 import re
 
 SEARCH_LIMIT = 20000  # leaf evaluations in the shape-to-step search
@@ -365,25 +366,37 @@ def score_sequence(diagram, checklist):
     missing = [k for k, ids in found.items() if not ids]
     messages = sorted([e for e in diagram.edges if e.source and e.target],
                       key=lambda e: (e.order is None, e.order if e.order is not None else 0))
-    def find(wanted, position):
+    def find(wanted, position, used=()):
         sources = set().union(*(found[p] for p in wanted["from"]))
         targets = set().union(*(found[p] for p in wanted["to"]))
         return next((i for i in range(position, len(messages))
-                     if messages[i].source in sources and messages[i].target in targets
+                     if i not in used and messages[i].source in sources and messages[i].target in targets
                      and re.search(wanted["label"], messages[i].label.lower())), None)
+
+    def place(group, position):
+        """Each message of a group on its own arrow, in any order: the assignment that finds
+        the most (one arrow "code or error" doesn't stand for both the code and the error)."""
+        best = None
+        for order in itertools.permutations(range(len(group))):
+            hits, used = {}, set()
+            for k in order:
+                hit = find(group[k], position, used)
+                if hit is not None:
+                    hits[k] = hit
+                    used.add(hit)
+            if best is None or len(hits) > len(best):
+                best = hits
+        return best
 
     position, missing_messages = 0, []
     for wanted in checklist["messages"]:
         group = wanted["together"] if "together" in wanted else [wanted]  # "together": in any order
-        hits = []
-        for one in group:
-            hit = find(one, position)
-            if hit is None:
+        hits = place(group, position)
+        for k, one in enumerate(group):
+            if k not in hits:
                 missing_messages.append(f"{'/'.join(one['from'])} -> {'/'.join(one['to'])}: {one['label']}")
-            else:
-                hits.append(hit)
         if hits:
-            position = max(hits) + 1
+            position = max(hits.values()) + 1
     total = len(checklist["participants"])
     return {
         "passed": not (missing or missing_messages),
