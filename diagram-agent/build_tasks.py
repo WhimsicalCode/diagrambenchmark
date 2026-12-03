@@ -256,21 +256,20 @@ def oauth_sequence():
             {"from": ["client", "browser", "server"], "to": ["server"], "label": "challenge|t\\(code|transform"},
             {"from": ["server", "browser", "user"], "to": ["server", "browser", "user"],
              "label": "authenticat|log.?in|sign.?in|consent|grant|approve|credential"}]},
-        # then the code comes back, or, if the user denies access, an error (RFC 6749 4.1.2.1)
-        {"together": [
-            {"from": ["server", "browser"], "to": ["browser", "client"], "label": "code"},
-            {"from": ["server", "browser"], "to": ["browser", "client"], "label": "denied|error"}]},
+        # error paths ("branch"): after the step that leads to them, anywhere after that, each
+        # on its own arrow. If the user denies access, an error instead of the code (RFC 6749
+        # 4.1.2.1)
+        {"from": ["server", "browser"], "to": ["browser", "client"], "label": "denied|error", "branch": True},
+        {"from": ["server", "browser"], "to": ["browser", "client"], "label": "code"},
         {"from": ["client"], "to": ["server"], "label": "verifier"},
-        # then tokens, or, if the verifier doesn't match the challenge, invalid_grant (RFC 7636 4.6)
-        {"together": [
-            {"from": ["server"], "to": ["client"], "label": "token"},
-            {"from": ["server"], "to": ["client"], "label": "invalid.?grant|error|mismatch|reject"}]},
+        # if the verifier doesn't match the challenge, invalid_grant instead of tokens (RFC 7636 4.6)
+        {"from": ["server"], "to": ["client"], "label": "invalid.?grant|error|mismatch|reject", "branch": True},
+        {"from": ["server"], "to": ["client"], "label": "token"},
     ]
-    # the refresh request, then a new access token, or an error if the refresh fails (RFC 6749 6)
+    # the refresh request, then an error if the refresh fails, or a new access token (RFC 6749 6)
     refresh = [{"from": ["client"], "to": ["server"], "label": "refresh"},
-               {"together": [
-                   {"from": ["server"], "to": ["client"], "label": "token"},
-                   {"from": ["server"], "to": ["client"], "label": "invalid|error|expired|revoked|reject"}]}]
+               {"from": ["server"], "to": ["client"], "label": "invalid|error|expired|revoked|reject", "branch": True},
+               {"from": ["server"], "to": ["client"], "label": "token"}]
     turn1 = {"participants": participants, "may_merge": [["user", "browser"]], "messages": messages}
     return {
         "id": "oauth-pkce-sequence", "status": "fixed", "kind": "sequence", "size": "medium",

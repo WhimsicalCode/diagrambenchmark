@@ -373,30 +373,47 @@ def score_sequence(diagram, checklist):
                      if i not in used and messages[i].source in sources and messages[i].target in targets
                      and re.search(wanted["label"], messages[i].label.lower())), None)
 
-    def place(group, position):
-        """Each message of a group on its own arrow, in any order: the assignment that finds
-        the most (one arrow "code or error" doesn't stand for both the code and the error)."""
-        best = None
-        for order in itertools.permutations(range(len(group))):
-            hits, used = {}, set()
-            for k in order:
-                hit = find(group[k], position, used)
-                if hit is not None:
-                    hits[k] = hit
-                    used.add(hit)
-            if best is None or len(hits) > len(best):
-                best = hits
-        return best
+    def candidates(wanted, position, taken, limit=6):
+        out = []
+        i = find(wanted, position, taken)
+        while i is not None and len(out) < limit:
+            out.append(i)
+            i = find(wanted, i + 1, taken)
+        return out
 
-    position, missing_messages = 0, []
-    for wanted in checklist["messages"]:
-        group = wanted["together"] if "together" in wanted else [wanted]  # "together": in any order
-        hits = place(group, position)
-        for k, one in enumerate(group):
-            if k not in hits:
-                missing_messages.append(f"{'/'.join(one['from'])} -> {'/'.join(one['to'])}: {one['label']}")
-        if hits:
-            position = max(hits.values()) + 1
+    # Each message on its own arrow, in order; "together": a group in any order; "branch"
+    # (an error path): after the steps before it, but the steps after it needn't follow it,
+    # so an error drawn at the end, after the whole happy path, counts. The assignment of
+    # arrows kept is the one that finds the most messages, not the first match for each: an
+    # arrow "error=invalid_grant" mustn't be used up as the access-denied error when
+    # "error=access_denied" comes later.
+    entries = [(w["together"] if "together" in w else [w], bool(w.get("branch"))) for w in checklist["messages"]]
+    total_wanted = sum(len(g) for g, _ in entries)
+    best = {"hits": -1, "assign": {}}
+
+    def search(i, position, taken, assign, hits):
+        if hits + sum(len(g) for g, _ in entries[i:]) <= best["hits"]:
+            return
+        if i == len(entries):
+            best.update(hits=hits, assign=dict(assign))
+            return
+        group, branch = entries[i]
+        options = [candidates(one, position, taken) + [None] for one in group]
+        for combo in itertools.product(*options):
+            chosen = [c for c in combo if c is not None]
+            if len(set(chosen)) < len(chosen):
+                continue
+            for k, c in enumerate(combo):
+                assign[(i, k)] = c
+            search(i + 1, position if branch or not chosen else max(chosen) + 1, taken | set(chosen),
+                   assign, hits + len(chosen))
+            if best["hits"] == total_wanted:
+                return
+
+    search(0, 0, frozenset(), {}, 0)
+    missing_messages = [f"{'/'.join(one['from'])} -> {'/'.join(one['to'])}: {one['label']}"
+                        for i, (group, _) in enumerate(entries) for k, one in enumerate(group)
+                        if best["assign"].get((i, k)) is None]
     total = len(checklist["participants"])
     return {
         "passed": not (missing or missing_messages),

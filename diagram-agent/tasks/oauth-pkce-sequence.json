@@ -77,30 +77,27 @@
             ]
           },
           {
-            "together": [
-              {
-                "from": [
-                  "server",
-                  "browser"
-                ],
-                "to": [
-                  "browser",
-                  "client"
-                ],
-                "label": "code"
-              },
-              {
-                "from": [
-                  "server",
-                  "browser"
-                ],
-                "to": [
-                  "browser",
-                  "client"
-                ],
-                "label": "denied|error"
-              }
-            ]
+            "from": [
+              "server",
+              "browser"
+            ],
+            "to": [
+              "browser",
+              "client"
+            ],
+            "label": "denied|error",
+            "branch": true
+          },
+          {
+            "from": [
+              "server",
+              "browser"
+            ],
+            "to": [
+              "browser",
+              "client"
+            ],
+            "label": "code"
           },
           {
             "from": [
@@ -112,26 +109,23 @@
             "label": "verifier"
           },
           {
-            "together": [
-              {
-                "from": [
-                  "server"
-                ],
-                "to": [
-                  "client"
-                ],
-                "label": "token"
-              },
-              {
-                "from": [
-                  "server"
-                ],
-                "to": [
-                  "client"
-                ],
-                "label": "invalid.?grant|error|mismatch|reject"
-              }
-            ]
+            "from": [
+              "server"
+            ],
+            "to": [
+              "client"
+            ],
+            "label": "invalid.?grant|error|mismatch|reject",
+            "branch": true
+          },
+          {
+            "from": [
+              "server"
+            ],
+            "to": [
+              "client"
+            ],
+            "label": "token"
           }
         ]
       }
@@ -203,30 +197,27 @@
             ]
           },
           {
-            "together": [
-              {
-                "from": [
-                  "server",
-                  "browser"
-                ],
-                "to": [
-                  "browser",
-                  "client"
-                ],
-                "label": "code"
-              },
-              {
-                "from": [
-                  "server",
-                  "browser"
-                ],
-                "to": [
-                  "browser",
-                  "client"
-                ],
-                "label": "denied|error"
-              }
-            ]
+            "from": [
+              "server",
+              "browser"
+            ],
+            "to": [
+              "browser",
+              "client"
+            ],
+            "label": "denied|error",
+            "branch": true
+          },
+          {
+            "from": [
+              "server",
+              "browser"
+            ],
+            "to": [
+              "browser",
+              "client"
+            ],
+            "label": "code"
           },
           {
             "from": [
@@ -238,26 +229,23 @@
             "label": "verifier"
           },
           {
-            "together": [
-              {
-                "from": [
-                  "server"
-                ],
-                "to": [
-                  "client"
-                ],
-                "label": "token"
-              },
-              {
-                "from": [
-                  "server"
-                ],
-                "to": [
-                  "client"
-                ],
-                "label": "invalid.?grant|error|mismatch|reject"
-              }
-            ]
+            "from": [
+              "server"
+            ],
+            "to": [
+              "client"
+            ],
+            "label": "invalid.?grant|error|mismatch|reject",
+            "branch": true
+          },
+          {
+            "from": [
+              "server"
+            ],
+            "to": [
+              "client"
+            ],
+            "label": "token"
           },
           {
             "from": [
@@ -269,26 +257,23 @@
             "label": "refresh"
           },
           {
-            "together": [
-              {
-                "from": [
-                  "server"
-                ],
-                "to": [
-                  "client"
-                ],
-                "label": "token"
-              },
-              {
-                "from": [
-                  "server"
-                ],
-                "to": [
-                  "client"
-                ],
-                "label": "invalid|error|expired|revoked|reject"
-              }
-            ]
+            "from": [
+              "server"
+            ],
+            "to": [
+              "client"
+            ],
+            "label": "invalid|error|expired|revoked|reject",
+            "branch": true
+          },
+          {
+            "from": [
+              "server"
+            ],
+            "to": [
+              "client"
+            ],
+            "label": "token"
           }
         ]
       }

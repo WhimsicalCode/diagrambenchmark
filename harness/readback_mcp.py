@@ -166,11 +166,14 @@ def whimsical_from_fetch(rows, connector_lines):
         if not ends:
             continue
         a, b = ends.groups()
+        anchor = diagram.node(a)  # the object fromRel is measured from
         from_end = re.search(r"from_endpoint=(\w+)", rest)
         to_end = re.search(r"to_endpoint=(\w+)", rest)
         if from_end and to_end and from_end.group(1) != "none" and to_end.group(1) == "none":
             a, b = b, a
-        dy = re.search(r'fromRel=\{[^}]*"dy":\s*(-?[\d.]+)', rest)  # sequence messages: height on the lifeline
+        # sequence messages: height on the lifeline, from the top of its participant; on the
+        # board, that participant's own height comes first (two diagrams on one board)
+        dy = re.search(r'fromRel=\{[^}]*"dy":\s*(-?[\d.]+)', rest)
         labels = re.search(r"labels=(\[.*?\])(?: style=|$)", rest)
         text = ""
         if labels:
@@ -179,7 +182,7 @@ def whimsical_from_fetch(rows, connector_lines):
             except ValueError:
                 pass
         diagram.edges.append(Edge(id=cid.strip(), source=a, target=b, label=text.strip(),
-                                  order=float(dy.group(1)) if dy else None))
+                                  order=(float(dy.group(1)) + ((anchor.y or 0) if anchor else 0)) if dy else None))
     return diagram
 
 

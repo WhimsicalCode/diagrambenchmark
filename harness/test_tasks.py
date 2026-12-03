@@ -146,6 +146,12 @@ def test_oauth_sequence():
     assert score(diagram(OAUTH, FLOW + REFRESH), checklist("oauth-pkce-sequence", 1))["passed"]
     assert not score(diagram(OAUTH, FLOW + REFRESH[:2]), checklist("oauth-pkce-sequence", 1))["passed"]
     assert not score(diagram(OAUTH, FLOW), checklist("oauth-pkce-sequence", 1))["passed"]
+    # the errors drawn after the whole happy path still count
+    happy_first = [m for m in FLOW if "error" not in m[2].lower()] + [m for m in FLOW if "error" in m[2].lower()]
+    assert score(diagram(OAUTH, happy_first), checklist("oauth-pkce-sequence"))["passed"]
+    # but not before the step that leads to them
+    too_early = [("as", "c", "Error: invalid_grant")] + [m for m in FLOW if m[2] != "Error: invalid_grant"]
+    assert not score(diagram(OAUTH, too_early), checklist("oauth-pkce-sequence"))["passed"]
 
 
 # ---------------------------------------------------------------- GDPR mind map
