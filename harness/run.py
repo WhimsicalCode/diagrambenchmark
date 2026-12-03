@@ -138,20 +138,9 @@ def run_one(task_id, task, product_id, product, model, out_dir, judge):
 
 
 def cleanup(out_dir, product_id, product):
-    """Free plans cap how many files an account may hold (Eraser's: 3). Once a run is read
-    back, drawn and scored, the file it created is deleted, so every run starts from the
-    same account state. What was deleted is recorded in the run's meta."""
-    if product_id != "eraser":
-        return
-    from harness import readback_mcp
-    calls = transcript.tool_calls(transcript.load(out_dir / "transcript.jsonl"))
-    file_id, _ = readback_mcp.eraser_ids(calls)
-    if not file_id:
-        return
-    text, is_error = readback_mcp.call_tool(product_id, product, "delete_file", {"fileId": file_id})
-    meta = json.loads((out_dir / "meta.json").read_text())
-    meta["cleanup"] = {"deleted_file": file_id, "ok": not is_error, "reply": text[:200]}
-    (out_dir / "meta.json").write_text(json.dumps(meta, indent=1))
+    """Delete what the run created in the product (see harness.cleanup)."""
+    from harness.cleanup import clean_run
+    clean_run(out_dir, product_id, product)
 
 
 def reread(out_dir):

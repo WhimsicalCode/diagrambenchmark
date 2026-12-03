@@ -1,0 +1,152 @@
+"""Every run starts from the same account state: once a run is read back, drawn and scored,
+what it created in the product is deleted, so a later run's agent can't find it and edit
+it instead of starting afresh (and free plans that cap files don't fill up). Only what the
+run's own transcript shows it created is deleted, nothing else in the account. What was
+deleted is recorded in the run's meta.
+
+    uv run -m harness.cleanup [--product P]            list what earlier runs left behind
+    uv run -m harness.cleanup [--product P] --delete   and delete it
+
+Whimsical moves what it deletes to the trash, from where it can be restored. Every run
+keeps its own copy of what it drew (diagram.json, the replies read back, the picture).
+"""
+
+import argparse
+import json
+import re
+import urllib.error
+import urllib.request
+
+from harness import readback_mcp, transcript
+from harness.claude import mcp_token
+from harness.oauth import USER_AGENT
+from harness.run import DATA_DIR, load_products
+
+WHIMSICAL_CREATES = ("create_resource", "create_file", "copy_resource")
+
+
+def created(product_id, calls):
+    """What the run created in the product, from the replies to its create calls."""
+    items = []
+    for c in calls:
+        name = c["name"].split("__")[-1]
+        text = c["result"] or ""
+        if c["is_error"]:
+            continue
+        if product_id == "whimsical" and name in WHIMSICAL_CREATES:
+            try:
+                items.append({"id": json.loads(text)["id"]})
+            except (ValueError, KeyError, TypeError):
+                pass
+        elif product_id == "diagramzu" and name == "create_diagram":
+            found = re.search(r"Created:\s*([0-9a-f-]{36})", text)
+            space = re.search(r"space=(org_[A-Za-z0-9]+)", text)
+            if found:
+                items.append({"id": found.group(1), "space": space.group(1) if space else None})
+        elif product_id == "mermaid" and name == "create_mermaid_chart_diagram":
+            found = re.search(r'"?document_?id"?\s*[:=]\s*"?([0-9a-f-]{36})', text, re.I) or \
+                re.search(r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})", text)
+            if found:
+                items.append({"id": found.group(1)})
+    if product_id == "eraser":  # one file per run: the one the agent last created or changed
+        file_id, _ = readback_mcp.eraser_ids(calls)
+        if file_id:
+            items.append({"id": file_id})
+    unique = {}
+    for item in items:
+        unique.setdefault(item["id"], item)
+    return list(unique.values())
+
+
+def _http_delete(url, token):
+    """Done only on a 2xx: a 404 can mean a wrong address as well as an item already gone."""
+    request = urllib.request.Request(url, method="DELETE",
+                                     headers={"Authorization": f"Bearer {token}", "User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return True, f"HTTP {response.status}"
+    except urllib.error.HTTPError as error:
+        return False, f"HTTP {error.code} {error.read().decode()[:120]}"
+
+
+_SPACES = {}
+
+
+def diagramzu_space(product):
+    """The one space the Diagramzu token can reach."""
+    if "id" not in _SPACES:
+        text, _ = readback_mcp.call_tool("diagramzu", product, "list_spaces", {})
+        found = re.search(r"id: (org_[A-Za-z0-9]+)", text)
+        _SPACES["id"] = found.group(1) if found else None
+    return _SPACES["id"]
+
+
+def delete(product_id, product, item):
+    if product_id == "whimsical":
+        text, is_error = readback_mcp.call_tool(product_id, product, "delete_resource", {"id": item["id"]})
+        return not is_error, text[:200]
+    if product_id == "eraser":
+        text, is_error = readback_mcp.call_tool(product_id, product, "delete_file", {"fileId": item["id"]})
+        return not is_error, text[:200]
+    if product_id == "diagramzu":
+        if not item.get("space"):
+            return False, "no space id in the create reply"
+        if item["space"] != diagramzu_space(product):
+            return False, "skipped: in another account's space, which this token can't reach"
+        # the REST API is on api.diagramzu.ai (the docs say diagramzu.ai, which answers 404)
+        return _http_delete(f"https://api.diagramzu.ai/api/spaces/{item['space']}/diagrams/{item['id']}",
+                            mcp_token(product_id, product))
+    if product_id == "mermaid":
+        return _http_delete(f"https://www.mermaidchart.com/rest-api/documents/{item['id']}",
+                            mcp_token(product_id, product))
+    return False, "nothing to delete for this product"
+
+
+def clean_run(out_dir, product_id, product):
+    calls = transcript.tool_calls(transcript.load(out_dir / "transcript.jsonl"))
+    items = created(product_id, calls)
+    if not items:
+        return []
+    done = []
+    for item in items:
+        ok, reply = delete(product_id, product, item)
+        done.append({"deleted": item["id"], "ok": ok, "reply": reply})
+    meta = json.loads((out_dir / "meta.json").read_text())
+    meta["cleanup"] = done
+    (out_dir / "meta.json").write_text(json.dumps(meta, indent=1))
+    return done
+
+
+def left_behind(product_ids):
+    """Runs whose created items weren't all deleted."""
+    for meta_file in sorted((DATA_DIR / "runs").glob("*/*/*/meta.json")):
+        run_dir = meta_file.parent
+        product_id = run_dir.parts[-2]
+        if product_id not in product_ids:
+            continue
+        cleaned = json.loads(meta_file.read_text()).get("cleanup")
+        if isinstance(cleaned, list) and all(c["ok"] or c["reply"].startswith("skipped") for c in cleaned):
+            continue
+        if isinstance(cleaned, dict) and cleaned.get("ok"):  # the earlier, Eraser-only record
+            continue
+        calls = transcript.tool_calls(transcript.load(run_dir / "transcript.jsonl"))
+        items = created(product_id, calls)
+        if items:
+            yield run_dir, product_id, items
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--product", action="append", help="default: every product that keeps files")
+    parser.add_argument("--delete", action="store_true", help="delete them (otherwise only list)")
+    args = parser.parse_args()
+    products = load_products()
+    product_ids = args.product or ["whimsical", "diagramzu", "mermaid", "eraser"]
+    total = 0
+    for run_dir, product_id, items in left_behind(product_ids):
+        total += len(items)
+        print(f"{run_dir.parts[-3]}/{product_id}/{run_dir.name}: {len(items)} item(s)")
+        if args.delete:
+            for c in clean_run(run_dir, product_id, products[product_id]):
+                print(f"   {c['deleted']}: {'deleted' if c['ok'] else 'NOT deleted, ' + c['reply']}")
+    print(f"{total} item(s) {'handled' if args.delete else 'left behind; --delete to delete them'}")

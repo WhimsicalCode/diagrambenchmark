@@ -37,6 +37,11 @@ Update this table as parts are built.
   published after the edition).
 - **Same conditions for every product:** same client and model, same judges, one machine,
   one run window (48 hours), randomized run order, each product set up as its own docs say.
+  The first message names the product in the same words for every product ("Use
+  Excalidraw.", at the end of the instruction paragraph), as people do when they ask.
+- **Every run starts from a clean account:** what a run created in the product is deleted
+  once it's read back, drawn and scored (`harness/cleanup.py`), so no agent finds an
+  earlier run's diagram and edits it instead of starting afresh.
 - **Everything is reported:** every run, failures included. Raw runs stay private;
   redacted runs are published.
 
@@ -180,6 +185,7 @@ Benchmark"): some products put the workspace name in every reply.
 | `uv run diagram-agent/build_tasks.py` | rebuild the fixed tasks from their pinned sources |
 | `uv run -m harness.run report --task T` | summary table in the terminal |
 | `uv run -m harness.render <run dir>` | redraw every turn (products read from the transcript) |
+| `uv run -m harness.cleanup [--delete]` | list (and delete) what earlier runs left in the products |
 | `uv run -m harness.judge <turn dir>...` | rejudge pictures |
 | `uv run -m harness.calibrate` | the judge against planted-flaw diagrams |
 | `uv run -m harness.report --open` | local report page of every run |
@@ -254,6 +260,11 @@ the first runs get wrong (`harness/test_score.py`).
 - **Test accounts see fewer tools than staff accounts** (Whimsical's server offers a
   customer 24 tools, and a staff account more). Always check the tool list from the test
   account.
+- **Cleanup, per product:** Whimsical through its MCP `delete_resource` (to the trash);
+  Eraser through MCP `delete_file`; Diagramzu through its REST API on `api.diagramzu.ai`
+  (its docs say `diagramzu.ai`, which answers 404); Mermaid Chart through its REST API
+  (`DELETE /rest-api/documents/<id>`, from its SDK; not yet tried: the free plan allows
+  no saved diagram beyond the first). A delete counts as done only on a 2xx reply.
 - **Free plans run out mid-run:** Eraser's AI credits went after a few runs, and the
   agent then wrote Eraser's code itself. Mark such runs (`plan_limit` in their meta).
 
