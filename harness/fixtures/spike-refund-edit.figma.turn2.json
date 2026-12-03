@@ -1,0 +1,249 @@
+{
+ "task": "spike-refund-edit",
+ "turn": 2,
+ "expected_passed": true,
+ "diagram": {
+  "product": "figma",
+  "nodes": [
+   {
+    "id": "1:3",
+    "label": "Customer submits refund request",
+    "kind": "ROUNDED_RECTANGLE",
+    "x": -852.0,
+    "y": 480.33331298828125,
+    "w": 224.0,
+    "h": 128.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "1:6",
+    "label": "Order within 30 days?",
+    "kind": "DIAMOND",
+    "x": -500.0,
+    "y": 444.33331298828125,
+    "w": 200.0,
+    "h": 200.0,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "1:9",
+    "label": "Support declines request",
+    "kind": "SQUARE",
+    "x": -44.0,
+    "y": 305.0,
+    "w": 224.0,
+    "h": 128.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "1:12",
+    "label": "Support emails customer",
+    "kind": "SQUARE",
+    "x": 436.0,
+    "y": 305.0,
+    "w": 224.0,
+    "h": 128.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "1:15",
+    "label": "Item returned?",
+    "kind": "DIAMOND",
+    "x": -28.0,
+    "y": 574.3333740234375,
+    "w": 200.0,
+    "h": 200.0,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "1:18",
+    "label": "Support sends return label",
+    "kind": "SQUARE",
+    "x": 436.0,
+    "y": 530.3333129882812,
+    "w": 224.0,
+    "h": 128.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "1:21",
+    "label": "Wait for item to be returned",
+    "kind": "SQUARE",
+    "x": 788.0,
+    "y": 530.3333129882812,
+    "w": 224.0,
+    "h": 128.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "1:24",
+    "label": "Item received",
+    "kind": "SQUARE",
+    "x": 1140.0,
+    "y": 610.3333740234375,
+    "w": 224.0,
+    "h": 128.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "1:27",
+    "label": "Finance issues refund",
+    "kind": "SQUARE",
+    "x": 1492.0,
+    "y": 610.3333740234375,
+    "w": 224.0,
+    "h": 128.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "1:30",
+    "label": "Support emails customer confirmation",
+    "kind": "SQUARE",
+    "x": 1844.0,
+    "y": 610.3333740234375,
+    "w": 224.0,
+    "h": 128.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "1:33",
+    "label": "Support logs refund in CRM",
+    "kind": "SQUARE",
+    "x": 2196.0,
+    "y": 610.3333740234375,
+    "w": 224.0,
+    "h": 128.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "1:36",
+    "label": "End",
+    "kind": "ROUNDED_RECTANGLE",
+    "x": 2548.0,
+    "y": 486.33331298828125,
+    "w": 224.0,
+    "h": 128.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "1:39",
+    "source": "1:3",
+    "target": "1:6",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "1:43",
+    "source": "1:6",
+    "target": "1:9",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "1:47",
+    "source": "1:9",
+    "target": "1:12",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "1:51",
+    "source": "1:6",
+    "target": "1:15",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "1:55",
+    "source": "1:15",
+    "target": "1:18",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "1:59",
+    "source": "1:18",
+    "target": "1:21",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "1:63",
+    "source": "1:21",
+    "target": "1:24",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "1:67",
+    "source": "1:15",
+    "target": "1:24",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "1:71",
+    "source": "1:24",
+    "target": "1:27",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "1:75",
+    "source": "1:27",
+    "target": "1:30",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "1:79",
+    "source": "1:30",
+    "target": "1:33",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "1:83",
+    "source": "1:12",
+    "target": "1:36",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "1:87",
+    "source": "1:33",
+    "target": "1:36",
+    "label": "",
+    "order": null
+   }
+  ],
+  "source": "FigJam file, read back through Figma's REST API",
+  "notes": []
+ }
+}

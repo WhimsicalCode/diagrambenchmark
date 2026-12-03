@@ -573,4 +573,120 @@ def datadef(product_id, product, calls):
     return diagram
 
 
-READERS = {"whimsical": whimsical, "diagramzu": diagramzu, "eraser": eraser, "lucid": lucid, "datadef": datadef}
+# ---------------------------------------------------------------- FigJam
+
+FIGMA_FILE = re.compile(r"figma\.com/(?:board|file|design)/([A-Za-z0-9]{15,})")
+FIGMA_CONTAINERS = ("SECTION", "FRAME")
+
+
+def figma_file_key(calls):
+    """The FigJam file the agent last created or changed: the key in a create reply, or in
+    the input of a call that edits a file."""
+    for call in reversed(calls):
+        if call["is_error"] or "figma" not in call["name"]:
+            continue
+        key = call["input"].get("fileKey") or call["input"].get("file_key")
+        if call["name"].split("__")[-1] in ("use_figma", "generate_diagram", "create_new_file") or key:
+            found = key or (FIGMA_FILE.search(call["result"] or "") or FIGMA_FILE.search(json.dumps(call["input"])))
+            if found:
+                return found if isinstance(found, str) else found.group(1)
+    return None
+
+
+def figma_get(path):
+    """Figma's REST API with the read-only token (its MCP server admits only listed clients)."""
+    import urllib.request
+    from harness.claude import private_env
+    from harness.oauth import USER_AGENT
+    request = urllib.request.Request("https://api.figma.com/v1" + path, headers={
+        "X-Figma-Token": private_env()["FIGMA_READ_TOKEN"], "User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=120) as response:
+        body = response.read()
+    if RECORDING is not None:
+        RECORDING.append({"tool": "rest:" + path, "arguments": {}, "text": body.decode(), "is_error": False})
+    return json.loads(body)
+
+
+def figjam_from_file(document):
+    """A FigJam file (REST GET /files) as a Diagram: shapes and sticky notes with their text,
+    sections and frames as containers, tables (ER diagrams) as one node with their rows,
+    connectors with their labels. A connector that ends on another connector (a sequence
+    diagram's lifeline) is a message between the lifelines' participants, ordered by height.
+    Free text is noted, not a step."""
+    diagram = Diagram(product="figma", source="FigJam file, read back through Figma's REST API")
+    lifeline_of, connectors = {}, []
+
+    def box(n):
+        b = n.get("absoluteBoundingBox") or {}
+        return (b.get("x"), b.get("y"), b.get("width"), b.get("height"))
+
+    def walk(n, container):
+        kind = n.get("type")
+        if n.get("visible") is False:
+            return
+        if kind in ("SHAPE_WITH_TEXT", "STICKY"):
+            x, y, w, h = box(n)
+            shape = n.get("shapeType", kind)
+            diagram.nodes.append(Node(id=n["id"], label=n.get("characters") or n.get("name", ""), kind=shape,
+                                      x=x, y=y, w=w, h=h, is_decision=shape in ("DIAMOND",), parent=container))
+        elif kind == "TABLE":
+            rows = {}
+            for cell in n.get("children", []):
+                if cell.get("visible") is False or not cell.get("characters"):
+                    continue
+                rows.setdefault(round(box(cell)[1] or 0), []).append((box(cell)[0] or 0, cell["characters"]))
+            lines = [" ".join(t for _, t in sorted(cells)) for _, cells in sorted(rows.items())]
+            if lines:  # the first row is the table's name, the others its columns: "int ArtistId PK"
+                x, y, w, h = box(n)
+                diagram.nodes.append(Node(id=n["id"], label="\n".join(lines), kind="table", x=x, y=y, w=w, h=h,
+                                          parent=container))
+            return
+        elif kind == "TEXT":
+            if n.get("characters"):
+                diagram.notes.append(f"free text: {n['characters']!r}")
+        elif kind == "CONNECTOR":
+            connectors.append(n)
+        elif kind in FIGMA_CONTAINERS:
+            x, y, w, h = box(n)
+            diagram.nodes.append(Node(id=n["id"], label=n.get("name", ""), kind=kind.lower(), x=x, y=y, w=w, h=h,
+                                      is_container=True, parent=container))
+            container = n["id"]
+        for child in n.get("children", []):
+            walk(child, container)
+
+    for page in document.get("children", []):
+        walk(page, None)
+    ids = {node.id for node in diagram.nodes}
+    for c in connectors:  # lifelines: connectors between two shapes, with messages ending on them
+        start, end = (c.get("connectorStart") or {}).get("endpointNodeId"), (c.get("connectorEnd") or {}).get("endpointNodeId")
+        if start in ids and end in ids:
+            lifeline_of[c["id"]] = start
+    messages = {c["id"] for c in connectors
+                if {(c.get(e) or {}).get("endpointNodeId") for e in ("connectorStart", "connectorEnd")} <= set(lifeline_of)}
+    for c in connectors:
+        if c["id"] in lifeline_of and any(c["id"] in {(m.get(e) or {}).get("endpointNodeId") for e in ("connectorStart", "connectorEnd")}
+                                          for m in connectors if m["id"] in messages):
+            continue  # a lifeline itself: not a link between steps
+        start, end = (c.get("connectorStart") or {}).get("endpointNodeId"), (c.get("connectorEnd") or {}).get("endpointNodeId")
+        if c.get("connectorStartStrokeCap", "NONE") != "NONE" and c.get("connectorEndStrokeCap", "NONE") == "NONE":
+            start, end = end, start  # the arrowhead is at the start
+        order = None
+        if c["id"] in messages:
+            start, end = lifeline_of[start], lifeline_of[end]
+            order = (c.get("absoluteBoundingBox") or {}).get("y")
+        label = c.get("characters") or ""
+        diagram.edges.append(Edge(id=c["id"], source=start, target=end, label=label, order=order))
+    return diagram
+
+
+def figma(product_id, product, calls):
+    key = figma_file_key(calls)
+    if not key:
+        return Diagram(product=product_id, notes=["no FigJam file created or changed in the transcript"])
+    diagram = figjam_from_file(figma_get(f"/files/{key}")["document"])
+    diagram.product = product_id
+    return diagram
+
+
+READERS = {"whimsical": whimsical, "diagramzu": diagramzu, "eraser": eraser, "lucid": lucid, "datadef": datadef,
+           "figma": figma}

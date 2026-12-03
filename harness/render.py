@@ -281,6 +281,20 @@ def render_snapshot(product_id, product, calls, out_dir):
             png = response.read()
         png, geometry = _reframe(png), None
         source = "Datadef's PNG export (MCP export_diagram)"
+    elif product_id == "figma":
+        import urllib.request
+        from harness.oauth import USER_AGENT
+        key = readback_mcp.figma_file_key(calls)
+        if not key:
+            raise RuntimeError("no FigJam file to draw")
+        page = readback_mcp.figma_get(f"/files/{key}?depth=1")["document"]["children"][0]["id"]
+        link = readback_mcp.figma_get(f"/images/{key}?ids={page}&format=png&scale=1")["images"].get(page)
+        if not link:
+            raise RuntimeError("Figma rendered no image")
+        with urllib.request.urlopen(urllib.request.Request(link, headers={"User-Agent": USER_AGENT}), timeout=120) as r:
+            png = r.read()
+        png, geometry = _reframe(png), None
+        source = "Figma's own render (REST images endpoint), first page, 1x"
     else:
         raise SystemExit(f"no renderer for {product_id}")
     out_dir.mkdir(parents=True, exist_ok=True)

@@ -281,6 +281,10 @@ the first runs get wrong (`harness/test_score.py`).
   empties each run's diagram (every zone, node and note); the empty diagram stays in the
   account. Delete them by hand before the dry run and the edition. Inside Claude Code,
   Datadef's replies are JSON (`canvasId`); to a plain client, text (`diagram_id:`).
+- **FigJam can't delete files** through its MCP or REST API. Its MCP has no tool to list or
+  search files either, so a later agent can't find an earlier run's file; trash them by
+  hand now and then. Read-back and pictures go through the REST API with the read-only
+  token; `generate_diagram` makes a new file each time, so an edit often lands in a new file.
 - **Free plans run out mid-run:** Eraser's AI credits went after a few runs, and the
   agent then wrote Eraser's code itself. Mark such runs (`plan_limit` in their meta).
 
