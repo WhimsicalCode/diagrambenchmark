@@ -4,6 +4,7 @@ through the product's own MCP read tool, with the test account's token."""
 import asyncio
 import csv
 import io
+import html
 import json
 import re
 
@@ -688,5 +689,126 @@ def figma(product_id, product, calls):
     return diagram
 
 
+# ---------------------------------------------------------------- Miro
+
+MIRO_BOARD = re.compile(r"https://miro\.com/app/board/[A-Za-z0-9_=-]+/?")
+WHOLE_BOARD = {"scope_x": -1000000, "scope_y": -1000000, "scope_width": 2000000, "scope_height": 2000000}
+
+
+def miro_board_url(calls):
+    """The board the agent last created or drew on."""
+    for call in reversed(calls):
+        if call["is_error"] or "miro" not in call["name"]:
+            continue
+        name = call["name"].split("__")[-1]
+        if name.startswith(("canvas_create", "canvas_update", "board_create", "image_create")):
+            found = call["input"].get("miro_url") or (MIRO_BOARD.search(call["result"] or "") or None)
+            if found:
+                return found if isinstance(found, str) else found.group(0)
+    return None
+
+
+def miro_board_svg(product_id, product, url):
+    text, is_error = call_tool(product_id, product, "canvas_read_as_svg", {"miro_url": url, **WHOLE_BOARD})
+    if is_error:
+        raise RuntimeError(f"canvas_read_as_svg failed: {text[:200]}")
+    return json.loads(text)["svg"]
+
+
+def _plain(markup):
+    text = re.sub(r"<br\s*/?>", "\n", markup or "", flags=re.I)
+    return html.unescape(re.sub(r"<[^>]+>", "", text)).strip()
+
+
+def miro_from_svg(svg):
+    """Miro's board as canvas-composer SVG: shapes and sticky notes with their text
+    (data-content), frames as containers, connectors (data-start, data-end, data-arrow) with
+    their labels, free text noted, and Mermaid diagram widgets read as Mermaid."""
+    import xml.etree.ElementTree as ET
+    from harness import mermaid
+    diagram = Diagram(product="miro", source="Miro's board, read back through its MCP canvas_read_as_svg")
+    root = ET.fromstring(svg)
+    strip = lambda tag: tag.split("}")[-1]
+    lines, widgets = [], 0
+
+    def walk(element, dx, dy, frame):
+        nonlocal widgets
+        tag, a = strip(element.tag), element.attrib
+        mid = a.get("id") or a.get("data-miro-id")  # connectors' data-start/data-end name the id
+        num = lambda k, d=0.0: float(a.get(k, d))
+        if tag == "g":
+            offset = re.search(r"translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)", a.get("transform", ""))
+            ox, oy = (float(offset.group(1)), float(offset.group(2))) if offset else (0.0, 0.0)
+            title = a.get("data-frame") or a.get("data-title") or a.get("data-diagram")
+            if title is not None and mid:
+                rect = next((c for c in element if strip(c.tag) == "rect" and c.get("data-type") == "frame"), None)
+                w, h = (float(rect.get("width", 0)), float(rect.get("height", 0))) if rect is not None else (None, None)
+                diagram.nodes.append(Node(id=mid, label=_plain(title), kind="frame", x=dx + ox, y=dy + oy, w=w, h=h,
+                                          is_container=True, parent=frame))
+                frame = mid
+            for child in element:
+                walk(child, dx + ox, dy + oy, frame)
+            return
+        if tag == "line" and a.get("data-start") and a.get("data-end"):
+            lines.append((mid, a))
+            return
+        if tag == "foreignObject" and a.get("data-type") == "diagram":
+            code = "".join(element.itertext()).strip()
+            try:
+                _, _, part = mermaid.render(code)
+            except Exception as error:
+                diagram.notes.append(f"diagram widget not read: {error!r}"[:200])
+                return
+            widgets += 1
+            for n in part.nodes:
+                n.id = f"w{widgets}:{n.id}"
+                n.parent = f"w{widgets}:{n.parent}" if n.parent else frame
+                diagram.nodes.append(n)
+            for e in part.edges:
+                e.id, e.source, e.target = f"w{widgets}:{e.id}", f"w{widgets}:{e.source}", f"w{widgets}:{e.target}"
+                diagram.edges.append(e)
+            diagram.notes.append(f"diagram widget {widgets}: Mermaid, positions from Mermaid's own layout")
+            return
+        if tag in ("textArea", "text"):
+            if _plain("".join(element.itertext())):
+                diagram.notes.append(f"free text: {_plain(''.join(element.itertext()))!r}")
+            return
+        if tag in ("rect", "circle", "ellipse", "polygon") and a.get("data-type") != "frame":
+            if tag == "circle":
+                x, y, w, h = num("cx") - num("r"), num("cy") - num("r"), 2 * num("r"), 2 * num("r")
+            elif tag == "ellipse":
+                x, y, w, h = num("cx") - num("rx"), num("cy") - num("ry"), 2 * num("rx"), 2 * num("ry")
+            elif tag == "polygon":
+                pts = [float(v) for v in re.findall(r"-?[\d.]+", a.get("points", ""))]
+                xs, ys = pts[0::2], pts[1::2]
+                x, y, w, h = min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
+            else:
+                x, y, w, h = num("x"), num("y"), num("width"), num("height")
+            shape = a.get("data-shape") or a.get("data-type") or tag
+            diagram.nodes.append(Node(id=mid, label=_plain(a.get("data-content", "")), kind=shape, x=dx + x, y=dy + y,
+                                      w=w, h=h, is_decision=shape in ("rhombus", "diamond"), parent=frame))
+            return
+        for child in element:
+            walk(child, dx, dy, frame)
+
+    for child in root:
+        walk(child, 0.0, 0.0, None)
+    for mid, a in lines:
+        start, end = a["data-start"], a["data-end"]
+        if a.get("data-arrow") == "start":
+            start, end = end, start
+        diagram.edges.append(Edge(id=mid, source=start, target=end, label=_plain(a.get("data-content", ""))))
+    return diagram
+
+
+def miro(product_id, product, calls):
+    url = miro_board_url(calls)
+    if not url:
+        return Diagram(product=product_id, notes=["no Miro board created or drawn on in the transcript"])
+    diagram = miro_from_svg(miro_board_svg(product_id, product, url))
+    diagram.product = product_id
+    return diagram
+
+
 READERS = {"whimsical": whimsical, "diagramzu": diagramzu, "eraser": eraser, "lucid": lucid, "datadef": datadef,
-           "figma": figma}
+           "figma": figma, "miro": miro}

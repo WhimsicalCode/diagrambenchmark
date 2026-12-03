@@ -1,0 +1,204 @@
+{
+ "task": "spike-refund-flowchart",
+ "turn": 1,
+ "expected_passed": true,
+ "diagram": {
+  "product": "miro",
+  "nodes": [
+   {
+    "id": "w1:n1",
+    "label": "Customer submits refund request",
+    "kind": "stadium",
+    "x": 153.73910522460938,
+    "y": 48.013545989990234,
+    "w": 192.52285766601562,
+    "h": 95.997802734375,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "w1:n2",
+    "label": "Order within 30 days?",
+    "kind": "hexagon",
+    "x": 140.2887420654297,
+    "y": 184.0104522705078,
+    "w": 219.42356872558594,
+    "h": 117.99729919433594,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "w1:n3",
+    "label": "Support declines request and emails customer",
+    "kind": "square",
+    "x": 57.98725891113281,
+    "y": 406.0054016113281,
+    "w": 151.9965362548828,
+    "h": 119.99728393554688,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "w1:n4",
+    "label": "End",
+    "kind": "stadium",
+    "x": 47.99981689453125,
+    "y": 566.0017700195312,
+    "w": 171.97142028808594,
+    "h": 47.9989013671875,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "w1:n5",
+    "label": "Item returned?",
+    "kind": "hexagon",
+    "x": 256.57183837890625,
+    "y": 423.3383483886719,
+    "w": 205.7095947265625,
+    "h": 93.99783325195312,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "w1:n6",
+    "label": "Support sends return label",
+    "kind": "square",
+    "x": 219.6798095703125,
+    "y": 653.999755859375,
+    "w": 151.99655151367188,
+    "h": 71.99835205078125,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "w1:n7",
+    "label": "Support waits for item",
+    "kind": "square",
+    "x": 219.6798095703125,
+    "y": 765.9971923828125,
+    "w": 151.99655151367188,
+    "h": 71.99835205078125,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "w1:n8",
+    "label": "Finance issues refund",
+    "kind": "square",
+    "x": 283.4283447265625,
+    "y": 941.9931640625,
+    "w": 151.99655151367188,
+    "h": 71.9984130859375,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "w1:n9",
+    "label": "Support emails customer confirmation",
+    "kind": "square",
+    "x": 283.4283447265625,
+    "y": 1053.99072265625,
+    "w": 151.99655151367188,
+    "h": 95.9976806640625,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "w1:n10",
+    "label": "End",
+    "kind": "stadium",
+    "x": 273.44091796875,
+    "y": 1189.987548828125,
+    "w": 171.971435546875,
+    "h": 47.9989013671875,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "w1:L_n1_n2_0",
+    "source": "w1:n1",
+    "target": "w1:n2",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "w1:L_n2_n3_0",
+    "source": "w1:n2",
+    "target": "w1:n3",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "w1:L_n3_n4_0",
+    "source": "w1:n3",
+    "target": "w1:n4",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "w1:L_n2_n5_0",
+    "source": "w1:n2",
+    "target": "w1:n5",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "w1:L_n5_n6_0",
+    "source": "w1:n5",
+    "target": "w1:n6",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "w1:L_n6_n7_0",
+    "source": "w1:n6",
+    "target": "w1:n7",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "w1:L_n7_n8_0",
+    "source": "w1:n7",
+    "target": "w1:n8",
+    "label": "Item is back",
+    "order": null
+   },
+   {
+    "id": "w1:L_n5_n8_0",
+    "source": "w1:n5",
+    "target": "w1:n8",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "w1:L_n8_n9_0",
+    "source": "w1:n8",
+    "target": "w1:n9",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "w1:L_n9_n10_0",
+    "source": "w1:n9",
+    "target": "w1:n10",
+    "label": "",
+    "order": null
+   }
+  ],
+  "source": "Miro's board, read back through its MCP canvas_read_as_svg",
+  "notes": []
+ }
+}

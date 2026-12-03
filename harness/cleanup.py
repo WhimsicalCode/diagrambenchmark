@@ -64,6 +64,12 @@ def created(product_id, calls):
                     re.search(r'"(?:diagram_id|canvasId)"\s*:\s*"([0-9a-f-]{36})"', c["result"] or "")
                 if found:
                     items.append({"id": found.group(1)})
+    if product_id == "miro":
+        for c in calls:
+            if not c["is_error"] and c["name"].split("__")[-1] in ("board_create", "board_create_format"):
+                found = readback_mcp.MIRO_BOARD.search(c["result"] or "")
+                if found:
+                    items.append({"id": found.group(0)})
     if product_id == "eraser":  # one file per run: the one the agent last created or changed
         file_id, _ = readback_mcp.eraser_ids(calls)
         if file_id:
@@ -123,6 +129,41 @@ def datadef_empty(product, diagram_id):
     return not is_error, ("emptied (Datadef can't delete through MCP): " if not is_error else "") + text[:150]
 
 
+def miro_empty(product, url):
+    """Miro's MCP server can't delete a board, and its REST API doesn't take the MCP token:
+    every item on the board is deleted instead (data-deleted, Miro's own edit format), and
+    the board is renamed, so a later agent finds nothing to reuse."""
+    import xml.etree.ElementTree as ET
+    svg = readback_mcp.miro_board_svg("miro", product, url)
+    root = ET.fromstring(svg)
+    ET.register_namespace("", "http://www.w3.org/2000/svg")
+    strip = lambda tag: tag.split("}")[-1]
+    items = [c for c in root.iter() if c.get("data-miro-id")]
+    # Miro refuses to delete a frame that still holds items: connectors first, then the other
+    # items, then the frames, each echoed back as read and marked deleted
+    for batch in ([c for c in items if strip(c.tag) == "line"],
+                  [c for c in items if strip(c.tag) not in ("line", "g")],
+                  [c for c in items if strip(c.tag) == "g"]):
+        gone = []
+        for c in batch:
+            c.set("data-deleted", "true")
+            if strip(c.tag) == "g":
+                for child in list(c):
+                    if child.get("data-miro-id"):
+                        c.remove(child)
+            gone.append(re.sub(r'\sxmlns(:\w+)?="[^"]*"', "", ET.tostring(c, encoding="unicode")))
+        if not gone:
+            continue
+        text, is_error = readback_mcp.call_tool("miro", product, "canvas_update_from_svg", {
+            "miro_url": url, "svg": '<svg xmlns="http://www.w3.org/2000/svg">' + "".join(gone) + "</svg>"})
+        if is_error or not json.loads(text).get("success", True):
+            return False, text[:200]
+    readback_mcp.call_tool("miro", product, "board_update_metadata", {"miro_url": url, "title": "archived"})
+    left = ET.fromstring(readback_mcp.miro_board_svg("miro", product, url))
+    count = sum(1 for c in left if c.get("data-miro-id"))
+    return count == 0, f"emptied and renamed (Miro can't delete through MCP); {count} item(s) left"
+
+
 _SPACES = {}
 
 
@@ -146,6 +187,8 @@ def delete(product_id, product, item):
         return lucid_archive(product, item["id"])
     if product_id == "datadef":
         return datadef_empty(product, item["id"])
+    if product_id == "miro":
+        return miro_empty(product, item["id"])
     if product_id == "diagramzu":
         if not item.get("space"):
             return False, "no space id in the create reply"
@@ -199,7 +242,7 @@ if __name__ == "__main__":
     parser.add_argument("--delete", action="store_true", help="delete them (otherwise only list)")
     args = parser.parse_args()
     products = load_products()
-    product_ids = args.product or ["whimsical", "diagramzu", "mermaid", "eraser", "lucid", "datadef"]
+    product_ids = args.product or ["whimsical", "diagramzu", "mermaid", "eraser", "lucid", "datadef", "miro"]
     total = 0
     for run_dir, product_id, items in left_behind(product_ids):
         total += len(items)

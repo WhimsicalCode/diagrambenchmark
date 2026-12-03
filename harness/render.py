@@ -295,6 +295,20 @@ def render_snapshot(product_id, product, calls, out_dir):
             png = r.read()
         png, geometry = _reframe(png), None
         source = "Figma's own render (REST images endpoint), first page, 1x"
+    elif product_id == "miro":
+        import xml.etree.ElementTree as ET
+        from harness import mermaid
+        url = readback_mcp.miro_board_url(calls)
+        if not url:
+            raise RuntimeError("no Miro board to draw")
+        root = ET.fromstring(readback_mcp.miro_board_svg(product_id, product, url))
+        items = [c for c in root.iter() if c.get("data-miro-id")]
+        widgets = [c for c in items if c.tag.split("}")[-1] == "foreignObject" and c.get("data-type") == "diagram"]
+        if not widgets or len(widgets) != len([c for c in root if c.get("data-miro-id")]):
+            # Miro has no export through MCP (its REST export needs Enterprise and another token)
+            raise RuntimeError("Miro offers no picture through MCP; only boards holding just a Mermaid widget are drawn")
+        png, geometry, _ = mermaid.render("".join(widgets[0].itertext()).strip())
+        source = f"Mermaid {mermaid.MERMAID_VERSION}, default theme, in Chrome, from Miro's diagram widget (not Miro's own renderer)"
     else:
         raise SystemExit(f"no renderer for {product_id}")
     out_dir.mkdir(parents=True, exist_ok=True)
