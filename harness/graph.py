@@ -44,6 +44,10 @@ class Diagram:
     edges: list[Edge] = field(default_factory=list)
     source: str = ""  # where the read-back came from, e.g. "tool result of create_diagram"
     notes: list[str] = field(default_factory=list)
+    # the product's own diagram objects the read-back found: "mindmap" (a mind-map object whose
+    # layout follows its branches), "sequence" (a sequence-diagram object that keeps lifelines
+    # and messages in order). Shapes and connectors drawn to look like one don't count.
+    object_types: list[str] = field(default_factory=list)
 
     def node(self, node_id):
         return next((n for n in self.nodes if n.id == node_id), None)
@@ -55,7 +59,7 @@ class Diagram:
     def from_dict(cls, data):
         return cls(product=data["product"], nodes=[Node(**n) for n in data["nodes"]],
                    edges=[Edge(**e) for e in data["edges"]], source=data.get("source", ""),
-                   notes=data.get("notes", []))
+                   notes=data.get("notes", []), object_types=data.get("object_types", []))
 
 
 def clean_label(value):
@@ -88,3 +92,21 @@ def _nearest(nodes, point, tolerance):
         if d <= best_d:
             best, best_d = n, d
     return best.id if best else None
+
+
+def legacy_object_types(product, data):
+    """For a diagram saved before object types were recorded (and that can't be read again):
+    the same signals the readers use, from what was saved."""
+    kinds = {n["kind"] for n in data["nodes"]}
+    source, found = data.get("source", ""), []
+    if product == "whimsical":
+        found += ["mindmap"] if any(k.startswith("mindmap") for k in kinds) else []
+        found += ["sequence"] if "sd-actor" in kinds else []
+    elif product in ("mermaid", "diagramzu", "miro", "lucid"):
+        if "(mindmap)" in source or "mindmap" in kinds:
+            found.append("mindmap")
+        if "(sequence)" in source or "participant" in kinds:
+            found.append("sequence")
+    elif product == "eraser" and source.startswith("sequence-diagram"):
+        found.append("sequence")
+    return found

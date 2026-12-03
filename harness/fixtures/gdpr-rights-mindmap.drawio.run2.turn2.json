@@ -1,7 +1,7 @@
 {
  "task": "gdpr-rights-mindmap",
  "turn": 2,
- "expected_passed": true,
+ "expected_passed": false,
  "diagram": {
   "product": "drawio",
   "nodes": [
@@ -458,6 +458,8 @@
    }
   ],
   "source": "Mermaid code returned by draw.io (converted by draw.io's viewer); structure read with Mermaid code (mindmap), drawn by mermaid 12.4.0",
-  "notes": []
- }
+  "notes": [],
+  "object_types": []
+ },
+ "checklist_note": ""
 }

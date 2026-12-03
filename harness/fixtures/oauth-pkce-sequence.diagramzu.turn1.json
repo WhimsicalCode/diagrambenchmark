@@ -169,7 +169,10 @@
    }
   ],
   "source": "Mermaid code read back through Diagramzu's MCP get_diagram, Mermaid code (sequence), drawn by mermaid 12.4.0",
-  "notes": []
+  "notes": [],
+  "object_types": [
+   "sequence"
+  ]
  },
  "checklist": {
   "participants": {

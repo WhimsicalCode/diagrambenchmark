@@ -310,6 +310,7 @@
    }
   ],
   "source": "elements of the last create_view call, checkpoints resolved",
-  "notes": []
+  "notes": [],
+  "object_types": []
  }
 }

@@ -222,7 +222,11 @@ def score_run(out_dir):
                             "notes": ["the conversation ended before this turn"], "session": {"tool_calls": 0,
                                                                                           "duration_ms": 0}})
             continue
-        diagram = Diagram.from_dict(json.loads((turn_dir / "diagram.json").read_text()))
+        data = json.loads((turn_dir / "diagram.json").read_text())
+        diagram = Diagram.from_dict(data)
+        if "object_types" not in data:  # saved before object types were recorded
+            from harness.graph import legacy_object_types
+            diagram.object_types = legacy_object_types(meta["product"], data)
         result = score(diagram, turn["checklist"])  # an unreadable diagram scores as a failure, with its notes
         result["turn"] = n
         result["session"] = transcript.summary(turns[n - 1], previous_cost=cost)

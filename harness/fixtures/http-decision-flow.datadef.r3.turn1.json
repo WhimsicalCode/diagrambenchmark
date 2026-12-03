@@ -1779,6 +1779,7 @@
    }
   ],
   "source": "Datadef's canvas, read back through its MCP canvas_describe_canvas",
-  "notes": []
+  "notes": [],
+  "object_types": []
  }
 }

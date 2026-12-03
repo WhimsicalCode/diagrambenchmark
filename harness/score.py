@@ -596,6 +596,16 @@ def adjusted_rand(truth, predicted):
 
 
 def score(diagram, checklist):
+    result = _score(diagram, checklist)
+    wanted = checklist.get("requires_object")
+    if wanted:  # the product's own object of this type, not shapes drawn to look like one
+        result["object_problems"] = [] if wanted in (diagram.object_types or []) else [
+            f"not drawn as the product's own {'mind map' if wanted == 'mindmap' else 'sequence diagram'} object"]
+        result["passed"] = result["passed"] and not result["object_problems"]
+    return result
+
+
+def _score(diagram, checklist):
     if "timeline" in checklist:
         return score_timeline(diagram, checklist)
     if "clusters" in checklist:

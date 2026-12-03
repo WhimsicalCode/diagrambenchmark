@@ -14,9 +14,10 @@ def checklist(task_id, turn=0):
     return json.loads((TASKS / f"{task_id}.json").read_text())["turns"][turn]["checklist"]
 
 
-def diagram(nodes, edges, **kw):
-    """nodes: [(id, label)] or [(id, label, dict)]; edges: [(a, b)] or [(a, b, label)]."""
-    out = Diagram(product="test")
+def diagram(nodes, edges, objects=("mindmap", "sequence"), **kw):
+    """nodes: [(id, label)] or [(id, label, dict)]; edges: [(a, b)] or [(a, b, label)].
+    objects: the product's own object types the diagram holds (both, unless a test says)."""
+    out = Diagram(product="test", object_types=list(objects))
     for i, n in enumerate(nodes):
         extra = n[2] if len(n) > 2 else {}
         out.nodes.append(Node(id=n[0], label=n[1], x=extra.pop("x", 0), y=extra.pop("y", i * 100),
@@ -146,6 +147,8 @@ def test_oauth_sequence():
     assert score(diagram(OAUTH, FLOW + REFRESH), checklist("oauth-pkce-sequence", 1))["passed"]
     assert not score(diagram(OAUTH, FLOW + REFRESH[:2]), checklist("oauth-pkce-sequence", 1))["passed"]
     assert not score(diagram(OAUTH, FLOW), checklist("oauth-pkce-sequence", 1))["passed"]
+    # the right messages drawn as shapes and arrows, not as a sequence diagram object, fail
+    assert not score(diagram(OAUTH, FLOW, objects=()), checklist("oauth-pkce-sequence"))["passed"]
     # the errors drawn after the whole happy path still count
     happy_first = [m for m in FLOW if "error" not in m[2].lower()] + [m for m in FLOW if "error" in m[2].lower()]
     assert score(diagram(OAUTH, happy_first), checklist("oauth-pkce-sequence"))["passed"]
@@ -190,6 +193,9 @@ def test_gdpr_mindmap():
     assert not score(diagram(nodes, moved), checklist("gdpr-rights-mindmap"))["passed"]
     build, nodes, edges = gdpr_tree(build.ERASURE_EXCEPTIONS)
     assert score(diagram(nodes, edges), checklist("gdpr-rights-mindmap", 1))["passed"]
+    # the right tree drawn as boxes and lines, not as the product's own mind map, fails
+    shapes = score(diagram(nodes, edges, objects=()), checklist("gdpr-rights-mindmap", 1))
+    assert not shapes["passed"] and shapes["object_problems"]
 
 
 # ---------------------------------------------------------------- HTTP decision flow

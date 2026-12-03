@@ -275,7 +275,10 @@ def oauth_sequence():
     refresh = [{"from": ["client"], "to": ["server"], "label": "refresh", "anywhere": True},
                {"from": ["server"], "to": ["client"], "label": "invalid|error|expired|revoked|reject", "branch": True},
                {"from": ["server"], "to": ["client"], "label": "token"}]
-    turn1 = {"participants": participants, "may_merge": [["user", "browser"]], "messages": messages}
+    # a native sequence-diagram object, not shapes drawn to look like one (decided 2026-12-03:
+    # it keeps lifelines and messages in order as you change it)
+    turn1 = {"participants": participants, "may_merge": [["user", "browser"]], "messages": messages,
+             "requires_object": "sequence"}
     return {
         "id": "oauth-pkce-sequence", "status": "fixed", "kind": "sequence", "size": "medium",
         "source": {"title": "RFC 6749 sections 4.1 (authorization code grant, with 4.1.2.1 error response) and 6 "
@@ -354,8 +357,10 @@ def gdpr_mindmap():
     for i, (_, _, articles) in enumerate(GDPR, start=1):
         edges.append(["root", f"s{i}"])
         edges += [[f"s{i}", f"a{n}"] for n, _ in articles]
+    # a native mind-map object, not shapes drawn to look like one (decided 2026-12-03: its
+    # layout follows its branches as you add to it)
     turn1 = {"nodes": rules, "edges": edges, "undirected": True,
-             "may_merge": [["s1", "a12"], ["s5", "a23"]]}
+             "may_merge": [["s1", "a12"], ["s5", "a23"]], "requires_object": "mindmap"}
     exceptions = {f"x{i}": {"all": [pattern]} for i, (_, pattern) in enumerate(ERASURE_EXCEPTIONS, start=1)}
     turn2 = {**turn1, "nodes": {**rules, **exceptions},
              "edges": edges + [["a17", f"x{i}"] for i in range(1, 6)]}

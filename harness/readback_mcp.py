@@ -161,6 +161,11 @@ def whimsical_from_fetch(rows, connector_lines):
         if n.kind.startswith("mindmap") and n.parent and kinds.get(n.parent, "").startswith("mindmap"):
             diagram.edges.append(Edge(id=f"mm-{n.id}", source=n.parent, target=n.id))
             n.parent = None  # a mind-map parent is a link, not a container
+    kinds_found = {n.kind for n in diagram.nodes}
+    if any(k.startswith("mindmap") for k in kinds_found):
+        diagram.object_types.append("mindmap")
+    if "sd-actor" in kinds_found:  # Whimsical's sequence diagram object
+        diagram.object_types.append("sequence")
     for line in connector_lines:
         cid, _, rest = line.partition(": ")
         ends = re.match(r"(\S+) -- (\S+)", rest)
@@ -334,7 +339,9 @@ def eraser_code(kind, code):
     if kind == "entity-relationship-diagram":
         return eraser_dsl.parse_erd(code)
     if kind == "sequence-diagram":
-        return eraser_dsl.parse_sequence(code)
+        diagram = eraser_dsl.parse_sequence(code)
+        diagram.object_types.append("sequence")  # Eraser's sequence diagram type
+        return diagram
     diagram = eraser_dsl.parse(code)
     if kind not in (None, "flowchart-diagram", "cloud-architecture-diagram"):
         diagram.notes.append(f"{kind}: read as a flowchart")
@@ -488,6 +495,10 @@ def lucid_from_regions(regions):
                 add_node(entity, kind="entity", label="\n".join([entity.get("label", "")] + columns))
             for relation in erd.get("relationships", []):
                 add_edge(relation)
+        if region.get("mindMaps") and "mindmap" not in diagram.object_types:
+            diagram.object_types.append("mindmap")
+        if region.get("sequenceDiagrams") and "sequence" not in diagram.object_types:
+            diagram.object_types.append("sequence")
         for mind_map in region.get("mindMaps", []):
             tree = ([mind_map["rootNode"]] if mind_map.get("rootNode") else []) + mind_map.get("nodes", [])
             for node in tree:
@@ -814,6 +825,7 @@ def miro_from_svg(svg):
                 diagram.notes.append(f"diagram widget not read: {error!r}"[:200])
                 return
             widgets += 1
+            diagram.object_types += [t for t in part.object_types if t not in diagram.object_types]
             for n in part.nodes:
                 n.id = f"w{widgets}:{n.id}"
                 n.parent = f"w{widgets}:{n.parent}" if n.parent else frame
@@ -823,6 +835,9 @@ def miro_from_svg(svg):
                 diagram.edges.append(e)
             diagram.notes.append(f"diagram widget {widgets}: Mermaid, positions from Mermaid's own layout")
             return
+        if "mindmap" in (a.get("data-type", "") + a.get("data-widget-type", "")).replace("_", "").lower() \
+                and "mindmap" not in diagram.object_types:
+            diagram.object_types.append("mindmap")  # Miro's own mind-map widget
         if tag in ("textArea", "text"):
             if _plain("".join(element.itertext())):
                 diagram.notes.append(f"free text: {_plain(''.join(element.itertext()))!r}")

@@ -274,6 +274,7 @@
    }
   ],
   "source": "board read back through Whimsical's MCP fetch (detailed; tables fetched one by one)",
-  "notes": []
+  "notes": [],
+  "object_types": []
  }
 }

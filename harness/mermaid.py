@@ -128,6 +128,9 @@ def render(code, margin=None):
     from harness.render import _in_browser
     png, out = asyncio.run(_in_browser(lambda page, c: _render(page, c, margin), code))
     diagram = Diagram(product="mermaid", source=f"Mermaid code ({out['type']}), drawn by mermaid {MERMAID_VERSION}")
+    native = {"mindmap": "mindmap", "sequence": "sequence"}.get(out["type"])
+    if native:  # Mermaid's mindmap and sequenceDiagram lay themselves out from the code
+        diagram.object_types.append(native)
     parent = {}
     for group in out["groups"]:
         for member in group["members"]:

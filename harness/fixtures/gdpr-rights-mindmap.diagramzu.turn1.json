@@ -344,6 +344,10 @@
    }
   ],
   "source": "Mermaid code read back through Diagramzu's MCP get_diagram, Mermaid code (mindmap), drawn by mermaid 12.4.0",
-  "notes": []
- }
+  "notes": [],
+  "object_types": [
+   "mindmap"
+  ]
+ },
+ "checklist_note": ""
 }

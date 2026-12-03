@@ -43,6 +43,13 @@ Update this table as parts are built.
   search, some agents answered in text. "Without asking" because runs are unattended: an
   agent that stops to ask permission (Miro's asked before creating a board, 2 runs of 2)
   draws nothing, and nobody is there to say yes. Each run records the sentences in its meta.
+- **Mind maps and sequence diagrams must be the product's own object** (decided
+  2026-12-03): a mind-map object whose layout follows its branches, a sequence-diagram object
+  that keeps lifelines and messages in order. The same tree or messages drawn as boxes and
+  arrows fail the turn, whatever their content: they're much harder to change. Each reader
+  records the object types it finds (`object_types`); a task names the one it needs
+  (`requires_object`). Mermaid code counts where the product keeps it as code (Mermaid Chart,
+  Diagramzu, a Miro Mermaid widget), not where it's converted to shapes (draw.io).
 - **Every run starts from a clean account:** what a run created in the product is deleted
   once it's read back, drawn and scored (`harness/cleanup.py`), so no agent finds an
   earlier run's diagram and edits it instead of starting afresh.

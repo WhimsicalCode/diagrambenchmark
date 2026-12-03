@@ -229,7 +229,10 @@
    }
   ],
   "source": "sequence-diagram code the agent wrote and Eraser accepted (from the transcript)",
-  "notes": []
+  "notes": [],
+  "object_types": [
+   "sequence"
+  ]
  },
  "checklist": {
   "participants": {

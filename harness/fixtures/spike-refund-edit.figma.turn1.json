@@ -225,6 +225,7 @@
    }
   ],
   "source": "FigJam file, read back through Figma's REST API",
-  "notes": []
+  "notes": [],
+  "object_types": []
  }
 }

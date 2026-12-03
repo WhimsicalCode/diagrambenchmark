@@ -1,7 +1,7 @@
 {
  "task": "gdpr-rights-mindmap",
  "turn": 2,
- "expected_passed": true,
+ "expected_passed": false,
  "diagram": {
   "product": "eraser",
   "nodes": [
@@ -458,6 +458,8 @@
    }
   ],
   "source": "Eraser flowchart code read back through Eraser's MCP get_diagram",
-  "notes": []
- }
+  "notes": [],
+  "object_types": []
+ },
+ "checklist_note": ""
 }

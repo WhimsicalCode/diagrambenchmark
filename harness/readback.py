@@ -30,6 +30,7 @@ def drawio_from_transcript(calls):
             diagram.product = "drawio"
             diagram.source = ("Mermaid code returned by draw.io (converted by draw.io's viewer); structure read with "
                               + diagram.source)
+            diagram.object_types = []  # draw.io turns the Mermaid into its own plain shapes
             return diagram
         return Diagram(product="drawio", notes=["no successful draw.io diagram in the transcript"])
     diagram = drawio_from_xml(xml)

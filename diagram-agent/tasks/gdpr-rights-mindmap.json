@@ -229,7 +229,8 @@
             "s5",
             "a23"
           ]
-        ]
+        ],
+        "requires_object": "mindmap"
       }
     },
     {
@@ -496,7 +497,8 @@
             "s5",
             "a23"
           ]
-        ]
+        ],
+        "requires_object": "mindmap"
       }
     }
   ]

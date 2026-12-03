@@ -1,7 +1,7 @@
 {
  "task": "gdpr-rights-mindmap",
  "turn": 1,
- "expected_passed": true,
+ "expected_passed": false,
  "diagram": {
   "product": "excalidraw",
   "nodes": [
@@ -344,6 +344,8 @@
    }
   ],
   "source": "elements of the last create_view call, checkpoints resolved",
-  "notes": []
- }
+  "notes": [],
+  "object_types": []
+ },
+ "checklist_note": ""
 }
