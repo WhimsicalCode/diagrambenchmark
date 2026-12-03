@@ -43,6 +43,12 @@ def task_path(task_id):
     return BENCHMARK / "tasks" / f"{task_id}.json"
 
 
+def prompts_fingerprint(task):
+    """SHA-256 of the task's prompts: a run is scored only against the task it was given."""
+    import hashlib
+    return hashlib.sha256(json.dumps([t["prompt"] for t in task["turns"]]).encode()).hexdigest()
+
+
 def load_task(task_id):
     task = json.loads(task_path(task_id).read_text())
     if "turns" not in task:  # a one-turn task
@@ -113,6 +119,7 @@ def run_one(task_id, task, product_id, product, model, out_dir, judge):
     meta = run_session(BENCHMARK_ID, product_id, product, [t["prompt"] for t in task["turns"]], model, out_dir,
                        after_turn=lambda turn: snapshot(out_dir, product_id, product, turn))
     meta["task"] = task_id
+    meta["prompts_sha256"] = prompts_fingerprint(task)
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=1))
     try:
         result = score_run(out_dir)  # scored first: a judge problem can't stop the score
@@ -179,6 +186,8 @@ def score_run(out_dir):
     out_dir = Path(out_dir)
     meta = json.loads((out_dir / "meta.json").read_text())
     task = load_task(meta["task"])
+    if meta.get("prompts_sha256") and meta["prompts_sha256"] != prompts_fingerprint(task):
+        raise SystemExit(f"{out_dir}: the task's prompts changed since this run; its checklist no longer applies")
     events = transcript.load(out_dir / "transcript.jsonl")
     turns, results, previous, cost = transcript.turns(events), [], None, 0.0
     for n, turn in enumerate(task["turns"], start=1):
