@@ -152,6 +152,15 @@ def test_oauth_sequence():
     # but not before the step that leads to them
     too_early = [("as", "c", "Error: invalid_grant")] + [m for m in FLOW if m[2] != "Error: invalid_grant"]
     assert not score(diagram(OAUTH, too_early), checklist("oauth-pkce-sequence"))["passed"]
+    # the refresh is a scenario of its own: drawn before the login flow, it still counts
+    assert score(diagram(OAUTH, REFRESH + FLOW), checklist("oauth-pkce-sequence", 1))["passed"]
+    # the challenge sent on the redirect through the browser (RFC 6749 step A)
+    via_browser = [("c", "b", "302 to /authorize with code_challenge"), ("b", "as", "GET /authorize")] + FLOW[2:]
+    assert score(diagram(OAUTH, via_browser), checklist("oauth-pkce-sequence"))["passed"]
+    # user and browser on one lifeline
+    merged_people = [("ub", "Resource Owner (User-Agent)"), ("c", "Client app"), ("as", "Authorization server")]
+    one_line = [(("ub" if a in ("u", "b") else a), ("ub" if b in ("u", "b") else b), text) for a, b, text in FLOW]
+    assert score(diagram(merged_people, one_line), checklist("oauth-pkce-sequence"))["passed"]
 
 
 # ---------------------------------------------------------------- GDPR mind map

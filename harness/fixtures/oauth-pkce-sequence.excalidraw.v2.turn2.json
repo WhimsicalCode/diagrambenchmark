@@ -1,0 +1,429 @@
+{
+ "task": "oauth-pkce-sequence",
+ "turn": 2,
+ "expected_passed": true,
+ "diagram": {
+  "product": "excalidraw",
+  "nodes": [
+   {
+    "id": "h1",
+    "label": "Resource Owner",
+    "kind": "rectangle",
+    "x": 35,
+    "y": 60,
+    "w": 130,
+    "h": 40,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "h2",
+    "label": "User-Agent",
+    "kind": "rectangle",
+    "x": 295,
+    "y": 60,
+    "w": 130,
+    "h": 40,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "h3",
+    "label": "Client",
+    "kind": "rectangle",
+    "x": 575,
+    "y": 60,
+    "w": 130,
+    "h": 40,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "h4",
+    "label": "Auth Server",
+    "kind": "rectangle",
+    "x": 855,
+    "y": 60,
+    "w": 130,
+    "h": 40,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "z1",
+    "label": "FAIL 1: missing/invalid client_id or redirect_uri",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 395,
+    "w": 1010,
+    "h": 120,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "z2",
+    "label": "Request valid: authenticate user and ask for consent",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 545,
+    "w": 1010,
+    "h": 195,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "z3",
+    "label": "FAIL 2: user denies, or other error (invalid_scope, server_error, ...)",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 760,
+    "w": 1010,
+    "h": 155,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "z4",
+    "label": "User grants access: exchange code for tokens",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 935,
+    "w": 1010,
+    "h": 285,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "z5",
+    "label": "FAIL 3: token request rejected (bad code, verifier mismatch, bad client auth)",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 1235,
+    "w": 1010,
+    "h": 115,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "z6",
+    "label": "SUCCESS: tokens issued",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 1365,
+    "w": 1010,
+    "h": 165,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n1",
+    "label": "make code_verifier, code_challenge, state",
+    "kind": "rectangle",
+    "x": 500,
+    "y": 198,
+    "w": 280,
+    "h": 44,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n2",
+    "label": "validate client_id + redirect_uri",
+    "kind": "rectangle",
+    "x": 780,
+    "y": 345,
+    "w": 280,
+    "h": 32,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n3",
+    "label": "check state matches",
+    "kind": "rectangle",
+    "x": 500,
+    "y": 1050,
+    "w": 280,
+    "h": 32,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n4",
+    "label": "(E) authenticate client, check code + redirect_uri, S256(verifier) == challenge",
+    "kind": "rectangle",
+    "x": 690,
+    "y": 1140,
+    "w": 340,
+    "h": 62,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "z7",
+    "label": "Later: access token expires, client uses the refresh token",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 1560,
+    "w": 1010,
+    "h": 240,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "n5",
+    "label": "access token expired, refresh token on hand",
+    "kind": "rectangle",
+    "x": 500,
+    "y": 1605,
+    "w": 280,
+    "h": 44,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "n6",
+    "label": "grant_type=refresh_token, refresh_token, optional scope; auth client, validate token",
+    "kind": "rectangle",
+    "x": 690,
+    "y": 1715,
+    "w": 340,
+    "h": 62,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "z8",
+    "label": "FAIL 4: refresh rejected (invalid, expired or revoked token, bad client auth)",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 1820,
+    "w": 1010,
+    "h": 115,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "z9",
+    "label": "SUCCESS: new access token issued, no user interaction",
+    "kind": "rectangle",
+    "x": 20,
+    "y": 1955,
+    "w": 1010,
+    "h": 135,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "n7",
+    "label": "if new refresh_token is issued: discard the old one",
+    "kind": "rectangle",
+    "x": 440,
+    "y": 2038,
+    "w": 400,
+    "h": 38,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "m1",
+    "source": "h1",
+    "target": "h2",
+    "label": "click Log in",
+    "order": 135.0
+   },
+   {
+    "id": "m2",
+    "source": "h2",
+    "target": "h3",
+    "label": "GET /login",
+    "order": 180.0
+   },
+   {
+    "id": "m3",
+    "source": "h3",
+    "target": "h2",
+    "label": "(A) 302 to /authorize",
+    "order": 275.0
+   },
+   {
+    "id": "m4",
+    "source": "h2",
+    "target": "h4",
+    "label": "GET /authorize + client_id, scope, state, redirect_uri, code_challenge",
+    "order": 320.0
+   },
+   {
+    "id": "f1",
+    "source": "h4",
+    "target": "h2",
+    "label": "error page (NO redirect to bad URI)",
+    "order": 450.0
+   },
+   {
+    "id": "f2",
+    "source": "h2",
+    "target": "h1",
+    "label": "show error",
+    "order": 490.0
+   },
+   {
+    "id": "m5",
+    "source": "h4",
+    "target": "h2",
+    "label": "login + consent page",
+    "order": 595.0
+   },
+   {
+    "id": "m6",
+    "source": "h2",
+    "target": "h1",
+    "label": "show page",
+    "order": 635.0
+   },
+   {
+    "id": "m7",
+    "source": "h1",
+    "target": "h2",
+    "label": "credentials + decision",
+    "order": 675.0
+   },
+   {
+    "id": "m8",
+    "source": "h2",
+    "target": "h4",
+    "label": "(B) submit login, approve / deny",
+    "order": 715.0
+   },
+   {
+    "id": "d1",
+    "source": "h4",
+    "target": "h2",
+    "label": "302 cb?error=access_denied&state=xyz",
+    "order": 805.0
+   },
+   {
+    "id": "d2",
+    "source": "h2",
+    "target": "h3",
+    "label": "GET /cb?error&state",
+    "order": 850.0
+   },
+   {
+    "id": "d3",
+    "source": "h3",
+    "target": "h2",
+    "label": "show login failed",
+    "order": 890.0
+   },
+   {
+    "id": "g1",
+    "source": "h4",
+    "target": "h2",
+    "label": "(C) 302 cb?code=abc&state=xyz",
+    "order": 985.0
+   },
+   {
+    "id": "g2",
+    "source": "h2",
+    "target": "h3",
+    "label": "GET /cb?code&state",
+    "order": 1030.0
+   },
+   {
+    "id": "g3",
+    "source": "h3",
+    "target": "h4",
+    "label": "(D) POST /token + code_verifier",
+    "order": 1115.0
+   },
+   {
+    "id": "t1",
+    "source": "h4",
+    "target": "h3",
+    "label": "400 invalid_grant / invalid_client",
+    "order": 1280.0
+   },
+   {
+    "id": "t2",
+    "source": "h3",
+    "target": "h2",
+    "label": "show login failed",
+    "order": 1322.0
+   },
+   {
+    "id": "s1",
+    "source": "h4",
+    "target": "h3",
+    "label": "200 access_token + refresh_token",
+    "order": 1415.0
+   },
+   {
+    "id": "s2",
+    "source": "h3",
+    "target": "h2",
+    "label": "session started",
+    "order": 1460.0
+   },
+   {
+    "id": "s3",
+    "source": "h2",
+    "target": "h1",
+    "label": "logged in",
+    "order": 1500.0
+   },
+   {
+    "id": "r1",
+    "source": "h3",
+    "target": "h4",
+    "label": "POST /token (refresh)",
+    "order": 1695.0
+   },
+   {
+    "id": "r2",
+    "source": "h4",
+    "target": "h3",
+    "label": "400 invalid_grant / invalid_client",
+    "order": 1870.0
+   },
+   {
+    "id": "r3",
+    "source": "h3",
+    "target": "h2",
+    "label": "user must log in again",
+    "order": 1910.0
+   },
+   {
+    "id": "r4",
+    "source": "h4",
+    "target": "h3",
+    "label": "200 new access_token",
+    "order": 2005.0
+   }
+  ],
+  "source": "elements of the last create_view call, checkpoints resolved",
+  "notes": []
+ }
+}

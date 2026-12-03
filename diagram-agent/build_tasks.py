@@ -244,7 +244,9 @@ def oauth_sequence():
             + "\n\nRFC 7636 (PKCE):\n\n" + unpage(pkce).replace(", shown in abstract form in\n   Figure 2", "")
             + "\n\n" + unpage(mismatch))
     participants = {
-        "user": {"all": ["resource owner|" + word("user") + "|end.?user|person|customer"], "none": ["agent"]},
+        # "User-Agent" is the browser, but "Resource Owner (User-Agent)", user and browser on one
+        # lifeline (they may merge), is the user too
+        "user": {"all": [r"resource owner|(?<![a-z0-9])user(?![a-z0-9-])(?!\s*agent)|end.?user|person|customer"]},
         "browser": {"all": ["user.?agent|browser"]},
         "client": {"all": [word("client") + "|" + word("app") + "|application"], "none": ["server"]},
         "server": {"all": ["authori[sz]ation|auth server|authz|token endpoint|identity provider|" + word("idp")]},
@@ -253,7 +255,8 @@ def oauth_sequence():
         # before the code comes back, in either order: the challenge reaches the server (on
         # the request, or recorded at the server), and the user authenticates
         {"together": [
-            {"from": ["client", "browser", "server"], "to": ["server"], "label": "challenge|t\\(code|transform"},
+            # sent on the redirect through the browser (RFC 6749 step A), or straight to the server
+            {"from": ["client", "browser", "server"], "to": ["server", "browser"], "label": "challenge|t\\(code|transform"},
             {"from": ["server", "browser", "user"], "to": ["server", "browser", "user"],
              "label": "authenticat|log.?in|sign.?in|consent|grant|approve|credential"}]},
         # error paths ("branch"): after the step that leads to them, anywhere after that, each
@@ -266,8 +269,10 @@ def oauth_sequence():
         {"from": ["server"], "to": ["client"], "label": "invalid.?grant|error|mismatch|reject", "branch": True},
         {"from": ["server"], "to": ["client"], "label": "token"},
     ]
-    # the refresh request, then an error if the refresh fails, or a new access token (RFC 6749 6)
-    refresh = [{"from": ["client"], "to": ["server"], "label": "refresh"},
+    # the refresh request, then an error if the refresh fails, or a new access token (RFC 6749 6):
+    # a scenario of its own, in its own order, wherever it's drawn ("anywhere": it needn't come
+    # after the login flow, e.g. a second diagram above the first)
+    refresh = [{"from": ["client"], "to": ["server"], "label": "refresh", "anywhere": True},
                {"from": ["server"], "to": ["client"], "label": "invalid|error|expired|revoked|reject", "branch": True},
                {"from": ["server"], "to": ["client"], "label": "token"}]
     turn1 = {"participants": participants, "may_merge": [["user", "browser"]], "messages": messages}

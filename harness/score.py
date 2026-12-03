@@ -384,7 +384,8 @@ def score_sequence(diagram, checklist):
     # Each message on its own arrow, in order; "together": a group in any order; "branch"
     # (an error path): after the steps before it, but the steps after it needn't follow it,
     # so an error drawn at the end, after the whole happy path, counts. The assignment of
-    # arrows kept is the one that finds the most messages, not the first match for each: an
+    # arrows kept is the one that finds the most messages, not the first match for each; an
+    # "anywhere" message starts a scenario of its own, searched from the start again. An
     # arrow "error=invalid_grant" mustn't be used up as the access-denied error when
     # "error=access_denied" comes later.
     entries = [(w["together"] if "together" in w else [w], bool(w.get("branch"))) for w in checklist["messages"]]
@@ -398,6 +399,8 @@ def score_sequence(diagram, checklist):
             best.update(hits=hits, assign=dict(assign))
             return
         group, branch = entries[i]
+        if any(one.get("anywhere") for one in group):  # a scenario of its own: from the start again
+            position = 0
         options = [candidates(one, position, taken) + [None] for one in group]
         for combo in itertools.product(*options):
             chosen = [c for c in combo if c is not None]

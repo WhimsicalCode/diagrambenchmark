@@ -16,10 +16,7 @@
         "participants": {
           "user": {
             "all": [
-              "resource owner|(?<![a-z0-9])user(?![a-z0-9])|end.?user|person|customer"
-            ],
-            "none": [
-              "agent"
+              "resource owner|(?<![a-z0-9])user(?![a-z0-9-])(?!\\s*agent)|end.?user|person|customer"
             ]
           },
           "browser": {
@@ -57,7 +54,8 @@
                   "server"
                 ],
                 "to": [
-                  "server"
+                  "server",
+                  "browser"
                 ],
                 "label": "challenge|t\\(code|transform"
               },
@@ -136,10 +134,7 @@
         "participants": {
           "user": {
             "all": [
-              "resource owner|(?<![a-z0-9])user(?![a-z0-9])|end.?user|person|customer"
-            ],
-            "none": [
-              "agent"
+              "resource owner|(?<![a-z0-9])user(?![a-z0-9-])(?!\\s*agent)|end.?user|person|customer"
             ]
           },
           "browser": {
@@ -177,7 +172,8 @@
                   "server"
                 ],
                 "to": [
-                  "server"
+                  "server",
+                  "browser"
                 ],
                 "label": "challenge|t\\(code|transform"
               },
@@ -254,7 +250,8 @@
             "to": [
               "server"
             ],
-            "label": "refresh"
+            "label": "refresh",
+            "anywhere": true
           },
           {
             "from": [

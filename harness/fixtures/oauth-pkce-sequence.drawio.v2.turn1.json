@@ -1,0 +1,330 @@
+{
+ "task": "oauth-pkce-sequence",
+ "turn": 1,
+ "expected_passed": true,
+ "diagram": {
+  "product": "drawio",
+  "nodes": [
+   {
+    "id": "title",
+    "label": "OAuth 2.0 Authorization Code Flow with PKCE",
+    "kind": "text",
+    "x": 20.0,
+    "y": 20.0,
+    "w": 462.26,
+    "h": 30.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "U",
+    "label": "User (Browser)",
+    "kind": "shape=umlLifeline",
+    "x": 70.0,
+    "y": 60.0,
+    "w": 128.35,
+    "h": 1072.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "C",
+    "label": "Client App",
+    "kind": "shape=umlLifeline",
+    "x": 583.85,
+    "y": 60.0,
+    "w": 100.0,
+    "h": 1072.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "A",
+    "label": "Auth Server",
+    "kind": "shape=umlLifeline",
+    "x": 959.88,
+    "y": 60.0,
+    "w": 107.35,
+    "h": 1072.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "alt",
+    "label": "alt",
+    "kind": "shape=umlFrame",
+    "x": 42.0,
+    "y": 319.0,
+    "w": 1053.23,
+    "h": 783.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "alt_condition",
+    "label": "[Invalid client_id or redirect_uri]",
+    "kind": "text",
+    "x": 100.0,
+    "y": 319.0,
+    "w": 189.89,
+    "h": 22.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "alt_else",
+    "label": "",
+    "kind": "line",
+    "x": 42.0,
+    "y": 400.0,
+    "w": 1053.23,
+    "h": 8.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "alt_else_condition",
+    "label": "[Request otherwise valid]",
+    "kind": "text",
+    "x": 50.0,
+    "y": 406.0,
+    "w": 155.22,
+    "h": 20.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "alt_2",
+    "label": "alt",
+    "kind": "shape=umlFrame",
+    "x": 52.0,
+    "y": 516.0,
+    "w": 1033.23,
+    "h": 566.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "alt_condition_2",
+    "label": "[User grants access]",
+    "kind": "text",
+    "x": 110.0,
+    "y": 516.0,
+    "w": 128.48,
+    "h": 22.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "alt_else_2",
+    "label": "",
+    "kind": "line",
+    "x": 52.0,
+    "y": 931.0,
+    "w": 1033.23,
+    "h": 8.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "alt_else_condition_2",
+    "label": "[Denied or request error]",
+    "kind": "text",
+    "x": 60.0,
+    "y": 937.0,
+    "w": 151.61,
+    "h": 20.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "alt_3",
+    "label": "alt",
+    "kind": "shape=umlFrame",
+    "x": 62.0,
+    "y": 681.0,
+    "w": 1013.23,
+    "h": 232.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "alt_condition_3",
+    "label": "[Valid client, code, URI, and verifier]",
+    "kind": "text",
+    "x": 120.0,
+    "y": 681.0,
+    "w": 216.64,
+    "h": 22.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "alt_else_3",
+    "label": "",
+    "kind": "line",
+    "x": 62.0,
+    "y": 801.0,
+    "w": 1013.23,
+    "h": 8.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "alt_else_condition_3",
+    "label": "[Bad code, redirect_uri, or verifier mismatch]",
+    "kind": "text",
+    "x": 70.0,
+    "y": 807.0,
+    "w": 265.02,
+    "h": 20.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "note",
+    "label": "Create code_verifier,\ncode_challenge = S256(verifier)",
+    "kind": "shape=note",
+    "x": 529.91,
+    "y": 132.0,
+    "w": 207.89,
+    "h": 48.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "msg1",
+    "source": "U",
+    "target": "C",
+    "label": "1. Click \"Log in\"",
+    "order": null
+   },
+   {
+    "id": "msg2",
+    "source": "C",
+    "target": "U",
+    "label": "2. 302 to /authorize (client_id, scope, state, redirect_uri, code_challenge, method)",
+    "order": null
+   },
+   {
+    "id": "msg3",
+    "source": "U",
+    "target": "A",
+    "label": "3. GET /authorize",
+    "order": null
+   },
+   {
+    "id": "msg4",
+    "source": "A",
+    "target": "U",
+    "label": "4. Show error page (NO redirect)",
+    "order": null
+   },
+   {
+    "id": "msg5",
+    "source": "A",
+    "target": "U",
+    "label": "5. Login + consent prompt",
+    "order": null
+   },
+   {
+    "id": "msg6",
+    "source": "U",
+    "target": "A",
+    "label": "6. Credentials + decision",
+    "order": null
+   },
+   {
+    "id": "msg7",
+    "source": "A",
+    "target": "U",
+    "label": "7. 302 to redirect_uri (code, state)",
+    "order": null
+   },
+   {
+    "id": "msg8",
+    "source": "U",
+    "target": "C",
+    "label": "8. GET /cb?code&state",
+    "order": null
+   },
+   {
+    "id": "msg9",
+    "source": "C",
+    "target": "A",
+    "label": "9. POST /token (code, redirect_uri, code_verifier, client auth)",
+    "order": null
+   },
+   {
+    "id": "msg10",
+    "source": "A",
+    "target": "C",
+    "label": "10. 200 access_token (+ refresh_token)",
+    "order": null
+   },
+   {
+    "id": "msg11",
+    "source": "C",
+    "target": "U",
+    "label": "11. Logged in",
+    "order": null
+   },
+   {
+    "id": "msg12",
+    "source": "A",
+    "target": "C",
+    "label": "12. 400 invalid_grant / invalid_client",
+    "order": null
+   },
+   {
+    "id": "msg13",
+    "source": "C",
+    "target": "U",
+    "label": "13. Login failed",
+    "order": null
+   },
+   {
+    "id": "msg14",
+    "source": "A",
+    "target": "U",
+    "label": "14. 302 to redirect_uri (error, state)",
+    "order": null
+   },
+   {
+    "id": "msg15",
+    "source": "U",
+    "target": "C",
+    "label": "15. GET /cb?error=access_denied&state",
+    "order": null
+   },
+   {
+    "id": "msg16",
+    "source": "C",
+    "target": "U",
+    "label": "16. Login failed message",
+    "order": null
+   }
+  ],
+  "source": "result of mcp__drawio__create_diagram",
+  "notes": []
+ }
+}

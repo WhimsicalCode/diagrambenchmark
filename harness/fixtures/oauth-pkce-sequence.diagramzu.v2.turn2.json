@@ -1,0 +1,216 @@
+{
+ "task": "oauth-pkce-sequence",
+ "turn": 2,
+ "expected_passed": true,
+ "diagram": {
+  "product": "diagramzu",
+  "nodes": [
+   {
+    "id": "U",
+    "label": "Resource Owner\n(User-Agent)",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "C",
+    "label": "Client",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "A",
+    "label": "Authorization Server",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "R",
+    "label": "Resource Server",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "m1",
+    "source": "C",
+    "target": "U",
+    "label": "(A) Redirect to authorization endpoint",
+    "order": 1
+   },
+   {
+    "id": "m2",
+    "source": "U",
+    "target": "A",
+    "label": "GET /authorize\nclient_id, scope, state, redirect_uri,\ncode_challenge, code_challenge_method=S256",
+    "order": 2
+   },
+   {
+    "id": "m4",
+    "source": "A",
+    "target": "U",
+    "label": "Show error page\n(MUST NOT redirect)",
+    "order": 4
+   },
+   {
+    "id": "m7",
+    "source": "A",
+    "target": "U",
+    "label": "(B) Authenticate user and ask for consent",
+    "order": 7
+   },
+   {
+    "id": "m8",
+    "source": "U",
+    "target": "A",
+    "label": "Credentials and decision",
+    "order": 8
+   },
+   {
+    "id": "m10",
+    "source": "A",
+    "target": "U",
+    "label": "(C) 302 to redirect_uri\ncode, state",
+    "order": 10
+   },
+   {
+    "id": "m11",
+    "source": "U",
+    "target": "C",
+    "label": "GET redirect_uri?code=...&state=...",
+    "order": 11
+   },
+   {
+    "id": "m12",
+    "source": "C",
+    "target": "A",
+    "label": "(D) POST /token\ncode, redirect_uri, code_verifier,\nclient authentication",
+    "order": 12
+   },
+   {
+    "id": "m15",
+    "source": "A",
+    "target": "C",
+    "label": "200 access_token\n(+ optional refresh_token)",
+    "order": 15
+   },
+   {
+    "id": "m16",
+    "source": "C",
+    "target": "R",
+    "label": "API request with access_token",
+    "order": 16
+   },
+   {
+    "id": "m17",
+    "source": "R",
+    "target": "C",
+    "label": "200 protected resource",
+    "order": 17
+   },
+   {
+    "id": "m19",
+    "source": "C",
+    "target": "R",
+    "label": "API request with expired access_token",
+    "order": 19
+   },
+   {
+    "id": "m20",
+    "source": "R",
+    "target": "C",
+    "label": "401 invalid_token",
+    "order": 20
+   },
+   {
+    "id": "m22",
+    "source": "C",
+    "target": "A",
+    "label": "POST /token\ngrant_type=refresh_token, refresh_token,\noptional scope, client authentication",
+    "order": 22
+   },
+   {
+    "id": "m25",
+    "source": "A",
+    "target": "C",
+    "label": "200 new access_token\n(+ optional new refresh_token)",
+    "order": 25
+   },
+   {
+    "id": "m27",
+    "source": "C",
+    "target": "R",
+    "label": "Retry API request with new access_token",
+    "order": 27
+   },
+   {
+    "id": "m28",
+    "source": "R",
+    "target": "C",
+    "label": "200 protected resource",
+    "order": 28
+   },
+   {
+    "id": "m30",
+    "source": "A",
+    "target": "C",
+    "label": "400/401 invalid_grant, invalid_client\nor invalid_scope",
+    "order": 30
+   },
+   {
+    "id": "m35",
+    "source": "A",
+    "target": "C",
+    "label": "400 error=invalid_grant",
+    "order": 35
+   },
+   {
+    "id": "m37",
+    "source": "A",
+    "target": "C",
+    "label": "400/401 invalid_client or invalid_grant",
+    "order": 37
+   },
+   {
+    "id": "m40",
+    "source": "A",
+    "target": "U",
+    "label": "302 to redirect_uri\nerror (access_denied, invalid_request,\ninvalid_scope, server_error, ...), state",
+    "order": 40
+   },
+   {
+    "id": "m41",
+    "source": "U",
+    "target": "C",
+    "label": "GET redirect_uri?error=...&state=...",
+    "order": 41
+   }
+  ],
+  "source": "Mermaid code read back through Diagramzu's MCP get_diagram, Mermaid code (sequence), drawn by mermaid 12.4.0",
+  "notes": []
+ }
+}

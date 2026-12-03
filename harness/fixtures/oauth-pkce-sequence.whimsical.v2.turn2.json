@@ -6,71 +6,179 @@
   "product": "whimsical",
   "nodes": [
    {
-    "id": "3MEyRHR5GjeaUFhXmUD155",
-    "label": "else [No refresh token issued]",
+    "id": "9dSEQ3mKBmVva8UzLh94nJ",
+    "label": "else [verification fails or request invalid]",
     "kind": "shape:rect",
-    "x": -676.0,
-    "y": 2937.0,
+    "x": 817.0,
+    "y": 19.0,
+    "w": 320.0,
+    "h": 56.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "Sq1XzN4L2UwvnxtM73A1GE"
+   },
+   {
+    "id": "7Gco1fkYuKEiwf18XK8afU",
+    "label": "opt [authorization server issues a new refresh_token]",
+    "kind": "shape:rect",
+    "x": 829.0,
+    "y": -373.0,
+    "w": 320.0,
+    "h": 56.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "LPTKoi24e36qHomfNBfwqm"
+   },
+   {
+    "id": "V7NAaHQ6WVDkg8pEne6aLt",
+    "label": "alt [valid and authorized]",
+    "kind": "shape:rect",
+    "x": 817.0,
+    "y": -493.0,
+    "w": 210.0,
+    "h": 32.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "Sq1XzN4L2UwvnxtM73A1GE"
+   },
+   {
+    "id": "PrxshSRXmvg3evsrNVs37Q",
+    "label": "Authorization Server",
+    "kind": "sd-actor",
+    "x": 1168.0,
+    "y": -1071.0,
+    "w": 192.0,
+    "h": 74.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "AEDMNBW8zMU9AahGtMZKE3",
+    "label": "Client",
+    "kind": "sd-actor",
+    "x": 757.0,
+    "y": -1071.0,
+    "w": 192.0,
+    "h": 50.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "LPTKoi24e36qHomfNBfwqm",
+    "label": "",
+    "kind": "shape:rect",
+    "x": 829.0,
+    "y": -373.0,
+    "w": 579.0,
+    "h": 376.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": "Sq1XzN4L2UwvnxtM73A1GE"
+   },
+   {
+    "id": "Sq1XzN4L2UwvnxtM73A1GE",
+    "label": "",
+    "kind": "shape:rect",
+    "x": 817.0,
+    "y": -493.0,
+    "w": 603.0,
+    "h": 816.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "Eviz6YYVCoutw9ANiaQMm3",
+    "label": "else [User denies or request fails (invalid_request, unauthorized_client, access_denied, unsupported_response_type, invalid_scope, server_error, temporarily_unavailable)]",
+    "kind": "shape:rect",
+    "x": -486.0,
+    "y": 619.0,
+    "w": 320.0,
+    "h": 152.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "4Kn4QaVMvaB9gp9qiMHBbr"
+   },
+   {
+    "id": "Kq34mqepBruVKW8HE2jjiB",
+    "label": "else [client authentication fails]",
+    "kind": "shape:rect",
+    "x": -102.0,
+    "y": 515.0,
+    "w": 262.0,
+    "h": 32.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "U8Mhk8NMQQtz3iEdXCAsUY"
+   },
+   {
+    "id": "6w4DuXoMEhHeNy8F6A5pc1",
+    "label": "else [code_verifier mismatch or invalid code]",
+    "kind": "shape:rect",
+    "x": -102.0,
+    "y": 403.0,
+    "w": 320.0,
+    "h": 56.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "U8Mhk8NMQQtz3iEdXCAsUY"
+   },
+   {
+    "id": "5AvGL9vBi1UYL6tVwtRBLD",
+    "label": "else [request otherwise valid]",
+    "kind": "shape:rect",
+    "x": -498.0,
+    "y": -357.0,
     "w": 249.0,
     "h": 32.0,
     "is_decision": false,
     "is_container": false,
-    "parent": "ByUYLZ3dbrrVpqsR1yiYBM"
+    "parent": "7P8tGF7eAjNZhuoAnkdrSa"
    },
    {
-    "id": "3DjzWdN67MBuFhVBLNqFke",
-    "label": "else [Failed verification or invalid request]",
+    "id": "SQxFVDxnXTDwcAX5XbGXEt",
+    "label": "alt [all checks pass]",
     "kind": "shape:rect",
-    "x": -664.0,
-    "y": 2641.0,
+    "x": -102.0,
+    "y": 291.0,
+    "w": 173.0,
+    "h": 32.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "U8Mhk8NMQQtz3iEdXCAsUY"
+   },
+   {
+    "id": "XfUzXATH9sxZcBEgpvke2g",
+    "label": "alt [(C) User grants access]",
+    "kind": "shape:rect",
+    "x": -486.0,
+    "y": -165.0,
+    "w": 227.0,
+    "h": 32.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "4Kn4QaVMvaB9gp9qiMHBbr"
+   },
+   {
+    "id": "VPuxvw3U7u4xz6UrEdLK34",
+    "label": "alt [client_id or redirect_uri missing/invalid/mismatching]",
+    "kind": "shape:rect",
+    "x": -498.0,
+    "y": -493.0,
     "w": 320.0,
     "h": 56.0,
     "is_decision": false,
     "is_container": false,
-    "parent": "T2yDBeex1GLnZURvy8FL7y"
+    "parent": "7P8tGF7eAjNZhuoAnkdrSa"
    },
    {
-    "id": "21SXMoEm3q6xA4jGWSWeSV",
-    "label": "opt [New refresh token issued]",
-    "kind": "shape:rect",
-    "x": -652.0,
-    "y": 2225.0,
-    "w": 255.0,
-    "h": 32.0,
-    "is_decision": false,
-    "is_container": false,
-    "parent": "BwGc4cEfh645F3crrLBnqE"
-   },
-   {
-    "id": "KpeEskqo2TJWVpw9WUNDGR",
-    "label": "alt [Valid and authorized]",
-    "kind": "shape:rect",
-    "x": -664.0,
-    "y": 2081.0,
-    "w": 211.0,
-    "h": 32.0,
-    "is_decision": false,
-    "is_container": false,
-    "parent": "T2yDBeex1GLnZURvy8FL7y"
-   },
-   {
-    "id": "SrVDK3pLTzabrVe2XCpQkV",
-    "label": "alt [Refresh token was issued]",
-    "kind": "shape:rect",
-    "x": -676.0,
-    "y": 1697.0,
-    "w": 252.0,
-    "h": 32.0,
-    "is_decision": false,
-    "is_container": false,
-    "parent": "ByUYLZ3dbrrVpqsR1yiYBM"
-   },
-   {
-    "id": "7SMzrZPsN9kvyYtDLiyUtW",
+    "id": "QN4kZQmN5DBaijugQToigy",
     "label": "Authorization Server",
     "kind": "sd-actor",
-    "x": -83.0,
-    "y": 1407.0,
+    "x": 194.0,
+    "y": -1071.0,
     "w": 192.0,
     "h": 74.0,
     "is_decision": false,
@@ -78,23 +186,11 @@
     "parent": null
    },
    {
-    "id": "2Xewt1GfbBZ2oYrv68rWx9",
-    "label": "Resource Server",
-    "kind": "sd-actor",
-    "x": -339.0,
-    "y": 1407.0,
-    "w": 192.0,
-    "h": 50.0,
-    "is_decision": false,
-    "is_container": false,
-    "parent": null
-   },
-   {
-    "id": "KaPgQAJoisje3VqEbKZnKZ",
+    "id": "QrG9yb4Fmo3HquZWtj73Hz",
     "label": "Client",
     "kind": "sd-actor",
-    "x": -724.0,
-    "y": 1407.0,
+    "x": -174.0,
+    "y": -1071.0,
     "w": 192.0,
     "h": 50.0,
     "is_decision": false,
@@ -102,119 +198,11 @@
     "parent": null
    },
    {
-    "id": "BwGc4cEfh645F3crrLBnqE",
-    "label": "",
-    "kind": "shape:rect",
-    "x": -652.0,
-    "y": 2225.0,
-    "w": 809.0,
-    "h": 256.0,
-    "is_decision": false,
-    "is_container": true,
-    "parent": "T2yDBeex1GLnZURvy8FL7y"
-   },
-   {
-    "id": "T2yDBeex1GLnZURvy8FL7y",
-    "label": "",
-    "kind": "shape:rect",
-    "x": -664.0,
-    "y": 2081.0,
-    "w": 833.0,
-    "h": 840.0,
-    "is_decision": false,
-    "is_container": true,
-    "parent": "ByUYLZ3dbrrVpqsR1yiYBM"
-   },
-   {
-    "id": "ByUYLZ3dbrrVpqsR1yiYBM",
-    "label": "",
-    "kind": "shape:rect",
-    "x": -676.0,
-    "y": 1697.0,
-    "w": 857.0,
-    "h": 1376.0,
-    "is_decision": false,
-    "is_container": true,
-    "parent": null
-   },
-   {
-    "id": "RVbGuE4Ms1LpREAhrhMvbH",
-    "label": "else [Denied or other failure]",
-    "kind": "shape:rect",
-    "x": -328.0,
-    "y": 851.0,
-    "w": 239.0,
-    "h": 32.0,
-    "is_decision": false,
-    "is_container": false,
-    "parent": "2vaKc9TtAoTxR1ugv4aN9B"
-   },
-   {
-    "id": "7f6KTG68ajsq7i8QygSCUN",
-    "label": "else [Checks fail (e.g. PKCE mismatch)]",
-    "kind": "shape:rect",
-    "x": 56.0,
-    "y": 723.0,
-    "w": 318.0,
-    "h": 32.0,
-    "is_decision": false,
-    "is_container": false,
-    "parent": "VWpjqzZGxJYfi4fbjywRdh"
-   },
-   {
-    "id": "79GpKy7WK4cjRMPYtH7oxG",
-    "label": "else [request valid]",
-    "kind": "shape:rect",
-    "x": -652.0,
-    "y": -421.0,
-    "w": 167.0,
-    "h": 32.0,
-    "is_decision": false,
-    "is_container": false,
-    "parent": "mu1TLgongQtRAa4MZbyu1"
-   },
-   {
-    "id": "QvP8yaJ14t7V1Zfeu117xP",
-    "label": "alt [(E) All checks pass]",
-    "kind": "shape:rect",
-    "x": 56.0,
-    "y": 611.0,
-    "w": 199.0,
-    "h": 32.0,
-    "is_decision": false,
-    "is_container": false,
-    "parent": "VWpjqzZGxJYfi4fbjywRdh"
-   },
-   {
-    "id": "6qceEQZ3LD4GbqpjPibUSV",
-    "label": "alt [(C) Access granted]",
-    "kind": "shape:rect",
-    "x": -328.0,
-    "y": 35.0,
-    "w": 198.0,
-    "h": 32.0,
-    "is_decision": false,
-    "is_container": false,
-    "parent": "2vaKc9TtAoTxR1ugv4aN9B"
-   },
-   {
-    "id": "8aUJw8fjERtujENy7yJ63N",
-    "label": "alt [client_id or redirect_uri missing, invalid or mismatching]",
-    "kind": "shape:rect",
-    "x": -652.0,
-    "y": -629.0,
-    "w": 320.0,
-    "h": 56.0,
-    "is_decision": false,
-    "is_container": false,
-    "parent": "mu1TLgongQtRAa4MZbyu1"
-   },
-   {
-    "id": "XJx8ZiQ1XqLhembRKci1wN",
-    "label": "Authorization Server",
+    "id": "AJ8EiQ129pAK4D6zhSRfKH",
+    "label": "Resource Owner (User-Agent)",
     "kind": "sd-actor",
-    "x": 370.0,
-    "y": -1207.0,
+    "x": -558.0,
+    "y": -1071.0,
     "w": 192.0,
     "h": 74.0,
     "is_decision": false,
@@ -222,73 +210,37 @@
     "parent": null
    },
    {
-    "id": "6K2soKHY3t5xnUAk9gN2GE",
-    "label": "Client",
-    "kind": "sd-actor",
-    "x": -16.0,
-    "y": -1207.0,
-    "w": 192.0,
-    "h": 50.0,
-    "is_decision": false,
-    "is_container": false,
-    "parent": null
-   },
-   {
-    "id": "8hPvmmAXPMQKQXfLYt2N7",
-    "label": "User-Agent",
-    "kind": "sd-actor",
-    "x": -400.0,
-    "y": -1207.0,
-    "w": 192.0,
-    "h": 50.0,
-    "is_decision": false,
-    "is_container": false,
-    "parent": null
-   },
-   {
-    "id": "UqxGEtNxF4K4jHMWHs2JUe",
-    "label": "Resource Owner",
-    "kind": "sd-actor",
-    "x": -724.0,
-    "y": -1207.0,
-    "w": 192.0,
-    "h": 50.0,
-    "is_decision": false,
-    "is_container": false,
-    "parent": null
-   },
-   {
-    "id": "VWpjqzZGxJYfi4fbjywRdh",
+    "id": "U8Mhk8NMQQtz3iEdXCAsUY",
     "label": "",
     "kind": "shape:rect",
-    "x": 56.0,
-    "y": 611.0,
-    "w": 434.0,
-    "h": 224.0,
+    "x": -102.0,
+    "y": 291.0,
+    "w": 416.0,
+    "h": 312.0,
     "is_decision": false,
     "is_container": true,
-    "parent": "2vaKc9TtAoTxR1ugv4aN9B"
+    "parent": "4Kn4QaVMvaB9gp9qiMHBbr"
    },
    {
-    "id": "2vaKc9TtAoTxR1ugv4aN9B",
+    "id": "4Kn4QaVMvaB9gp9qiMHBbr",
     "label": "",
     "kind": "shape:rect",
-    "x": -328.0,
-    "y": 35.0,
-    "w": 938.0,
-    "h": 1096.0,
+    "x": -486.0,
+    "y": -165.0,
+    "w": 920.0,
+    "h": 1160.0,
     "is_decision": false,
     "is_container": true,
-    "parent": "mu1TLgongQtRAa4MZbyu1"
+    "parent": "7P8tGF7eAjNZhuoAnkdrSa"
    },
    {
-    "id": "mu1TLgongQtRAa4MZbyu1",
+    "id": "7P8tGF7eAjNZhuoAnkdrSa",
     "label": "",
     "kind": "shape:rect",
-    "x": -652.0,
-    "y": -629.0,
-    "w": 1274.0,
-    "h": 1776.0,
+    "x": -498.0,
+    "y": -493.0,
+    "w": 944.0,
+    "h": 1504.0,
     "is_decision": false,
     "is_container": true,
     "parent": null
@@ -296,235 +248,186 @@
   ],
   "edges": [
    {
-    "id": "VHghVUbKNui2ZqrRsUxVbC",
-    "source": "KaPgQAJoisje3VqEbKZnKZ",
-    "target": "7SMzrZPsN9kvyYtDLiyUtW",
-    "label": "POST /token: grant_type=refresh_token, \nrefresh_token, optional scope, client \nauthentication",
-    "order": 1781.0
+    "id": "PKoYYxw6boQXHaR32nuoku",
+    "source": "AEDMNBW8zMU9AahGtMZKE3",
+    "target": "PrxshSRXmvg3evsrNVs37Q",
+    "label": "POST /token (grant_type=refresh_token, \nrefresh_token, optional scope, client \nauthentication)",
+    "order": -769.0
    },
    {
-    "id": "NC3zJ6RKzJwzrmtYofzj6t",
-    "source": "7SMzrZPsN9kvyYtDLiyUtW",
-    "target": "7SMzrZPsN9kvyYtDLiyUtW",
-    "label": "Require client auth for confidential \nclients, authenticate client, check refresh \ntoken was issued to this client, validate \nrefresh token, check scope not broader \nthan original grant",
-    "order": 1865.0
+    "id": "RdnHp5KoVLSxXgHrrUoK3n",
+    "source": "PrxshSRXmvg3evsrNVs37Q",
+    "target": "PrxshSRXmvg3evsrNVs37Q",
+    "label": "Require client auth for confidential \nclients, check refresh token was issued \nto this client, validate refresh token and \nscope",
+    "order": -685.0
    },
    {
-    "id": "4s1sW4DKLT6tSxfFDgKaJG",
-    "source": "7SMzrZPsN9kvyYtDLiyUtW",
-    "target": "KaPgQAJoisje3VqEbKZnKZ",
-    "label": "200 new access_token, optional \nnew refresh_token",
-    "order": 2153.0
+    "id": "R5FFWKBMJBMyf4ixSzHqfq",
+    "source": "PrxshSRXmvg3evsrNVs37Q",
+    "target": "AEDMNBW8zMU9AahGtMZKE3",
+    "label": "200 new access_token",
+    "order": -433.0
    },
    {
-    "id": "NCitqaFFwye5SoHcSCRvcf",
-    "source": "7SMzrZPsN9kvyYtDLiyUtW",
-    "target": "7SMzrZPsN9kvyYtDLiyUtW",
+    "id": "TaYekheEY9b7kuEibMUDvK",
+    "source": "PrxshSRXmvg3evsrNVs37Q",
+    "target": "AEDMNBW8zMU9AahGtMZKE3",
+    "label": "new refresh_token (same \nscope as old one)",
+    "order": -277.0
+   },
+   {
+    "id": "F5ZiqNWmaXe21KFkP4VnyG",
+    "source": "PrxshSRXmvg3evsrNVs37Q",
+    "target": "PrxshSRXmvg3evsrNVs37Q",
     "label": "MAY revoke old refresh token",
-    "order": 2393.0
-   },
-   {
-    "id": "5wAfjKm1zng91ZSiubX2FD",
-    "source": "7SMzrZPsN9kvyYtDLiyUtW",
-    "target": "KaPgQAJoisje3VqEbKZnKZ",
-    "label": "400 error=invalid_grant, invalid_client, \ninvalid_scope or invalid_request",
-    "order": 2737.0
-   },
-   {
-    "id": "DdzUkPv55DvsjRTPrNDy2u",
-    "source": "KaPgQAJoisje3VqEbKZnKZ",
-    "target": "2Xewt1GfbBZ2oYrv68rWx9",
-    "label": "Request protected resource \nwith access_token",
-    "order": 1553.0
-   },
-   {
-    "id": "VKqDf4DXrED5QUzKPzWFuP",
-    "source": "2Xewt1GfbBZ2oYrv68rWx9",
-    "target": "KaPgQAJoisje3VqEbKZnKZ",
-    "label": "Error: access token expired or invalid",
-    "order": 1637.0
-   },
-   {
-    "id": "Mqvma92QgQcXeGTfxv3ixV",
-    "source": "KaPgQAJoisje3VqEbKZnKZ",
-    "target": "2Xewt1GfbBZ2oYrv68rWx9",
-    "label": "Retry request with new access_token",
-    "order": 2541.0
-   },
-   {
-    "id": "Mu3otiAWhgt45HPraYUgmX",
-    "source": "2Xewt1GfbBZ2oYrv68rWx9",
-    "target": "KaPgQAJoisje3VqEbKZnKZ",
-    "label": "200 protected resource",
-    "order": 2613.0
-   },
-   {
-    "id": "2W6KB5dU9JbpzuBRc8anpp",
-    "source": "KaPgQAJoisje3VqEbKZnKZ",
-    "target": "KaPgQAJoisje3VqEbKZnKZ",
-    "label": "Discard old refresh token, store new one",
-    "order": 2273.0
-   },
-   {
-    "id": "7KhnMQ6zjzy6PciTVUZabg",
-    "source": "KaPgQAJoisje3VqEbKZnKZ",
-    "target": "KaPgQAJoisje3VqEbKZnKZ",
-    "label": "Cannot refresh, restart \nauthorization code flow",
-    "order": 2809.0
-   },
-   {
-    "id": "MhBU8HrYT1rixk2c4o7e5x",
-    "source": "KaPgQAJoisje3VqEbKZnKZ",
-    "target": "KaPgQAJoisje3VqEbKZnKZ",
-    "label": "Restart authorization code flow",
-    "order": 2985.0
-   },
-   {
-    "id": "78pjLLPTbZTaWUr26khMxV",
-    "source": "8hPvmmAXPMQKQXfLYt2N7",
-    "target": "XJx8ZiQ1XqLhembRKci1wN",
-    "label": "GET /authorize: client_id, scope, state, \nredirect_uri, code_challenge, \ncode_challenge_method",
-    "order": -833.0
-   },
-   {
-    "id": "QxsowLSaiRCyBGBdXSKtD1",
-    "source": "XJx8ZiQ1XqLhembRKci1wN",
-    "target": "XJx8ZiQ1XqLhembRKci1wN",
-    "label": "Validate client_id and redirect_uri",
-    "order": -749.0
-   },
-   {
-    "id": "A7B8h7t1uDHG1jrxeeDj5x",
-    "source": "XJx8ZiQ1XqLhembRKci1wN",
-    "target": "8hPvmmAXPMQKQXfLYt2N7",
-    "label": "Display error to resource owner \n(MUST NOT redirect)",
-    "order": -533.0
-   },
-   {
-    "id": "Sqw9ZsmqZxoE1ozuQ1JxB3",
-    "source": "XJx8ZiQ1XqLhembRKci1wN",
-    "target": "8hPvmmAXPMQKQXfLYt2N7",
-    "label": "(B) Login and consent prompt",
-    "order": -361.0
-   },
-   {
-    "id": "PZ9fC2pG6VKLVPLYMQTQgq",
-    "source": "8hPvmmAXPMQKQXfLYt2N7",
-    "target": "XJx8ZiQ1XqLhembRKci1wN",
-    "label": "Submit decision",
-    "order": -145.0
-   },
-   {
-    "id": "BUhszDUP3gNLdNkckXumcs",
-    "source": "XJx8ZiQ1XqLhembRKci1wN",
-    "target": "XJx8ZiQ1XqLhembRKci1wN",
-    "label": "Store code_challenge and method",
     "order": -85.0
    },
    {
-    "id": "RziTStno9GDPoRrotRFaMF",
-    "source": "XJx8ZiQ1XqLhembRKci1wN",
-    "target": "8hPvmmAXPMQKQXfLYt2N7",
+    "id": "LybZ64mJazSYET8y49oWUm",
+    "source": "PrxshSRXmvg3evsrNVs37Q",
+    "target": "AEDMNBW8zMU9AahGtMZKE3",
+    "label": "400 error=invalid_grant / \ninvalid_request / invalid_scope, or 401 \ninvalid_client",
+    "order": 127.0
+   },
+   {
+    "id": "SMx8vw8LUg2zgg1WNBehZw",
+    "source": "AEDMNBW8zMU9AahGtMZKE3",
+    "target": "AEDMNBW8zMU9AahGtMZKE3",
+    "label": "Access token expires; refresh token \nwas issued earlier",
+    "order": -949.0
+   },
+   {
+    "id": "KbNLAKTf7g3R6LCZxdk5vj",
+    "source": "AEDMNBW8zMU9AahGtMZKE3",
+    "target": "AEDMNBW8zMU9AahGtMZKE3",
+    "label": "Discard old refresh token, store new one",
+    "order": -205.0
+   },
+   {
+    "id": "HnzxaMfLrzrUS54CeYziGX",
+    "source": "AEDMNBW8zMU9AahGtMZKE3",
+    "target": "AEDMNBW8zMU9AahGtMZKE3",
+    "label": "Cannot refresh, restart authorization \ncode flow (user logs in again)",
+    "order": 211.0
+   },
+   {
+    "id": "7o1Tq9hkcD7jjvQQLVmW4X",
+    "source": "AJ8EiQ129pAK4D6zhSRfKH",
+    "target": "QN4kZQmN5DBaijugQToigy",
+    "label": "GET /authorize (client_id, scope, state, \nredirect_uri, code_challenge, \ncode_challenge_method)",
+    "order": -697.0
+   },
+   {
+    "id": "RyF6XWjRRPNLVjkLrr8qax",
+    "source": "QN4kZQmN5DBaijugQToigy",
+    "target": "QN4kZQmN5DBaijugQToigy",
+    "label": "Store code_challenge and method",
+    "order": -613.0
+   },
+   {
+    "id": "HFrokim4gpu4NS6kA78KRR",
+    "source": "QN4kZQmN5DBaijugQToigy",
+    "target": "AJ8EiQ129pAK4D6zhSRfKH",
+    "label": "Show error page (do NOT \nredirect to redirect_uri)",
+    "order": -397.0
+   },
+   {
+    "id": "QamUfLpdV6qj82xt2gjTHw",
+    "source": "QN4kZQmN5DBaijugQToigy",
+    "target": "AJ8EiQ129pAK4D6zhSRfKH",
+    "label": "(B) Authenticate user and ask for consent",
+    "order": -297.0
+   },
+   {
+    "id": "N5oZGHaMmudcYGEkCQxKYt",
+    "source": "AJ8EiQ129pAK4D6zhSRfKH",
+    "target": "QN4kZQmN5DBaijugQToigy",
+    "label": "Credentials and grant/deny decision",
+    "order": -225.0
+   },
+   {
+    "id": "7VXZAcJYxTFFuLgFtubzXg",
+    "source": "QN4kZQmN5DBaijugQToigy",
+    "target": "AJ8EiQ129pAK4D6zhSRfKH",
     "label": "302 redirect_uri?code=...&state=...",
-    "order": 95.0
+    "order": -105.0
    },
    {
-    "id": "A6odnz81mSamfKZHbXwzkm",
-    "source": "6K2soKHY3t5xnUAk9gN2GE",
-    "target": "XJx8ZiQ1XqLhembRKci1wN",
-    "label": "(D) POST /token: grant_type, code, \nredirect_uri, code_verifier, client auth",
-    "order": 371.0
+    "id": "WJcTAioQfnNvShesdfdVkL",
+    "source": "QrG9yb4Fmo3HquZWtj73Hz",
+    "target": "QN4kZQmN5DBaijugQToigy",
+    "label": "(D) POST /token (code, redirect_uri, \ncode_verifier, client auth)",
+    "order": 51.0
    },
    {
-    "id": "98yru8yrbbju33gooL9cYi",
-    "source": "XJx8ZiQ1XqLhembRKci1wN",
-    "target": "XJx8ZiQ1XqLhembRKci1wN",
-    "label": "(E) Authenticate client, validate code, \nmatch redirect_uri, check \nS256(code_verifier) == code_challenge",
-    "order": 443.0
+    "id": "3wdYViijEHNZ95kSwKC1a3",
+    "source": "QN4kZQmN5DBaijugQToigy",
+    "target": "QN4kZQmN5DBaijugQToigy",
+    "label": "(E) Authenticate client, validate code and \nredirect_uri, check S256(code_verifier) \n== code_challenge",
+    "order": 123.0
    },
    {
-    "id": "VWtRYQHaXSYDbt8DEAJfuf",
-    "source": "XJx8ZiQ1XqLhembRKci1wN",
-    "target": "6K2soKHY3t5xnUAk9gN2GE",
-    "label": "200 access_token and \noptional refresh_token",
-    "order": 683.0
+    "id": "LQ8i7tQDS6HYsdBQkgizJj",
+    "source": "QN4kZQmN5DBaijugQToigy",
+    "target": "QrG9yb4Fmo3HquZWtj73Hz",
+    "label": "200 access_token (+ optional \nrefresh_token)",
+    "order": 363.0
    },
    {
-    "id": "TJLy9ZkraJRBdsuXeKANAY",
-    "source": "XJx8ZiQ1XqLhembRKci1wN",
-    "target": "6K2soKHY3t5xnUAk9gN2GE",
-    "label": "400 error=invalid_grant (or \ninvalid_client)",
-    "order": 795.0
+    "id": "SpS4nBSoaHQz3bVgRCyHCJ",
+    "source": "QN4kZQmN5DBaijugQToigy",
+    "target": "QrG9yb4Fmo3HquZWtj73Hz",
+    "label": "400 error=invalid_grant",
+    "order": 487.0
    },
    {
-    "id": "CNNVqJheWzHjwMxRyoWMN6",
-    "source": "XJx8ZiQ1XqLhembRKci1wN",
-    "target": "8hPvmmAXPMQKQXfLYt2N7",
-    "label": "302 redirect_uri?error=access_denied|\ninvalid_request|invalid_scope|\nserver_error|...&state=...",
-    "order": 935.0
+    "id": "2hJSLerYDfdBNyhT2Hh3Dy",
+    "source": "QN4kZQmN5DBaijugQToigy",
+    "target": "QrG9yb4Fmo3HquZWtj73Hz",
+    "label": "401 error=invalid_client",
+    "order": 575.0
    },
    {
-    "id": "VTj1TkfyXhHRKYUm5xARWU",
-    "source": "6K2soKHY3t5xnUAk9gN2GE",
-    "target": "6K2soKHY3t5xnUAk9gN2GE",
-    "label": "(A) Create code_verifier, derive \ncode_challenge = S256(code_verifier)",
-    "order": -1085.0
+    "id": "7LcJAY5ZAnc9EwVTVm2oem",
+    "source": "QN4kZQmN5DBaijugQToigy",
+    "target": "AJ8EiQ129pAK4D6zhSRfKH",
+    "label": "302 redirect_uri?\nerror=access_denied&state=...",
+    "order": 811.0
    },
    {
-    "id": "4UEfBhw6PDeK2mk54QxEk2",
-    "source": "6K2soKHY3t5xnUAk9gN2GE",
-    "target": "8hPvmmAXPMQKQXfLYt2N7",
+    "id": "HihopJ9iccVitrd1iAnS53",
+    "source": "QrG9yb4Fmo3HquZWtj73Hz",
+    "target": "QrG9yb4Fmo3HquZWtj73Hz",
+    "label": "Create code_verifier, derive \ncode_challenge = S256(code_verifier)",
+    "order": -949.0
+   },
+   {
+    "id": "F2gKtik9Yzsz7ufa46DPNP",
+    "source": "QrG9yb4Fmo3HquZWtj73Hz",
+    "target": "AJ8EiQ129pAK4D6zhSRfKH",
     "label": "(A) Redirect to authorization endpoint",
-    "order": -929.0
+    "order": -793.0
    },
    {
-    "id": "JHvxfw5o2RuM2ceTZq7sXv",
-    "source": "8hPvmmAXPMQKQXfLYt2N7",
-    "target": "6K2soKHY3t5xnUAk9gN2GE",
+    "id": "8zqupbDJ2DezaBW9oQQKbA",
+    "source": "AJ8EiQ129pAK4D6zhSRfKH",
+    "target": "QrG9yb4Fmo3HquZWtj73Hz",
     "label": "GET redirect_uri?code=...&state=...",
-    "order": 167.0
+    "order": -33.0
    },
    {
-    "id": "55j5TTSvehoJeULYayvB6B",
-    "source": "6K2soKHY3t5xnUAk9gN2GE",
-    "target": "6K2soKHY3t5xnUAk9gN2GE",
-    "label": "Verify state matches",
-    "order": 227.0
-   },
-   {
-    "id": "QJG7WWUxr2P1TBuvgxN6sj",
-    "source": "8hPvmmAXPMQKQXfLYt2N7",
-    "target": "6K2soKHY3t5xnUAk9gN2GE",
+    "id": "28yfxfmehmPi4t2kRJQmfR",
+    "source": "AJ8EiQ129pAK4D6zhSRfKH",
+    "target": "QrG9yb4Fmo3HquZWtj73Hz",
     "label": "GET redirect_uri?error=...&state=...",
-    "order": 1031.0
+    "order": 895.0
    },
    {
-    "id": "ErVRfMTJHAke2oqWPr7VK",
-    "source": "6K2soKHY3t5xnUAk9gN2GE",
-    "target": "8hPvmmAXPMQKQXfLYt2N7",
+    "id": "rqQPp3uMjzKyWVojeqZHa",
+    "source": "QrG9yb4Fmo3HquZWtj73Hz",
+    "target": "AJ8EiQ129pAK4D6zhSRfKH",
     "label": "Show login failed message",
-    "order": 1103.0
-   },
-   {
-    "id": "8Y3dBf4mb9nyJPdv7dDjsZ",
-    "source": "8hPvmmAXPMQKQXfLYt2N7",
-    "target": "UqxGEtNxF4K4jHMWHs2JUe",
-    "label": "Error page",
-    "order": -449.0
-   },
-   {
-    "id": "Gh8WDp57CtdqSXH2vCNWvV",
-    "source": "8hPvmmAXPMQKQXfLYt2N7",
-    "target": "UqxGEtNxF4K4jHMWHs2JUe",
-    "label": "Show login and consent",
-    "order": -289.0
-   },
-   {
-    "id": "5o6cPVTw3qDB2GAKpPz2AZ",
-    "source": "UqxGEtNxF4K4jHMWHs2JUe",
-    "target": "8hPvmmAXPMQKQXfLYt2N7",
-    "label": "Credentials and grant or deny",
-    "order": -217.0
+    "order": 967.0
    }
   ],
   "source": "board read back through Whimsical's MCP fetch (detailed; tables fetched one by one)",

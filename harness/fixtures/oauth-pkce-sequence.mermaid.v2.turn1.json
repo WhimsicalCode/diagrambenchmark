@@ -1,0 +1,230 @@
+{
+ "task": "oauth-pkce-sequence",
+ "turn": 1,
+ "expected_passed": true,
+ "diagram": {
+  "product": "mermaid",
+  "nodes": [
+   {
+    "id": "RO",
+    "label": "Resource Owner",
+    "kind": "actor",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "UA",
+    "label": "User-Agent",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "C",
+    "label": "Client",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "AS",
+    "label": "Authorization Server",
+    "kind": "participant",
+    "x": null,
+    "y": null,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "m1",
+    "source": "RO",
+    "target": "UA",
+    "label": "Click \"Log in\"",
+    "order": 1
+   },
+   {
+    "id": "m2",
+    "source": "UA",
+    "target": "C",
+    "label": "Start login",
+    "order": 2
+   },
+   {
+    "id": "m4",
+    "source": "C",
+    "target": "UA",
+    "label": "Redirect to authorization endpoint",
+    "order": 4
+   },
+   {
+    "id": "m5",
+    "source": "UA",
+    "target": "AS",
+    "label": "GET /authorize (response_type=code, client_id, redirect_uri,\nscope, state, code_challenge, code_challenge_method=S256)",
+    "order": 5
+   },
+   {
+    "id": "m7",
+    "source": "AS",
+    "target": "UA",
+    "label": "Show error page (NO redirect to redirect_uri)",
+    "order": 7
+   },
+   {
+    "id": "m8",
+    "source": "UA",
+    "target": "RO",
+    "label": "Display error",
+    "order": 8
+   },
+   {
+    "id": "m10",
+    "source": "AS",
+    "target": "UA",
+    "label": "Login and consent page",
+    "order": 10
+   },
+   {
+    "id": "m11",
+    "source": "UA",
+    "target": "RO",
+    "label": "Prompt to authenticate and approve",
+    "order": 11
+   },
+   {
+    "id": "m12",
+    "source": "RO",
+    "target": "UA",
+    "label": "Credentials and decision",
+    "order": 12
+   },
+   {
+    "id": "m13",
+    "source": "UA",
+    "target": "AS",
+    "label": "Submit credentials and decision",
+    "order": 13
+   },
+   {
+    "id": "m16",
+    "source": "AS",
+    "target": "UA",
+    "label": "302 redirect_uri?code=AUTH_CODE&state=xyz",
+    "order": 16
+   },
+   {
+    "id": "m17",
+    "source": "UA",
+    "target": "C",
+    "label": "GET redirect_uri?code=AUTH_CODE&state=xyz",
+    "order": 17
+   },
+   {
+    "id": "m19",
+    "source": "C",
+    "target": "AS",
+    "label": "POST /token (grant_type=authorization_code, code,\nredirect_uri, code_verifier, client authentication)",
+    "order": 19
+   },
+   {
+    "id": "m22",
+    "source": "AS",
+    "target": "C",
+    "label": "200 access_token (+ optional refresh_token)",
+    "order": 22
+   },
+   {
+    "id": "m23",
+    "source": "C",
+    "target": "UA",
+    "label": "Login complete",
+    "order": 23
+   },
+   {
+    "id": "m24",
+    "source": "UA",
+    "target": "RO",
+    "label": "Logged in",
+    "order": 24
+   },
+   {
+    "id": "m26",
+    "source": "AS",
+    "target": "C",
+    "label": "400 error=invalid_grant",
+    "order": 26
+   },
+   {
+    "id": "m27",
+    "source": "C",
+    "target": "UA",
+    "label": "Login failed",
+    "order": 27
+   },
+   {
+    "id": "m29",
+    "source": "AS",
+    "target": "C",
+    "label": "401 error=invalid_client",
+    "order": 29
+   },
+   {
+    "id": "m30",
+    "source": "C",
+    "target": "UA",
+    "label": "Login failed",
+    "order": 30
+   },
+   {
+    "id": "m33",
+    "source": "AS",
+    "target": "UA",
+    "label": "302 redirect_uri?error=access_denied&state=xyz",
+    "order": 33
+   },
+   {
+    "id": "m34",
+    "source": "UA",
+    "target": "C",
+    "label": "GET redirect_uri?error=...&state=xyz",
+    "order": 34
+   },
+   {
+    "id": "m35",
+    "source": "C",
+    "target": "UA",
+    "label": "Show login failed message",
+    "order": 35
+   },
+   {
+    "id": "m36",
+    "source": "UA",
+    "target": "RO",
+    "label": "Login failed",
+    "order": 36
+   }
+  ],
+  "source": "Mermaid code of the last render or save in the transcript, Mermaid code (sequence), drawn by mermaid 12.4.0",
+  "notes": []
+ }
+}
