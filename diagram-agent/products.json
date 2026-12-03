@@ -37,5 +37,23 @@
     "readback": "mcp",
     "token_help": "https://diagramzu.ai/app/settings/connections",
     "token_prefix": "dz_live_"
+  },
+  "figma": {
+    "name": "FigJam",
+    "mcp_url": "https://mcp.figma.com/mcp",
+    "auth": "oauth",
+    "readback": "mcp"
+  },
+  "lucid": {
+    "name": "Lucid",
+    "mcp_url": "https://mcp.lucid.app/mcp",
+    "auth": "oauth",
+    "readback": "mcp"
+  },
+  "datadef": {
+    "name": "Datadef",
+    "mcp_url": "https://datadef.io/mcp",
+    "auth": "oauth",
+    "readback": "mcp"
   }
 }
