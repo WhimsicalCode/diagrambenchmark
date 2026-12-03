@@ -38,7 +38,11 @@ Update this table as parts are built.
 - **Same conditions for every product:** same client and model, same judges, one machine,
   one run window (48 hours), randomized run order, each product set up as its own docs say.
   The first message names the product in the same words for every product ("Use
-  Excalidraw.", at the end of the instruction paragraph), as people do when they ask.
+  Excalidraw. Create whatever you need without asking.", at the end of the instruction
+  paragraph). Naming the product is what people do when they ask; without it, with tool
+  search, some agents answered in text. "Without asking" because runs are unattended: an
+  agent that stops to ask permission (Miro's asked before creating a board, 2 runs of 2)
+  draws nothing, and nobody is there to say yes. Each run records the sentences in its meta.
 - **Every run starts from a clean account:** what a run created in the product is deleted
   once it's read back, drawn and scored (`harness/cleanup.py`), so no agent finds an
   earlier run's diagram and edits it instead of starting afresh.

@@ -118,9 +118,12 @@ def run(task_ids, product_ids, runs, model, judge=True, top_up=False):
 def naming_the_product(prompt, product):
     """The first message names the product, as people do when they ask ("Use Excalidraw."):
     with tool search, an agent that isn't told may answer in text without opening the
-    product. The same sentence for every product, at the end of the instruction paragraph,
+    product. It also says to go ahead without asking: runs are unattended, nobody answers a
+    question, and an agent that stops to ask ("creating a new board is permanent, may I?",
+    Miro, 2026-12-03, 2 runs of 2) draws nothing. A person asking for a diagram expects it
+    made. The same sentences for every product, at the end of the instruction paragraph,
     before the source text."""
-    sentence = f"Use {product['name']}."
+    sentence = f"Use {product['name']}. Create whatever you need without asking."
     head, sep, rest = prompt.partition("\n\n")
     return f"{head.rstrip()} {sentence}{sep}{rest}", sentence
 
