@@ -22,9 +22,10 @@ TASKS = {
     "chinook-er": ("Chinook database", "ER diagram of 11 tables from SQL; then add a Review table."),
     "supabase-architecture": ("Supabase self-hosting", "Architecture from a docker-compose file; then group the "
                               "services behind the gateway, database at the bottom."),
-    "oauth-pkce-sequence": ("OAuth with PKCE", "Sequence diagram from two RFCs; then add the token refresh."),
-    "gdpr-rights-mindmap": ("GDPR rights", "Mind map of the law's chapter on rights; then add five exceptions under "
-                            "one branch."),
+    "oauth-pkce-sequence": ("OAuth with PKCE", "A login flow from two internet standards, including what happens "
+                            "when it fails, as a real sequence diagram; then add the token refresh."),
+    "gdpr-rights-mindmap": ("GDPR rights", "The law's chapter on people's rights as a real mind map; then add five "
+                            "exceptions under one branch."),
     "http-decision-flow": ("HTTP decision flow", "57 decisions with their yes and no branches: the scale test. "
                            "One turn."),
 }
@@ -86,6 +87,8 @@ figcaption{margin-top:12px;font-size:13px}figcaption b{font-weight:650;font-size
 .tally{display:inline-flex;align-items:center;gap:3px;vertical-align:1px}.tally span{margin-left:6px;color:var(--muted)}
 .why{display:block;margin-top:6px}.why em{font-style:normal;font-weight:700}.why em.pass{color:var(--pass)}
 .why em.fail{color:var(--fail)}.src{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.miss{margin:20px 0 28px}h3.sub{font-size:17px;margin:36px 0 4px;color:var(--ink)}.miss ul{margin:6px 0 12px}
+figure.wide .frame{height:auto;max-height:560px}figure.wide img{max-height:540px}
 footer{margin-top:64px;color:var(--muted);font-size:12px}
 @media (max-width:640px){main{padding:32px 18px 56px}h1{font-size:26px}}
 @media print{main{padding:0}h2{break-after:avoid}tr,figure{break-inside:avoid}}
@@ -101,7 +104,8 @@ def runs_since(since):
         run_dir = score_file.parent
         meta = load(run_dir / "meta.json") or {}
         started = meta.get("started_at") or run_dir.name[:16]
-        if run_dir.name[:8] < since.replace("-", "") or run_dir.parts[-3].startswith("spike"):
+        start = since.replace("-", "").replace(":", "")
+        if run_dir.name[:len(start)] < start or run_dir.parts[-3].startswith("spike"):
             continue
         out.append({"dir": run_dir, "task": run_dir.parts[-3], "product": run_dir.parts[-2], "meta": meta,
                     "score": load(score_file), "started": started})
@@ -127,8 +131,8 @@ def limited(run):
 
 def reasons(t, most=3):
     """Why a turn failed, in a line: what the checklist found missing or wrong."""
-    found = [f"{label}: {item}" if label else item
-             for key, label in REASONS for item in t.get(key) or []]
+    found = list(t.get("object_problems") or []) + [f"{label}: {item}" if label else item
+                                                    for key, label in REASONS for item in t.get(key) or []]
     found = [x.replace(" -> ", " → ") for x in found]
     if not found and not t["passed"]:
         found = [f"{t.get('steps_found', '?')} steps found"]
@@ -182,7 +186,63 @@ def picture(path, width=900):
     return "data:image/jpeg;base64," + base64.b64encode(buffer.getvalue()).decode()
 
 
-def build(since, notes, title):
+def focus_section(runs, products, name, focus, intro):
+    """Where one product fell short: each counted turn it failed, why, how many other
+    products missed the same thing, and the picture of that turn."""
+    e = html.escape
+    mine = [r for r in runs if r["product"] == focus]
+    failed = [(r, t) for r in mine for t in r["score"]["turns"] if outcome(r, t)[0] == "fail"]
+    passed_tasks = sorted({TASKS[r["task"]][0] for r in mine
+                           if all(outcome(r, t)[0] != "fail" for t in r["score"]["turns"])})
+    items = []
+    for r, t in failed:
+        step = "first diagram" if t["turn"] == 1 else "the change"
+        missed = [x for key, _ in REASONS for x in (t.get(key) or [])] + (t.get("object_problems") or [])
+        others = [o for o in runs if o["task"] == r["task"] and o["product"] != focus]
+        same = []
+        for x in missed:
+            n = sum(1 for o in others for u in o["score"]["turns"]
+                    if u["turn"] == t["turn"] and outcome(o, u)[0] == "fail"
+                    and x in [y for key, _ in REASONS for y in (u.get(key) or [])] + (u.get("object_problems") or []))
+            label = next((lab for key, lab in REASONS if x in (t.get(key) or [])), "")
+            text = (f"{label}: {x}" if label else x).replace(" -> ", " → ")
+            same.append(f"{e(text[0].upper() + text[1:])} <span class='count' style='display:inline'>"
+                        f"also missed by {n} of {len(others)} other products</span>")
+        td = r["dir"] / f"turn-{t['turn']}"
+        src = picture(td / "render.png")
+        figure = (f"<figure class='wide'><div class='frame'><img src='{src}' alt='{e(name[focus])}: "
+                  f"{e(TASKS[r['task']][0])}'></div></figure>") if src else ""
+        items.append(f"<div class='miss'><h3>{e(TASKS[r['task']][0])}, {step}</h3><ul>"
+                     + "".join(f"<li>{x}</li>" for x in same) + f"</ul>{figure}</div>")
+    total = [t for r in mine for t in r["score"]["turns"] if outcome(r, t)[0] != "na"]
+    head = (f"<p class='note'>{e(name[focus])} passed {sum(t['passed'] for t in total)} of {len(total)} turns. "
+            f"Tasks passed in full: {e(', '.join(passed_tasks)) or 'none'}.</p>")
+    # layout: what the judge saw in its pictures (defects, crossings apart)
+    words = {"connector_through_shape": "a line runs through a box", "label_overlaps": "a label overlaps other text",
+             "overlapping_shapes": "boxes overlap", "text_cut_off": "text is cut off or covered"}
+    layout = []
+    for r in sorted(mine, key=lambda r: list(TASKS).index(r["task"])):
+        for td in sorted(r["dir"].glob("turn-*")):
+            judges = load(td / "judges.json") or {}
+            answers = (next(iter(judges.values()), {}) or {}).get("answers") or {}
+            found = [(words[q], answers[q]) for q in DEFECTS if answers.get(q, {}).get("count")]
+            if not found:
+                continue
+            step = "first diagram" if td.name == "turn-1" else "the change"
+            src = picture(td / "render.png")
+            layout.append(f"<div class='miss'><h3>{e(TASKS[r['task']][0])}, {step}</h3><ul>"
+                          + "".join(f"<li>{e(w.capitalize())} ({a['count']}): <span class='count' style='display:inline'>"
+                                    f"{e(a['where'])}</span></li>" for w, a in found) + "</ul>"
+                          + (f"<figure class='wide'><div class='frame'><img src='{src}' alt=''></div></figure>" if src else "")
+                          + "</div>")
+    layout_html = (f"<h3 class='sub'>Layout: what the judge saw in {e(name[focus])}'s pictures</h3>" + "".join(layout)) \
+        if layout else ""
+    return (f"<h2>Where {e(name[focus])} fell short</h2>{intro}{head}"
+            f"<h3 class='sub'>Content: what the checklist found missing</h3>{''.join(items) or '<p>Nothing failed.</p>'}"
+            f"{layout_html}")
+
+
+def build(since, notes, title, focus=None, figures_task="supabase-architecture"):
     runs = runs_since(since)
     products = [t for t in load_products() if any(r["product"] == t for r in runs)]
     tasks = [t for t in TASKS if any(r["task"] == t for r in runs)]
@@ -216,7 +276,13 @@ def build(since, notes, title):
 
     # per product: pass rate, time, cost, layout flags
     product_rows = []
-    for product in products:
+
+    def rate(product):  # the table goes from the best pass rate down
+        counted = [t for r in runs if r["product"] == product and not limited(r) for t in r["score"]["turns"]
+                   if not unreadable(r, t["turn"])]
+        return -sum(t["passed"] for t in counted) / max(len(counted), 1)
+
+    for product in sorted(products, key=rate):
         mine = [r for r in runs if r["product"] == product]
         tturns = [t for r in mine if not limited(r) for t in r["score"]["turns"] if not unreadable(r, t["turn"])]
         times = [(t["session"].get("duration_ms") or 0) / 1000 for t in tturns]
@@ -244,7 +310,7 @@ def build(since, notes, title):
     # the caption gives that turn's result over every run, since one picture is one run
     figures = []
     for product in products:
-        mine = [r for r in runs if r["product"] == product and r["task"] == "supabase-architecture"] or \
+        mine = [r for r in runs if r["product"] == product and r["task"] == figures_task] or \
                [r for r in runs if r["product"] == product]
         shown = [r for r in mine if not limited(r)]
         if not shown:
@@ -268,7 +334,16 @@ def build(since, notes, title):
             f"</em>{'' if state == 'pass' else ', ' + e(why[0].lower() + why[1:])}</span>"
             f"<span class='src'>Drawn by {e(source)}</span></figcaption></figure>")
 
+    most = max(len([r for r in runs if (r["task"], r["product"]) == k]) for k in {(r["task"], r["product"]) for r in runs})
+    runs_text = "one run per task and product" if most == 1 else f"up to {most} runs per task and product"
     top, _, bottom = notes.partition("<!-- after the results -->")
+    top, _, focus_intro = top.partition("<!-- focus -->")
+    focus_html = focus_section(runs, products, name, focus, focus_intro) if focus else ""
+    figure_notes = {
+        "supabase-architecture": 'The architecture task after its change ("group the services behind the gateway, '
+                                 'database at the bottom")',
+        "gdpr-rights-mindmap": "The GDPR mind map after its change (five exceptions added under the right to erasure)",
+    }
     generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     passed = sum(t["passed"] for t in turns)
     return f"""<!doctype html><html lang="en"><meta charset="utf-8">
@@ -276,9 +351,8 @@ def build(since, notes, title):
 <style>{font_faces()}{CSS}</style>
 <main>
 <h1>{e(title)}</h1>
-<p class="lede">The Diagram Benchmark, internal working summary: not a published result (free plans, at most
-{max(len([r for r in runs if (r["task"], r["product"]) == k]) for k in {(r["task"], r["product"]) for r in runs})}
-runs per task and product, protocol not frozen). In all: <b>{len(runs)} runs</b>, <b>{passed} of {len(turns)} turns
+<p class="lede">The Diagram Benchmark, internal working summary: not a published result ({runs_text}, protocol not
+frozen). In all: <b>{len(runs)} runs</b>, <b>{passed} of {len(turns)} turns
 passed</b> ({100 * passed / max(len(turns), 1):.0f}%), <b>${agent_cost + judge_cost:.2f}</b> (agent
 ${agent_cost:.2f}, judge ${judge_cost:.2f}) and <b>{wall / 60:.0f} minutes</b> of runs.</p>
 {top}
@@ -287,18 +361,19 @@ ${agent_cost:.2f}, judge ${judge_cost:.2f}) and <b>{wall / 60:.0f} minutes</b> o
 <span><i class="t na"></i>not counted</span><span>Each group is one run: the first diagram, then the change.
 Hover a square for the reason.</span></div>
 {results}
-<p class="note">"Not counted": the free plan ran out during the run (Eraser), or the turn was read before the
-product's reader existed. Four more tasks are private and change every edition, so no vendor, Whimsical included, can
-tune for them; they aren't in this round.</p>
+<p class="note">"Not counted": a turn the test couldn't score fairly for a reason of its own (hover for it), left out
+of every count. Four more tasks are private and change every edition, so no vendor, Whimsical included, can tune for
+them; they aren't in this summary.</p>
 <h2>By product</h2>
 {per_product}
 <p class="note">Turns that weren't counted are left out. Time and tool calls: median per turn, then the range. Agent cost:
 the model's list price. Pictures with a defect: the judge saw at least one line through a box, label over text,
 overlapping boxes or cut-off text. Crossings: median number of crossing lines per picture, counted apart since some
 can't be avoided.</p>
+{focus_html}
 <h2>What the diagrams look like</h2>
-<p class="note">The architecture task after its change ("group the services behind the gateway, database at the
-bottom"), each drawn by the product's own renderer. One picture is one run: the squares give that turn in every run.</p>
+<p class="note">{e(figure_notes.get(figures_task, TASKS[figures_task][0]))}, each drawn by the product's own renderer.
+One picture is one run: the squares give that turn in every run.</p>
 <div class="figures">{''.join(figures)}</div>
 {bottom}
 <footer>Generated {generated} by <code>harness.summary</code>.</footer>
@@ -307,11 +382,13 @@ bottom"), each drawn by the product's own renderer. One picture is one run: the 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--since", required=True, help="first day of the round, YYYY-MM-DD")
+    parser.add_argument("--since", required=True, help="start of the round: YYYY-MM-DD or YYYY-MM-DDTHH:MM (UTC)")
     parser.add_argument("--notes", help="an HTML fragment with the round's findings")
     parser.add_argument("--title", default="Diagram Agent benchmark: test round")
     parser.add_argument("--out", required=True)
+    parser.add_argument("--focus", help="a product to look at closely: where it fell short")
+    parser.add_argument("--figures", default="supabase-architecture", help="the task pictured for every product")
     args = parser.parse_args()
     notes = Path(args.notes).read_text() if args.notes else ""
-    Path(args.out).write_text(build(args.since, notes, args.title))
+    Path(args.out).write_text(build(args.since, notes, args.title, args.focus, args.figures))
     print(args.out)
