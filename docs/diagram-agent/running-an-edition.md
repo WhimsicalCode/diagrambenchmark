@@ -292,9 +292,14 @@ the first runs get wrong (`harness/test_score.py`).
 - **Miro can't delete boards** through MCP, and its REST API doesn't take the MCP token.
   Cleanup deletes every item on the run's board (connectors, then items, then frames:
   Miro refuses to delete a frame that still holds items) and renames it "archived". Miro
-  reports a refused delete as `"success": false`, not as an error. There's no picture
-  export through MCP: only a board holding just a Mermaid widget gets a picture (drawn with
-  our pinned Mermaid); other Miro boards are judged without one, for now.
+  reports a refused delete as `"success": false`, not as an error.
+- **Miro's pictures are screenshots** (no export through MCP): the board in Miro's
+  view-only embed (`embedMode=view_only_without_ui`), in Chrome, with the profile from
+  `uv run -m harness.login miro --browser` (Chrome's own app opens for that sign-in: sign-in
+  pages refuse an automated browser; quit it when signed in). Miro's reported size of a
+  diagram widget doesn't match how it draws it, so a wide shot first finds the drawing on
+  screen, then a close shot is framed on it (`moveToViewport`). If the profile is signed
+  out, the picture fails with a message saying so; sign in again.
 - **Free plans run out mid-run:** Eraser's AI credits went after a few runs, and the
   agent then wrote Eraser's code itself. Mark such runs (`plan_limit` in their meta).
 

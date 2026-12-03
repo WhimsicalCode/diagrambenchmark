@@ -223,6 +223,80 @@ async def _in_browser(render, payload):
             await browser.close()
 
 
+def _content_box(png):
+    """Where the drawing is in a Miro screenshot: pixels that aren't the board's light grey
+    background or its grid lines (white, colours, text). (left, top, right, bottom) or None."""
+    from PIL import Image
+    image = Image.open(io.BytesIO(png)).convert("RGB")
+    px = image.load()
+    w, h = image.size
+    xs, ys = [], []
+    for y in range(0, h, 2):
+        for x in range(0, w, 2):
+            r, g, b = px[x, y]
+            grey = max(r, g, b) - min(r, g, b) < 6 and 220 <= r <= 247
+            if not grey:
+                xs.append(x)
+                ys.append(y)
+    if not xs:
+        return None
+    return min(xs), min(ys), max(xs) + 2, max(ys) + 2
+
+
+async def miro_screenshot(url, bounds, width=1600, height=1000):
+    """Miro has no picture export through MCP: the board is opened in Miro's view-only embed
+    mode (no toolbars) in Chrome, signed in with the test account's browser profile
+    (harness.login miro --browser), and screenshotted. Miro's reported size of a diagram
+    widget doesn't match how it draws it, so the drawing is found in two passes: a wide shot
+    around the reported bounds locates it on screen, then a close shot is framed on it with
+    Miro's moveToViewport. The embed's own controls are hidden."""
+    from playwright.async_api import async_playwright
+    from harness.login import browser_profile
+    profile = browser_profile("miro")
+    if not (profile / "Default" / "Cookies").exists():
+        raise RuntimeError("no signed-in browser profile: run harness.login miro --browser")
+    board = re.search(r"/board/([^/?]+)", url).group(1)
+
+    async def shoot(page, rect, view_w, view_h):
+        x, y, w, h = rect
+        await page.set_viewport_size({"width": view_w, "height": view_h})
+        await page.goto(f"https://miro.com/app/live-embed/{board}/?embedMode=view_only_without_ui"
+                        f"&moveToViewport={round(x)},{round(y)},{round(w)},{round(h)}", wait_until="domcontentloaded")
+        if "/login" in page.url or "signup" in page.url:
+            raise RuntimeError("the browser profile is signed out: run harness.login miro --browser")
+        await page.wait_for_timeout(9000)  # the canvas draws progressively
+        await page.add_style_tag(content='[data-testid="exbed-zoom-controls"], [data-testid="exbed-footer"]'
+                                         '{visibility: hidden !important}')
+        await page.wait_for_timeout(300)
+        return await page.screenshot()
+
+    def fit(rect, view_w, view_h):  # how moveToViewport fits a rect: scale to fit, centred
+        x, y, w, h = rect
+        scale = min(view_w / w, view_h / h)
+        return scale, x + w / 2 - view_w / 2 / scale, y + h / 2 - view_h / 2 / scale
+
+    async with async_playwright() as p:
+        context = await p.chromium.launch_persistent_context(
+            str(profile), channel="chrome", headless=True, ignore_default_args=["--use-mock-keychain", "--enable-automation"],
+            viewport={"width": width, "height": height})
+        try:
+            page = context.pages[0] if context.pages else await context.new_page()
+            x, y, w, h = bounds
+            side = max(w, h) * 4
+            wide = (x + w / 2 - side / 2, y + h / 2 - side / 2, side, side)
+            box = _content_box(await shoot(page, wide, 1400, 1400))
+            if box:
+                scale, ox, oy = fit(wide, 1400, 1400)
+                x, y = ox + box[0] / scale, oy + box[1] / scale
+                w, h = (box[2] - box[0]) / scale, (box[3] - box[1]) / scale
+            pad = max(w, h) * 0.05 + 30
+            rect = (x - pad, y - pad, w + 2 * pad, h + 2 * pad)
+            view_h = max(400, min(round(width * rect[3] / rect[2]), 2400))
+            return await shoot(page, rect, width, view_h)
+        finally:
+            await context.close()
+
+
 def render_snapshot(product_id, product, calls, out_dir):
     """Draw the diagram as it stands after `calls`, into out_dir/render.png and render.json.
     Whimsical's snapshot shows the board as it is now, so it's taken right after the turn."""
@@ -296,19 +370,14 @@ def render_snapshot(product_id, product, calls, out_dir):
         png, geometry = _reframe(png), None
         source = "Figma's own render (REST images endpoint), first page, 1x"
     elif product_id == "miro":
-        import xml.etree.ElementTree as ET
-        from harness import mermaid
         url = readback_mcp.miro_board_url(calls)
         if not url:
             raise RuntimeError("no Miro board to draw")
-        root = ET.fromstring(readback_mcp.miro_board_svg(product_id, product, url))
-        items = [c for c in root.iter() if c.get("data-miro-id")]
-        widgets = [c for c in items if c.tag.split("}")[-1] == "foreignObject" and c.get("data-type") == "diagram"]
-        if not widgets or len(widgets) != len([c for c in root if c.get("data-miro-id")]):
-            # Miro has no export through MCP (its REST export needs Enterprise and another token)
-            raise RuntimeError("Miro offers no picture through MCP; only boards holding just a Mermaid widget are drawn")
-        png, geometry, _ = mermaid.render("".join(widgets[0].itertext()).strip())
-        source = f"Mermaid {mermaid.MERMAID_VERSION}, default theme, in Chrome, from Miro's diagram widget (not Miro's own renderer)"
+        bounds = readback_mcp.miro_bounds(readback_mcp.miro_board_svg(product_id, product, url))
+        if not bounds:
+            raise RuntimeError("the Miro board is empty")
+        png, geometry = asyncio.run(miro_screenshot(url, bounds)), None
+        source = "Miro's own renderer: the board in Chrome (view-only embed, signed in as the test account)"
     else:
         raise SystemExit(f"no renderer for {product_id}")
     out_dir.mkdir(parents=True, exist_ok=True)

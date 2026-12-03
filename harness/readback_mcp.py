@@ -801,6 +801,37 @@ def miro_from_svg(svg):
     return diagram
 
 
+def miro_bounds(svg):
+    """The area the board's items cover, in board units: native items from their boxes,
+    widgets from data-rendered-bounds or their own box, frames with their offset."""
+    import xml.etree.ElementTree as ET
+    boxes = []
+
+    def walk(element, dx, dy):
+        a = element.attrib
+        offset = re.search(r"translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)", a.get("transform", ""))
+        ox, oy = (float(offset.group(1)), float(offset.group(2))) if offset else (0.0, 0.0)
+        rendered = a.get("data-rendered-bounds")
+        if rendered:
+            x, y, w, h = (float(v) for v in rendered.split())
+            boxes.append((dx + x, dy + y, w, h))
+        elif all(k in a for k in ("x", "y", "width", "height")):
+            boxes.append((dx + float(a["x"]), dy + float(a["y"]), float(a["width"]), float(a["height"])))
+        elif "cx" in a:
+            r = float(a.get("r") or a.get("rx") or 0)
+            boxes.append((dx + float(a["cx"]) - r, dy + float(a["cy"]) - r, 2 * r, 2 * r))
+        for child in element:
+            walk(child, dx + ox, dy + oy)
+
+    for child in ET.fromstring(svg):
+        walk(child, 0.0, 0.0)
+    if not boxes:
+        return None
+    x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+    x1, y1 = max(b[0] + b[2] for b in boxes), max(b[1] + b[3] for b in boxes)
+    return x0, y0, x1 - x0, y1 - y0
+
+
 def miro(product_id, product, calls):
     url = miro_board_url(calls)
     if not url:
