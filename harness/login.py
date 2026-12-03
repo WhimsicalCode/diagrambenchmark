@@ -3,6 +3,7 @@
     uv run -m harness.login <product>     sign in: a browser for OAuth products, a hidden prompt
                                        for products that issue a token; then check it connects
     uv run -m harness.login logout <product>
+    uv run -m harness.login check <product>   which account the credential is for (via Claude Code)
     uv run -m harness.login status     every product: how it signs in, and whether it is
 
 Credentials stay in the private folder (~/.config/thediagrambenchmark): OAuth tokens in
@@ -51,11 +52,44 @@ def check_connection(product_id, product):
     return asyncio.run(connect())
 
 
+def import_from_claude_code(product_id, product):
+    """Products whose MCP server admits only listed clients (Figma's): you connect the server
+    in your own Claude Code (claude mcp add, then /mcp > Authenticate, as the test account),
+    and the harness copies the access token Claude Code got. Sessions run in Claude Code, a
+    listed client, so the token is used by the client it was issued to. The refresh token and
+    client secret are not copied: the harness never acts as Claude Code's OAuth client. When
+    the token nears expiry, authenticate again in Claude Code and re-run this."""
+    import subprocess
+    from harness import oauth
+    name = product.get("claude_code_server", product_id)
+    raw = subprocess.run(["security", "find-generic-password", "-s", "Claude Code-credentials", "-w"],
+                         capture_output=True, text=True)
+    if raw.returncode != 0:
+        raise SystemExit("No Claude Code credentials in the keychain: connect the server in Claude Code first.")
+    entries = json.loads(raw.stdout).get("mcpOAuth") or {}
+    entry = next((v for k, v in entries.items() if k.split("|")[0] == name and v.get("accessToken")), None)
+    if not entry:
+        raise SystemExit(f"Claude Code has no sign-in for an MCP server named {name!r}. In Claude Code: "
+                         f"claude mcp add --scope user --transport http {name} {product['mcp_url']}, "
+                         f"then /mcp > {name} > Authenticate, signed in to the test account.")
+    (PRIVATE_DIR / "tokens").mkdir(parents=True, exist_ok=True)
+    (PRIVATE_DIR / "tokens").chmod(0o700)
+    expires = entry["expiresAt"] / 1000 if entry.get("expiresAt") else None
+    oauth._save(product_id, {"tokens": {"access_token": entry["accessToken"]}, "expires_at": expires,
+                             "source": "copied from Claude Code's sign-in", "server_url": entry.get("serverUrl")})
+    days = f", valid {round((expires - time.time()) / 86400)} more days" if expires else ""
+    print(f"{product['name']}: token copied from Claude Code{days}. Check the account with: "
+          f"uv run -m harness.login check {product_id}")
+
+
 def login(product_id):
     from harness.run import load_products
     product = load_products()[product_id]
     if product["auth"] == "none":
         print(f"{product['name']}: no account, nothing to sign in.")
+        return
+    if product["auth"] == "claude_code":
+        import_from_claude_code(product_id, product)
         return
     if product["auth"] == "oauth":
         from harness import oauth
@@ -78,7 +112,7 @@ def login(product_id):
 def logout(product_id):
     from harness.run import load_products
     product = load_products()[product_id]
-    if product["auth"] == "oauth":
+    if product["auth"] in ("oauth", "claude_code"):
         path = PRIVATE_DIR / "tokens" / f"{product_id}.json"
         path.unlink(missing_ok=True)
     elif product["auth"] == "token":
@@ -92,6 +126,11 @@ def status():
     for product_id, product in load_products().items():
         if product["auth"] == "none":
             state = "no account needed"
+        elif product["auth"] == "claude_code":
+            path = PRIVATE_DIR / "tokens" / f"{product_id}.json"
+            expires = json.loads(path.read_text()).get("expires_at") if path.exists() else None
+            state = ("not signed in" if not path.exists() else
+                     "token from Claude Code" + (f", {round((expires - time.time()) / 86400)} days left" if expires else ""))
         elif product["auth"] == "oauth":
             path = PRIVATE_DIR / "tokens" / f"{product_id}.json"
             if not path.exists():
@@ -102,13 +141,37 @@ def status():
                                        else " (token expired, refreshes at next use)")
         else:
             state = "token saved" if private_env().get(product["token_env"]) else "no token"
-        print(f"{product_id:12} {product['auth']:6} {state}")
+        print(f"{product_id:12} {product['auth']:11} {state}")
+
+
+def check(product_id):
+    """Which account the stored credential is for, asked through the harness's own Claude Code
+    (for products that admit only listed clients): the agent calls the product's who-am-I
+    tool. Costs a few cents."""
+    import tempfile
+    from pathlib import Path
+    from harness.claude import run_session
+    from harness.run import load_products
+    product = load_products()[product_id]
+    out = Path(tempfile.mkdtemp(prefix="tdb-check-"))
+    run_session("diagram-agent", product_id, product, [
+        f"Use {product['name']}. Call its tool that says which account is signed in (for example whoami), "
+        "then reply with the account's name, email and plan or seat, exactly as the tool returned them."],
+        "claude-sonnet-5-5", out, max_turns=6)
+    for line in (out / "transcript.jsonl").read_text().splitlines():
+        event = json.loads(line)
+        if event.get("type") == "result":
+            print(event.get("result"))
+    import shutil
+    shutil.rmtree(out, ignore_errors=True)
 
 
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args == ["status"]:
         status()
+    elif len(args) == 2 and args[0] == "check":
+        check(args[1])
     elif len(args) == 2 and args[0] == "logout":
         logout(args[1])
     elif len(args) == 1 and args[0] not in ("logout", "status"):

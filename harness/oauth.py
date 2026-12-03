@@ -57,7 +57,9 @@ def access_token(product_id, server_url=None):
 def _refresh(product_id, data):
     tokens = data["tokens"]
     if not tokens.get("refresh_token"):
-        raise SystemExit(f"{product_id}: token expired. Run: uv run -m harness.login {product_id}")
+        how = ("authenticate again in Claude Code (/mcp), then run: uv run -m harness.login "
+               if data.get("source", "").startswith("copied from Claude Code") else "run: uv run -m harness.login ")
+        raise SystemExit(f"{product_id}: token expired; {how}{product_id}")
     form = {"grant_type": "refresh_token", "refresh_token": tokens["refresh_token"],
             "client_id": data["client_info"]["client_id"]}
     if data["client_info"].get("client_secret"):

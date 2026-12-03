@@ -41,8 +41,9 @@
   "figma": {
     "name": "FigJam",
     "mcp_url": "https://mcp.figma.com/mcp",
-    "auth": "oauth",
-    "readback": "mcp"
+    "auth": "claude_code",
+    "readback": "mcp",
+    "claude_code_server": "figma"
   },
   "lucid": {
     "name": "Lucid",

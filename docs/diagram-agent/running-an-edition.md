@@ -260,6 +260,13 @@ the first runs get wrong (`harness/test_score.py`).
 - **Test accounts see fewer tools than staff accounts** (Whimsical's server offers a
   customer 24 tools, and a staff account more). Always check the tool list from the test
   account.
+- **Figma admits only listed MCP clients** (Claude Code, Cursor, VS Code…): its server
+  refuses the harness's own sign-in (403 at client registration). Connect it in your own
+  Claude Code as the test account (`claude mcp add --scope user --transport http figma
+  https://mcp.figma.com/mcp`, then `/mcp` > figma > Authenticate), then
+  `uv run -m harness.login figma` copies the access token (valid 90 days; not the refresh
+  token) and `uv run -m harness.login check figma` shows the account through the harness's
+  Claude Code. Sessions run in Claude Code, so the token is used by the client it was issued to.
 - **Cleanup, per product:** Whimsical through its MCP `delete_resource` (to the trash);
   Eraser through MCP `delete_file`; Diagramzu through its REST API on `api.diagramzu.ai`
   (its docs say `diagramzu.ai`, which answers 404); Mermaid Chart through its REST API
