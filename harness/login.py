@@ -3,6 +3,8 @@
     uv run -m harness.login <product>     sign in: a browser for OAuth products, a hidden prompt
                                        for products that issue a token; then check it connects
     uv run -m harness.login logout <product>
+    uv run -m harness.login figma [--again]   via your Claude Code: adds the server, signs in if
+                                       needed (--again: another account), copies the token
     uv run -m harness.login check <product>   which account the credential is for (via Claude Code)
     uv run -m harness.login status     every product: how it signs in, and whether it is
 
@@ -52,44 +54,66 @@ def check_connection(product_id, product):
     return asyncio.run(connect())
 
 
-def import_from_claude_code(product_id, product):
-    """Products whose MCP server admits only listed clients (Figma's): you connect the server
-    in your own Claude Code (claude mcp add, then /mcp > Authenticate, as the test account),
-    and the harness copies the access token Claude Code got. Sessions run in Claude Code, a
-    listed client, so the token is used by the client it was issued to. The refresh token and
-    client secret are not copied: the harness never acts as Claude Code's OAuth client. When
-    the token nears expiry, authenticate again in Claude Code and re-run this."""
+def _claude_code_entry(name):
+    """Claude Code's stored sign-in for an MCP server, from the macOS keychain, or None."""
     import subprocess
-    from harness import oauth
-    name = product.get("claude_code_server", product_id)
     raw = subprocess.run(["security", "find-generic-password", "-s", "Claude Code-credentials", "-w"],
                          capture_output=True, text=True)
     if raw.returncode != 0:
-        raise SystemExit("No Claude Code credentials in the keychain: connect the server in Claude Code first.")
+        return None
     entries = json.loads(raw.stdout).get("mcpOAuth") or {}
-    entry = next((v for k, v in entries.items() if k.split("|")[0] == name and v.get("accessToken")), None)
-    if not entry:
-        raise SystemExit(f"Claude Code has no sign-in for an MCP server named {name!r}. In Claude Code: "
-                         f"claude mcp add --scope user --transport http {name} {product['mcp_url']}, "
-                         f"then /mcp > {name} > Authenticate, signed in to the test account.")
+    return next((v for k, v in entries.items() if k.split("|")[0] == name and v.get("accessToken")), None)
+
+
+def import_from_claude_code(product_id, product, again=False):
+    """Products whose MCP server admits only listed clients (Figma's): the server is set up
+    and signed in in your own Claude Code, with the harness's pinned Claude Code binary, and
+    the harness copies the access token Claude Code got. Sessions run in Claude Code, a
+    listed client, so the token is used by the client it was issued to. The refresh token and
+    client secret are not copied: the harness never acts as Claude Code's OAuth client.
+
+    1. If Claude Code doesn't have the server, it's added (user scope: all your projects).
+    2. If it isn't signed in, or the token has under 7 days left, or with --again (another
+       account), Claude Code's own sign-in opens a browser.
+    3. The token is copied, and the account is shown (harness.login check)."""
+    import subprocess
+    from harness.claude import claude_binary
+    name = product.get("claude_code_server", product_id)
+    claude = str(claude_binary())
+    if subprocess.run([claude, "mcp", "get", name], capture_output=True, text=True).returncode != 0:
+        print(f"Adding the {product['name']} MCP server to Claude Code (user scope)…")
+        subprocess.run([claude, "mcp", "add", "--scope", "user", "--transport", "http", name, product["mcp_url"]],
+                       check=True)
+    entry = _claude_code_entry(name)
+    fresh = entry and (not entry.get("expiresAt") or entry["expiresAt"] / 1000 > time.time() + 7 * 86400)
+    if again or not fresh:
+        if again and entry:
+            subprocess.run([claude, "mcp", "logout", name], capture_output=True, text=True)
+        input(f"A browser will open to sign in to {product['name']}. It must be signed in as the TEST account "
+              f"(sign out of any other {product['name']} account there first). Press Enter to continue… ")
+        subprocess.run([claude, "mcp", "login", name], check=True)
+        entry = _claude_code_entry(name)
+        if not entry:
+            raise SystemExit(f"Claude Code still has no sign-in for {name!r}: nothing changed.")
+    from harness import oauth
     (PRIVATE_DIR / "tokens").mkdir(parents=True, exist_ok=True)
     (PRIVATE_DIR / "tokens").chmod(0o700)
     expires = entry["expiresAt"] / 1000 if entry.get("expiresAt") else None
     oauth._save(product_id, {"tokens": {"access_token": entry["accessToken"]}, "expires_at": expires,
                              "source": "copied from Claude Code's sign-in", "server_url": entry.get("serverUrl")})
     days = f", valid {round((expires - time.time()) / 86400)} more days" if expires else ""
-    print(f"{product['name']}: token copied from Claude Code{days}. Check the account with: "
-          f"uv run -m harness.login check {product_id}")
+    print(f"{product['name']}: token copied from Claude Code{days}. Checking which account it is…")
+    check(product_id)
 
 
-def login(product_id):
+def login(product_id, again=False):
     from harness.run import load_products
     product = load_products()[product_id]
     if product["auth"] == "none":
         print(f"{product['name']}: no account, nothing to sign in.")
         return
     if product["auth"] == "claude_code":
-        import_from_claude_code(product_id, product)
+        import_from_claude_code(product_id, product, again=again)
         return
     if product["auth"] == "oauth":
         from harness import oauth
@@ -174,7 +198,7 @@ if __name__ == "__main__":
         check(args[1])
     elif len(args) == 2 and args[0] == "logout":
         logout(args[1])
-    elif len(args) == 1 and args[0] not in ("logout", "status"):
-        login(args[0])
+    elif args and args[0] not in ("logout", "status", "check") and set(args[1:]) <= {"--again"}:
+        login(args[0], again="--again" in args)
     else:
         raise SystemExit(__doc__)
