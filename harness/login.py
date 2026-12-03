@@ -5,6 +5,7 @@
     uv run -m harness.login logout <product>
     uv run -m harness.login figma [--again]   via your Claude Code: adds the server, signs in if
                                        needed (--again: another account), copies the token
+    uv run -m harness.login figma --read-token   paste Figma's read-only token (for read-back)
     uv run -m harness.login check <product>   which account the credential is for (via Claude Code)
     uv run -m harness.login status     every product: how it signs in, and whether it is
 
@@ -168,6 +169,31 @@ def status():
         print(f"{product_id:12} {product['auth']:11} {state}")
 
 
+def read_token(product_id):
+    """A read-only token for reading diagrams back through the product's REST API, where its
+    MCP server admits only listed clients (Figma's): kept in the private env file."""
+    import urllib.error
+    import urllib.request
+    from harness.oauth import USER_AGENT
+    from harness.run import load_products
+    product = load_products()[product_id]
+    print(f"Create it at: {product['read_token_help']}")
+    token = getpass.getpass(f"Paste the {product['name']} read-only token, then press Enter (input hidden): ").strip()
+    if not token:
+        raise SystemExit("No token given, nothing changed.")
+    request = urllib.request.Request("https://api.figma.com/v1/me",
+                                     headers={"X-Figma-Token": token, "User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            me = json.loads(response.read())
+        who = f"token works, for {me.get('handle')}"
+    except urllib.error.HTTPError as error:
+        # a token with file content only, without the current-user scope, can't read /me
+        who = f"saved (couldn't confirm the account: HTTP {error.code}; checked at the first read)"
+    set_env(product["read_token_env"], token)
+    print(f"{product['name']}: read-only token {who}.")
+
+
 def check(product_id):
     """Which account the stored credential is for, asked through the harness's own Claude Code
     (for products that admit only listed clients): the agent calls the product's who-am-I
@@ -196,6 +222,8 @@ if __name__ == "__main__":
         status()
     elif len(args) == 2 and args[0] == "check":
         check(args[1])
+    elif len(args) == 2 and args[1] == "--read-token":
+        read_token(args[0])
     elif len(args) == 2 and args[0] == "logout":
         logout(args[1])
     elif args and args[0] not in ("logout", "status", "check") and set(args[1:]) <= {"--again"}:

@@ -43,7 +43,9 @@
     "mcp_url": "https://mcp.figma.com/mcp",
     "auth": "claude_code",
     "readback": "mcp",
-    "claude_code_server": "figma"
+    "claude_code_server": "figma",
+    "read_token_env": "FIGMA_READ_TOKEN",
+    "read_token_help": "Figma > Settings > Security > Personal access tokens: File content read-only"
   },
   "lucid": {
     "name": "Lucid",
