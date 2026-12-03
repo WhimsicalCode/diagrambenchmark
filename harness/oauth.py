@@ -142,6 +142,9 @@ async def _login(product_id, server_url):
                 await session.initialize()
                 tools = await session.list_tools()
     server.shutdown()
+    if "tokens" not in data:
+        raise SystemExit(f"{product_id}: the server answered without asking to sign in, so no token was "
+                         "saved (it may let anyone list its tools). Use the product's API key instead.")
     metadata = provider.context.oauth_metadata
     data["token_endpoint"] = str(metadata.token_endpoint) if metadata else None
     data["resource"] = provider.context.get_resource_url()

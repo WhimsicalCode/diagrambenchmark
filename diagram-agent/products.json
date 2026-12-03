@@ -54,8 +54,11 @@
   "datadef": {
     "name": "Datadef",
     "mcp_url": "https://datadef.io/mcp",
-    "auth": "oauth",
-    "readback": "mcp"
+    "auth": "token",
+    "token_env": "MCP_TOKEN_DATADEF",
+    "readback": "mcp",
+    "token_help": "https://datadef.io/settings/mcp",
+    "token_prefix": "dd_live_"
   },
   "miro": {
     "name": "Miro",
