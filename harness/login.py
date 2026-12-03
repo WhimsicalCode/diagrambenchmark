@@ -6,6 +6,7 @@
     uv run -m harness.login figma [--again]   via your Claude Code: adds the server, signs in if
                                        needed (--again: another account), copies the token
     uv run -m harness.login figma --read-token   paste Figma's read-only token (for read-back)
+    uv run -m harness.login miro --browser   sign a browser in, for screenshots of boards
     uv run -m harness.login check <product>   which account the credential is for (via Claude Code)
     uv run -m harness.login status     every product: how it signs in, and whether it is
 
@@ -194,6 +195,36 @@ def read_token(product_id):
     print(f"{product['name']}: read-only token {who}.")
 
 
+BROWSER_LOGIN = {"miro": "https://miro.com/login/"}
+
+
+def browser_profile(product_id):
+    """A browser profile signed in as the test account, used only to screenshot boards a
+    product can't export through MCP (Miro). Kept in the private folder."""
+    return PRIVATE_DIR / "browser" / product_id
+
+
+def browser_login(product_id):
+    """Opens a browser on the product's sign-in page: sign in as the test account, then
+    close the window. The profile is kept for screenshots."""
+    from playwright.async_api import async_playwright
+    profile = browser_profile(product_id)
+    profile.mkdir(parents=True, exist_ok=True)
+    profile.parent.chmod(0o700)
+
+    async def run():
+        async with async_playwright() as p:
+            context = await p.chromium.launch_persistent_context(str(profile), channel="chrome", headless=False,
+                                                                 viewport=None)
+            page = context.pages[0] if context.pages else await context.new_page()
+            await page.goto(BROWSER_LOGIN[product_id])
+            print("Sign in as the TEST account in the window that opened, then close the window.")
+            await context.wait_for_event("close", timeout=0)
+
+    asyncio.run(run())
+    print(f"{product_id}: browser profile saved for screenshots.")
+
+
 def check(product_id):
     """Which account the stored credential is for, asked through the harness's own Claude Code
     (for products that admit only listed clients): the agent calls the product's who-am-I
@@ -224,6 +255,8 @@ if __name__ == "__main__":
         check(args[1])
     elif len(args) == 2 and args[1] == "--read-token":
         read_token(args[0])
+    elif len(args) == 2 and args[1] == "--browser":
+        browser_login(args[0])
     elif len(args) == 2 and args[0] == "logout":
         logout(args[1])
     elif args and args[0] not in ("logout", "status", "check") and set(args[1:]) <= {"--again"}:
