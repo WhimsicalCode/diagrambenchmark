@@ -1,0 +1,216 @@
+{
+ "task": "spike-refund-flowchart",
+ "turn": 1,
+ "expected_passed": true,
+ "diagram": {
+  "product": "lucid",
+  "nodes": [
+   {
+    "id": "ByhS0jIwP6HM",
+    "label": "",
+    "kind": "Rectangle container",
+    "x": -50.0,
+    "y": -50.0,
+    "w": 1160.0,
+    "h": 1170.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "confirm",
+    "label": "Support emails customer a confirmation",
+    "kind": "Process",
+    "x": 410.0,
+    "y": 825.0,
+    "w": 240.0,
+    "h": 80.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "ByhS0jIwP6HM"
+   },
+   {
+    "id": "wait",
+    "label": "Wait for item to arrive back",
+    "kind": "Process",
+    "x": 790.0,
+    "y": 690.0,
+    "w": 240.0,
+    "h": 80.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "ByhS0jIwP6HM"
+   },
+   {
+    "id": "end2",
+    "label": "End",
+    "kind": "Terminator",
+    "x": 410.0,
+    "y": 960.0,
+    "w": 240.0,
+    "h": 80.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "ByhS0jIwP6HM"
+   },
+   {
+    "id": "start",
+    "label": "Customer submits refund request",
+    "kind": "Terminator",
+    "x": 410.0,
+    "y": 30.0,
+    "w": 240.0,
+    "h": 80.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "ByhS0jIwP6HM"
+   },
+   {
+    "id": "decline",
+    "label": "Support declines request and emails customer",
+    "kind": "Process",
+    "x": 30.0,
+    "y": 195.0,
+    "w": 240.0,
+    "h": 80.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "ByhS0jIwP6HM"
+   },
+   {
+    "id": "end1",
+    "label": "End",
+    "kind": "Terminator",
+    "x": 30.0,
+    "y": 360.0,
+    "w": 240.0,
+    "h": 80.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "ByhS0jIwP6HM"
+   },
+   {
+    "id": "fin",
+    "label": "Finance issues refund",
+    "kind": "Process",
+    "x": 410.0,
+    "y": 690.0,
+    "w": 240.0,
+    "h": 80.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "ByhS0jIwP6HM"
+   },
+   {
+    "id": "label",
+    "label": "Support sends return label",
+    "kind": "Process",
+    "x": 790.0,
+    "y": 525.0,
+    "w": 240.0,
+    "h": 80.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "ByhS0jIwP6HM"
+   },
+   {
+    "id": "d1",
+    "label": "Order within 30 days?",
+    "kind": "Decision",
+    "x": 410.0,
+    "y": 165.0,
+    "w": 240.0,
+    "h": 140.0,
+    "is_decision": true,
+    "is_container": false,
+    "parent": "ByhS0jIwP6HM"
+   },
+   {
+    "id": "d2",
+    "label": "Item returned?",
+    "kind": "Decision",
+    "x": 410.0,
+    "y": 495.0,
+    "w": 240.0,
+    "h": 140.0,
+    "is_decision": true,
+    "is_container": false,
+    "parent": "ByhS0jIwP6HM"
+   }
+  ],
+  "edges": [
+   {
+    "id": "l1",
+    "source": "start",
+    "target": "d1",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l2",
+    "source": "d1",
+    "target": "decline",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "l3",
+    "source": "decline",
+    "target": "end1",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l4",
+    "source": "d1",
+    "target": "d2",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "l5",
+    "source": "d2",
+    "target": "label",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "l6",
+    "source": "label",
+    "target": "wait",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l10",
+    "source": "confirm",
+    "target": "end2",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l7",
+    "source": "wait",
+    "target": "fin",
+    "label": "Item received",
+    "order": null
+   },
+   {
+    "id": "l8",
+    "source": "d2",
+    "target": "fin",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "l9",
+    "source": "fin",
+    "target": "confirm",
+    "label": "",
+    "order": null
+   }
+  ],
+  "source": "Lucid's structured content, read back through its MCP fetch",
+  "notes": []
+ }
+}

@@ -256,6 +256,14 @@ def render_snapshot(product_id, product, calls, out_dir):
     elif product_id == "eraser":
         png, geometry = eraser(product_id, product, calls)
         source = "Eraser's PNG export (MCP export_diagram), scaled to 1 px per unit"
+    elif product_id == "lucid":
+        document_id = readback_mcp.lucid_document_id(calls)
+        if not document_id:
+            raise RuntimeError("no Lucid document to draw")
+        png = readback_mcp.call_image(product_id, product, "lucid_export_document_as_PNG",
+                                      {"document_id": document_id, "page": 1})
+        png, geometry = _reframe(png), None
+        source = "Lucid's PNG export (MCP lucid_export_document_as_PNG), first page"
     else:
         raise SystemExit(f"no renderer for {product_id}")
     out_dir.mkdir(parents=True, exist_ok=True)

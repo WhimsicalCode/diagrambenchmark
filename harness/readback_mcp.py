@@ -329,4 +329,163 @@ def eraser(product_id, product, calls):
     return diagram
 
 
-READERS = {"whimsical": whimsical, "diagramzu": diagramzu, "eraser": eraser}
+# ---------------------------------------------------------------- Lucid
+
+LUCID_WRITES = ("lucid_create", "lucid_convert", "lucid_run_script", "lucid_import_integration_cards")
+BOUNDING_BOX = re.compile(r"x:\s*(-?[\d.]+),\s*y:\s*(-?[\d.]+),\s*w:\s*([\d.]+),\s*h:\s*([\d.]+)")
+PLANTUML_MESSAGE = re.compile(r"^\s*(.+?)\s*(<?-{1,2}>{0,2})\s*(.+?)\s*:\s*(.*?)\s*$")
+
+
+def lucid_document_id(calls):
+    """The document the agent last created or changed."""
+    for call in reversed(calls):
+        name = call["name"].split("__")[-1]
+        if call["is_error"] or not name.startswith(LUCID_WRITES):
+            continue
+        try:
+            found = json.loads(call["result"] or "").get("documentId")
+        except (ValueError, AttributeError):
+            found = re.search(r'"documentId"\s*:\s*"([0-9a-f-]{36})"', call["result"] or "")
+            found = found.group(1) if found else None
+        found = found or call["input"].get("document_id")
+        if found:
+            return found
+    return None
+
+
+def lucid_regions(product_id, product, document_id):
+    """Every region of every page, as fetch returns them: a whole reply ("text"), or pieces
+    ("text_fragment") followed through the pagination cursor."""
+    meta, is_error = call_tool(product_id, product, "fetch", {"id": document_id, "metadata_only": True})
+    if is_error:
+        raise RuntimeError(f"fetch failed: {meta[:200]}")
+    pages = json.loads(meta).get("metadata", {}).get("page_count", 1)
+    regions = []
+    for page in range(1, pages + 1):
+        arguments, buffer = {"id": document_id, "page_index": page}, ""
+        while True:
+            text, is_error = call_tool(product_id, product, "fetch", arguments)
+            if is_error:
+                raise RuntimeError(f"fetch failed: {text[:200]}")
+            reply = json.loads(text)
+            if "text" in reply:
+                for page_data in json.loads(reply["text"]).get("pages", []):
+                    regions += [chunk["data"] for chunk in page_data.get("requestedChunks", [])]
+            else:
+                buffer += reply.get("text_fragment", "")
+            more = reply.get("pagination") or {}
+            if not more.get("has_more"):
+                break
+            arguments = {"id": document_id, "cursor": more["next_cursor"]}
+        if buffer:
+            regions.append(json.loads(buffer))
+    return regions
+
+
+def _lucid_box(item):
+    found = BOUNDING_BOX.search((item.get("properties") or {}).get("BoundingBox", ""))
+    return tuple(float(v) for v in found.groups()) if found else (None,) * 4
+
+
+def _lucid_label(item):
+    if item.get("label"):
+        return item["label"]
+    areas = (item.get("properties") or {}).get("TextAreas") or []
+    return "\n".join(a.get("text", "") for a in areas if a.get("key") != "Placeholder" and a.get("text"))
+
+
+def lucid_from_regions(regions):
+    """Lucid's structured content as a Diagram: flowchart shapes and lines (containers list
+    their children), ERD entities with their columns, mind-map trees, sequence diagrams (from
+    the PlantUML Lucid keeps), and any other shape or line found anywhere in the reply."""
+    diagram = Diagram(product="lucid", source="Lucid's structured content, read back through its MCP fetch")
+    seen, children, order = set(), {}, 0
+
+    def add_node(item, kind=None, label=None, decision=False):
+        if item.get("id") in seen:
+            return
+        seen.add(item["id"])
+        x, y, w, h = _lucid_box(item)
+        props = item.get("properties") or {}
+        shape = kind or item.get("shapeType") or props.get("BlockClass", "")
+        container = "container" in shape.lower() or "Container" in props.get("BlockClass", "") or \
+            "Swimlane" in props.get("BlockClass", "")
+        diagram.nodes.append(Node(id=item["id"], label=label if label is not None else _lucid_label(item), kind=shape,
+                                  x=x, y=y, w=w, h=h, is_container=container,
+                                  is_decision=decision or "decision" in shape.lower()))
+        for child in item.get("childrenIds") or []:
+            children[child] = item["id"]
+
+    def add_edge(item):
+        if item.get("id") in seen:
+            return
+        seen.add(item["id"])
+        diagram.edges.append(Edge(id=item["id"], source=item.get("sourceId"), target=item.get("targetId"),
+                                  label=_lucid_label(item)))
+
+    for region in regions:
+        for flowchart in region.get("flowcharts", []):
+            for node in flowchart.get("nodes", []):
+                add_node(node)
+            for edge in flowchart.get("edges", []):
+                add_edge(edge)
+        for erd in region.get("erds", []):
+            for entity in erd.get("entities", []):
+                columns = [" ".join(filter(None, (a.get("name"), a.get("type"), a.get("keyType"))))
+                           for a in entity.get("attributes", [])]
+                add_node(entity, kind="entity", label="\n".join([entity.get("label", "")] + columns))
+            for relation in erd.get("relationships", []):
+                add_edge(relation)
+        for mind_map in region.get("mindMaps", []):
+            tree = ([mind_map["rootNode"]] if mind_map.get("rootNode") else []) + mind_map.get("nodes", [])
+            for node in tree:
+                add_node(node, kind="mindmap")
+            for node in tree:
+                for child in node.get("childrenIds") or []:
+                    diagram.edges.append(Edge(id=f"mm-{child}", source=node["id"], target=child))
+                    children.pop(child, None)  # a mind-map child is a link, not containment
+        for sequence in region.get("sequenceDiagrams", []):
+            for line in (sequence.get("plantUmlString") or "").splitlines():
+                found = PLANTUML_MESSAGE.match(line)
+                if not found or "-" not in found.group(2):
+                    continue
+                a, arrow, b, text = found.groups()
+                if arrow.startswith("<"):
+                    a, b = b, a
+                for name in (a, b):
+                    if f"participant:{name}" not in seen:
+                        seen.add(f"participant:{name}")
+                        diagram.nodes.append(Node(id=f"participant:{name}", label=name, kind="participant"))
+                order += 1
+                diagram.edges.append(Edge(id=f"m{order}", source=f"participant:{a}", target=f"participant:{b}",
+                                          label=text, order=order))
+
+        def walk(value):  # shapes and lines in regions not handled above (sticky notes, tables…)
+            if isinstance(value, dict):
+                if value.get("id") and value.get("sourceId") is not None and value.get("targetId") is not None:
+                    add_edge(value)
+                elif value.get("id") and "BoundingBox" in (value.get("properties") or {}):
+                    add_node(value)
+                for v in value.values():
+                    walk(v)
+            elif isinstance(value, list):
+                for v in value:
+                    walk(v)
+        walk({k: v for k, v in region.items() if k not in ("flowcharts", "erds", "mindMaps", "sequenceDiagrams")})
+
+    for node in diagram.nodes:
+        if node.id in children:
+            node.parent = children[node.id]
+    return diagram
+
+
+def lucid(product_id, product, calls):
+    document_id = lucid_document_id(calls)
+    if not document_id:
+        return Diagram(product=product_id, notes=["no Lucid document created or changed in the transcript"])
+    diagram = lucid_from_regions(lucid_regions(product_id, product, document_id))
+    diagram.product = product_id
+    return diagram
+
+
+READERS = {"whimsical": whimsical, "diagramzu": diagramzu, "eraser": eraser, "lucid": lucid}

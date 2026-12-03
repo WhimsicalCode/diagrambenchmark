@@ -48,6 +48,14 @@ def created(product_id, calls):
                 re.search(r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})", text)
             if found:
                 items.append({"id": found.group(1)})
+    if product_id == "lucid":
+        for c in calls:
+            name = c["name"].split("__")[-1]
+            if c["is_error"] or not name.startswith(("lucid_create", "lucid_convert")):
+                continue
+            found = re.search(r'"documentId"\s*:\s*"([0-9a-f-]{36})"', c["result"] or "")
+            if found:
+                items.append({"id": found.group(1)})
     if product_id == "eraser":  # one file per run: the one the agent last created or changed
         file_id, _ = readback_mcp.eraser_ids(calls)
         if file_id:
@@ -69,6 +77,29 @@ def _http_delete(url, token):
         return False, f"HTTP {error.code} {error.read().decode()[:120]}"
 
 
+_LUCID_ARCHIVE = {}
+
+
+def lucid_archive(product, document_id):
+    """Lucid's MCP server can't delete a document, and its REST API doesn't take the MCP
+    token: the document is renamed and moved into an "archive" folder, so a later agent
+    searching for the task's words doesn't find it. Empty that folder by hand now and then."""
+    if "id" not in _LUCID_ARCHIVE:
+        text, is_error = readback_mcp.call_tool("lucid", product, "lucid_list_folder_contents", {})
+        folder = next((i for i in json.loads(text).get("items", []) if i.get("type") == "folder"
+                       and i.get("name") == "archive"), None) if not is_error else None
+        if not folder:
+            text, is_error = readback_mcp.call_tool("lucid", product, "lucid_create_folder", {"name": "archive"})
+            if is_error:
+                return False, f"couldn't create the archive folder: {text[:150]}"
+            reply = json.loads(text)
+            folder = {"id": reply.get("id") or reply.get("folderId")}
+        _LUCID_ARCHIVE["id"] = folder["id"]
+    text, is_error = readback_mcp.call_tool("lucid", product, "lucid_update_document_metadata", {
+        "document_id": document_id, "title": "archived", "parent": _LUCID_ARCHIVE["id"]})
+    return not is_error, ("archived (Lucid can't delete through MCP): " if not is_error else "") + text[:150]
+
+
 _SPACES = {}
 
 
@@ -88,6 +119,8 @@ def delete(product_id, product, item):
     if product_id == "eraser":
         text, is_error = readback_mcp.call_tool(product_id, product, "delete_file", {"fileId": item["id"]})
         return not is_error, text[:200]
+    if product_id == "lucid":
+        return lucid_archive(product, item["id"])
     if product_id == "diagramzu":
         if not item.get("space"):
             return False, "no space id in the create reply"
@@ -141,7 +174,7 @@ if __name__ == "__main__":
     parser.add_argument("--delete", action="store_true", help="delete them (otherwise only list)")
     args = parser.parse_args()
     products = load_products()
-    product_ids = args.product or ["whimsical", "diagramzu", "mermaid", "eraser"]
+    product_ids = args.product or ["whimsical", "diagramzu", "mermaid", "eraser", "lucid"]
     total = 0
     for run_dir, product_id, items in left_behind(product_ids):
         total += len(items)

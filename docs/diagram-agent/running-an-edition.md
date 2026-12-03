@@ -273,6 +273,10 @@ the first runs get wrong (`harness/test_score.py`).
   (its docs say `diagramzu.ai`, which answers 404); Mermaid Chart through its REST API
   (`DELETE /rest-api/documents/<id>`, from its SDK; not yet tried: the free plan allows
   no saved diagram beyond the first). A delete counts as done only on a 2xx reply.
+- **Lucid can't delete through MCP**, and its REST API doesn't take the MCP token. Cleanup
+  renames each run's document "archived" and moves it into an `archive` folder; Lucid's
+  search still finds archived documents by their content. Empty that folder (and Lucid's
+  trash) by hand before the dry run and the edition.
 - **Free plans run out mid-run:** Eraser's AI credits went after a few runs, and the
   agent then wrote Eraser's code itself. Mark such runs (`plan_limit` in their meta).
 
