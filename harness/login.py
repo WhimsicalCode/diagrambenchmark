@@ -204,24 +204,20 @@ def browser_profile(product_id):
     return PRIVATE_DIR / "browser" / product_id
 
 
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+
+
 def browser_login(product_id):
-    """Opens a browser on the product's sign-in page: sign in as the test account, then
-    close the window. The profile is kept for screenshots."""
-    from playwright.async_api import async_playwright
+    """Opens your own Google Chrome app (not an automated one: sign-in pages refuse those)
+    with a separate profile, on the product's sign-in page: sign in as the test account,
+    then quit that Chrome window (Cmd+Q). Screenshots later reuse the profile."""
+    import subprocess
     profile = browser_profile(product_id)
     profile.mkdir(parents=True, exist_ok=True)
     profile.parent.chmod(0o700)
-
-    async def run():
-        async with async_playwright() as p:
-            context = await p.chromium.launch_persistent_context(str(profile), channel="chrome", headless=False,
-                                                                 viewport=None)
-            page = context.pages[0] if context.pages else await context.new_page()
-            await page.goto(BROWSER_LOGIN[product_id])
-            print("Sign in as the TEST account in the window that opened, then close the window.")
-            await context.wait_for_event("close", timeout=0)
-
-    asyncio.run(run())
+    print("A separate Chrome window opens. Sign in as the TEST account, then quit it with Cmd+Q.")
+    subprocess.run([CHROME, f"--user-data-dir={profile}", "--no-first-run", "--no-default-browser-check",
+                    "--new-window", BROWSER_LOGIN[product_id]])
     print(f"{product_id}: browser profile saved for screenshots.")
 
 
