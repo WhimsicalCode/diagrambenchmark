@@ -1,0 +1,303 @@
+{
+ "task": "supabase-architecture",
+ "turn": 1,
+ "expected_passed": false,
+ "diagram": {
+  "product": "eraser",
+  "nodes": [
+   {
+    "id": "realtime",
+    "label": "realtime",
+    "kind": "rectangle",
+    "x": 595,
+    "y": 345,
+    "w": 120,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "supavisor",
+    "label": "supavisor connection pooler",
+    "kind": "rectangle",
+    "x": 1075,
+    "y": 495,
+    "w": 150,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "apigw",
+    "label": "api-gw Envoy :8000",
+    "kind": "load-balancer",
+    "x": 435,
+    "y": 135,
+    "w": 180,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "storage",
+    "label": "storage storage-api",
+    "kind": "rectangle",
+    "x": 735,
+    "y": 345,
+    "w": 120,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "rest",
+    "label": "rest PostgREST",
+    "kind": "rectangle",
+    "x": 455,
+    "y": 345,
+    "w": 120,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "imgproxy",
+    "label": "imgproxy",
+    "kind": "rectangle",
+    "x": 735,
+    "y": 495,
+    "w": 120,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "http",
+    "label": "Gateway-routed HTTP services",
+    "kind": "group",
+    "x": 15,
+    "y": 285,
+    "w": 1020,
+    "h": 140,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "auth",
+    "label": "auth GoTrue",
+    "kind": "rectangle",
+    "x": 315,
+    "y": 345,
+    "w": 120,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "functions",
+    "label": "functions edge-runtime",
+    "kind": "rectangle",
+    "x": 875,
+    "y": 345,
+    "w": 140,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "studio",
+    "label": "studio",
+    "kind": "rectangle",
+    "x": 35,
+    "y": 345,
+    "w": 120,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "meta",
+    "label": "meta postgres-meta",
+    "kind": "rectangle",
+    "x": 175,
+    "y": 345,
+    "w": 120,
+    "h": 60,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "client",
+    "label": "Client (external)",
+    "kind": "monitor",
+    "x": 500,
+    "y": 15,
+    "w": 50,
+    "h": 50,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "db",
+    "label": "db Postgres 17",
+    "kind": "cylinder",
+    "x": 435,
+    "y": 645,
+    "w": 180,
+    "h": 91.86376400000002,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "e_client",
+    "source": "client",
+    "target": "apigw",
+    "label": "HTTPS",
+    "order": null
+   },
+   {
+    "id": "d_meta",
+    "source": "meta",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e_rt",
+    "source": "apigw",
+    "target": "realtime",
+    "label": "/realtime/v1/",
+    "order": null
+   },
+   {
+    "id": "e_studio",
+    "source": "apigw",
+    "target": "studio",
+    "label": "/, /mcp",
+    "order": null
+   },
+   {
+    "id": "f_gw",
+    "source": "functions",
+    "target": "apigw",
+    "label": "SUPABASE_URL",
+    "order": null
+   },
+   {
+    "id": "e_meta",
+    "source": "apigw",
+    "target": "meta",
+    "label": "/pg/",
+    "order": null
+   },
+   {
+    "id": "d_auth",
+    "source": "auth",
+    "target": "db",
+    "label": "Postgres",
+    "order": null
+   },
+   {
+    "id": "s_meta",
+    "source": "studio",
+    "target": "meta",
+    "label": "HTTP :8080",
+    "order": null
+   },
+   {
+    "id": "e_rest",
+    "source": "apigw",
+    "target": "rest",
+    "label": "/rest/v1/, /graphql/v1",
+    "order": null
+   },
+   {
+    "id": "e_stor",
+    "source": "apigw",
+    "target": "storage",
+    "label": "/storage/v1/",
+    "order": null
+   },
+   {
+    "id": "d_fn",
+    "source": "functions",
+    "target": "db",
+    "label": "as postgres",
+    "order": null
+   },
+   {
+    "id": "d_rt",
+    "source": "realtime",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "d_stor",
+    "source": "storage",
+    "target": "db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "e_fn",
+    "source": "apigw",
+    "target": "functions",
+    "label": "/functions/v1/",
+    "order": null
+   },
+   {
+    "id": "e_auth",
+    "source": "apigw",
+    "target": "auth",
+    "label": "/auth/v1/",
+    "order": null
+   },
+   {
+    "id": "st_img",
+    "source": "storage",
+    "target": "imgproxy",
+    "label": "HTTP :5001",
+    "order": null
+   },
+   {
+    "id": "d_sv",
+    "source": "supavisor",
+    "target": "db",
+    "label": "_supabase db",
+    "order": null
+   },
+   {
+    "id": "d_rest",
+    "source": "rest",
+    "target": "db",
+    "label": "Postgres",
+    "order": null
+   },
+   {
+    "id": "s_gw",
+    "source": "studio",
+    "target": "apigw",
+    "label": "SUPABASE_URL",
+    "order": null
+   }
+  ],
+  "source": "freeform definition read back through Eraser's MCP get_diagram",
+  "notes": []
+ }
+}

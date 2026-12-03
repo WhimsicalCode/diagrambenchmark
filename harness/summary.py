@@ -109,7 +109,10 @@ def runs_since(since):
 
 
 def unreadable(run, n):
-    """A turn read before its product's reader existed, with nothing recorded to read it again."""
+    """A turn read before its product's reader existed, with nothing recorded to read it again,
+    or one whose read-back the harness lost (listed in the run's meta, with why)."""
+    if n in (run["meta"].get("lost_turns") or {}).get("turns", []):
+        return True
     turn_dir = run["dir"] / f"turn-{n}"
     product = load_products()[run["product"]]
     t = run["score"]["turns"][n - 1]
@@ -137,7 +140,9 @@ def outcome(run, t):
     if limited(run):
         return "na", "not counted: the free plan ran out during this run"
     if unreadable(run, t["turn"]):
-        return "na", "not counted: read before this product's reader existed"
+        return "na", ("not counted: " + run["meta"]["lost_turns"]["why"] if t["turn"] in
+                      (run["meta"].get("lost_turns") or {}).get("turns", []) else
+                      "not counted: read before this product's reader existed")
     return ("pass", "passed") if t["passed"] else ("fail", reasons(t))
 
 

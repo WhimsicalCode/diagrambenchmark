@@ -70,10 +70,16 @@ def created(product_id, calls):
                 found = readback_mcp.MIRO_BOARD.search(c["result"] or "")
                 if found:
                     items.append({"id": found.group(0)})
-    if product_id == "eraser":  # one file per run: the one the agent last created or changed
+    if product_id == "eraser":  # the file the agent last created or changed, and any map it made
         file_id, _ = readback_mcp.eraser_ids(calls)
         if file_id:
             items.append({"id": file_id})
+        for c in calls:
+            if not c["is_error"] and c["name"].split("__")[-1] == "create_map":
+                try:
+                    items.append({"id": json.loads((c["result"] or "").split("\n", 1)[0])["id"], "map": True})
+                except (ValueError, KeyError):
+                    pass
     unique = {}
     for item in items:
         unique.setdefault(item["id"], item)
@@ -179,6 +185,9 @@ def diagramzu_space(product):
 def delete(product_id, product, item):
     if product_id == "whimsical":
         text, is_error = readback_mcp.call_tool(product_id, product, "delete_resource", {"id": item["id"]})
+        return not is_error, text[:200]
+    if product_id == "eraser" and item.get("map"):
+        text, is_error = readback_mcp.call_tool(product_id, product, "delete_map", {"mapId": item["id"]})
         return not is_error, text[:200]
     if product_id == "eraser":
         text, is_error = readback_mcp.call_tool(product_id, product, "delete_file", {"fileId": item["id"]})

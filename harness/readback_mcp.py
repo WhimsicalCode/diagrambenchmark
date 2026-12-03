@@ -248,7 +248,68 @@ def eraser_ids(calls):
         if isinstance(result, dict) and result.get("diagrams"):
             file_id = result.get("fileId") or re.search(r"workspace/([A-Za-z0-9]+)", result.get("fileUrl", "")).group(1)
             return file_id, result["diagrams"][-1]["id"]
+        # list_diagrams: the agent found the diagram itself, e.g. after create_diagram timed out
+        # while Eraser went on to make it
+        if call["name"].endswith("list_diagrams") and isinstance(result, dict) and result.get("items"):
+            return call["input"].get("fileId"), result["items"][0]["id"]
     return None, None
+
+
+ERASER_MAP_WRITES = ("create_map", "update_map", "manually_update_map")
+
+
+def eraser_map_id(calls):
+    """The map the agent last created or changed, if a map came after any diagram."""
+    for call in reversed(calls):
+        name = call["name"].split("__")[-1]
+        if call["is_error"] or "eraser" not in call["name"]:
+            continue
+        if name in ERASER_MAP_WRITES:
+            if call["input"].get("mapId"):
+                return call["input"]["mapId"]
+            try:
+                return json.loads((call["result"] or "").split("\n", 1)[0]).get("id")
+            except ValueError:
+                return None
+        if name.endswith(("create_diagram", "update_diagram")):
+            return None
+    return None
+
+
+def eraser_elements(elements, diagram):
+    """Eraser's scene elements (freeform diagrams and map views alike): shapes with their
+    texts and boxes, relationships with their ends and arrowheads."""
+    for e in elements:
+        if e.get("tag") in ("Shape", "Icon"):  # an icon with its caption is a node too
+            label = " ".join(t.get("text", "") for t in e.get("texts", []))
+            diagram.nodes.append(Node(id=e["id"], label=label.strip(), kind=e.get("shape") or e.get("icon") or "rectangle",
+                                      x=e.get("x"), y=e.get("y"), w=e.get("width"), h=e.get("height"),
+                                      is_decision=e.get("shape") == "diamond"))
+        elif e.get("tag") == "Group":  # a titled group: what its box holds is inside it
+            diagram.nodes.append(Node(id=e["id"], label=((e.get("title") or {}).get("text") or "").strip(), kind="group",
+                                      x=e.get("x"), y=e.get("y"), w=e.get("width"), h=e.get("height"),
+                                      is_container=True))
+    for e in elements:
+        if e.get("tag") == "Relationship":
+            source, target = e.get("from"), e.get("to")
+            if e.get("startArrowhead") and not e.get("endArrowhead"):
+                source, target = target, source
+            diagram.edges.append(Edge(id=e["id"], source=source, target=target, label=e.get("label") or ""))
+    return diagram
+
+
+def eraser_map(product_id, product, map_id):
+    """An Eraser map (its mind-map and canvas document): every view's elements and flows."""
+    text, is_error = call_tool(product_id, product, "get_map", {"mapId": map_id})
+    if is_error:
+        return Diagram(product=product_id, notes=[f"get_map failed: {text[:300]}"])
+    diagram = Diagram(product=product_id, source="Eraser map, read back through its MCP get_map")
+    for view in json.loads(text.split("\n", 1)[0]).get("views", []):
+        text, is_error = call_tool(product_id, product, "get_map", {"mapId": map_id, "viewId": view["id"]})
+        if not is_error:
+            data = json.loads(text.split("\n", 1)[0]).get("view") or {}
+            eraser_elements(data.get("elements", []) + data.get("flows", []), diagram)
+    return diagram
 
 
 def eraser_definition(product_id, product, calls):
@@ -294,6 +355,9 @@ def eraser_code_from_transcript(calls):
 
 def eraser(product_id, product, calls):
     from harness import eraser_dsl
+    map_id = eraser_map_id(calls)
+    if map_id:
+        return eraser_map(product_id, product, map_id)
     try:
         data, _, problem = eraser_definition(product_id, product, calls)
     except Exception as error:  # e.g. the file was archived after the run
@@ -314,20 +378,7 @@ def eraser(product_id, product, calls):
     if not definition:
         return Diagram(product=product_id, notes=[f"{data.get('diagramType')}: no definition to read"])
     diagram = Diagram(product=product_id, source="freeform definition read back through Eraser's MCP get_diagram")
-    for e in definition.get("elements", []):
-        if e.get("tag") == "Shape":
-            label = " ".join(t.get("text", "") for t in e.get("texts", []))
-            diagram.nodes.append(Node(id=e["id"], label=label.strip(), kind=e.get("shape", "rectangle"),
-                                      x=e.get("x"), y=e.get("y"), w=e.get("width"), h=e.get("height"),
-                                      is_decision=e.get("shape") == "diamond",
-                                      is_container=e.get("tag") == "Group"))
-    for e in definition.get("elements", []):
-        if e.get("tag") == "Relationship":
-            source, target = e.get("from"), e.get("to")
-            if e.get("startArrowhead") and not e.get("endArrowhead"):
-                source, target = target, source
-            diagram.edges.append(Edge(id=e["id"], source=source, target=target, label=e.get("label") or ""))
-    return diagram
+    return eraser_elements(definition.get("elements", []), diagram)
 
 
 # ---------------------------------------------------------------- Lucid
@@ -493,7 +544,8 @@ def lucid(product_id, product, calls):
 
 UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 DATADEF_ITEM = re.compile(rf'^(\s*)({UUID})\s+"(.*)"\s+\[([^\]]*)\](.*)$')
-DATADEF_EDGE = re.compile(rf'^\s*({UUID})\s+.*?\s+→\s+({UUID})\s+.*?(?::\s+"(.*)")?\s*$')
+# an edge line may end with its style, e.g. ': "No" [dashed]'
+DATADEF_EDGE = re.compile(rf'^\s*({UUID})\s+.*?\s+→\s+({UUID})\s+.*?(?::\s+"(.*?)")?(?:\s+\[[^\]]*\])*\s*$')
 DATADEF_BOX = re.compile(r"x=(-?[\d.]+)\s+y=(-?[\d.]+)\s+w=([\d.]+)\s+h=([\d.]+)")
 DATADEF_MEASURE = re.compile(r'^\s+(.+?)\s+\[([^\]]+)\]\s+x=(-?[\d.]+)\s+y=(-?[\d.]+)\s+w=([\d.]+)\s+h=([\d.]+)')
 
@@ -740,8 +792,10 @@ def miro_from_svg(svg):
             offset = re.search(r"translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)", a.get("transform", ""))
             ox, oy = (float(offset.group(1)), float(offset.group(2))) if offset else (0.0, 0.0)
             title = a.get("data-frame") or a.get("data-title") or a.get("data-diagram")
+            if a.get("data-type") == "stencil" and any(c.get("data-type") == "container" for c in element):
+                title = a.get("data-content", "")  # a container stencil: a titled group in a diagram
             if title is not None and mid:
-                rect = next((c for c in element if strip(c.tag) == "rect" and c.get("data-type") == "frame"), None)
+                rect = next((c for c in element if strip(c.tag) == "rect" and c.get("data-type") in ("frame", "container")), None)
                 w, h = (float(rect.get("width", 0)), float(rect.get("height", 0))) if rect is not None else (None, None)
                 diagram.nodes.append(Node(id=mid, label=_plain(title), kind="frame", x=dx + ox, y=dy + oy, w=w, h=h,
                                           is_container=True, parent=frame))
@@ -773,7 +827,7 @@ def miro_from_svg(svg):
             if _plain("".join(element.itertext())):
                 diagram.notes.append(f"free text: {_plain(''.join(element.itertext()))!r}")
             return
-        if tag in ("rect", "circle", "ellipse", "polygon") and a.get("data-type") != "frame":
+        if tag in ("rect", "circle", "ellipse", "polygon") and a.get("data-type") not in ("frame", "container"):
             if tag == "circle":
                 x, y, w, h = num("cx") - num("r"), num("cy") - num("r"), 2 * num("r"), 2 * num("r")
             elif tag == "ellipse":

@@ -66,6 +66,12 @@ def read_back(product_id, product, calls):
 def snapshot(out_dir, product_id, product, n):
     """The diagram as it stands at the end of turn n: read back and drawn."""
     from harness.render import render_snapshot
+    meta_file = out_dir / "meta.json"
+    if meta_file.exists() and any(c.get("ok") for c in (json.loads(meta_file.read_text()).get("cleanup") or [])
+                                  if isinstance(c, dict)):
+        # what the run made has been deleted: reading it live now would overwrite the turn's
+        # read-back with "not found" (reread replays what was recorded instead)
+        raise SystemExit(f"{out_dir}: cleaned up already; use harness.run reread, which replays the recording")
     calls = transcript.tool_calls(transcript.up_to_turn(transcript.load(out_dir / "transcript.jsonl"), n),
                                   saved_dir=out_dir / "tool-results")
     turn_dir = out_dir / f"turn-{n}"
@@ -81,6 +87,8 @@ def snapshot(out_dir, product_id, product, n):
             (turn_dir / "readback-raw.json").write_text(json.dumps(readback_mcp.RECORDING, indent=1))
         readback_mcp.RECORDING = None
     (turn_dir / "diagram.json").write_text(json.dumps(diagram.to_dict(), indent=1))
+    for stale in ("render.png", "render.json", "render-error.txt", "judges.json"):  # from an earlier attempt
+        (turn_dir / stale).unlink(missing_ok=True)
     try:
         render_snapshot(product_id, product, calls, turn_dir)
     except (Exception, SystemExit) as error:  # a diagram that can't be drawn is scored without a picture

@@ -1,0 +1,308 @@
+{
+ "task": "supabase-architecture",
+ "turn": 1,
+ "expected_passed": false,
+ "diagram": {
+  "product": "miro",
+  "nodes": [
+   {
+    "id": "m3458764692380752633",
+    "label": "Supabase stack architecture",
+    "kind": "frame",
+    "x": 100.0,
+    "y": 100.0,
+    "w": null,
+    "h": null,
+    "is_decision": false,
+    "is_container": true,
+    "parent": null
+   },
+   {
+    "id": "m3458764692380752635",
+    "label": "Application services",
+    "kind": "frame",
+    "x": 540.0,
+    "y": 100.0,
+    "w": 280.0,
+    "h": 1040.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": "m3458764692380752633"
+   },
+   {
+    "id": "m3458764692380752638",
+    "label": "studio",
+    "kind": "rect",
+    "x": 580.0,
+    "y": 180.0,
+    "w": 200.0,
+    "h": 80.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "m3458764692380752635"
+   },
+   {
+    "id": "m3458764692380752643",
+    "label": "auth (GoTrue)",
+    "kind": "rect",
+    "x": 580.0,
+    "y": 300.0,
+    "w": 200.0,
+    "h": 80.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "m3458764692380752635"
+   },
+   {
+    "id": "m3458764692380752644",
+    "label": "rest (PostgREST)",
+    "kind": "rect",
+    "x": 580.0,
+    "y": 420.0,
+    "w": 200.0,
+    "h": 80.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "m3458764692380752635"
+   },
+   {
+    "id": "m3458764692380752645",
+    "label": "realtime",
+    "kind": "rect",
+    "x": 580.0,
+    "y": 540.0,
+    "w": 200.0,
+    "h": 80.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "m3458764692380752635"
+   },
+   {
+    "id": "m3458764692380752646",
+    "label": "meta (postgres-meta)",
+    "kind": "rect",
+    "x": 580.0,
+    "y": 660.0,
+    "w": 200.0,
+    "h": 80.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "m3458764692380752635"
+   },
+   {
+    "id": "m3458764692380752647",
+    "label": "storage",
+    "kind": "rect",
+    "x": 580.0,
+    "y": 780.0,
+    "w": 200.0,
+    "h": 80.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "m3458764692380752635"
+   },
+   {
+    "id": "m3458764692380752648",
+    "label": "imgproxy",
+    "kind": "rect",
+    "x": 580.0,
+    "y": 900.0,
+    "w": 200.0,
+    "h": 80.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "m3458764692380752635"
+   },
+   {
+    "id": "m3458764692380752649",
+    "label": "functions (edge-runtime)",
+    "kind": "rect",
+    "x": 580.0,
+    "y": 1020.0,
+    "w": 200.0,
+    "h": 80.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "m3458764692380752635"
+   },
+   {
+    "id": "m3458764692380752636",
+    "label": "Data tier",
+    "kind": "frame",
+    "x": 1060.0,
+    "y": 100.0,
+    "w": 280.0,
+    "h": 1040.0,
+    "is_decision": false,
+    "is_container": true,
+    "parent": "m3458764692380752633"
+   },
+   {
+    "id": "m3458764692380752650",
+    "label": "db (Postgres 17)",
+    "kind": "rect",
+    "x": 1100.0,
+    "y": 600.0,
+    "w": 200.0,
+    "h": 80.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "m3458764692380752636"
+   },
+   {
+    "id": "m3458764692380752651",
+    "label": "supavisor (pooler)",
+    "kind": "rect",
+    "x": 1100.0,
+    "y": 840.0,
+    "w": 200.0,
+    "h": 80.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "m3458764692380752636"
+   },
+   {
+    "id": "m3458764692380752637",
+    "label": "api-gw (Envoy)",
+    "kind": "rect",
+    "x": 140.0,
+    "y": 600.0,
+    "w": 200.0,
+    "h": 80.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": "m3458764692380752633"
+   }
+  ],
+  "edges": [
+   {
+    "id": "m3458764692380752665",
+    "source": "m3458764692380752638",
+    "target": "m3458764692380752646",
+    "label": "STUDIO_PG_META_URL",
+    "order": null
+   },
+   {
+    "id": "m3458764692380752666",
+    "source": "m3458764692380752647",
+    "target": "m3458764692380752648",
+    "label": "IMGPROXY_URL",
+    "order": null
+   },
+   {
+    "id": "m3458764692380752673",
+    "source": "m3458764692380752651",
+    "target": "m3458764692380752650",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "m3458764692380752654",
+    "source": "m3458764692380752637",
+    "target": "m3458764692380752638",
+    "label": "/, /mcp",
+    "order": null
+   },
+   {
+    "id": "m3458764692380752655",
+    "source": "m3458764692380752637",
+    "target": "m3458764692380752643",
+    "label": "/auth/v1/",
+    "order": null
+   },
+   {
+    "id": "m3458764692380752657",
+    "source": "m3458764692380752637",
+    "target": "m3458764692380752644",
+    "label": "/rest/v1/, /graphql/v1",
+    "order": null
+   },
+   {
+    "id": "m3458764692380752658",
+    "source": "m3458764692380752637",
+    "target": "m3458764692380752645",
+    "label": "/realtime/v1/",
+    "order": null
+   },
+   {
+    "id": "m3458764692380752659",
+    "source": "m3458764692380752637",
+    "target": "m3458764692380752646",
+    "label": "/pg/",
+    "order": null
+   },
+   {
+    "id": "m3458764692380752660",
+    "source": "m3458764692380752637",
+    "target": "m3458764692380752647",
+    "label": "/storage/v1/",
+    "order": null
+   },
+   {
+    "id": "m3458764692380752662",
+    "source": "m3458764692380752637",
+    "target": "m3458764692380752649",
+    "label": "/functions/v1/",
+    "order": null
+   },
+   {
+    "id": "m3458764692380752663",
+    "source": "m3458764692380752638",
+    "target": "m3458764692380752637",
+    "label": "SUPABASE_URL",
+    "order": null
+   },
+   {
+    "id": "m3458764692380752664",
+    "source": "m3458764692380752649",
+    "target": "m3458764692380752637",
+    "label": "SUPABASE_URL",
+    "order": null
+   },
+   {
+    "id": "m3458764692380752667",
+    "source": "m3458764692380752643",
+    "target": "m3458764692380752650",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "m3458764692380752668",
+    "source": "m3458764692380752644",
+    "target": "m3458764692380752650",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "m3458764692380752669",
+    "source": "m3458764692380752645",
+    "target": "m3458764692380752650",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "m3458764692380752670",
+    "source": "m3458764692380752646",
+    "target": "m3458764692380752650",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "m3458764692380752671",
+    "source": "m3458764692380752647",
+    "target": "m3458764692380752650",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "m3458764692380752672",
+    "source": "m3458764692380752649",
+    "target": "m3458764692380752650",
+    "label": "",
+    "order": null
+   }
+  ],
+  "source": "Miro's board, read back through its MCP canvas_read_as_svg",
+  "notes": []
+ }
+}

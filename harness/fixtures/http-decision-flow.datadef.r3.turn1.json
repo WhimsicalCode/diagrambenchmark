@@ -1,0 +1,1784 @@
+{
+ "task": "http-decision-flow",
+ "turn": 1,
+ "expected_passed": true,
+ "diagram": {
+  "product": "datadef",
+  "nodes": [
+   {
+    "id": "760fa105-48e3-4fd5-9566-3c49b00a9752",
+    "label": "B13 Service available?",
+    "kind": "pipeline",
+    "x": 44.0,
+    "y": 0.0,
+    "w": 225.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "1e89943d-e659-42ee-8535-d56a9fd2e0d1",
+    "label": "503 Service Unavailable",
+    "kind": "consumption",
+    "x": 0.0,
+    "y": 172.0,
+    "w": 238.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "b2c3453a-a622-4cd6-b347-fab9213034db",
+    "label": "B12 Known method?",
+    "kind": "pipeline",
+    "x": 298.0,
+    "y": 172.0,
+    "w": 190.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "11697ace-a7a4-41d4-8b0d-7bb095ce6efb",
+    "label": "B11 URI too long?",
+    "kind": "pipeline",
+    "x": 452.0,
+    "y": 344.0,
+    "w": 190.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "51fef4c0-e934-4af6-adb6-29c1203fc3a6",
+    "label": "414 Request-URI Too Long",
+    "kind": "consumption",
+    "x": 392.0,
+    "y": 516.0,
+    "w": 246.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "56cd5838-0d21-4263-8a5b-d88bac3588df",
+    "label": "B10 Method allowed?",
+    "kind": "pipeline",
+    "x": 698.0,
+    "y": 516.0,
+    "w": 203.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "a7a85ab1-b105-451d-8717-f2725d3073ff",
+    "label": "405 Method Not Allowed",
+    "kind": "consumption",
+    "x": 426.0,
+    "y": 694.0,
+    "w": 231.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "26c45b7a-0203-41e2-95e9-2c2362c20c88",
+    "label": "B9 Content-MD5 present?",
+    "kind": "pipeline",
+    "x": 717.0,
+    "y": 694.0,
+    "w": 232.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "a6818e72-c355-4c04-bf37-ad9bc1f9973b",
+    "label": "B9a Content-MD5 valid?",
+    "kind": "pipeline",
+    "x": 617.0,
+    "y": 872.0,
+    "w": 225.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "7fbfd434-09e5-4418-bc45-3034268b433a",
+    "label": "B9b Malformed?",
+    "kind": "pipeline",
+    "x": 745.0,
+    "y": 1044.0,
+    "w": 190.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "56b003fe-db7f-462a-b689-4ee65390231b",
+    "label": "400 Bad Request",
+    "kind": "consumption",
+    "x": 625.0,
+    "y": 1216.0,
+    "w": 200.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "10a04df3-f1ed-4070-9e89-589e03544c25",
+    "label": "B8 Authorized?",
+    "kind": "pipeline",
+    "x": 885.0,
+    "y": 1216.0,
+    "w": 190.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "894175c1-7737-498c-ac35-c462351b85b0",
+    "label": "401 Unauthorized",
+    "kind": "consumption",
+    "x": 657.0,
+    "y": 1394.0,
+    "w": 200.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "592b34dc-24e1-492e-be1f-00d1624fd589",
+    "label": "B7 Forbidden?",
+    "kind": "pipeline",
+    "x": 917.0,
+    "y": 1394.0,
+    "w": 190.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "8cfde21a-fd9b-41ab-92a6-8922dfad1e24",
+    "label": "B6 Okay Content-* headers?",
+    "kind": "pipeline",
+    "x": 630.0,
+    "y": 1572.0,
+    "w": 254.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "d7190300-6d8f-4410-b3fe-0eec631f311e",
+    "label": "403 Forbidden",
+    "kind": "consumption",
+    "x": 944.0,
+    "y": 1572.0,
+    "w": 200.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "9ccbb853-bf3f-4f45-965b-4894b52904a1",
+    "label": "501 Not Implemented",
+    "kind": "consumption",
+    "x": 291.0,
+    "y": 1744.0,
+    "w": 209.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "62bbfbb3-43ff-4a5a-992b-03906780e490",
+    "label": "B5 Known Content-Type?",
+    "kind": "pipeline",
+    "x": 686.0,
+    "y": 1744.0,
+    "w": 225.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "a57413d1-e1e9-4c62-b217-8598ff52f3cd",
+    "label": "415 Unsupported Media Type",
+    "kind": "consumption",
+    "x": 631.0,
+    "y": 1916.0,
+    "w": 260.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "6340867e-900d-4368-8878-f1163aac2689",
+    "label": "B4 Request entity too large?",
+    "kind": "pipeline",
+    "x": 951.0,
+    "y": 1916.0,
+    "w": 269.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "debb3c4b-9819-42f0-94aa-9919783e1a13",
+    "label": "413 Request Entity Too Large",
+    "kind": "consumption",
+    "x": 903.0,
+    "y": 2094.0,
+    "w": 275.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "86d5e325-c972-444f-a658-17126e079412",
+    "label": "B3 OPTIONS?",
+    "kind": "pipeline",
+    "x": 1238.0,
+    "y": 2088.0,
+    "w": 190.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "8eddd9f2-1c8e-43b2-aa66-3b682d16a6aa",
+    "label": "C3 Accept exists?",
+    "kind": "pipeline",
+    "x": 1430.0,
+    "y": 2260.0,
+    "w": 190.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "2dc2a5e4-9fcc-43de-ad6c-032b70bfafe2",
+    "label": "C4 Acceptable media type available?",
+    "kind": "pipeline",
+    "x": 1332.0,
+    "y": 2432.0,
+    "w": 321.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "edbc2274-cea9-4b5b-b20d-c78e6495a157",
+    "label": "D4 Accept-Language exists?",
+    "kind": "pipeline",
+    "x": 1514.0,
+    "y": 2604.0,
+    "w": 254.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "21b830fe-e874-416b-9ebf-7bf8e5f14972",
+    "label": "D5 Acceptable language available?",
+    "kind": "pipeline",
+    "x": 1446.0,
+    "y": 2776.0,
+    "w": 306.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "5552fe45-0d23-4390-b9be-c00d281f2803",
+    "label": "E5 Accept-Charset exists?",
+    "kind": "pipeline",
+    "x": 1617.0,
+    "y": 2948.0,
+    "w": 247.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "447f7412-718c-4788-9312-b39ddeaebb23",
+    "label": "E6 Acceptable charset available?",
+    "kind": "pipeline",
+    "x": 1549.0,
+    "y": 3120.0,
+    "w": 299.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "3d9ae273-a5f1-4d4c-bef3-18592075868b",
+    "label": "F6 Accept-Encoding exists?",
+    "kind": "pipeline",
+    "x": 1709.0,
+    "y": 3292.0,
+    "w": 254.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "34c8a3ab-02f9-4411-a188-13663d620bc3",
+    "label": "F7 Acceptable encoding available?",
+    "kind": "pipeline",
+    "x": 1590.0,
+    "y": 3464.0,
+    "w": 306.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "958a0634-d026-4587-96d1-58a70ca03cff",
+    "label": "406 Not Acceptable",
+    "kind": "consumption",
+    "x": 1438.0,
+    "y": 3636.0,
+    "w": 201.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "03b5bfcb-ec7d-4cba-bd86-8ba685301bdb",
+    "label": "G7 Resource exists?",
+    "kind": "pipeline",
+    "x": 1791.0,
+    "y": 3636.0,
+    "w": 203.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "87d726d6-f6f5-4f63-8e53-87b4925cc6c7",
+    "label": "G8 If-Match exists?",
+    "kind": "pipeline",
+    "x": 1686.0,
+    "y": 3808.0,
+    "w": 203.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "595c25a4-b1df-47ae-9615-8f67f4c8dd93",
+    "label": "G9 If-Match: * exists?",
+    "kind": "pipeline",
+    "x": 1708.0,
+    "y": 3980.0,
+    "w": 225.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "b18f55a5-13c1-4018-a34d-2d261e483680",
+    "label": "G11 ETag in If-Match?",
+    "kind": "pipeline",
+    "x": 1915.0,
+    "y": 4152.0,
+    "w": 217.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "1142244f-2c04-4214-b969-a393f528d410",
+    "label": "H10 If-Unmodified-Since exists?",
+    "kind": "pipeline",
+    "x": 1604.0,
+    "y": 4324.0,
+    "w": 291.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "cb2a9f44-7a98-48d0-81b0-b74b45b39105",
+    "label": "H7 If-Match: * exists? (no resource)",
+    "kind": "pipeline",
+    "x": 2091.0,
+    "y": 4324.0,
+    "w": 328.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "48a62a28-a969-4236-9836-683331724c37",
+    "label": "H11 If-Unmodified-Since is a valid date?",
+    "kind": "pipeline",
+    "x": 1628.0,
+    "y": 4496.0,
+    "w": 340.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "f9cc920c-74b2-4a1c-ab72-9b3bb0dfa554",
+    "label": "I7 PUT?",
+    "kind": "pipeline",
+    "x": 2215.0,
+    "y": 4496.0,
+    "w": 190.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "73733129-1665-49ab-858a-b4984dfafbe6",
+    "label": "H12 Last-Modified > If-Unmodified-Since?",
+    "kind": "pipeline",
+    "x": 1690.0,
+    "y": 4668.0,
+    "w": 340.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "65ce23f9-0f5d-45fb-9a89-4740345a7b41",
+    "label": "K7 Previously existed?",
+    "kind": "pipeline",
+    "x": 2564.0,
+    "y": 4668.0,
+    "w": 225.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "3906e7a9-fead-49cf-9380-4ba4499e9c10",
+    "label": "I12 If-None-Match exists?",
+    "kind": "pipeline",
+    "x": 1535.0,
+    "y": 4840.0,
+    "w": 247.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "459b3c15-6932-420d-aa53-2d61288d9a92",
+    "label": "K5 Moved permanently? (previously existed)",
+    "kind": "pipeline",
+    "x": 2469.0,
+    "y": 4840.0,
+    "w": 340.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "33e2c9bf-7084-460e-9562-4ebad9f36aee",
+    "label": "L7 POST?",
+    "kind": "pipeline",
+    "x": 2869.0,
+    "y": 4840.0,
+    "w": 190.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "0fa2b915-3464-4155-a3b3-96b471272a09",
+    "label": "I13 If-None-Match: * exists?",
+    "kind": "pipeline",
+    "x": 1672.0,
+    "y": 5012.0,
+    "w": 269.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "4032ef04-9a9b-48f7-8fe9-ea3645c4eb5f",
+    "label": "M7 Server allows POST to missing resource?",
+    "kind": "pipeline",
+    "x": 2913.0,
+    "y": 5012.0,
+    "w": 340.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "56f727cb-92d3-481b-9d85-67dcacdb258d",
+    "label": "K13 ETag in If-None-Match?",
+    "kind": "pipeline",
+    "x": 1635.0,
+    "y": 5184.0,
+    "w": 254.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "468c0465-33c5-4578-a450-9d871ff3553b",
+    "label": "404 Not Found",
+    "kind": "consumption",
+    "x": 2893.0,
+    "y": 5184.0,
+    "w": 200.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "c756b17d-3171-46ce-bd4a-956fac36229c",
+    "label": "L13 If-Modified-Since exists?",
+    "kind": "pipeline",
+    "x": 1455.0,
+    "y": 5356.0,
+    "w": 277.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "15b02615-7725-436b-954b-adcaa1ca0a16",
+    "label": "J18 GET or HEAD?",
+    "kind": "pipeline",
+    "x": 1792.0,
+    "y": 5356.0,
+    "w": 190.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "5810dd26-0cd8-4f7e-bb35-8523dfe43b22",
+    "label": "L14 If-Modified-Since is a valid date?",
+    "kind": "pipeline",
+    "x": 1374.0,
+    "y": 5528.0,
+    "w": 340.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "a30f4ece-5e2f-4533-ab0a-8117b17a07e9",
+    "label": "412 Precondition Failed",
+    "kind": "consumption",
+    "x": 1917.0,
+    "y": 5528.0,
+    "w": 238.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "755a3d23-fffa-4aef-8585-70a61e3c8618",
+    "label": "L15 If-Modified-Since > now?",
+    "kind": "pipeline",
+    "x": 1332.0,
+    "y": 5700.0,
+    "w": 269.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "5c9d30d4-e94a-4b19-a74b-955c5d2df073",
+    "label": "I4 Moved permanently? (PUT)",
+    "kind": "pipeline",
+    "x": 2147.0,
+    "y": 5706.0,
+    "w": 262.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "02846f0b-9816-4d01-9ddf-9bd7d8891339",
+    "label": "L17 Last-Modified > If-Modified-Since?",
+    "kind": "pipeline",
+    "x": 1353.0,
+    "y": 5872.0,
+    "w": 340.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "0d078927-1143-4f1e-8bd1-785c8747e48a",
+    "label": "301 Moved Permanently",
+    "kind": "consumption",
+    "x": 2265.0,
+    "y": 5878.0,
+    "w": 223.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "1b7cd36f-1fc0-46dd-ace2-ac43a40a3bf8",
+    "label": "L5 Moved temporarily?",
+    "kind": "pipeline",
+    "x": 2550.0,
+    "y": 5878.0,
+    "w": 217.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "54e9665a-4fa9-40aa-a70c-f6a18a716b33",
+    "label": "307 Temporary Redirect",
+    "kind": "consumption",
+    "x": 2265.0,
+    "y": 6056.0,
+    "w": 231.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "d4a2c362-7ae7-4758-88b5-bc7e7cdcd358",
+    "label": "M5 POST? (previously existed)",
+    "kind": "pipeline",
+    "x": 2556.0,
+    "y": 6056.0,
+    "w": 277.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e8ae53ec-b14e-4ae8-b4af-4c760259bb38",
+    "label": "M16 DELETE?",
+    "kind": "pipeline",
+    "x": 1472.0,
+    "y": 6092.0,
+    "w": 190.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "1863e791-b78b-423b-b369-20ef7390ced7",
+    "label": "304 Not Modified",
+    "kind": "consumption",
+    "x": 1722.0,
+    "y": 6092.0,
+    "w": 200.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "a66264a3-e829-4b83-9e58-bfcbcc5bc3d5",
+    "label": "N5 Server allows POST to missing resource? (gone)",
+    "kind": "pipeline",
+    "x": 2679.0,
+    "y": 6228.0,
+    "w": 340.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "d45eb480-acd2-4968-8be8-dfb178fe793b",
+    "label": "M20 DELETE enacted?",
+    "kind": "pipeline",
+    "x": 1433.0,
+    "y": 6270.0,
+    "w": 203.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "d8a2b3ab-e358-45ba-9d32-97a4cae7d90d",
+    "label": "N16 POST?",
+    "kind": "pipeline",
+    "x": 2014.0,
+    "y": 6270.0,
+    "w": 190.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "95a97704-f737-4183-a2c5-b7881b2347ec",
+    "label": "500 Internal Server Error",
+    "kind": "consumption",
+    "x": 1332.0,
+    "y": 6442.0,
+    "w": 253.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "009de078-be4d-4775-a58a-c36de7e8eab8",
+    "label": "M20b Did the DELETE complete?",
+    "kind": "pipeline",
+    "x": 1645.0,
+    "y": 6442.0,
+    "w": 277.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "2f054b98-749d-4878-9180-7e95fa926c74",
+    "label": "O16 PUT?",
+    "kind": "pipeline",
+    "x": 1982.0,
+    "y": 6442.0,
+    "w": 190.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "72a4c9fe-6d2e-447a-b2e5-a4eaa3d4385b",
+    "label": "410 Gone",
+    "kind": "consumption",
+    "x": 2581.0,
+    "y": 6442.0,
+    "w": 200.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "1042ce70-1b7e-4c1c-b978-3b6976d4592e",
+    "label": "N11 Redirect?",
+    "kind": "pipeline",
+    "x": 2841.0,
+    "y": 6442.0,
+    "w": 190.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "ce923c36-7836-4e75-bd78-e2174e48d75a",
+    "label": "202 Accepted",
+    "kind": "consumption",
+    "x": 1600.0,
+    "y": 6620.0,
+    "w": 200.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "5a3dc241-df12-4e1f-aac2-c172950b3d80",
+    "label": "P3 Conflict?",
+    "kind": "pipeline",
+    "x": 2145.0,
+    "y": 6614.0,
+    "w": 190.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "54a7026e-1b11-4c3d-99d1-249682c85c36",
+    "label": "O14 Conflict? (PUT)",
+    "kind": "pipeline",
+    "x": 1882.0,
+    "y": 6638.0,
+    "w": 203.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "fcf805e2-0a9a-4437-8bc1-e7c9ef95af74",
+    "label": "303 See Other",
+    "kind": "consumption",
+    "x": 2868.0,
+    "y": 6786.0,
+    "w": 200.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "d02c4c67-1805-4f41-8dec-b8daea2e8e57",
+    "label": "409 Conflict",
+    "kind": "consumption",
+    "x": 1883.0,
+    "y": 6834.0,
+    "w": 200.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "df971e82-2f5b-4115-9887-4d061c1ad608",
+    "label": "P11 New resource?",
+    "kind": "pipeline",
+    "x": 2177.0,
+    "y": 6834.0,
+    "w": 190.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "1e5b6a7c-97b5-4a15-ae96-2741c00571b2",
+    "label": "O20 Response includes an entity?",
+    "kind": "pipeline",
+    "x": 1882.0,
+    "y": 7012.0,
+    "w": 299.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "09114ce6-5775-481c-b7e8-d972c5fc9e0c",
+    "label": "201 Created",
+    "kind": "consumption",
+    "x": 2241.0,
+    "y": 7012.0,
+    "w": 200.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "1aa8c531-093b-4971-b0a6-8f9b7691e46d",
+    "label": "O18 Multiple representations?",
+    "kind": "pipeline",
+    "x": 1759.0,
+    "y": 7184.0,
+    "w": 277.0,
+    "h": 46.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "c7f45477-08b2-4db5-aa39-8b72452fc81e",
+    "label": "204 No Content",
+    "kind": "consumption",
+    "x": 2096.0,
+    "y": 7190.0,
+    "w": 200.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "64c8f60f-3ba7-48bb-a4b7-f848ccdfe3f3",
+    "label": "200 OK",
+    "kind": "consumption",
+    "x": 1234.0,
+    "y": 7356.0,
+    "w": 200.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "c8469bc8-e9a2-415f-a9db-5e9a12118e4a",
+    "label": "300 Multiple Choices",
+    "kind": "consumption",
+    "x": 1836.0,
+    "y": 7356.0,
+    "w": 216.0,
+    "h": 52.0,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "e0",
+    "source": "760fa105-48e3-4fd5-9566-3c49b00a9752",
+    "target": "b2c3453a-a622-4cd6-b347-fab9213034db",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e1",
+    "source": "760fa105-48e3-4fd5-9566-3c49b00a9752",
+    "target": "1e89943d-e659-42ee-8535-d56a9fd2e0d1",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e2",
+    "source": "b2c3453a-a622-4cd6-b347-fab9213034db",
+    "target": "11697ace-a7a4-41d4-8b0d-7bb095ce6efb",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e3",
+    "source": "b2c3453a-a622-4cd6-b347-fab9213034db",
+    "target": "9ccbb853-bf3f-4f45-965b-4894b52904a1",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e4",
+    "source": "11697ace-a7a4-41d4-8b0d-7bb095ce6efb",
+    "target": "51fef4c0-e934-4af6-adb6-29c1203fc3a6",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e5",
+    "source": "11697ace-a7a4-41d4-8b0d-7bb095ce6efb",
+    "target": "56cd5838-0d21-4263-8a5b-d88bac3588df",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e6",
+    "source": "56cd5838-0d21-4263-8a5b-d88bac3588df",
+    "target": "26c45b7a-0203-41e2-95e9-2c2362c20c88",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e7",
+    "source": "56cd5838-0d21-4263-8a5b-d88bac3588df",
+    "target": "a7a85ab1-b105-451d-8717-f2725d3073ff",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e8",
+    "source": "26c45b7a-0203-41e2-95e9-2c2362c20c88",
+    "target": "a6818e72-c355-4c04-bf37-ad9bc1f9973b",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e9",
+    "source": "26c45b7a-0203-41e2-95e9-2c2362c20c88",
+    "target": "7fbfd434-09e5-4418-bc45-3034268b433a",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e10",
+    "source": "a6818e72-c355-4c04-bf37-ad9bc1f9973b",
+    "target": "7fbfd434-09e5-4418-bc45-3034268b433a",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e11",
+    "source": "a6818e72-c355-4c04-bf37-ad9bc1f9973b",
+    "target": "56b003fe-db7f-462a-b689-4ee65390231b",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e12",
+    "source": "7fbfd434-09e5-4418-bc45-3034268b433a",
+    "target": "56b003fe-db7f-462a-b689-4ee65390231b",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e13",
+    "source": "7fbfd434-09e5-4418-bc45-3034268b433a",
+    "target": "10a04df3-f1ed-4070-9e89-589e03544c25",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e14",
+    "source": "10a04df3-f1ed-4070-9e89-589e03544c25",
+    "target": "592b34dc-24e1-492e-be1f-00d1624fd589",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e15",
+    "source": "10a04df3-f1ed-4070-9e89-589e03544c25",
+    "target": "894175c1-7737-498c-ac35-c462351b85b0",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e16",
+    "source": "592b34dc-24e1-492e-be1f-00d1624fd589",
+    "target": "d7190300-6d8f-4410-b3fe-0eec631f311e",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e17",
+    "source": "592b34dc-24e1-492e-be1f-00d1624fd589",
+    "target": "8cfde21a-fd9b-41ab-92a6-8922dfad1e24",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e18",
+    "source": "8cfde21a-fd9b-41ab-92a6-8922dfad1e24",
+    "target": "62bbfbb3-43ff-4a5a-992b-03906780e490",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e19",
+    "source": "8cfde21a-fd9b-41ab-92a6-8922dfad1e24",
+    "target": "9ccbb853-bf3f-4f45-965b-4894b52904a1",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e20",
+    "source": "62bbfbb3-43ff-4a5a-992b-03906780e490",
+    "target": "6340867e-900d-4368-8878-f1163aac2689",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e21",
+    "source": "62bbfbb3-43ff-4a5a-992b-03906780e490",
+    "target": "a57413d1-e1e9-4c62-b217-8598ff52f3cd",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e22",
+    "source": "6340867e-900d-4368-8878-f1163aac2689",
+    "target": "debb3c4b-9819-42f0-94aa-9919783e1a13",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e23",
+    "source": "6340867e-900d-4368-8878-f1163aac2689",
+    "target": "86d5e325-c972-444f-a658-17126e079412",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e24",
+    "source": "86d5e325-c972-444f-a658-17126e079412",
+    "target": "64c8f60f-3ba7-48bb-a4b7-f848ccdfe3f3",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e25",
+    "source": "86d5e325-c972-444f-a658-17126e079412",
+    "target": "8eddd9f2-1c8e-43b2-aa66-3b682d16a6aa",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e26",
+    "source": "8eddd9f2-1c8e-43b2-aa66-3b682d16a6aa",
+    "target": "2dc2a5e4-9fcc-43de-ad6c-032b70bfafe2",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e27",
+    "source": "8eddd9f2-1c8e-43b2-aa66-3b682d16a6aa",
+    "target": "edbc2274-cea9-4b5b-b20d-c78e6495a157",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e28",
+    "source": "2dc2a5e4-9fcc-43de-ad6c-032b70bfafe2",
+    "target": "edbc2274-cea9-4b5b-b20d-c78e6495a157",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e29",
+    "source": "2dc2a5e4-9fcc-43de-ad6c-032b70bfafe2",
+    "target": "958a0634-d026-4587-96d1-58a70ca03cff",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e30",
+    "source": "edbc2274-cea9-4b5b-b20d-c78e6495a157",
+    "target": "21b830fe-e874-416b-9ebf-7bf8e5f14972",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e31",
+    "source": "edbc2274-cea9-4b5b-b20d-c78e6495a157",
+    "target": "5552fe45-0d23-4390-b9be-c00d281f2803",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e32",
+    "source": "21b830fe-e874-416b-9ebf-7bf8e5f14972",
+    "target": "5552fe45-0d23-4390-b9be-c00d281f2803",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e33",
+    "source": "21b830fe-e874-416b-9ebf-7bf8e5f14972",
+    "target": "958a0634-d026-4587-96d1-58a70ca03cff",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e34",
+    "source": "5552fe45-0d23-4390-b9be-c00d281f2803",
+    "target": "447f7412-718c-4788-9312-b39ddeaebb23",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e35",
+    "source": "5552fe45-0d23-4390-b9be-c00d281f2803",
+    "target": "3d9ae273-a5f1-4d4c-bef3-18592075868b",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e36",
+    "source": "447f7412-718c-4788-9312-b39ddeaebb23",
+    "target": "3d9ae273-a5f1-4d4c-bef3-18592075868b",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e37",
+    "source": "447f7412-718c-4788-9312-b39ddeaebb23",
+    "target": "958a0634-d026-4587-96d1-58a70ca03cff",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e38",
+    "source": "3d9ae273-a5f1-4d4c-bef3-18592075868b",
+    "target": "34c8a3ab-02f9-4411-a188-13663d620bc3",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e39",
+    "source": "3d9ae273-a5f1-4d4c-bef3-18592075868b",
+    "target": "03b5bfcb-ec7d-4cba-bd86-8ba685301bdb",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e40",
+    "source": "34c8a3ab-02f9-4411-a188-13663d620bc3",
+    "target": "03b5bfcb-ec7d-4cba-bd86-8ba685301bdb",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e41",
+    "source": "34c8a3ab-02f9-4411-a188-13663d620bc3",
+    "target": "958a0634-d026-4587-96d1-58a70ca03cff",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e42",
+    "source": "03b5bfcb-ec7d-4cba-bd86-8ba685301bdb",
+    "target": "87d726d6-f6f5-4f63-8e53-87b4925cc6c7",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e43",
+    "source": "03b5bfcb-ec7d-4cba-bd86-8ba685301bdb",
+    "target": "cb2a9f44-7a98-48d0-81b0-b74b45b39105",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e44",
+    "source": "87d726d6-f6f5-4f63-8e53-87b4925cc6c7",
+    "target": "595c25a4-b1df-47ae-9615-8f67f4c8dd93",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e45",
+    "source": "87d726d6-f6f5-4f63-8e53-87b4925cc6c7",
+    "target": "1142244f-2c04-4214-b969-a393f528d410",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e46",
+    "source": "595c25a4-b1df-47ae-9615-8f67f4c8dd93",
+    "target": "1142244f-2c04-4214-b969-a393f528d410",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e47",
+    "source": "595c25a4-b1df-47ae-9615-8f67f4c8dd93",
+    "target": "b18f55a5-13c1-4018-a34d-2d261e483680",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e48",
+    "source": "b18f55a5-13c1-4018-a34d-2d261e483680",
+    "target": "1142244f-2c04-4214-b969-a393f528d410",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e49",
+    "source": "b18f55a5-13c1-4018-a34d-2d261e483680",
+    "target": "a30f4ece-5e2f-4533-ab0a-8117b17a07e9",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e50",
+    "source": "cb2a9f44-7a98-48d0-81b0-b74b45b39105",
+    "target": "a30f4ece-5e2f-4533-ab0a-8117b17a07e9",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e51",
+    "source": "cb2a9f44-7a98-48d0-81b0-b74b45b39105",
+    "target": "f9cc920c-74b2-4a1c-ab72-9b3bb0dfa554",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e52",
+    "source": "1142244f-2c04-4214-b969-a393f528d410",
+    "target": "48a62a28-a969-4236-9836-683331724c37",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e53",
+    "source": "1142244f-2c04-4214-b969-a393f528d410",
+    "target": "3906e7a9-fead-49cf-9380-4ba4499e9c10",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e54",
+    "source": "48a62a28-a969-4236-9836-683331724c37",
+    "target": "73733129-1665-49ab-858a-b4984dfafbe6",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e55",
+    "source": "48a62a28-a969-4236-9836-683331724c37",
+    "target": "3906e7a9-fead-49cf-9380-4ba4499e9c10",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e56",
+    "source": "73733129-1665-49ab-858a-b4984dfafbe6",
+    "target": "a30f4ece-5e2f-4533-ab0a-8117b17a07e9",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e57",
+    "source": "73733129-1665-49ab-858a-b4984dfafbe6",
+    "target": "3906e7a9-fead-49cf-9380-4ba4499e9c10",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e58",
+    "source": "5c9d30d4-e94a-4b19-a74b-955c5d2df073",
+    "target": "0d078927-1143-4f1e-8bd1-785c8747e48a",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e59",
+    "source": "5c9d30d4-e94a-4b19-a74b-955c5d2df073",
+    "target": "5a3dc241-df12-4e1f-aac2-c172950b3d80",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e60",
+    "source": "f9cc920c-74b2-4a1c-ab72-9b3bb0dfa554",
+    "target": "5c9d30d4-e94a-4b19-a74b-955c5d2df073",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e61",
+    "source": "f9cc920c-74b2-4a1c-ab72-9b3bb0dfa554",
+    "target": "65ce23f9-0f5d-45fb-9a89-4740345a7b41",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e62",
+    "source": "3906e7a9-fead-49cf-9380-4ba4499e9c10",
+    "target": "0fa2b915-3464-4155-a3b3-96b471272a09",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e63",
+    "source": "3906e7a9-fead-49cf-9380-4ba4499e9c10",
+    "target": "c756b17d-3171-46ce-bd4a-956fac36229c",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e64",
+    "source": "0fa2b915-3464-4155-a3b3-96b471272a09",
+    "target": "15b02615-7725-436b-954b-adcaa1ca0a16",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e65",
+    "source": "0fa2b915-3464-4155-a3b3-96b471272a09",
+    "target": "56f727cb-92d3-481b-9d85-67dcacdb258d",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e66",
+    "source": "15b02615-7725-436b-954b-adcaa1ca0a16",
+    "target": "1863e791-b78b-423b-b369-20ef7390ced7",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e67",
+    "source": "15b02615-7725-436b-954b-adcaa1ca0a16",
+    "target": "a30f4ece-5e2f-4533-ab0a-8117b17a07e9",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e68",
+    "source": "459b3c15-6932-420d-aa53-2d61288d9a92",
+    "target": "0d078927-1143-4f1e-8bd1-785c8747e48a",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e69",
+    "source": "459b3c15-6932-420d-aa53-2d61288d9a92",
+    "target": "1b7cd36f-1fc0-46dd-ace2-ac43a40a3bf8",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e70",
+    "source": "65ce23f9-0f5d-45fb-9a89-4740345a7b41",
+    "target": "459b3c15-6932-420d-aa53-2d61288d9a92",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e71",
+    "source": "65ce23f9-0f5d-45fb-9a89-4740345a7b41",
+    "target": "33e2c9bf-7084-460e-9562-4ebad9f36aee",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e72",
+    "source": "56f727cb-92d3-481b-9d85-67dcacdb258d",
+    "target": "15b02615-7725-436b-954b-adcaa1ca0a16",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e73",
+    "source": "56f727cb-92d3-481b-9d85-67dcacdb258d",
+    "target": "c756b17d-3171-46ce-bd4a-956fac36229c",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e74",
+    "source": "1b7cd36f-1fc0-46dd-ace2-ac43a40a3bf8",
+    "target": "54e9665a-4fa9-40aa-a70c-f6a18a716b33",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e75",
+    "source": "1b7cd36f-1fc0-46dd-ace2-ac43a40a3bf8",
+    "target": "d4a2c362-7ae7-4758-88b5-bc7e7cdcd358",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e76",
+    "source": "33e2c9bf-7084-460e-9562-4ebad9f36aee",
+    "target": "4032ef04-9a9b-48f7-8fe9-ea3645c4eb5f",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e77",
+    "source": "33e2c9bf-7084-460e-9562-4ebad9f36aee",
+    "target": "468c0465-33c5-4578-a450-9d871ff3553b",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e78",
+    "source": "c756b17d-3171-46ce-bd4a-956fac36229c",
+    "target": "5810dd26-0cd8-4f7e-bb35-8523dfe43b22",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e79",
+    "source": "c756b17d-3171-46ce-bd4a-956fac36229c",
+    "target": "e8ae53ec-b14e-4ae8-b4af-4c760259bb38",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e80",
+    "source": "5810dd26-0cd8-4f7e-bb35-8523dfe43b22",
+    "target": "755a3d23-fffa-4aef-8585-70a61e3c8618",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e81",
+    "source": "5810dd26-0cd8-4f7e-bb35-8523dfe43b22",
+    "target": "e8ae53ec-b14e-4ae8-b4af-4c760259bb38",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e82",
+    "source": "755a3d23-fffa-4aef-8585-70a61e3c8618",
+    "target": "e8ae53ec-b14e-4ae8-b4af-4c760259bb38",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e83",
+    "source": "755a3d23-fffa-4aef-8585-70a61e3c8618",
+    "target": "02846f0b-9816-4d01-9ddf-9bd7d8891339",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e84",
+    "source": "02846f0b-9816-4d01-9ddf-9bd7d8891339",
+    "target": "e8ae53ec-b14e-4ae8-b4af-4c760259bb38",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e85",
+    "source": "02846f0b-9816-4d01-9ddf-9bd7d8891339",
+    "target": "1863e791-b78b-423b-b369-20ef7390ced7",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e86",
+    "source": "d4a2c362-7ae7-4758-88b5-bc7e7cdcd358",
+    "target": "a66264a3-e829-4b83-9e58-bfcbcc5bc3d5",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e87",
+    "source": "d4a2c362-7ae7-4758-88b5-bc7e7cdcd358",
+    "target": "72a4c9fe-6d2e-447a-b2e5-a4eaa3d4385b",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e88",
+    "source": "4032ef04-9a9b-48f7-8fe9-ea3645c4eb5f",
+    "target": "1042ce70-1b7e-4c1c-b978-3b6976d4592e",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e89",
+    "source": "4032ef04-9a9b-48f7-8fe9-ea3645c4eb5f",
+    "target": "468c0465-33c5-4578-a450-9d871ff3553b",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e90",
+    "source": "e8ae53ec-b14e-4ae8-b4af-4c760259bb38",
+    "target": "d45eb480-acd2-4968-8be8-dfb178fe793b",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e91",
+    "source": "e8ae53ec-b14e-4ae8-b4af-4c760259bb38",
+    "target": "d8a2b3ab-e358-45ba-9d32-97a4cae7d90d",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e92",
+    "source": "d45eb480-acd2-4968-8be8-dfb178fe793b",
+    "target": "009de078-be4d-4775-a58a-c36de7e8eab8",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e93",
+    "source": "d45eb480-acd2-4968-8be8-dfb178fe793b",
+    "target": "95a97704-f737-4183-a2c5-b7881b2347ec",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e94",
+    "source": "009de078-be4d-4775-a58a-c36de7e8eab8",
+    "target": "1e5b6a7c-97b5-4a15-ae96-2741c00571b2",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e95",
+    "source": "009de078-be4d-4775-a58a-c36de7e8eab8",
+    "target": "ce923c36-7836-4e75-bd78-e2174e48d75a",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e96",
+    "source": "a66264a3-e829-4b83-9e58-bfcbcc5bc3d5",
+    "target": "1042ce70-1b7e-4c1c-b978-3b6976d4592e",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e97",
+    "source": "a66264a3-e829-4b83-9e58-bfcbcc5bc3d5",
+    "target": "72a4c9fe-6d2e-447a-b2e5-a4eaa3d4385b",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e98",
+    "source": "1042ce70-1b7e-4c1c-b978-3b6976d4592e",
+    "target": "fcf805e2-0a9a-4437-8bc1-e7c9ef95af74",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e99",
+    "source": "1042ce70-1b7e-4c1c-b978-3b6976d4592e",
+    "target": "df971e82-2f5b-4115-9887-4d061c1ad608",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e100",
+    "source": "d8a2b3ab-e358-45ba-9d32-97a4cae7d90d",
+    "target": "1042ce70-1b7e-4c1c-b978-3b6976d4592e",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e101",
+    "source": "d8a2b3ab-e358-45ba-9d32-97a4cae7d90d",
+    "target": "2f054b98-749d-4878-9180-7e95fa926c74",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e102",
+    "source": "54a7026e-1b11-4c3d-99d1-249682c85c36",
+    "target": "d02c4c67-1805-4f41-8dec-b8daea2e8e57",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e103",
+    "source": "54a7026e-1b11-4c3d-99d1-249682c85c36",
+    "target": "df971e82-2f5b-4115-9887-4d061c1ad608",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e104",
+    "source": "2f054b98-749d-4878-9180-7e95fa926c74",
+    "target": "54a7026e-1b11-4c3d-99d1-249682c85c36",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e105",
+    "source": "2f054b98-749d-4878-9180-7e95fa926c74",
+    "target": "1aa8c531-093b-4971-b0a6-8f9b7691e46d",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e106",
+    "source": "1aa8c531-093b-4971-b0a6-8f9b7691e46d",
+    "target": "c8469bc8-e9a2-415f-a9db-5e9a12118e4a",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e107",
+    "source": "1aa8c531-093b-4971-b0a6-8f9b7691e46d",
+    "target": "64c8f60f-3ba7-48bb-a4b7-f848ccdfe3f3",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e108",
+    "source": "1e5b6a7c-97b5-4a15-ae96-2741c00571b2",
+    "target": "1aa8c531-093b-4971-b0a6-8f9b7691e46d",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e109",
+    "source": "1e5b6a7c-97b5-4a15-ae96-2741c00571b2",
+    "target": "c7f45477-08b2-4db5-aa39-8b72452fc81e",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e110",
+    "source": "5a3dc241-df12-4e1f-aac2-c172950b3d80",
+    "target": "d02c4c67-1805-4f41-8dec-b8daea2e8e57",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e111",
+    "source": "5a3dc241-df12-4e1f-aac2-c172950b3d80",
+    "target": "df971e82-2f5b-4115-9887-4d061c1ad608",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "e112",
+    "source": "df971e82-2f5b-4115-9887-4d061c1ad608",
+    "target": "09114ce6-5775-481c-b7e8-d972c5fc9e0c",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "e113",
+    "source": "df971e82-2f5b-4115-9887-4d061c1ad608",
+    "target": "1e5b6a7c-97b5-4a15-ae96-2741c00571b2",
+    "label": "No",
+    "order": null
+   }
+  ],
+  "source": "Datadef's canvas, read back through its MCP canvas_describe_canvas",
+  "notes": []
+ }
+}

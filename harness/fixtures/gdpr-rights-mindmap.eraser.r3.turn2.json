@@ -1,0 +1,463 @@
+{
+ "task": "gdpr-rights-mindmap",
+ "turn": 2,
+ "expected_passed": true,
+ "diagram": {
+  "product": "eraser",
+  "nodes": [
+   {
+    "id": "c",
+    "label": "GDPR Chapter III \u2013 Rights of the Data Subject",
+    "kind": "rectangle",
+    "x": 700,
+    "y": 200,
+    "w": 300,
+    "h": 100,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s1",
+    "label": "Section 1: Transparency and modalities",
+    "kind": "rectangle",
+    "x": 420,
+    "y": 0,
+    "w": 220,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "a12",
+    "label": "Art. 12: Transparent information, communication and modalities for the exercise of the rights of the data subject",
+    "kind": "rectangle",
+    "x": 0,
+    "y": 0,
+    "w": 360,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s2",
+    "label": "Section 2: Information and access to personal data",
+    "kind": "rectangle",
+    "x": 420,
+    "y": 185,
+    "w": 220,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "a13",
+    "label": "Art. 13: Information to be provided where personal data are collected from the data subject",
+    "kind": "rectangle",
+    "x": 0,
+    "y": 100,
+    "w": 360,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "a14",
+    "label": "Art. 14: Information to be provided where personal data have not been obtained from the data subject",
+    "kind": "rectangle",
+    "x": 0,
+    "y": 185,
+    "w": 360,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "a15",
+    "label": "Art. 15: Right of access by the data subject",
+    "kind": "rectangle",
+    "x": 0,
+    "y": 270,
+    "w": 360,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s4",
+    "label": "Section 4: Right to object and automated individual decision-making",
+    "kind": "rectangle",
+    "x": 420,
+    "y": 427,
+    "w": 220,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "a21",
+    "label": "Art. 21: Right to object",
+    "kind": "rectangle",
+    "x": 0,
+    "y": 385,
+    "w": 360,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "a22",
+    "label": "Art. 22: Automated individual decision-making, including profiling",
+    "kind": "rectangle",
+    "x": 0,
+    "y": 470,
+    "w": 360,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s3",
+    "label": "Section 3: Rectification and erasure",
+    "kind": "rectangle",
+    "x": 1060,
+    "y": 170,
+    "w": 220,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "a16",
+    "label": "Art. 16: Right to rectification",
+    "kind": "rectangle",
+    "x": 1340,
+    "y": 0,
+    "w": 360,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "a17",
+    "label": "Art. 17: Right to erasure ('right to be forgotten')",
+    "kind": "rectangle",
+    "x": 1340,
+    "y": 85,
+    "w": 360,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "a18",
+    "label": "Art. 18: Right to restriction of processing",
+    "kind": "rectangle",
+    "x": 1340,
+    "y": 170,
+    "w": 360,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "a19",
+    "label": "Art. 19: Notification obligation regarding rectification or erasure of personal data or restriction of processing",
+    "kind": "rectangle",
+    "x": 1340,
+    "y": 255,
+    "w": 360,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "a20",
+    "label": "Art. 20: Right to data portability",
+    "kind": "rectangle",
+    "x": 1340,
+    "y": 340,
+    "w": 360,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "s5",
+    "label": "Section 5: Restrictions",
+    "kind": "rectangle",
+    "x": 1060,
+    "y": 460,
+    "w": 220,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "a23",
+    "label": "Art. 23: Restrictions",
+    "kind": "rectangle",
+    "x": 1340,
+    "y": 460,
+    "w": 360,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "ex17",
+    "label": "Exceptions: erasure doesn't apply where processing is necessary",
+    "kind": "rectangle",
+    "x": 1760,
+    "y": 85,
+    "w": 300,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "ex1",
+    "label": "For exercising the right of freedom of expression and information",
+    "kind": "rectangle",
+    "x": 2120,
+    "y": 0,
+    "w": 400,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "ex2",
+    "label": "For compliance with a legal obligation, or for a task carried out in the public interest or in the exercise of official authority",
+    "kind": "rectangle",
+    "x": 2120,
+    "y": 85,
+    "w": 400,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "ex3",
+    "label": "For reasons of public interest in the area of public health",
+    "kind": "rectangle",
+    "x": 2120,
+    "y": 170,
+    "w": 400,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "ex4",
+    "label": "For archiving purposes in the public interest, scientific or historical research purposes or statistical purposes",
+    "kind": "rectangle",
+    "x": 2120,
+    "y": 255,
+    "w": 400,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "ex5",
+    "label": "For the establishment, exercise or defence of legal claims",
+    "kind": "rectangle",
+    "x": 2120,
+    "y": 340,
+    "w": 400,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "l1",
+    "source": "c",
+    "target": "s1",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l12",
+    "source": "s1",
+    "target": "a12",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l2",
+    "source": "c",
+    "target": "s2",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l13",
+    "source": "s2",
+    "target": "a13",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l14",
+    "source": "s2",
+    "target": "a14",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l15",
+    "source": "s2",
+    "target": "a15",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l4",
+    "source": "c",
+    "target": "s4",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l21",
+    "source": "s4",
+    "target": "a21",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l22",
+    "source": "s4",
+    "target": "a22",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l3",
+    "source": "c",
+    "target": "s3",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l16",
+    "source": "s3",
+    "target": "a16",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l17",
+    "source": "s3",
+    "target": "a17",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l18",
+    "source": "s3",
+    "target": "a18",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l19",
+    "source": "s3",
+    "target": "a19",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l20",
+    "source": "s3",
+    "target": "a20",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l5",
+    "source": "c",
+    "target": "s5",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "l23",
+    "source": "s5",
+    "target": "a23",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "lex17",
+    "source": "a17",
+    "target": "ex17",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "lex1",
+    "source": "ex17",
+    "target": "ex1",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "lex2",
+    "source": "ex17",
+    "target": "ex2",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "lex3",
+    "source": "ex17",
+    "target": "ex3",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "lex4",
+    "source": "ex17",
+    "target": "ex4",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "lex5",
+    "source": "ex17",
+    "target": "ex5",
+    "label": "",
+    "order": null
+   }
+  ],
+  "source": "Eraser map, read back through its MCP get_map",
+  "notes": []
+ }
+}

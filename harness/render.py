@@ -158,6 +158,36 @@ def whimsical(product, board_id):
 
 # ---------------------------------------------------------------- Eraser
 
+def eraser_export(product_id, product, tool, arguments):
+    """Eraser's PNG export: inline, or, when that fails (large diagrams: an "internal error",
+    or over 8000 px or 5 MB), as a download link (returnAs "url")."""
+    import urllib.request
+    from harness import readback_mcp
+    from harness.oauth import USER_AGENT
+    try:
+        return readback_mcp.call_image(product_id, product, tool, arguments)
+    except BaseException as error:
+        problem = error
+    text, is_error = readback_mcp.call_tool(product_id, product, tool, {**arguments, "returnAs": "url"})
+    try:
+        link = json.loads((text or "").split("\n", 1)[0]).get("imageUrl")
+    except ValueError:
+        link = None
+    if is_error or not link:
+        raise RuntimeError(f"Eraser export failed inline ({problem!r:.100}) and as a link: {(text or '')[:150]}")
+    import time
+    import urllib.error
+    for attempt in range(6):  # the artifact can answer 404 for a few seconds, until it's written
+        try:
+            with urllib.request.urlopen(urllib.request.Request(link, headers={"User-Agent": USER_AGENT}),
+                                        timeout=120) as response:
+                return response.read()
+        except urllib.error.HTTPError as error:
+            if error.code != 404 or attempt == 5:
+                raise
+            time.sleep(5)
+
+
 def eraser(product_id, product, calls):
     """Eraser's own PNG export, scaled to 1 px per unit and reframed. No geometry: Eraser
     routes connectors again when it draws them, so its definition's points and boxes don't
@@ -168,7 +198,7 @@ def eraser(product_id, product, calls):
     if not data:
         raise RuntimeError(problem)
     file_id, diagram_id = ids
-    png = readback_mcp.call_image(product_id, product, "export_diagram", {
+    png = eraser_export(product_id, product, "export_diagram", {
         "fileId": file_id, "diagramId": diagram_id, "format": "png", "theme": "light", "background": True})
     elements = (data.get("freeformDefinition") or {}).get("elements", [])
     xs = [v for e in elements if e.get("tag") == "Shape" for v in (e["x"], e["x"] + e.get("width", 0))]
@@ -328,6 +358,11 @@ def render_snapshot(product_id, product, calls, out_dir):
         png, geometry, _ = mermaid.render(code)
         source = (f"Mermaid {mermaid.MERMAID_VERSION}, default theme, in Chrome"
                   + (" (not Diagramzu's own colour preset)" if product_id == "diagramzu" else ""))
+    elif product_id == "eraser" and readback_mcp.eraser_map_id(calls):
+        png = eraser_export(product_id, product, "export_map", {
+            "mapId": readback_mcp.eraser_map_id(calls), "format": "png", "theme": "light", "background": True})
+        png, geometry = _reframe(png), None
+        source = "Eraser's PNG export of the map (MCP export_map), first view"
     elif product_id == "eraser":
         png, geometry = eraser(product_id, product, calls)
         source = "Eraser's PNG export (MCP export_diagram), scaled to 1 px per unit"

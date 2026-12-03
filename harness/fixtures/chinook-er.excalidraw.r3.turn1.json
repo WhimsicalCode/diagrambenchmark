@@ -1,0 +1,355 @@
+{
+ "task": "chinook-er",
+ "turn": 1,
+ "expected_passed": true,
+ "diagram": {
+  "product": "excalidraw",
+  "nodes": [
+   {
+    "id": "ar_h",
+    "label": "Artist",
+    "kind": "rectangle",
+    "x": 0,
+    "y": 0,
+    "w": 220,
+    "h": 36,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "ar_b",
+    "label": "PK ArtistId\nName",
+    "kind": "rectangle",
+    "x": 0,
+    "y": 36,
+    "w": 220,
+    "h": 62,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "al_h",
+    "label": "Album",
+    "kind": "rectangle",
+    "x": 340,
+    "y": 0,
+    "w": 220,
+    "h": 36,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "al_b",
+    "label": "PK AlbumId\nTitle\nFK ArtistId",
+    "kind": "rectangle",
+    "x": 340,
+    "y": 36,
+    "w": 220,
+    "h": 83,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "tr_h",
+    "label": "Track",
+    "kind": "rectangle",
+    "x": 680,
+    "y": 0,
+    "w": 240,
+    "h": 36,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "tr_b",
+    "label": "PK TrackId\nName\nFK AlbumId\nFK MediaTypeId\nFK GenreId\nComposer\nMilliseconds\nBytes\nUnitPrice",
+    "kind": "rectangle",
+    "x": 680,
+    "y": 36,
+    "w": 240,
+    "h": 209,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "ge_h",
+    "label": "Genre",
+    "kind": "rectangle",
+    "x": 1040,
+    "y": 0,
+    "w": 220,
+    "h": 36,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "ge_b",
+    "label": "PK GenreId\nName",
+    "kind": "rectangle",
+    "x": 1040,
+    "y": 36,
+    "w": 220,
+    "h": 62,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "mt_h",
+    "label": "MediaType",
+    "kind": "rectangle",
+    "x": 1040,
+    "y": 140,
+    "w": 220,
+    "h": 36,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "mt_b",
+    "label": "PK MediaTypeId\nName",
+    "kind": "rectangle",
+    "x": 1040,
+    "y": 176,
+    "w": 220,
+    "h": 62,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "pl_h",
+    "label": "Playlist",
+    "kind": "rectangle",
+    "x": 0,
+    "y": 360,
+    "w": 220,
+    "h": 36,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "pl_b",
+    "label": "PK PlaylistId\nName",
+    "kind": "rectangle",
+    "x": 0,
+    "y": 396,
+    "w": 220,
+    "h": 62,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "pt_h",
+    "label": "PlaylistTrack",
+    "kind": "rectangle",
+    "x": 340,
+    "y": 360,
+    "w": 220,
+    "h": 36,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "pt_b",
+    "label": "PK,FK PlaylistId\nPK,FK TrackId",
+    "kind": "rectangle",
+    "x": 340,
+    "y": 396,
+    "w": 220,
+    "h": 62,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "il_h",
+    "label": "InvoiceLine",
+    "kind": "rectangle",
+    "x": 680,
+    "y": 360,
+    "w": 240,
+    "h": 36,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "il_b",
+    "label": "PK InvoiceLineId\nFK InvoiceId\nFK TrackId\nUnitPrice\nQuantity",
+    "kind": "rectangle",
+    "x": 680,
+    "y": 396,
+    "w": 240,
+    "h": 125,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "in_h",
+    "label": "Invoice",
+    "kind": "rectangle",
+    "x": 1040,
+    "y": 360,
+    "w": 260,
+    "h": 36,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "in_b",
+    "label": "PK InvoiceId\nFK CustomerId\nInvoiceDate\nBillingAddress\nBillingCity\nBillingState\nBillingCountry\nBillingPostalCode\nTotal",
+    "kind": "rectangle",
+    "x": 1040,
+    "y": 396,
+    "w": 260,
+    "h": 209,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "cu_h",
+    "label": "Customer",
+    "kind": "rectangle",
+    "x": 1040,
+    "y": 720,
+    "w": 260,
+    "h": 36,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "cu_b",
+    "label": "PK CustomerId\nFirstName\nLastName\nCompany\nAddress\nCity\nState\nCountry\nPostalCode\nPhone\nFax\nEmail\nFK SupportRepId",
+    "kind": "rectangle",
+    "x": 1040,
+    "y": 756,
+    "w": 260,
+    "h": 329,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "em_h",
+    "label": "Employee",
+    "kind": "rectangle",
+    "x": 680,
+    "y": 720,
+    "w": 240,
+    "h": 36,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "em_b",
+    "label": "PK EmployeeId\nLastName\nFirstName\nTitle\nFK ReportsTo\nBirthDate\nHireDate\nAddress\nCity\nState\nCountry\nPostalCode\nPhone\nFax\nEmail",
+    "kind": "rectangle",
+    "x": 680,
+    "y": 756,
+    "w": 240,
+    "h": 371,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "a1",
+    "source": "ar_b",
+    "target": "al_b",
+    "label": "1:N",
+    "order": 50.0
+   },
+   {
+    "id": "a2",
+    "source": "al_b",
+    "target": "tr_b",
+    "label": "1:N",
+    "order": 50.0
+   },
+   {
+    "id": "a3",
+    "source": "tr_b",
+    "target": "ge_b",
+    "label": "1:N",
+    "order": 50.0
+   },
+   {
+    "id": "a4",
+    "source": "tr_b",
+    "target": "mt_b",
+    "label": "1:N",
+    "order": 190.0
+   },
+   {
+    "id": "a5",
+    "source": "pl_b",
+    "target": "pt_b",
+    "label": "1:N",
+    "order": 410.0
+   },
+   {
+    "id": "a6",
+    "source": "tr_b",
+    "target": "pt_b",
+    "label": "1:N",
+    "order": 327.5
+   },
+   {
+    "id": "a7",
+    "source": "tr_b",
+    "target": "il_h",
+    "label": "1:N",
+    "order": 302.5
+   },
+   {
+    "id": "a8",
+    "source": "in_b",
+    "target": "il_b",
+    "label": "1:N",
+    "order": 440.0
+   },
+   {
+    "id": "a9",
+    "source": "cu_h",
+    "target": "in_b",
+    "label": "1:N",
+    "order": 662.5
+   },
+   {
+    "id": "a10",
+    "source": "em_b",
+    "target": "cu_b",
+    "label": "1:N",
+    "order": 800.0
+   },
+   {
+    "id": "a11",
+    "source": "em_b",
+    "target": "em_b",
+    "label": "",
+    "order": 930.0
+   }
+  ],
+  "source": "elements of the last create_view call, checkpoints resolved",
+  "notes": []
+ }
+}

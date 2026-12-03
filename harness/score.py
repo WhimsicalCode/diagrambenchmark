@@ -304,8 +304,23 @@ def table_text(diagram, node, parents):
     return "\n".join([node.label] + [diagram.node(i).label for i in sorted(inside) if diagram.node(i)])
 
 
+def _stacked(diagram, parents, tolerance=8):
+    """Boxes stacked under a table's name box, touching it, with the same left edge and width:
+    a table drawn as a title box over a column box (or a column box per row). Each stacked box
+    is treated as inside the box above it."""
+    boxes = [n for n in diagram.nodes if n.box() and not n.is_container and n.id not in parents]
+    stacked = dict(parents)
+    for lower in boxes:
+        x0, y0, x1, _ = lower.box()
+        above = [u for u in boxes if u is not lower and abs(u.box()[0] - x0) <= tolerance
+                 and abs(u.box()[2] - x1) <= tolerance and -tolerance <= y0 - u.box()[3] <= tolerance]
+        if above:
+            stacked[lower.id] = above[0].id
+    return stacked
+
+
 def score_er(diagram, checklist):
-    parents = containers(diagram)
+    parents = _stacked(diagram, containers(diagram))
     first_line = lambda n: _norm(re.split(r"\n|\||:|\(|\[|-{3,}|\s{2,}", n.label.strip() or " ")[0])
     tops = [n for n in diagram.nodes if n.id not in parents or n.is_container]
     tables, missing_tables, missing_columns, shown, total_columns = {}, [], {}, 0, 0
