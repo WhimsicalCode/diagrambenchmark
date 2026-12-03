@@ -272,6 +272,9 @@ the first runs get wrong (`harness/test_score.py`).
   refresh token), then shows the account through the harness's Claude Code. Sign the
   browser in to the test account first. Sessions run in Claude Code, so the token is used
   by the client it was issued to.
+- **The computer must not sleep during a run.** A Mac that sleeps loses its network: the
+  agent's API calls fail and retry for many minutes, and the run is lost (2026-12-03). The
+  harness keeps it awake while a batch runs (`caffeinate`); keep it plugged in, lid open.
 - **Cleanup, per product:** Whimsical through its MCP `delete_resource` (to the trash);
   Eraser through MCP `delete_file`; Diagramzu through its REST API on `api.diagramzu.ai`
   (its docs say `diagramzu.ai`, which answers 404); Mermaid Chart through its REST API

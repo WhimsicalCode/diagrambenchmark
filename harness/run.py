@@ -101,7 +101,19 @@ def completed(task_id, product_id):
     return len(list(folder.glob("*/score.json"))) if folder.exists() else 0
 
 
+def stay_awake():
+    """Keep the computer awake while this batch runs (macOS caffeinate, ended with this
+    process): a Mac that sleeps mid-run loses its network, the agent's API calls fail and
+    retry for many minutes, and the session clock stops (2026-12-03: a run lost to sleep)."""
+    import shutil
+    import subprocess
+    if shutil.which("caffeinate"):
+        subprocess.Popen(["caffeinate", "-i", "-s", "-w", str(os.getpid())],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 def run(task_ids, product_ids, runs, model, judge=True, top_up=False):
+    stay_awake()
     products = load_products()
     tasks = {task_id: load_task(task_id) for task_id in task_ids}
     order = [(task_id, product_id, n) for task_id in task_ids for product_id in product_ids
