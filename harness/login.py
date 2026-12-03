@@ -157,8 +157,8 @@ def status():
                      "token from Claude Code" + (f", {round((expires - time.time()) / 86400)} days left" if expires else ""))
         elif product["auth"] == "oauth":
             path = PRIVATE_DIR / "tokens" / f"{product_id}.json"
-            if not path.exists():
-                state = "not signed in"
+            if not path.exists() or not json.loads(path.read_text()).get("tokens"):
+                state = "not signed in" + (" (a sign-in didn't finish; run it again)" if path.exists() else "")
             else:
                 expires = json.loads(path.read_text()).get("expires_at")
                 state = "signed in" + (" (token refreshes itself)" if not expires or expires > time.time()

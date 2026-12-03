@@ -56,5 +56,11 @@
     "mcp_url": "https://datadef.io/mcp",
     "auth": "oauth",
     "readback": "mcp"
+  },
+  "miro": {
+    "name": "Miro",
+    "mcp_url": "https://mcp.miro.com/",
+    "auth": "oauth",
+    "readback": "mcp"
   }
 }
