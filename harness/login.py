@@ -6,7 +6,8 @@
     uv run -m harness.login figma [--again]   via your Claude Code: adds the server, signs in if
                                        needed (--again: another account), copies the token
     uv run -m harness.login figma --read-token   paste Figma's read-only token (for read-back)
-    uv run -m harness.login miro --browser   sign a browser in, for screenshots of boards
+    uv run -m harness.login miro --browser   sign a browser in (Miro: screenshots; tldraw: it edits
+                                       only boards open in a browser tab)
     uv run -m harness.login check <product>   which account the credential is for (via Claude Code)
     uv run -m harness.login status     every product: how it signs in, and whether it is
 
@@ -195,7 +196,7 @@ def read_token(product_id):
     print(f"{product['name']}: read-only token {who}.")
 
 
-BROWSER_LOGIN = {"miro": "https://miro.com/login/"}
+BROWSER_LOGIN = {"miro": "https://miro.com/login/", "tldraw": "https://www.tldraw.com/"}
 
 
 def browser_profile(product_id):
