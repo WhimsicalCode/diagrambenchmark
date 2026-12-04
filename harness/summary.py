@@ -263,7 +263,28 @@ def focus_section(runs, products, name, focus, intro):
             f"{layout_html}")
 
 
-def build(since, notes, title, focus=None, figures_task="supabase-architecture", orders=None, only=None):
+def private_section(orders, products, name):
+    """The private tasks as totals per product only: no task names, prompts, reasons or
+    pictures, so the summary can be shared without showing what they ask."""
+    runs = [r for r in runs_from_orders(orders) if r["task"] not in TASKS and r["product"] in products]
+    if not runs:
+        return ""
+    tasks = sorted({r["task"] for r in runs})
+    rows = []
+    for product in products:
+        mine = [r for r in runs if r["product"] == product]
+        turns = [t for r in mine if not limited(r) for t in r["score"]["turns"] if not unreadable(r, t["turn"])]
+        whole = sum(all(t["passed"] for t in r["score"]["turns"]) for r in mine)
+        rows.append((-sum(t["passed"] for t in turns) / max(len(turns), 1),
+                     f"<tr><td>{html.escape(name[product])}</td><td class='n'>{sum(t['passed'] for t in turns)}/{len(turns)}</td>"
+                     f"<td class='n'>{whole}/{len(mine)}</td></tr>"))
+    table = ("<div class='scroll'><table><tr><th>Product</th><th class='n'>Turns passed</th><th class='n'>Tasks passed "
+             "in full</th></tr>" + "".join(r for _, r in sorted(rows, key=lambda x: x[0])) + "</table></div>")
+    return (f"<h2>Private tasks</h2><p class='note'>{len(tasks)} more tasks, kept private so no vendor, Whimsical "
+            f"included, can prepare for them. One run per task and product; only the totals are shown here.</p>{table}")
+
+
+def build(since, notes, title, focus=None, figures_task="supabase-architecture", orders=None, only=None, private=None):
     runs = runs_from_orders(orders) if orders else runs_since(since)
     if only:
         runs = [r for r in runs if r["product"] in only]
@@ -324,6 +345,7 @@ def build(since, notes, title, focus=None, figures_task="supabase-architecture",
             f"<td class='n'>${cost / max(len(tturns), 1):.3f}</td>"
             f"<td class='n'>{sum(1 for f in flags if f)}/{len(flags)}</td>"
             f"<td class='n'>{f'{statistics.median(crossings):g}' if crossings else '–'}</td></tr>")
+    private_html = private_section(private, products, name) if private else ""
     per_product = ("<div class='scroll'><table><tr><th>Product</th><th class='n'>Turns passed</th>"
                    "<th class='n'>Time per turn</th><th class='n'>Tool calls per turn</th><th class='n'>Agent cost "
                    "per turn</th><th class='n'>Pictures with a defect</th><th class='n'>Crossings per picture</th>"
@@ -386,13 +408,14 @@ Hover a square for the reason.</span></div>
 {results}
 <p class="note">"Not counted": a turn the test couldn't score fairly for a reason of its own (hover for it), left out
 of every count. Four more tasks are private and change every edition, so no vendor, Whimsical included, can tune for
-them; they aren't in this summary.</p>
+them; {"only their totals are shown, below" if private_html else "they aren't in this summary"}.</p>
 <h2>By product</h2>
 {per_product}
 <p class="note">Turns that weren't counted are left out. Time and tool calls: median per turn, then the range. Agent cost:
 the model's list price. Pictures with a defect: the judge saw at least one line through a box, label over text,
 overlapping boxes or cut-off text. Crossings: median number of crossing lines per picture, counted apart since some
 can't be avoided.</p>
+{private_html}
 {focus_html}
 <h2>What the diagrams look like</h2>
 <p class="note">{e(figure_notes.get(figures_task, TASKS[figures_task][0]))}, each drawn by the product's own renderer.
@@ -413,9 +436,12 @@ if __name__ == "__main__":
     parser.add_argument("--out", required=True)
     parser.add_argument("--focus", help="a product to look at closely: where it fell short")
     parser.add_argument("--figures", default="supabase-architecture", help="the task pictured for every product")
+    parser.add_argument("--private-order", action="append",
+                        help="a batch file of private-task runs: shown as totals per product only; repeat")
     args = parser.parse_args()
     notes = Path(args.notes).read_text() if args.notes else ""
     if not (args.since or args.order):
         parser.error("give --since or --order")
-    Path(args.out).write_text(build(args.since, notes, args.title, args.focus, args.figures, args.order, args.product))
+    Path(args.out).write_text(build(args.since, notes, args.title, args.focus, args.figures, args.order, args.product,
+                                     args.private_order))
     print(args.out)
