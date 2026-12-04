@@ -611,16 +611,23 @@ def score_clusters(diagram, checklist):
     notes = spec["notes"]
     nodes = [n for n in diagram.nodes if not n.is_container]
     words = lambda t: set(re.findall(r"[a-z0-9']+", t.lower()))
-    taken, matched, missing = set(), {}, []
+    # best pairs first: how much of the note a shape holds, then how close the two texts are
+    # overall, so "I lost my card" doesn't take the shape of "What should I do if I lost my card?"
+    taken, matched = set(), {}
+    pairs = []
+    node_words = {n.id: words(n.label) for n in nodes}
     for i, note in enumerate(notes):
         target = words(note["text"])
-        best = max((n for n in nodes if n.id not in taken),
-                   key=lambda n: len(target & words(n.label)) / max(len(target), 1), default=None)
-        if best and len(target & words(best.label)) / max(len(target), 1) >= spec.get("min_overlap", 0.8):
-            taken.add(best.id)
-            matched[i] = best
-        else:
-            missing.append(note["text"][:60])
+        for n in nodes:
+            shared = len(target & node_words[n.id])
+            cover = shared / max(len(target), 1)
+            if cover >= spec.get("min_overlap", 0.8):
+                pairs.append((cover, shared / max(len(target | node_words[n.id]), 1), i, n))
+    for cover, close, i, n in sorted(pairs, key=lambda p: (-p[0], -p[1], p[2])):
+        if i not in matched and n.id not in taken:
+            matched[i] = n
+            taken.add(n.id)
+    missing = [note["text"][:60] for i, note in enumerate(notes) if i not in matched]
     parents = containers(diagram)
     found = matched
     matched = {i: n for i, n in matched.items() if notes[i].get("group")}  # group null: any group will do

@@ -245,3 +245,16 @@ def test_branches_labelled_by_answer_boxes():
     assert score(boxes, spec)["passed"]
     bare = diagram(TREE, [("q", "a", ""), ("q", "b", "")])
     assert score(bare, spec)["unlabelled_branches"] == ["q"]
+
+
+def test_clusters_a_note_inside_a_longer_one_takes_its_own_shape():
+    spec = {"clusters": {"notes": [{"text": "I lost my card", "group": "lost"},
+                                   {"text": "What should I do if I lost my card?", "group": "lost"},
+                                   {"text": "Where is my parcel", "group": "ship"}]}}
+    g = [{"id": "a", "label": "Lost", "is_container": True, **box(0, 0, 400, 400)},
+         {"id": "b", "label": "Shipping", "is_container": True, **box(500, 0, 400, 400)}]
+    notes = [{"id": "long", "label": "What should I do if I lost my card?", "parent": "a", **box(10, 50)},
+             {"id": "short", "label": "I lost my card", "parent": "a", **box(10, 150)},
+             {"id": "p", "label": "Where is my parcel", "parent": "b", **box(510, 50)}]
+    result = score(diagram(g + notes), spec)
+    assert result["passed"] and result["steps_found"] == "3/3"

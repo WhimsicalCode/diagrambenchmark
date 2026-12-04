@@ -51,7 +51,8 @@ def access_token(product_id, server_url=None):
     data = _load(product_id)
     if not data.get("tokens"):
         raise SystemExit(f"{product_id}: not signed in. Run: uv run -m harness.login {product_id}")
-    if data.get("expires_at") and time.time() > data["expires_at"] - 300:
+    # refresh when under 30 minutes remain: a token that expires between two turns breaks the run
+    if data.get("expires_at") and time.time() > data["expires_at"] - 1800:
         data = _refresh(product_id, data)
     return data["tokens"]["access_token"]
 
