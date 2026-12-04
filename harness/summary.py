@@ -212,13 +212,15 @@ def picture(path, width=900):
     return "data:image/jpeg;base64," + base64.b64encode(buffer.getvalue()).decode()
 
 
-def focus_section(runs, products, name, focus, intro):
+def focus_section(runs, products, name, focus, intro, task_names=None):
     """Where one product fell short: each counted turn it failed, why, how many other
     products missed the same thing, and the picture of that turn."""
     e = html.escape
+    names = task_names or TASKS
+    order = list(names)
     mine = [r for r in runs if r["product"] == focus]
     failed = [(r, t) for r in mine for t in r["score"]["turns"] if outcome(r, t)[0] == "fail"]
-    passed_tasks = sorted({TASKS[r["task"]][0] for r in mine
+    passed_tasks = sorted({names[r["task"]][0] for r in mine
                            if all(outcome(r, t)[0] != "fail" for t in r["score"]["turns"])})
     items = []
     for r, t in failed:
@@ -237,8 +239,8 @@ def focus_section(runs, products, name, focus, intro):
         td = r["dir"] / f"turn-{t['turn']}"
         src = picture(td / "render.png")
         figure = (f"<figure class='wide'><div class='frame'><img src='{src}' alt='{e(name[focus])}: "
-                  f"{e(TASKS[r['task']][0])}'></div></figure>") if src else ""
-        items.append(f"<div class='miss'><h3>{e(TASKS[r['task']][0])}, {step}</h3><ul>"
+                  f"{e(names[r['task']][0])}'></div></figure>") if src else ""
+        items.append(f"<div class='miss'><h3>{e(names[r['task']][0])}, {step}</h3><ul>"
                      + "".join(f"<li>{x}</li>" for x in same) + f"</ul>{figure}</div>")
     total = [t for r in mine for t in r["score"]["turns"] if outcome(r, t)[0] != "na"]
     head = (f"<p class='note'>{e(name[focus])} passed {sum(t['passed'] for t in total)} of {len(total)} turns. "
@@ -247,7 +249,7 @@ def focus_section(runs, products, name, focus, intro):
     words = {"connector_through_shape": "a line runs through a box", "label_overlaps": "a label overlaps other text",
              "overlapping_shapes": "boxes overlap", "text_cut_off": "text is cut off or covered"}
     layout = []
-    for r in sorted(mine, key=lambda r: list(TASKS).index(r["task"])):
+    for r in sorted(mine, key=lambda r: order.index(r["task"])):
         for td in sorted(r["dir"].glob("turn-*")):
             judges = load(td / "judges.json") or {}
             answers = (next(iter(judges.values()), {}) or {}).get("answers") or {}
@@ -256,7 +258,7 @@ def focus_section(runs, products, name, focus, intro):
                 continue
             step = "first diagram" if td.name == "turn-1" else "the change"
             src = picture(td / "render.png")
-            layout.append(f"<div class='miss'><h3>{e(TASKS[r['task']][0])}, {step}</h3><ul>"
+            layout.append(f"<div class='miss'><h3>{e(names[r['task']][0])}, {step}</h3><ul>"
                           + "".join(f"<li>{e(w.capitalize())} ({a['count']}): <span class='count' style='display:inline'>"
                                     f"{e(a['where'])}</span></li>" for w, a in found) + "</ul>"
                           + (f"<figure class='wide'><div class='frame'><img src='{src}' alt=''></div></figure>" if src else "")
@@ -268,20 +270,28 @@ def focus_section(runs, products, name, focus, intro):
             f"{layout_html}")
 
 
-def build(since, notes, title, focus=None, figures_task="supabase-architecture", orders=None, only=None, private=None):
+def build(since, notes, title, focus=None, figures_task="supabase-architecture", orders=None, only=None, private=None,
+          show_private=False):
     runs = runs_from_orders(orders) if orders else runs_since(since)
     # private tasks: in the same tables, but only as "Private task N" and passed or failed:
     # no task name, prompt, failure reason or picture, until they're published
-    private_runs = [{**r, "private": True} for r in runs_from_orders(private)] if private else []
+    # (with show_private, for a page that stays with us: their names and reasons too)
+    private_runs = [{**r, "private": not show_private, "private_task": True}
+                    for r in runs_from_orders(private)] if private else []
     runs = [r for r in runs if r["task"] in TASKS] + private_runs
     if only:
         runs = [r for r in runs if r["product"] in only]
-    public_runs = [r for r in runs if not r.get("private")]
+    public_runs = [r for r in runs if not r.get("private_task")]
     products = [t for t in load_products() if any(r["product"] == t for r in runs)]
-    private_tasks = sorted({r["task"] for r in runs if r.get("private")})
+    private_tasks = sorted({r["task"] for r in runs if r.get("private_task")})
     tasks = [t for t in TASKS if any(r["task"] == t for r in runs)] + private_tasks
     task_names = {**{t: TASKS[t] for t in TASKS},
                   **{t: (f"Private task {k}", "Kept private until it's published") for k, t in enumerate(private_tasks, 1)}}
+    if show_private:
+        from harness.run import load_task
+        for t in private_tasks:
+            spec = load_task(t)
+            task_names[t] = (spec.get("title") or t, spec.get("summary") or spec.get("kind", ""))
     e = html.escape
 
     agent_cost = sum(t["session"].get("cost_usd") or 0 for r in runs for t in r["score"]["turns"])
@@ -331,7 +341,7 @@ def build(since, notes, title, focus=None, figures_task="supabase-architecture",
         passed = sum(t["passed"] for t in tturns)
 
         def part(private):
-            ts = [t for r in mine if bool(r.get("private")) == private and not limited(r)
+            ts = [t for r in mine if bool(r.get("private_task")) == private and not limited(r)
                   for t in r["score"]["turns"] if not unreadable(r, t["turn"])]
             return f"{sum(t['passed'] for t in ts)}/{len(ts)}" if ts else "–"
         split = f"<td class='n'>{part(False)}</td><td class='n'>{part(True)}</td>" if private_tasks else ""
@@ -383,7 +393,7 @@ def build(since, notes, title, focus=None, figures_task="supabase-architecture",
     runs_text = "one run per task and product" if most == 1 else f"up to {most} runs per task and product"
     top, _, bottom = notes.partition("<!-- after the results -->")
     top, _, focus_intro = top.partition("<!-- focus -->")
-    focus_html = focus_section(public_runs, products, name, focus, focus_intro) if focus else ""
+    focus_html = focus_section(runs if show_private else public_runs, products, name, focus, focus_intro, task_names) if focus else ""
     figure_notes = {
         "supabase-architecture": 'The architecture task after its change ("group the services behind the gateway, '
                                  'database at the bottom")',
@@ -407,7 +417,7 @@ ${agent_cost:.2f}, judge ${judge_cost:.2f}) and <b>{wall / 60:.0f} minutes</b> o
 Hover a square for the reason.</span></div>
 {results}
 <p class="note">"Not counted": a turn the test couldn't score fairly for a reason of its own (hover for it), left out
-of every count. {"Private tasks change every edition, so no vendor, Whimsical included, can tune for them; until they're published, only whether each turn passed is shown, not what they ask or why a turn failed." if private_tasks else "Four more tasks are private and change every edition, so no vendor, Whimsical included, can tune for them; they aren't in this summary."}</p>
+of every count. {"Private tasks change every edition, so no vendor, Whimsical included, can tune for them. This copy shows what they ask and why turns failed: keep it to ourselves until they're published." if private_tasks and show_private else "Private tasks change every edition, so no vendor, Whimsical included, can tune for them; until they're published, only whether each turn passed is shown, not what they ask or why a turn failed." if private_tasks else "Four more tasks are private and change every edition, so no vendor, Whimsical included, can tune for them; they aren't in this summary."}</p>
 <h2>By product</h2>
 {per_product}
 <p class="note">Turns that weren't counted are left out.{" Public and private: turns passed on each kind of task; the other columns cover both." if private_tasks else ""} Time and tool calls: median per turn, then the range. Agent cost:
@@ -436,10 +446,12 @@ if __name__ == "__main__":
     parser.add_argument("--figures", default="supabase-architecture", help="the task pictured for every product")
     parser.add_argument("--private-order", action="append",
                         help="a batch file of private-task runs: in the same tables, as \"Private task N\", passed or failed only; repeat")
+    parser.add_argument("--show-private", action="store_true",
+                        help="private tasks with their names, descriptions and failure reasons (a page not to share)")
     args = parser.parse_args()
     notes = Path(args.notes).read_text() if args.notes else ""
     if not (args.since or args.order):
         parser.error("give --since or --order")
     Path(args.out).write_text(build(args.since, notes, args.title, args.focus, args.figures, args.order, args.product,
-                                     args.private_order))
+                                     args.private_order, args.show_private))
     print(args.out)
