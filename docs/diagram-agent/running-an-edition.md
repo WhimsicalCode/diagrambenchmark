@@ -4,14 +4,14 @@ How to run an edition of the Diagram Agent benchmark from this repository, writt
 an agent or a person can do it months from now without the history. Read it top to
 bottom once; then follow "An edition, step by step".
 
-## What's built and what isn't (updated 2026-12-01)
+## What's built and what isn't (updated 2026-12-04)
 
 | Part | State |
 |---|---|
 | Agent sessions: pinned Claude Code, headless, isolated, one MCP server, several turns | built |
-| Read-back: draw.io, Excalidraw, Whimsical, Mermaid Chart, Diagramzu, Eraser | built: flowcharts, groups, ER, sequence diagrams, mind maps |
-| Read-back: Lucid, Figma (FigJam), Datadef, Miro | not built (Miro is handled last) |
-| Scoring for swimlanes, deletions and renames, timelines, note clusters (private tasks) | built; not yet run on products |
+| Read-back, picture and cleanup for the 10 listed products: draw.io, Excalidraw, Whimsical, Mermaid Chart, Eraser, Figma (FigJam), Lucid, Miro, tldraw, Mural | built: flowcharts, groups, ER, sequence diagrams, mind maps, object types |
+| Read-back for Diagramzu and Datadef (off the product list since 2026-12-04) | built, kept |
+| Scoring for swimlanes, deletions and renames, timelines, note clusters (private tasks) | built; run once (2026-12-03), checklists being calibrated |
 | Positions for Eraser diagrams written as code (for "below" checks) | not built |
 | Checklist scoring, edit stability ("steps moved") | built |
 | The six fixed tasks, built from pinned sources (`diagram-agent/build_tasks.py`) | built |
@@ -22,7 +22,7 @@ bottom once; then follow "An edition, step by step".
 | Judge panel from three vendors, held-out calibration set | not built |
 | Redaction of runs for publication | built |
 | Private-task fingerprints | built |
-| Local report page | built |
+| Local report page; round summary (`harness.summary`, by `--since` or `--order` batch files, `--product`, `--focus`) | built |
 | Release assets, the published page (`web/`) | not built |
 
 Update this table as parts are built.
