@@ -278,7 +278,7 @@ def build(since, notes, title, focus=None, figures_task="supabase-architecture",
     # no task name, prompt, failure reason or picture, until they're published
     # (with show_private, for a page that stays with us: their names and reasons too)
     private_runs = [{**r, "private": not show_private, "private_task": True}
-                    for r in runs_from_orders(private)] if private else []
+                    for r in runs_from_orders(private) if r["task"] not in TASKS] if private else []
     runs = [r for r in runs if r["task"] in TASKS] + private_runs
     if only:
         runs = [r for r in runs if r["product"] in only]
