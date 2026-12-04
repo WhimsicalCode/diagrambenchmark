@@ -1,0 +1,266 @@
+{
+ "task": "supabase-architecture",
+ "turn": 1,
+ "expected_passed": false,
+ "diagram": {
+  "product": "tldraw",
+  "nodes": [
+   {
+    "id": "shape:gw",
+    "label": "api-gw\nenvoy v1.39.6\n:8000",
+    "kind": "rectangle",
+    "x": 0,
+    "y": 300,
+    "w": 200,
+    "h": 122,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "shape:studio",
+    "label": "studio\nsupabase/studio",
+    "kind": "rectangle",
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 122,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "shape:auth",
+    "label": "auth (gotrue)",
+    "kind": "rectangle",
+    "x": 450,
+    "y": 0,
+    "w": 200,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "shape:rest",
+    "label": "rest (postgrest)",
+    "kind": "rectangle",
+    "x": 450,
+    "y": 110,
+    "w": 200,
+    "h": 92,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "shape:realtime",
+    "label": "realtime",
+    "kind": "rectangle",
+    "x": 450,
+    "y": 220,
+    "w": 200,
+    "h": 70,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "shape:meta",
+    "label": "meta (postgres-meta)",
+    "kind": "rectangle",
+    "x": 450,
+    "y": 330,
+    "w": 200,
+    "h": 122,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "shape:functions",
+    "label": "functions (edge-runtime)",
+    "kind": "rectangle",
+    "x": 450,
+    "y": 480,
+    "w": 200,
+    "h": 122,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "shape:storage",
+    "label": "storage (storage-api)",
+    "kind": "rectangle",
+    "x": 450,
+    "y": 640,
+    "w": 200,
+    "h": 92,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "shape:imgproxy",
+    "label": "imgproxy\n:5001",
+    "kind": "rectangle",
+    "x": 450,
+    "y": 790,
+    "w": 200,
+    "h": 92,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "shape:db",
+    "label": "db\nsupabase/postgres 17",
+    "kind": "rectangle",
+    "x": 950,
+    "y": 280,
+    "w": 200,
+    "h": 122,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "shape:supavisor",
+    "label": "supavisor\n(pooler)",
+    "kind": "rectangle",
+    "x": 950,
+    "y": 60,
+    "w": 200,
+    "h": 92,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "shape:4Vc09KYLL-RKSsDZEnGFT",
+    "source": "shape:studio",
+    "target": "shape:gw",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "shape:GUPyXfyGh6wWcMU3190tm",
+    "source": "shape:gw",
+    "target": "shape:auth",
+    "label": "/auth/v1/",
+    "order": null
+   },
+   {
+    "id": "shape:clVehl5vVUay4c8FuEbih",
+    "source": "shape:gw",
+    "target": "shape:rest",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "shape:jDCvUITKPZX7JEMYMrPuk",
+    "source": "shape:gw",
+    "target": "shape:realtime",
+    "label": "/realtime/v1/",
+    "order": null
+   },
+   {
+    "id": "shape:fUQKh4gX4YI792yGZKTQy",
+    "source": "shape:gw",
+    "target": "shape:meta",
+    "label": "/pg/",
+    "order": null
+   },
+   {
+    "id": "shape:JD_RlEwP8n6q47k9vircj",
+    "source": "shape:studio",
+    "target": "shape:meta",
+    "label": "PG_META_URL",
+    "order": null
+   },
+   {
+    "id": "shape:mAA4oLJtxXIIuj2T-H4ED",
+    "source": "shape:functions",
+    "target": "shape:gw",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "shape:EI2IZ9LX4JY67Qm1rKdbP",
+    "source": "shape:gw",
+    "target": "shape:functions",
+    "label": "/functions/v1/",
+    "order": null
+   },
+   {
+    "id": "shape:ppI3UXPLByRnaeU5gfNT1",
+    "source": "shape:gw",
+    "target": "shape:storage",
+    "label": "/storage/v1/",
+    "order": null
+   },
+   {
+    "id": "shape:BtUURbnR4W1uNQyxnFdYl",
+    "source": "shape:storage",
+    "target": "shape:imgproxy",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "shape:E1tcPExLOP7ph2KxV3inY",
+    "source": "shape:storage",
+    "target": "shape:db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "shape:R5YRozr2I3A8wYYf5kO_z",
+    "source": "shape:functions",
+    "target": "shape:db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "shape:AQOl3_skp0BOLMfpHYEl5",
+    "source": "shape:meta",
+    "target": "shape:db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "shape:wNXQlv7LCwR-GMfvWM6Xg",
+    "source": "shape:realtime",
+    "target": "shape:db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "shape:wtvt7b0qq6hrU_JrU4DXj",
+    "source": "shape:rest",
+    "target": "shape:db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "shape:4o9PNRK4GYf5S0x1ZnzlV",
+    "source": "shape:auth",
+    "target": "shape:db",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "shape:WLupdFJ3U43ViDQcWe4wM",
+    "source": "shape:supavisor",
+    "target": "shape:db",
+    "label": "",
+    "order": null
+   }
+  ],
+  "source": "tldraw board, read from tldraw's own editor in a signed-in tab",
+  "notes": [],
+  "object_types": []
+ }
+}

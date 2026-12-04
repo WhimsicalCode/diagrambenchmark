@@ -910,6 +910,17 @@ def miro(product_id, product, calls):
     return diagram
 
 
+def _boxes_as_groups(diagram):
+    """On an open canvas, a box drawn around other shapes is a zone, not a step (as for
+    Excalidraw): what its box holds is inside it."""
+    def holds(outer, inner):
+        return outer and inner and outer[0] <= inner[0] and outer[1] <= inner[1] and outer[2] >= inner[2] and outer[3] >= inner[3]
+    for n in diagram.nodes:
+        if not n.is_container and any(m is not n and holds(n.box(), m.box()) for m in diagram.nodes):
+            n.is_container = True
+    return diagram
+
+
 # ---------------------------------------------------------------- Mural
 
 MURAL_WRITES = ("create_", "update_widgets", "delete_widgets", "move_widgets_to_area", "add_template_to_canvas")
@@ -933,7 +944,9 @@ def mural_id(calls):
 
 
 def _markdown_plain(text):
-    text = re.sub(r"\*\*|__|~~|`", "", text or "")
+    # a bold run ends a line: Mural reads "**db**\nPostgres 17" back as "**db**Postgres 17"
+    text = re.sub(r"\*\*([^*]+)\*\*(?=\S)", "\\1\n", text or "")
+    text = re.sub(r"\*\*|__|~~|`", "", text)
     return _plain(text)
 
 
@@ -975,13 +988,28 @@ def mural_from_widgets(listed, raw):
         elif "Area" in kind or w.get("widget_type") == "area":
             diagram.nodes.append(Node(id=w["widget_id"], label=_markdown_plain(props.get("title") or w.get("text")),
                                       kind="area", is_container=True, parent=props.get("parentId"), **box))
+        elif kind == "TableCellWidget" or w.get("widget_type") == "table_cell":
+            continue  # read with its table below
         elif "Table" in kind or w.get("widget_type") == "table":
-            diagram.nodes.append(Node(id=w["widget_id"], label=_markdown_plain(w.get("text") or props.get("text") or ""),
+            # a table: its cells, row by row (the table's own row and column order), one line a row
+            rows = [r_["rowId"] for r_ in props.get("rows", [])]
+            columns = [c_["columnId"] for c_ in props.get("columns", [])]
+            cells = {}
+            for c in raw.values():
+                cp = c.get("properties") or {}
+                if c.get("type", "").endswith("TableCellWidget") and cp.get("parentId") == w["widget_id"]:
+                    cells[(cp.get("rowId"), cp.get("columnId"))] = _markdown_plain(((cp.get("textContent") or {}).get("text")) or "")
+            lines = [" ".join(t for t in (cells.get((r_, c_), "") for c_ in columns) if t) for r_ in rows]
+            title = _markdown_plain(props.get("title") or "")
+            diagram.nodes.append(Node(id=w["widget_id"], label="\n".join([title] * bool(title) + [l for l in lines if l]),
                                       kind="table", parent=props.get("parentId"), **box))
         elif w.get("text"):
             diagram.notes.append(f"free text: {_markdown_plain(w['text'])!r}")
+    cell_table = {c["id"]: (c.get("properties") or {}).get("parentId") for c in raw.values()
+                  if c.get("type", "").endswith("TableCellWidget")}
     for w, props in arrows:
         start, end = props.get("startRefId"), props.get("endRefId")
+        start, end = cell_table.get(start, start), cell_table.get(end, end)  # a cell's arrow is its table's
         if props.get("startTipType", "none") not in ("none", None) and props.get("endTipType", "none") in ("none", None):
             start, end = end, start
         label = " ".join(l.get("text", "") for l in ((props.get("label") or {}).get("labels") or [])) or w.get("text", "")
@@ -993,7 +1021,7 @@ def mural(product_id, product, calls):
     found = mural_id(calls)
     if not found:
         return Diagram(product=product_id, notes=["no mural created or changed in the transcript"])
-    diagram = mural_from_widgets(*mural_widgets(product_id, product, found))
+    diagram = _boxes_as_groups(mural_from_widgets(*mural_widgets(product_id, product, found)))
     diagram.product = product_id
     return diagram
 
@@ -1053,7 +1081,7 @@ def tldraw(product_id, product, calls):
     board = tl.board_id(calls)
     if not board:
         return Diagram(product=product_id, notes=["no tldraw board created or drawn on in the transcript"])
-    diagram = tldraw_from_shapes(tldraw_shapes(board))
+    diagram = _boxes_as_groups(tldraw_from_shapes(tldraw_shapes(board)))
     diagram.product = product_id
     return diagram
 

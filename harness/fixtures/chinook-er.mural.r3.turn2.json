@@ -1,0 +1,250 @@
+{
+ "task": "chinook-er",
+ "turn": 2,
+ "expected_passed": true,
+ "diagram": {
+  "product": "mural",
+  "nodes": [
+   {
+    "id": "995f0bfd23f3b5b92acc3477fb1c519f-1796379623325",
+    "label": "MediaType\nMediaTypeId PK, INTEGER\nName NVARCHAR(120)",
+    "kind": "table",
+    "x": 2200,
+    "y": 2500,
+    "w": 413,
+    "h": 316.1999999999998,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "7ee630388c8df6683dbef1ae08559c26-1796379622156",
+    "label": "Genre\nGenreId PK, INTEGER\nName NVARCHAR(120)",
+    "kind": "table",
+    "x": 1650,
+    "y": 2500,
+    "w": 413,
+    "h": 316.1999999999998,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "d921dc9abd22c12d2be7c4d4d5efc128-1796379613135",
+    "label": "Customer\nCustomerId PK, INTEGER\nFirstName NVARCHAR(40)\nLastName NVARCHAR(20)\nCompany NVARCHAR(80)\nAddress NVARCHAR(70)\nCity NVARCHAR(40)\nState NVARCHAR(40)\nCountry NVARCHAR(40)\nPostalCode NVARCHAR(10)\nPhone NVARCHAR(24)\nFax NVARCHAR(24)\nEmail NVARCHAR(60)\nSupportRepId FK \u2192 Employee",
+    "kind": "table",
+    "x": 550,
+    "y": 0,
+    "w": 413,
+    "h": 1494.28,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "f8b6655452b896f48a1cd2bc266adf00-1796379620911",
+    "label": "Playlist\nPlaylistId PK, INTEGER\nName NVARCHAR(120)",
+    "kind": "table",
+    "x": 2200,
+    "y": 1900,
+    "w": 413,
+    "h": 316.1999999999998,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "5c959c16bc21f1788a22f348fa8d2ee2-1796379669501",
+    "label": "Review\nReviewId PK, INTEGER\nCustomerId FK \u2192 Customer\nTrackId FK \u2192 Track\nRating INTEGER (1\u20135)\nComment NVARCHAR(1000)\nReviewDate DATETIME",
+    "kind": "table",
+    "x": 2200,
+    "y": 0,
+    "w": 413,
+    "h": 710.5,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "eb966ece9f637e7acb157b30b86b2e53-1796379616653",
+    "label": "Album\nAlbumId PK, INTEGER\nTitle NVARCHAR(160)\nArtistId FK \u2192 Artist",
+    "kind": "table",
+    "x": 550,
+    "y": 1900,
+    "w": 413,
+    "h": 406.25,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "57c34f6d99092919e74f129ff46f06b6-1796379619641",
+    "label": "PlaylistTrack\nPlaylistId PK, FK \u2192 Playlist\nTrackId PK, FK \u2192 Track",
+    "kind": "table",
+    "x": 1650,
+    "y": 1900,
+    "w": 413,
+    "h": 316.1999999999998,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "50964993f61e3463d16ca957d49d6526-1796379612512",
+    "label": "Employee\nEmployeeId PK, INTEGER\nLastName NVARCHAR(20)\nFirstName NVARCHAR(20)\nTitle NVARCHAR(30)\nReportsTo FK \u2192 Employee\nBirthDate DATETIME\nHireDate DATETIME\nAddress NVARCHAR(70)\nCity NVARCHAR(40)\nState NVARCHAR(40)\nCountry NVARCHAR(40)\nPostalCode NVARCHAR(10)\nPhone NVARCHAR(24)\nFax NVARCHAR(24)\nEmail NVARCHAR(60)",
+    "kind": "table",
+    "x": 0,
+    "y": 0,
+    "w": 413,
+    "h": 1674.38,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "e92efd784db0bae3ed5c5d2c1b8ae6e5-1796379615373",
+    "label": "Artist\nArtistId PK, INTEGER\nName NVARCHAR(120)",
+    "kind": "table",
+    "x": 0,
+    "y": 1900,
+    "w": 413,
+    "h": 316.1999999999998,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "ca5fdfc5d1e16e63993614d1e1096e80-1796379614157",
+    "label": "InvoiceLine\nInvoiceLineId PK, INTEGER\nInvoiceId FK \u2192 Invoice\nTrackId FK \u2192 Track\nUnitPrice NUMERIC(10,2)\nQuantity INTEGER",
+    "kind": "table",
+    "x": 1650,
+    "y": 0,
+    "w": 413,
+    "h": 603.4,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "dca9903c17e89ccac9ca73a23aaea9d5-1796379618399",
+    "label": "Track\nTrackId PK, INTEGER\nName NVARCHAR(200)\nAlbumId FK \u2192 Album\nMediaTypeId FK \u2192 MediaType\nGenreId FK \u2192 Genre\nComposer NVARCHAR(220)\nMilliseconds INTEGER\nBytes INTEGER\nUnitPrice NUMERIC(10,2)",
+    "kind": "table",
+    "x": 1100,
+    "y": 1900,
+    "w": 413,
+    "h": 997.69,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "f015d5b0b7846253eb6d237152cdf12d-1796379613623",
+    "label": "Invoice\nInvoiceId PK, INTEGER\nCustomerId FK \u2192 Customer\nInvoiceDate DATETIME\nBillingAddress NVARCHAR(70)\nBillingCity NVARCHAR(40)\nBillingState NVARCHAR(40)\nBillingCountry NVARCHAR(40)\nBillingPostalCode NVARCHAR(10)\nTotal NUMERIC(10,2)",
+    "kind": "table",
+    "x": 1100,
+    "y": 0,
+    "w": 413,
+    "h": 1048.84,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "61629a2beeb6474ee2db02f06fe6a36f-1796379643917",
+    "source": "57c34f6d99092919e74f129ff46f06b6-1796379619641",
+    "target": "dca9903c17e89ccac9ca73a23aaea9d5-1796379618399",
+    "label": "PlaylistTrack.TrackId \u2192 Track (N:1)",
+    "order": null
+   },
+   {
+    "id": "feaec15d955e8e27910646fe2b7cd39c-1796379643917",
+    "source": "d921dc9abd22c12d2be7c4d4d5efc128-1796379613135",
+    "target": "50964993f61e3463d16ca957d49d6526-1796379612512",
+    "label": "Customer.SupportRepId \u2192 Employee (N:1)",
+    "order": null
+   },
+   {
+    "id": "dae99b3716ae7055a3f16e8a2303d62a-1796379643917",
+    "source": "dca9903c17e89ccac9ca73a23aaea9d5-1796379618399",
+    "target": "eb966ece9f637e7acb157b30b86b2e53-1796379616653",
+    "label": "Track.AlbumId \u2192 Album (N:1)",
+    "order": null
+   },
+   {
+    "id": "7931641dbeeaa95cea971804fcc98d02-1796379643917",
+    "source": "57c34f6d99092919e74f129ff46f06b6-1796379619641",
+    "target": "f8b6655452b896f48a1cd2bc266adf00-1796379620911",
+    "label": "PlaylistTrack.PlaylistId \u2192 Playlist (N:1)",
+    "order": null
+   },
+   {
+    "id": "5b1a94ae481073f2fe5b7449ae5fe5d0-1796379672860",
+    "source": "5c959c16bc21f1788a22f348fa8d2ee2-1796379669501",
+    "target": "d921dc9abd22c12d2be7c4d4d5efc128-1796379613135",
+    "label": "Review.CustomerId \u2192 Customer (N:1)",
+    "order": null
+   },
+   {
+    "id": "77bca152e6da6353ed6f084430105c39-1796379643917",
+    "source": "f015d5b0b7846253eb6d237152cdf12d-1796379613623",
+    "target": "d921dc9abd22c12d2be7c4d4d5efc128-1796379613135",
+    "label": "Invoice.CustomerId \u2192 Customer (N:1)",
+    "order": null
+   },
+   {
+    "id": "9e423fc4da906554e4b88dcbf2ad5ee5-1796379643917",
+    "source": "ca5fdfc5d1e16e63993614d1e1096e80-1796379614157",
+    "target": "dca9903c17e89ccac9ca73a23aaea9d5-1796379618399",
+    "label": "InvoiceLine.TrackId \u2192 Track (N:1)",
+    "order": null
+   },
+   {
+    "id": "d1fcd8f2bc4e00900974bcf82ee05d39-1796379643917",
+    "source": "dca9903c17e89ccac9ca73a23aaea9d5-1796379618399",
+    "target": "995f0bfd23f3b5b92acc3477fb1c519f-1796379623325",
+    "label": "Track.MediaTypeId \u2192 MediaType (N:1)",
+    "order": null
+   },
+   {
+    "id": "221ac82f375c9e01f60fb94ef59a9dda-1796379643917",
+    "source": "eb966ece9f637e7acb157b30b86b2e53-1796379616653",
+    "target": "e92efd784db0bae3ed5c5d2c1b8ae6e5-1796379615373",
+    "label": "Album.ArtistId \u2192 Artist (N:1)",
+    "order": null
+   },
+   {
+    "id": "d63037d5a82984c70d742914f0a1c3e4-1796379643917",
+    "source": "ca5fdfc5d1e16e63993614d1e1096e80-1796379614157",
+    "target": "f015d5b0b7846253eb6d237152cdf12d-1796379613623",
+    "label": "InvoiceLine.InvoiceId \u2192 Invoice (N:1)",
+    "order": null
+   },
+   {
+    "id": "17fb7fc943761f1d1b3f1a42118e2149-1796379672860",
+    "source": "5c959c16bc21f1788a22f348fa8d2ee2-1796379669501",
+    "target": "dca9903c17e89ccac9ca73a23aaea9d5-1796379618399",
+    "label": "Review.TrackId \u2192 Track (N:1)",
+    "order": null
+   },
+   {
+    "id": "edd5c342104ca6633dee938810273042-1796379643917",
+    "source": "50964993f61e3463d16ca957d49d6526-1796379612512",
+    "target": "50964993f61e3463d16ca957d49d6526-1796379612512",
+    "label": "Employee.ReportsTo \u2192 Employee (self)",
+    "order": null
+   },
+   {
+    "id": "1b0eb56ad95dd929fc6f23570528e587-1796379643917",
+    "source": "dca9903c17e89ccac9ca73a23aaea9d5-1796379618399",
+    "target": "7ee630388c8df6683dbef1ae08559c26-1796379622156",
+    "label": "Track.GenreId \u2192 Genre (N:1)",
+    "order": null
+   }
+  ],
+  "source": "Mural's canvas, read back through its MCP list_widgets and get_widget_by_id",
+  "notes": [],
+  "object_types": []
+ }
+}

@@ -9,6 +9,7 @@ import argparse
 import base64
 import html
 import json
+import re
 import statistics
 from datetime import datetime, timezone
 from pathlib import Path
@@ -109,6 +110,26 @@ def runs_since(since):
             continue
         out.append({"dir": run_dir, "task": run_dir.parts[-3], "product": run_dir.parts[-2], "meta": meta,
                     "score": load(score_file), "started": started})
+    return out
+
+
+def runs_from_orders(order_files):
+    """The runs of one or more batches: each batch file (runs/order-<start>.json) lists
+    (task, product, run number); its run is the first folder of that number made after the
+    batch started."""
+    out = []
+    for order_file in order_files:
+        path = Path(order_file) if Path(order_file).is_absolute() else DATA_DIR / "runs" / order_file
+        start = re.search(r"order-(\d{8}T\d{6}Z)", path.name).group(1)
+        for task, product, n in json.loads(path.read_text()):
+            folders = sorted(f for f in (DATA_DIR / "runs" / task / product).glob(f"*-{n}")
+                             if f.name[:16] >= start[:15] and (f / "score.json").exists())
+            if not folders:
+                continue
+            run_dir = folders[0]
+            meta = load(run_dir / "meta.json") or {}
+            out.append({"dir": run_dir, "task": task, "product": product, "meta": meta,
+                        "score": load(run_dir / "score.json"), "started": meta.get("started_at", run_dir.name)})
     return out
 
 
@@ -242,8 +263,10 @@ def focus_section(runs, products, name, focus, intro):
             f"{layout_html}")
 
 
-def build(since, notes, title, focus=None, figures_task="supabase-architecture"):
-    runs = runs_since(since)
+def build(since, notes, title, focus=None, figures_task="supabase-architecture", orders=None, only=None):
+    runs = runs_from_orders(orders) if orders else runs_since(since)
+    if only:
+        runs = [r for r in runs if r["product"] in only]
     products = [t for t in load_products() if any(r["product"] == t for r in runs)]
     tasks = [t for t in TASKS if any(r["task"] == t for r in runs)]
     e = html.escape
@@ -382,7 +405,9 @@ One picture is one run: the squares give that turn in every run.</p>
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--since", required=True, help="start of the round: YYYY-MM-DD or YYYY-MM-DDTHH:MM (UTC)")
+    parser.add_argument("--since", help="start of the round: YYYY-MM-DD or YYYY-MM-DDTHH:MM (UTC)")
+    parser.add_argument("--order", action="append", help="a batch file (runs/order-*.json); repeat for several")
+    parser.add_argument("--product", action="append", help="only these products; repeat")
     parser.add_argument("--notes", help="an HTML fragment with the round's findings")
     parser.add_argument("--title", default="Diagram Agent benchmark: test round")
     parser.add_argument("--out", required=True)
@@ -390,5 +415,7 @@ if __name__ == "__main__":
     parser.add_argument("--figures", default="supabase-architecture", help="the task pictured for every product")
     args = parser.parse_args()
     notes = Path(args.notes).read_text() if args.notes else ""
-    Path(args.out).write_text(build(args.since, notes, args.title, args.focus, args.figures))
+    if not (args.since or args.order):
+        parser.error("give --since or --order")
+    Path(args.out).write_text(build(args.since, notes, args.title, args.focus, args.figures, args.order, args.product))
     print(args.out)

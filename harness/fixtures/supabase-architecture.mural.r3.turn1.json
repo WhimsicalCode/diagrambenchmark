@@ -1,0 +1,285 @@
+{
+ "task": "supabase-architecture",
+ "turn": 1,
+ "expected_passed": false,
+ "diagram": {
+  "product": "mural",
+  "nodes": [
+   {
+    "id": "3a950452426f0844948856c715ab1885-1796378824639",
+    "label": "db\nPostgres 17",
+    "kind": "database",
+    "x": 498,
+    "y": 698,
+    "w": 284,
+    "h": 134,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "fdf528a19999aa6efb92d268c632c0af-1796378824639",
+    "label": "studio\nsupabase/studio",
+    "kind": "rounded_square",
+    "x": -2,
+    "y": 398,
+    "w": 164,
+    "h": 94,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "2d7cc001a309ee1b31a7c485e280b2d1-1796378824639",
+    "label": "auth\nGoTrue",
+    "kind": "rounded_square",
+    "x": 398,
+    "y": 398,
+    "w": 164,
+    "h": 94,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "030e5454adb4f2d7e4cdc2dffb1da55c-1796378824639",
+    "label": "rest\nPostgREST",
+    "kind": "rounded_square",
+    "x": 598,
+    "y": 398,
+    "w": 164,
+    "h": 94,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "0a36f91b5eb170a24f9412cca9d133c0-1796378824639",
+    "label": "api-gw\nEnvoy v1.39.6",
+    "kind": "rounded_square",
+    "x": 498,
+    "y": 178,
+    "w": 284,
+    "h": 104,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "9657da7c1aa7c93b487a2f089a40ce43-1796378824639",
+    "label": "storage\nstorage-api",
+    "kind": "rounded_square",
+    "x": 1198,
+    "y": 398,
+    "w": 164,
+    "h": 94,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "208e37e27790625870f5cd4b6e167d97-1796378824639",
+    "label": "realtime",
+    "kind": "rounded_square",
+    "x": 798,
+    "y": 398,
+    "w": 164,
+    "h": 94,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "0d8c192149070d3cd33335b0348b0f0e-1796378824639",
+    "label": "Clients\n(browser / apps)",
+    "kind": "ellipse",
+    "x": 518,
+    "y": -2,
+    "w": 244,
+    "h": 104,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "4707699dfd56e65e0044adc4b5b749d9-1796378824639",
+    "label": "meta\npostgres-meta",
+    "kind": "rounded_square",
+    "x": 198,
+    "y": 398,
+    "w": 164,
+    "h": 94,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "ba79b8ef12d91eabd02db8fe6d5a16fb-1796378824639",
+    "label": "supavisor\nconnection pooler",
+    "kind": "rounded_square",
+    "x": 98,
+    "y": 718,
+    "w": 204,
+    "h": 94,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "b8f2c38db24f1dd781d97149b7280632-1796378824639",
+    "label": "imgproxy",
+    "kind": "rounded_square",
+    "x": 1198,
+    "y": 178,
+    "w": 164,
+    "h": 94,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "a1d46680eea7fc5a76e0c5a9a692c37f-1796378824639",
+    "label": "functions\nedge-runtime",
+    "kind": "rounded_square",
+    "x": 998,
+    "y": 398,
+    "w": 164,
+    "h": 94,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "5b7af44fcd2e0b5d0bde73128c91a844-1796378840219",
+    "source": "a1d46680eea7fc5a76e0c5a9a692c37f-1796378824639",
+    "target": "0a36f91b5eb170a24f9412cca9d133c0-1796378824639",
+    "label": "SUPABASE_URL",
+    "order": null
+   },
+   {
+    "id": "240883357d06fd4a39cca64e1a7d0217-1796378840219",
+    "source": "fdf528a19999aa6efb92d268c632c0af-1796378824639",
+    "target": "4707699dfd56e65e0044adc4b5b749d9-1796378824639",
+    "label": "PG_META_URL",
+    "order": null
+   },
+   {
+    "id": "2c202b0620819b00194d3a2834e09ba1-1796378840219",
+    "source": "2d7cc001a309ee1b31a7c485e280b2d1-1796378824639",
+    "target": "3a950452426f0844948856c715ab1885-1796378824639",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "87f069b8f8d0777d5ddbecc57be5d435-1796378840219",
+    "source": "4707699dfd56e65e0044adc4b5b749d9-1796378824639",
+    "target": "3a950452426f0844948856c715ab1885-1796378824639",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "5b1542f3a10c0aafe721fb7cc1efa627-1796378840219",
+    "source": "030e5454adb4f2d7e4cdc2dffb1da55c-1796378824639",
+    "target": "3a950452426f0844948856c715ab1885-1796378824639",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "8a44ff2b98c5c3856453a14f00513209-1796378840219",
+    "source": "0a36f91b5eb170a24f9412cca9d133c0-1796378824639",
+    "target": "fdf528a19999aa6efb92d268c632c0af-1796378824639",
+    "label": "/ /mcp",
+    "order": null
+   },
+   {
+    "id": "91ddd471d11718743faff0bb9ffd57d7-1796378840219",
+    "source": "ba79b8ef12d91eabd02db8fe6d5a16fb-1796378824639",
+    "target": "3a950452426f0844948856c715ab1885-1796378824639",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "9128cb36cee09c5eccbb47efd22ca217-1796378840219",
+    "source": "0a36f91b5eb170a24f9412cca9d133c0-1796378824639",
+    "target": "9657da7c1aa7c93b487a2f089a40ce43-1796378824639",
+    "label": "/storage/v1/",
+    "order": null
+   },
+   {
+    "id": "3e4f3389208f5ba3bacb8d93fe6ce0b9-1796378840219",
+    "source": "0a36f91b5eb170a24f9412cca9d133c0-1796378824639",
+    "target": "2d7cc001a309ee1b31a7c485e280b2d1-1796378824639",
+    "label": "/auth/v1/",
+    "order": null
+   },
+   {
+    "id": "a1cc29ece069b2ed7ac8e4da67908fdc-1796378840219",
+    "source": "0d8c192149070d3cd33335b0348b0f0e-1796378824639",
+    "target": "0a36f91b5eb170a24f9412cca9d133c0-1796378824639",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "3c2fd817614e5e01441536ecc95264e7-1796378840219",
+    "source": "0a36f91b5eb170a24f9412cca9d133c0-1796378824639",
+    "target": "4707699dfd56e65e0044adc4b5b749d9-1796378824639",
+    "label": "/pg/",
+    "order": null
+   },
+   {
+    "id": "3bc7d94e2a8673e128227dc7aa989c90-1796378840219",
+    "source": "0a36f91b5eb170a24f9412cca9d133c0-1796378824639",
+    "target": "208e37e27790625870f5cd4b6e167d97-1796378824639",
+    "label": "/realtime/v1/",
+    "order": null
+   },
+   {
+    "id": "8f21bfe8a1d0edea557ed2cd3ab5f016-1796378840219",
+    "source": "9657da7c1aa7c93b487a2f089a40ce43-1796378824639",
+    "target": "3a950452426f0844948856c715ab1885-1796378824639",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "995616592034867517f4d19a10d2b4fd-1796378840219",
+    "source": "9657da7c1aa7c93b487a2f089a40ce43-1796378824639",
+    "target": "b8f2c38db24f1dd781d97149b7280632-1796378824639",
+    "label": "image transforms",
+    "order": null
+   },
+   {
+    "id": "be439e97353703ed1b407a1ef50b40a1-1796378840219",
+    "source": "0a36f91b5eb170a24f9412cca9d133c0-1796378824639",
+    "target": "a1d46680eea7fc5a76e0c5a9a692c37f-1796378824639",
+    "label": "/functions/v1/",
+    "order": null
+   },
+   {
+    "id": "ed509fc2a8019b9de5fb21e5d625e4c3-1796378840219",
+    "source": "a1d46680eea7fc5a76e0c5a9a692c37f-1796378824639",
+    "target": "3a950452426f0844948856c715ab1885-1796378824639",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "5911b296a0ca8cc335147b140fba488e-1796378840219",
+    "source": "208e37e27790625870f5cd4b6e167d97-1796378824639",
+    "target": "3a950452426f0844948856c715ab1885-1796378824639",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "90cf67c5e47b167eb9653b089df42b16-1796378840219",
+    "source": "0a36f91b5eb170a24f9412cca9d133c0-1796378824639",
+    "target": "030e5454adb4f2d7e4cdc2dffb1da55c-1796378824639",
+    "label": "/rest/v1/ /graphql/v1",
+    "order": null
+   }
+  ],
+  "source": "Mural's canvas, read back through its MCP list_widgets and get_widget_by_id",
+  "notes": [],
+  "object_types": []
+ }
+}
