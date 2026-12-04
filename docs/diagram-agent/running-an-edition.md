@@ -22,7 +22,7 @@ bottom once; then follow "An edition, step by step".
 | Judge panel from three vendors, held-out calibration set | not built |
 | Redaction of runs for publication | built |
 | Private-task fingerprints | built |
-| Local report page; round summary (`harness.summary`, by `--since` or `--order` batch files, `--product`, `--focus`, `--private-order` for private-task totals only) | built |
+| Local report page; round summary (`harness.summary`, by `--since` or `--order` batch files, `--product`, `--focus`, `--private-order`: private tasks in the same tables, passed or failed only) | built |
 | Release assets, the published page (`web/`) | not built |
 
 Update this table as parts are built.

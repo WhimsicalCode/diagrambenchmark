@@ -72,6 +72,9 @@ th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px sol
 th{font-size:13.5px;font-weight:600;color:var(--muted);border-bottom:1px solid #c9ced4;white-space:nowrap}
 td.n,th.n{text-align:right;white-space:nowrap}
 td.task{min-width:280px}td.task b{font-weight:650;font-size:15px}
+.tag{display:inline-block;margin-left:8px;padding:0 6px;border-radius:3px;font-size:10.5px;line-height:17px;
+letter-spacing:.04em;text-transform:uppercase;vertical-align:2px;color:var(--muted);border:1px solid currentColor}
+.tag.private{color:#7a4fd6}
 .desc{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
 td.marks{white-space:nowrap}.run{display:inline-flex;gap:3px;margin-right:9px;vertical-align:middle}
 .t{display:inline-block;width:12px;height:12px;border-radius:2px}
@@ -173,6 +176,8 @@ def outcome(run, t):
 
 def mark(run, t, n):
     state, why = outcome(run, t)
+    if run.get("private") and state != "na":
+        why = "passed" if state == "pass" else "failed"  # a private task's reasons would show what it asks
     step = "first diagram" if t["turn"] == 1 else "the change"
     label = html.escape(f"Run {n}, {step}: {why}", quote=True)
     return f"<i class='t {state}' role='img' aria-label='{label}' title='{label}'></i>"
@@ -263,33 +268,20 @@ def focus_section(runs, products, name, focus, intro):
             f"{layout_html}")
 
 
-def private_section(orders, products, name):
-    """The private tasks as totals per product only: no task names, prompts, reasons or
-    pictures, so the summary can be shared without showing what they ask."""
-    runs = [r for r in runs_from_orders(orders) if r["task"] not in TASKS and r["product"] in products]
-    if not runs:
-        return ""
-    tasks = sorted({r["task"] for r in runs})
-    rows = []
-    for product in products:
-        mine = [r for r in runs if r["product"] == product]
-        turns = [t for r in mine if not limited(r) for t in r["score"]["turns"] if not unreadable(r, t["turn"])]
-        whole = sum(all(t["passed"] for t in r["score"]["turns"]) for r in mine)
-        rows.append((-sum(t["passed"] for t in turns) / max(len(turns), 1),
-                     f"<tr><td>{html.escape(name[product])}</td><td class='n'>{sum(t['passed'] for t in turns)}/{len(turns)}</td>"
-                     f"<td class='n'>{whole}/{len(mine)}</td></tr>"))
-    table = ("<div class='scroll'><table><tr><th>Product</th><th class='n'>Turns passed</th><th class='n'>Tasks passed "
-             "in full</th></tr>" + "".join(r for _, r in sorted(rows, key=lambda x: x[0])) + "</table></div>")
-    return (f"<h2>Private tasks</h2><p class='note'>{len(tasks)} more tasks, kept private so no vendor, Whimsical "
-            f"included, can prepare for them. One run per task and product; only the totals are shown here.</p>{table}")
-
-
 def build(since, notes, title, focus=None, figures_task="supabase-architecture", orders=None, only=None, private=None):
     runs = runs_from_orders(orders) if orders else runs_since(since)
+    # private tasks: in the same tables, but only as "Private task N" and passed or failed:
+    # no task name, prompt, failure reason or picture, until they're published
+    private_runs = [{**r, "private": True} for r in runs_from_orders(private)] if private else []
+    runs = [r for r in runs if r["task"] in TASKS] + private_runs
     if only:
         runs = [r for r in runs if r["product"] in only]
+    public_runs = [r for r in runs if not r.get("private")]
     products = [t for t in load_products() if any(r["product"] == t for r in runs)]
-    tasks = [t for t in TASKS if any(r["task"] == t for r in runs)]
+    private_tasks = sorted({r["task"] for r in runs if r.get("private")})
+    tasks = [t for t in TASKS if any(r["task"] == t for r in runs)] + private_tasks
+    task_names = {**{t: TASKS[t] for t in TASKS},
+                  **{t: (f"Private task {k}", "Kept private until it's published") for k, t in enumerate(private_tasks, 1)}}
     e = html.escape
 
     agent_cost = sum(t["session"].get("cost_usd") or 0 for r in runs for t in r["score"]["turns"])
@@ -314,8 +306,10 @@ def build(since, notes, title, focus=None, figures_task="supabase-architecture",
             counted = [t for r in mine for t in r["score"]["turns"] if outcome(r, t)[0] != "na"]
             count = f"{sum(t['passed'] for t in counted)}/{len(counted)}" if counted else "none counted"
             cells.append(f"<td class='marks'>{marks}<span class='count'>{count}</span></td>")
-        task_name, desc = TASKS[task]
-        rows.append(f"<tr><td class='task'><b>{e(task_name)}</b><span class='desc'>{e(desc)}</span></td>{''.join(cells)}</tr>")
+        task_name, desc = task_names[task]
+        kind = "private" if task in private_tasks else "public"
+        rows.append(f"<tr><td class='task'><b>{e(task_name)}</b><span class='tag {kind}'>{kind}</span>"
+                    f"<span class='desc'>{e(desc)}</span></td>{''.join(cells)}</tr>")
     results = f"<div class='scroll'><table><tr><th>Task</th>{head}</tr>{''.join(rows)}</table></div>"
 
     # per product: pass rate, time, cost, layout flags
@@ -335,18 +329,24 @@ def build(since, notes, title, focus=None, figures_task="supabase-architecture",
         crossings = [c for c in (judge_flags(td, ["crossings"])[0] for td in turn_dirs) if c is not None]
         cost = sum(t["session"].get("cost_usd") or 0 for t in tturns)
         passed = sum(t["passed"] for t in tturns)
+
+        def part(private):
+            ts = [t for r in mine if bool(r.get("private")) == private and not limited(r)
+                  for t in r["score"]["turns"] if not unreadable(r, t["turn"])]
+            return f"{sum(t['passed'] for t in ts)}/{len(ts)}" if ts else "–"
+        split = f"<td class='n'>{part(False)}</td><td class='n'>{part(True)}</td>" if private_tasks else ""
         product_rows.append(
-            f"<tr><td>{e(name[product])}</td>"
+            f"<tr><td style='white-space:nowrap'>{e(name[product])}</td>"
             f"<td class='n'>{passed}/{len(tturns)} <span class='count' style='display:inline'>"
-            f"{100 * passed / max(len(tturns), 1):.0f}%</span></td>"
+            f"{100 * passed / max(len(tturns), 1):.0f}%</span></td>{split}"
             f"<td class='n'>{statistics.median(times):.0f} s <span class='count' style='display:inline'>"
             f"{min(times):.0f}–{max(times):.0f}</span></td>"
             f"<td class='n'>{statistics.median([t['session'].get('tool_calls', 0) for t in tturns]):.0f}</td>"
             f"<td class='n'>${cost / max(len(tturns), 1):.3f}</td>"
             f"<td class='n'>{sum(1 for f in flags if f)}/{len(flags)}</td>"
             f"<td class='n'>{f'{statistics.median(crossings):g}' if crossings else '–'}</td></tr>")
-    private_html = private_section(private, products, name) if private else ""
-    per_product = ("<div class='scroll'><table><tr><th>Product</th><th class='n'>Turns passed</th>"
+    split_head = "<th class='n'>Public</th><th class='n'>Private</th>" if private_tasks else ""
+    per_product = ("<div class='scroll'><table><tr><th>Product</th><th class='n'>Turns passed</th>" + split_head +
                    "<th class='n'>Time per turn</th><th class='n'>Tool calls per turn</th><th class='n'>Agent cost "
                    "per turn</th><th class='n'>Pictures with a defect</th><th class='n'>Crossings per picture</th>"
                    "</tr>" + "".join(product_rows) + "</table></div>")
@@ -355,8 +355,8 @@ def build(since, notes, title, focus=None, figures_task="supabase-architecture",
     # the caption gives that turn's result over every run, since one picture is one run
     figures = []
     for product in products:
-        mine = [r for r in runs if r["product"] == product and r["task"] == figures_task] or \
-               [r for r in runs if r["product"] == product]
+        mine = [r for r in public_runs if r["product"] == product and r["task"] == figures_task] or \
+               [r for r in public_runs if r["product"] == product]
         shown = [r for r in mine if not limited(r)]
         if not shown:
             continue
@@ -383,7 +383,7 @@ def build(since, notes, title, focus=None, figures_task="supabase-architecture",
     runs_text = "one run per task and product" if most == 1 else f"up to {most} runs per task and product"
     top, _, bottom = notes.partition("<!-- after the results -->")
     top, _, focus_intro = top.partition("<!-- focus -->")
-    focus_html = focus_section(runs, products, name, focus, focus_intro) if focus else ""
+    focus_html = focus_section(public_runs, products, name, focus, focus_intro) if focus else ""
     figure_notes = {
         "supabase-architecture": 'The architecture task after its change ("group the services behind the gateway, '
                                  'database at the bottom")',
@@ -407,15 +407,13 @@ ${agent_cost:.2f}, judge ${judge_cost:.2f}) and <b>{wall / 60:.0f} minutes</b> o
 Hover a square for the reason.</span></div>
 {results}
 <p class="note">"Not counted": a turn the test couldn't score fairly for a reason of its own (hover for it), left out
-of every count. Four more tasks are private and change every edition, so no vendor, Whimsical included, can tune for
-them; {"only their totals are shown, below" if private_html else "they aren't in this summary"}.</p>
+of every count. {"Private tasks change every edition, so no vendor, Whimsical included, can tune for them; until they're published, only whether each turn passed is shown, not what they ask or why a turn failed." if private_tasks else "Four more tasks are private and change every edition, so no vendor, Whimsical included, can tune for them; they aren't in this summary."}</p>
 <h2>By product</h2>
 {per_product}
-<p class="note">Turns that weren't counted are left out. Time and tool calls: median per turn, then the range. Agent cost:
+<p class="note">Turns that weren't counted are left out.{" Public and private: turns passed on each kind of task; the other columns cover both." if private_tasks else ""} Time and tool calls: median per turn, then the range. Agent cost:
 the model's list price. Pictures with a defect: the judge saw at least one line through a box, label over text,
 overlapping boxes or cut-off text. Crossings: median number of crossing lines per picture, counted apart since some
 can't be avoided.</p>
-{private_html}
 {focus_html}
 <h2>What the diagrams look like</h2>
 <p class="note">{e(figure_notes.get(figures_task, TASKS[figures_task][0]))}, each drawn by the product's own renderer.
@@ -437,7 +435,7 @@ if __name__ == "__main__":
     parser.add_argument("--focus", help="a product to look at closely: where it fell short")
     parser.add_argument("--figures", default="supabase-architecture", help="the task pictured for every product")
     parser.add_argument("--private-order", action="append",
-                        help="a batch file of private-task runs: shown as totals per product only; repeat")
+                        help="a batch file of private-task runs: in the same tables, as \"Private task N\", passed or failed only; repeat")
     args = parser.parse_args()
     notes = Path(args.notes).read_text() if args.notes else ""
     if not (args.since or args.order):
