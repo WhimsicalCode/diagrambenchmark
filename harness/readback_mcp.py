@@ -998,5 +998,65 @@ def mural(product_id, product, calls):
     return diagram
 
 
+# ---------------------------------------------------------------- tldraw
+
+def tldraw_shapes(board):
+    """The board's shapes from tldraw's own editor, in the run's signed-in tab (or a fresh
+    one), recorded like a server reply so the turn can be read again later."""
+    from harness import tldraw as tl
+    if REPLAY is not None:
+        key = _key("browser:read", {"board": board})
+        if key not in REPLAY:
+            raise RuntimeError(f"not in the turn's recording: browser read of {board}")
+        return json.loads(REPLAY[key][0])
+    if tl.CURRENT is not None:
+        shapes = tl.CURRENT.read(board)
+    else:
+        with tl.Tab() as tab:
+            shapes = tab.read(board)
+    if RECORDING is not None:
+        RECORDING.append({"tool": "browser:read", "arguments": {"board": board}, "text": json.dumps(shapes), "is_error": False})
+    return shapes
+
+
+def tldraw_from_shapes(shapes):
+    """tldraw shapes as a Diagram: geo shapes and notes with their text (a diamond is a
+    decision), frames (with their names) and groups as containers, arrows from their
+    bindings with their labels and arrowheads, text shapes noted as free text."""
+    diagram = Diagram(product="tldraw", source="tldraw board, read from tldraw's own editor in a signed-in tab")
+    containers = {s["id"] for s in shapes if s["type"] in ("frame", "group")}
+    for s in shapes:
+        x, y, w, h = s["box"] or (None,) * 4
+        parent = s["parentId"] if s["parentId"] in containers else None
+        if s["type"] in ("geo", "note"):
+            kind = s["geo"] or s["type"]
+            diagram.nodes.append(Node(id=s["id"], label=s["text"], kind=kind, x=x, y=y, w=w, h=h,
+                                      is_decision=kind in ("diamond", "rhombus", "rhombus-2"), parent=parent))
+        elif s["type"] in ("frame", "group"):
+            diagram.nodes.append(Node(id=s["id"], label=s["name"] or s["text"] or "", kind=s["type"], x=x, y=y, w=w, h=h,
+                                      is_container=True, parent=parent))
+        elif s["type"] == "text" and s["text"]:
+            diagram.notes.append(f"free text: {s['text']!r}")
+    for s in shapes:
+        if s["type"] != "arrow":
+            continue
+        ends = {b["terminal"]: b["to"] for b in s["bindings"]}
+        start, end = ends.get("start"), ends.get("end")
+        if (s["arrowheadStart"] or "none") != "none" and (s["arrowheadEnd"] or "none") == "none":
+            start, end = end, start
+        diagram.edges.append(Edge(id=s["id"], source=start, target=end, label=s["text"] or ""))
+    return diagram
+
+
+def tldraw(product_id, product, calls):
+    from harness import tldraw as tl
+    board = tl.board_id(calls)
+    if not board:
+        return Diagram(product=product_id, notes=["no tldraw board created or drawn on in the transcript"])
+    diagram = tldraw_from_shapes(tldraw_shapes(board))
+    diagram.product = product_id
+    return diagram
+
+
 READERS = {"whimsical": whimsical, "diagramzu": diagramzu, "eraser": eraser, "lucid": lucid, "datadef": datadef,
-           "figma": figma, "miro": miro, "mural": mural}
+           "figma": figma, "miro": miro, "mural": mural, "tldraw": tldraw}

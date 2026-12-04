@@ -404,6 +404,20 @@ def render_snapshot(product_id, product, calls, out_dir):
             png = r.read()
         png, geometry = _reframe(png), None
         source = "Figma's own render (REST images endpoint), first page, 1x"
+    elif product_id == "tldraw":
+        from harness import tldraw as tl
+        board = tl.board_id(calls)
+        if not board:
+            raise RuntimeError("no tldraw board to draw")
+        if tl.CURRENT is not None:
+            png = tl.CURRENT.image(board)
+        else:
+            with tl.Tab() as tab:
+                png = tab.image(board)
+        if not png:
+            raise RuntimeError("the tldraw board is empty")
+        png, geometry = _reframe(png), None
+        source = "tldraw's own export (editor.toImage), in the signed-in tab"
     elif product_id == "mural":
         found = readback_mcp.mural_id(calls)
         if not found:

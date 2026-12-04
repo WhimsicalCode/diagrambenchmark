@@ -149,9 +149,21 @@ def naming_the_product(prompt, product):
 
 
 def run_one(task_id, task, product_id, product, model, out_dir, judge):
+    if product_id == "tldraw":  # its boards must be open in a browser tab: a signed-in tab holds them
+        from harness import tldraw as tl
+        with tl.Tab() as tab:
+            tl.CURRENT = tab
+            try:
+                return _run_one(task_id, task, product_id, product, model, out_dir, judge, on_event=tab.watch)
+            finally:
+                tl.CURRENT = None
+    return _run_one(task_id, task, product_id, product, model, out_dir, judge)
+
+
+def _run_one(task_id, task, product_id, product, model, out_dir, judge, on_event=None):
     prompts = [t["prompt"] for t in task["turns"]]
     prompts[0], sentence = naming_the_product(prompts[0], product)
-    meta = run_session(BENCHMARK_ID, product_id, product, prompts, model, out_dir,
+    meta = run_session(BENCHMARK_ID, product_id, product, prompts, model, out_dir, on_event=on_event,
                        after_turn=lambda turn: snapshot(out_dir, product_id, product, turn))
     meta["task"] = task_id
     meta["product_sentence"] = sentence

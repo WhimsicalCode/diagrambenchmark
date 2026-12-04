@@ -1,0 +1,205 @@
+{
+ "task": "spike-refund-edit",
+ "turn": 2,
+ "expected_passed": false,
+ "diagram": {
+  "product": "tldraw",
+  "nodes": [
+   {
+    "id": "shape:start",
+    "label": "Customer submits\nrefund request",
+    "kind": "ellipse",
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 92,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "shape:d30",
+    "label": "Order within\n30 days?",
+    "kind": "diamond",
+    "x": -10,
+    "y": 150,
+    "w": 260,
+    "h": 150,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "shape:decline",
+    "label": "Support declines request\nand emails customer",
+    "kind": "rectangle",
+    "x": 380,
+    "y": 185,
+    "w": 240,
+    "h": 152,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "shape:endDecl",
+    "label": "End",
+    "kind": "ellipse",
+    "x": 680,
+    "y": 230,
+    "w": 120,
+    "h": 62,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "shape:dret",
+    "label": "Item\nreturned?",
+    "kind": "diamond",
+    "x": -10,
+    "y": 360,
+    "w": 260,
+    "h": 150,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "shape:label",
+    "label": "Support sends return label\nand waits for item",
+    "kind": "rectangle",
+    "x": 380,
+    "y": 395,
+    "w": 240,
+    "h": 152,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "shape:refund",
+    "label": "Finance issues refund",
+    "kind": "rectangle",
+    "x": 0,
+    "y": 570,
+    "w": 240,
+    "h": 92,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "shape:confirm",
+    "label": "Support emails customer\na confirmation",
+    "kind": "rectangle",
+    "x": 0,
+    "y": 700,
+    "w": 240,
+    "h": 122,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "shape:endOk",
+    "label": "End",
+    "kind": "ellipse",
+    "x": 60,
+    "y": 1010,
+    "w": 120,
+    "h": 62,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "shape:crm",
+    "label": "Support logs the refund\nin the CRM",
+    "kind": "rectangle",
+    "x": 0,
+    "y": 860,
+    "w": 240,
+    "h": 122,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "shape:vcy-fOA97Nxylhby6aLpa",
+    "source": "shape:start",
+    "target": "shape:d30",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "shape:HgSvqvd_1A_seb_L6JMRY",
+    "source": "shape:d30",
+    "target": "shape:decline",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "shape:kaL2z21Rbi_2lE5Q8jOMM",
+    "source": "shape:decline",
+    "target": "shape:endDecl",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "shape:OEU9WFFWnPbZkjLGApnwz",
+    "source": "shape:d30",
+    "target": "shape:dret",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "shape:KHOJBkoDG0MHSPwE1SX31",
+    "source": "shape:dret",
+    "target": "shape:label",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "shape:tQD1rAKuif47zL5X4Jnl5",
+    "source": "shape:label",
+    "target": "shape:refund",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "shape:9HVdSsZezcDvrci0-biBJ",
+    "source": "shape:dret",
+    "target": "shape:refund",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "shape:z9WcVu2XblaxxABA4d-GY",
+    "source": "shape:refund",
+    "target": "shape:confirm",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "shape:Fv_iBG3lFzrfZ9RC3fQQ9",
+    "source": "shape:confirm",
+    "target": "shape:crm",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "shape:qhlDLac5Pbp_ChchklR2Q",
+    "source": "shape:crm",
+    "target": "shape:endOk",
+    "label": "",
+    "order": null
+   }
+  ],
+  "source": "tldraw board, read from tldraw's own editor in a signed-in tab",
+  "notes": [],
+  "object_types": []
+ }
+}

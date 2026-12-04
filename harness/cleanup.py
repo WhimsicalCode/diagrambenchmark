@@ -80,6 +80,13 @@ def created(product_id, calls):
         written = readback_mcp.mural_id(calls)
         if written:
             items.append({"id": written})
+    if product_id == "tldraw":  # boards it created, and the one it drew on
+        from harness import tldraw as tl
+        for c in calls:
+            if not c["is_error"] and c["name"].split("__")[-1] == "create_board":
+                items += [{"id": b} for b in tl.BOARD_ID.findall(c["result"] or "")]
+        if tl.board_id(calls):
+            items.append({"id": tl.board_id(calls)})
     if product_id == "eraser":  # the file the agent last created or changed, and any map it made
         file_id, _ = readback_mcp.eraser_ids(calls)
         if file_id:
@@ -228,6 +235,14 @@ def delete(product_id, product, item):
         return miro_empty(product, item["id"])
     if product_id == "mural":
         return mural_empty(product, item["id"])
+    if product_id == "tldraw":
+        from harness import tldraw as tl
+        if tl.CURRENT is not None:
+            left = tl.CURRENT.empty(item["id"])
+        else:
+            with tl.Tab() as tab:
+                left = tab.empty(item["id"])
+        return left == 0, f"emptied in the signed-in tab (tldraw's MCP can't delete a board); {left} shape(s) left"
     if product_id == "diagramzu":
         if not item.get("space"):
             return False, "no space id in the create reply"
@@ -281,7 +296,7 @@ if __name__ == "__main__":
     parser.add_argument("--delete", action="store_true", help="delete them (otherwise only list)")
     args = parser.parse_args()
     products = load_products()
-    product_ids = args.product or ["whimsical", "diagramzu", "mermaid", "eraser", "lucid", "datadef", "miro", "mural"]
+    product_ids = args.product or ["whimsical", "diagramzu", "mermaid", "eraser", "lucid", "datadef", "miro", "mural", "tldraw"]
     total = 0
     for run_dir, product_id, items in left_behind(product_ids):
         total += len(items)

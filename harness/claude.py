@@ -83,7 +83,8 @@ def keep_saved_replies(config_dir, out_dir):
         shutil.copy2(path, out_dir / "tool-results" / path.name)
 
 
-def run_session(benchmark, product_id, product, prompts, model, out_dir, after_turn=None, max_turns=60, timeout_s=1200):
+def run_session(benchmark, product_id, product, prompts, model, out_dir, after_turn=None, max_turns=60, timeout_s=1200,
+                on_event=None):
     """One conversation: each prompt is a user message, sent when the agent has finished the
     previous one. after_turn(n) runs between messages, e.g. to save the diagram as it stood."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -141,7 +142,13 @@ def run_session(benchmark, product_id, product, prompts, model, out_dir, after_t
                 for line in proc.stdout:
                     transcript.write(line)
                     transcript.flush()
-                    if json.loads(line).get("type") != "result":
+                    event = json.loads(line)
+                    if on_event:  # e.g. tldraw: open each board the agent creates, as a user would
+                        try:
+                            on_event(event)
+                        except Exception as error:
+                            stderr.write(f"on_event: {error!r}\n")
+                    if event.get("type") != "result":
                         continue
                     turn_ends.append(round(time.time() - started, 1))
                     keep_saved_replies(config_dir, out_dir)
