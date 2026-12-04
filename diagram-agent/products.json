@@ -73,5 +73,12 @@
     "mcp_url": "https://mcp-canvas.mural.co/mcp",
     "auth": "oauth",
     "readback": "mcp"
+  },
+  "tldraw": {
+    "name": "tldraw",
+    "mcp_url": "https://mcp.tldraw.com/mcp",
+    "auth": "claude_code",
+    "claude_code_server": "tldraw",
+    "readback": "mcp"
   }
 }
