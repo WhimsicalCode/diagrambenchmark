@@ -67,5 +67,11 @@
     "mcp_url": "https://mcp.miro.com/",
     "auth": "oauth",
     "readback": "mcp"
+  },
+  "mural": {
+    "name": "Mural",
+    "mcp_url": "https://mcp-canvas.mural.co/mcp",
+    "auth": "oauth",
+    "readback": "mcp"
   }
 }
