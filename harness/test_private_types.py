@@ -154,3 +154,36 @@ def test_clusters_as_titled_columns_or_finer_groups():
     assert score(diagram(finer), CLUSTERS)["passed"]
     mixed = [n if not n["id"].startswith("n") else {**n, "parent": "g0" if n["id"] in ("n0", "n3") else n["parent"]} for n in finer]
     assert not score(diagram(mixed), CLUSTERS)["passed"]
+
+
+def test_clusters_as_rows_titled_on_the_left():
+    """Each group a row of notes, with its title as a note of its own at the row's start."""
+    rows = [{"id": "ts", "label": "Shipping", **box(0, 0)}, {"id": "tm", "label": "Money", **box(0, 150)}]
+    for k, (t, g) in enumerate(NOTES):
+        rows.append({"id": f"n{k}", "label": t, **box(170 * (1 + k % 3), 0 if g == "shipping" else 150)})
+    assert score(diagram(rows), CLUSTERS)["passed"]
+
+
+def test_clusters_as_blocks_with_a_title_note_in_the_corner():
+    blocks = [{"id": "ts", "label": "Shipping", **box(0, 0)}, {"id": "tm", "label": "Money", **box(600, 0)}]
+    spots = [(120, 0), (0, 70), (120, 70)]
+    for k, (t, g) in enumerate(NOTES):
+        x, y = spots[k % 3]
+        blocks.append({"id": f"n{k}", "label": t, **box(x + (0 if g == "shipping" else 600), y)})
+    assert score(diagram(blocks), CLUSTERS)["passed"]
+
+
+def test_lanes_drawn_as_plain_bands_with_a_header_box():
+    """Untitled rectangles across the board, each with its name in a box at its left edge,
+    the steps on top, all in one frame."""
+    nodes = [{"id": "f", "label": "Board", "is_container": True, **box(0, 0, 1000, 400)}]
+    for k, lane in enumerate(("Team lead", "Developer", "Operations")):
+        nodes += [{"id": f"band{k}", "label": "", "parent": "f", **box(10, 10 + 120 * k, 900, 110)},
+                  {"id": f"head{k}", "label": lane, "parent": "f", **box(10, 10 + 120 * k, 100, 110)}]
+    spots = {"t": ("Triage the bug", 0, 200), "x": ("Fix it", 1, 400), "d": ("Deploy", 2, 600)}
+    for sid, (label, k, x) in spots.items():
+        nodes.append({"id": sid, "label": label, "parent": "f", **box(x, 40 + 120 * k)})
+    d = diagram(nodes, [("t", "x", ""), ("x", "d", "")])
+    assert score(d, SWIM)["passed"], score(d, SWIM)
+    nodes[-2] = {**nodes[-2], "y": 40 + 120 * 2 + 20, "x": 700}  # the fix drawn in the ops band
+    assert "fix isn't in lane dev" in score(diagram(nodes, [("t", "x", ""), ("x", "d", "")]), SWIM)["lane_problems"]

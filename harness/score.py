@@ -604,21 +604,27 @@ def score_clusters(diagram, checklist):
             majority[g] = max(sorted(set(members)), key=members.count)
         return max(exact, adjusted_rand(truth, [majority[p] for p in predicted])), exact
 
-    groups = max(readings, key=lambda g: agreement(g)[0])
+    def untitled_groups(groups):
+        out = []
+        for group in {groups[i] for i in matched}:
+            if str(group).startswith("title-"):
+                continue
+            container = diagram.node(group)
+            if container and container.label.strip():
+                continue
+            members = [matched[i] for i in matched if groups[i] == group]
+            if not container and _title_near(diagram, nodes, members, set(taken)):
+                continue
+            out.append(group)
+        return out
+
+    threshold = spec.get("min_agreement", 0.8)
+    # the favourable reading: one that passes, then the best agreement, then every group titled
+    groups = max(readings, key=lambda g: (agreement(g)[0] >= threshold and not untitled_groups(g),
+                                          agreement(g)[0], -len(untitled_groups(g))))
     predicted = [groups[i] for i in matched]
     ari, exact = agreement(groups)
-    untitled = []
-    for group in set(predicted):
-        if str(group).startswith("title-"):
-            continue
-        container = diagram.node(group)
-        if container and container.label.strip():
-            continue
-        members = [matched[i] for i in matched if groups[i] == group]
-        if not container and _title_near(diagram, nodes, members, set(taken)):
-            continue
-        untitled.append(group)
-    threshold = spec.get("min_agreement", 0.8)
+    untitled = untitled_groups(groups)
     return {
         "passed": not missing and ari >= threshold and not untitled,
         "steps_found": f"{len(found)}/{len(notes)}",
@@ -672,12 +678,14 @@ def _by_title(diagram, nodes, matched, notes):
 
 
 def _title_near(diagram, nodes, members, notes):
-    """A shape that isn't a note, just above or at the top of a group of notes."""
+    """A shape that isn't a note, just above a group of notes or within its block (a title
+    note at its corner)."""
     boxes = [m.box() for m in members if m.box()]
     if not boxes:
         return False
-    left, top, right = min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes)
-    near = lambda cx, cy: left - 40 <= cx <= right + 40 and top - 160 <= cy <= top + 20
+    left, top, right, bottom = (min(b[0] for b in boxes), min(b[1] for b in boxes),
+                                max(b[2] for b in boxes), max(b[3] for b in boxes))
+    near = lambda cx, cy: left - 40 <= cx <= right + 40 and top - 160 <= cy <= bottom
     return any(n.id not in notes and n.center() and near(*n.center()) for n in nodes) or \
         any(near(t["x"] + t["w"] / 2, t["y"] + t["h"] / 2) for t in diagram.texts)
 
@@ -708,7 +716,44 @@ def score(diagram, checklist):
     return result
 
 
+def _lane_bands(diagram, lanes):
+    """Lanes drawn as plain rectangles: an untitled shape holding steps, with a box naming
+    one of the lanes at its left or top edge, is a lane container, and the shapes inside
+    it are in it (a reader may have put them in the frame around all the lanes)."""
+    import copy
+    rules = list(lanes.values())
+    shapes = [n for n in diagram.nodes if not n.is_container and n.box()]
+    bands = []
+    for band in shapes:
+        b = band.box()
+        if band.label.strip():
+            continue
+        inside = [n for n in shapes if n is not band and _inside(n.box(), b)]
+        header = [n for n in inside if (abs(n.box()[0] - b[0]) <= 8 or abs(n.box()[1] - b[1]) <= 8)
+                  and any(_label_matches(n.label, r) for r in rules)]
+        if header:
+            bands.append(band.id)
+    if not bands:
+        return diagram
+    out = copy.deepcopy(diagram)
+    by_id = {n.id: n for n in out.nodes}
+    for i in bands:
+        by_id[i].is_container = True
+    band_nodes = [by_id[i] for i in bands]
+    for n in out.nodes:
+        if n.id in bands or not n.box():
+            continue
+        holders = [c for c in band_nodes if _inside(n.box(), c.box())]
+        if holders:
+            n.parent = min(holders, key=lambda c: (c.box()[2] - c.box()[0]) * (c.box()[3] - c.box()[1])).id
+    for i in bands:  # a band sits where the shape it was is (in the frame)
+        by_id[i].parent = diagram.node(i).parent
+    return out
+
+
 def _score(diagram, checklist):
+    if checklist.get("lanes"):
+        diagram = _lane_bands(diagram, checklist["lanes"])
     if "timeline" in checklist:
         return score_timeline(diagram, checklist)
     if "clusters" in checklist:

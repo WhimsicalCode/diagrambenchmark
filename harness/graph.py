@@ -86,8 +86,16 @@ def nearest_node(nodes, point, tolerance=40):
     """The node whose box is closest to a loose connector end, within a tolerance: a step
     first, else a container (an arrow to a group box means everything in it)."""
     steps = [n for n in nodes if not n.is_container]
+    groups = [n for n in nodes if n.is_container]
     found = _nearest(steps, point, tolerance)
-    return found if found else _nearest([n for n in nodes if n.is_container], point, tolerance)
+    touched = _nearest(groups, point, 4)
+    if found and touched and _nearest(steps, point, 4) is None:
+        # an end on a group's border, short of the step inside it: the arrow points at the group
+        group, step = next(n for n in groups if n.id == touched), next(n for n in steps if n.id == found)
+        gb, sb = group.box(), step.box()
+        if sb[0] >= gb[0] and sb[1] >= gb[1] and sb[2] <= gb[2] and sb[3] <= gb[3]:
+            return touched
+    return found if found else _nearest(groups, point, tolerance)
 
 
 def _nearest(nodes, point, tolerance):

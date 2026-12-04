@@ -47,3 +47,13 @@ def test_text_covered_by_another_shape():
     g = {"shapes": [{"id": "b", "box": [0, 0, 160, 60], "text_box": [40, 22, 120, 38]},
                     {"id": "c", "box": [80, 30, 240, 90], "text_box": [130, 52, 190, 68]}], "connectors": []}
     assert check(g)["cut_off"] == ["b"]
+
+
+def test_loose_arrow_end_on_a_group_border_points_at_the_group():
+    from harness.graph import Node, nearest_node
+    group = Node(id="g", label="", kind="rectangle", x=0, y=100, w=300, h=400, is_container=True)
+    first = Node(id="a", label="A", kind="rectangle", x=20, y=120, w=260, h=100)
+    outside = Node(id="b", label="B", kind="rectangle", x=400, y=60, w=100, h=40)
+    assert nearest_node([group, first, outside], (150, 100)) == "g"  # on the border, short of A
+    assert nearest_node([group, first, outside], (150, 120)) == "a"  # touching A
+    assert nearest_node([group, first, outside], (450, 105)) == "b"  # near B, not in the group

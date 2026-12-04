@@ -11,7 +11,7 @@ bottom once; then follow "An edition, step by step".
 | Agent sessions: pinned Claude Code, headless, isolated, one MCP server, several turns | built |
 | Read-back, picture and cleanup for the 10 listed products: draw.io, Excalidraw, Whimsical, Mermaid Chart, Eraser, Figma (FigJam), Lucid, Miro, tldraw, Mural | built: flowcharts, groups, ER, sequence diagrams, mind maps, object types |
 | Read-back for Diagramzu and Datadef (off the product list since 2026-12-04) | built, kept |
-| Scoring for swimlanes, deletions and renames, timelines, note clusters (private tasks) | built; run once (2026-12-03), checklists being calibrated |
+| Scoring for swimlanes, deletions and renames, timelines, note clusters (private tasks) | built; calibrated on the 2026-12-03 runs (2026-12-04) |
 | Positions for Eraser diagrams written as code (for "below" checks) | not built |
 | Checklist scoring, edit stability ("steps moved") | built |
 | The six fixed tasks, built from pinned sources (`diagram-agent/build_tasks.py`) | built |
@@ -245,6 +245,23 @@ A step is found when a shape's label matches all of its `all` patterns and none 
 through steps the checklist doesn't name, never by skipping a named step. Write the
 checklist from the source document, before any run, and add a scorer test for any case
 the first runs get wrong (`harness/test_score.py`).
+
+Private tasks may also use these checklist types (tests in `harness/test_private_types.py`):
+
+- **Swimlanes** (`lanes`, `top_lane`): each step in its lane. A lane is a titled container,
+  or an untitled one with a header box naming it at its top or left edge. Steps are matched
+  to shapes in the reading that puts the most steps in their lanes. `top_lane` is topmost,
+  or leftmost when the lanes are columns.
+- **Timelines** (`timeline`: `label`, `date` patterns): every milestone with its date (in
+  its shape, a shape connected to it, or the nearest dated shape), in date order along
+  the timeline's direction, or row by row when it wraps or snakes.
+- **Note clusters** (`clusters`: `notes`, `min_overlap`, `min_agreement`): every note
+  found word for word, every group titled, and the grouping agreeing with the key
+  (adjusted Rand index). Groups are containers, else titled columns or rows, else notes
+  standing close together (the best-agreeing reading counts). A finer split counts as
+  the need most of each group's notes share, up to twice the key's number of groups; the
+  exact agreement is reported too. A note with `"group": null` must be present, in any
+  group: use it for a note the key files where readers wouldn't.
 
 ## Adding a product
 
