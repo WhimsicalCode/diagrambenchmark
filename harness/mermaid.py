@@ -99,6 +99,8 @@ RENDER = r"""async ([code, margin, module]) => {
     // its period, at the event's own drawn text, else the period's
     const at = label => texts.find(x => x.textContent.replace(/\s+/g, ' ').trim() === label.replace(/\s+/g, ' ').trim());
     db.getTasks().forEach((t, i) => {
+      if (t.section && !out.groups.some(g => g.id === 'section_' + t.section))  // a section groups its periods
+        out.groups.push({id: 'section_' + t.section, label: t.section, members: [], box: null});
       const period = (t.task || '').trim();
       const events = (t.events || []).map(e => e.trim()).filter(Boolean);
       const periodBox = at(period);
@@ -106,6 +108,7 @@ RENDER = r"""async ([code, margin, module]) => {
         const drawn = (ev && at(ev)) || periodBox;
         out.steps.push({id: 't' + i + '_' + j, label: [t.section, period + ':', ev].filter(Boolean).join(' '),
                         type: 'timeline', box: drawn ? box(drawn.getBoundingClientRect()) : null});
+        if (t.section) out.groups.find(g => g.id === 'section_' + t.section).members.push('t' + i + '_' + j);
       });
     });
   } else if (type === 'kanban') {

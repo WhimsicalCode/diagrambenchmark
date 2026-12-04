@@ -32,6 +32,7 @@ TASKS = {
 }
 # what a failed turn missed, in the order it's worth reading
 REASONS = [("missing_steps", "Missing step"), ("missing_connections", "Missing connection"),
+           ("extra_connections", "Connection that should be gone"), ("group_problems", ""),
            ("unlabelled_branches", "Unlabelled branch"), ("missing_groups", "Missing group"),
            ("missing_key_columns", "Missing key column"), ("missing_dates", "Missing date"),
            ("position_problems", ""), ("lane_problems", ""), ("wording_problems", "")]

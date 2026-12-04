@@ -187,11 +187,20 @@ def _check(diagram, checklist, mapping):
         if not any(has_edge(a, b) for a, b in options):
             missing_edges.append(" or ".join(f"{a} -> {b}" for a, b in options))
 
+    # after a move: the old connection must be gone (directly or through unnamed steps)
+    for a, b in checklist.get("gone_edges", []):
+        if has_edge(a, b):
+            missing_edges.append(f"{a} -> {b} should be gone")
+
     unlabelled = []
     for step in checklist.get("labelled_branches", []):
         node_ids = _ids(mapping.get(step))
         out = [e for e in diagram.edges if e.source in node_ids]
-        if len(out) < 2 or any(not e.label.strip() for e in out):
+
+        def labelled(e):  # on the arrow, or an answer box it leads to ("Yes", "No: …")
+            target = diagram.node(e.target)
+            return e.label.strip() or (target and re.match(r"\s*(yes|no)\b", target.label, re.I))
+        if len(out) < 2 or not all(labelled(e) for e in out):
             unlabelled.append(step)
     return missing_edges, unlabelled
 
@@ -299,6 +308,8 @@ def _wording(diagram, checklist):
 def score_steps(diagram, checklist):
     mapping = match_nodes(diagram, checklist)
     missing_edges, unlabelled = _check(diagram, checklist, mapping)
+    extra_edges = [x.replace(" should be gone", "") for x in missing_edges if x.endswith(" should be gone")]
+    missing_edges = [x for x in missing_edges if not x.endswith(" should be gone")]
     groups_missing = _groups(diagram, checklist, mapping)
     below = _below(diagram, checklist, mapping)
     lanes = _lanes(diagram, checklist, mapping)
@@ -308,10 +319,12 @@ def score_steps(diagram, checklist):
     rules = checklist["nodes"]
     decisions = [s for s, rule in rules.items() if rule.get("decision")]
     return {
-        "passed": not (missing_nodes or missing_edges or unlabelled or groups_missing or below or lanes or wording),
+        "passed": not (missing_nodes or missing_edges or extra_edges or unlabelled or groups_missing or below or lanes
+                       or wording),
         "steps_found": f"{len(rules) - len(missing_nodes)}/{len(rules)}",
         "missing_steps": missing_nodes,
         "missing_connections": missing_edges,
+        "extra_connections": extra_edges,
         "unlabelled_branches": unlabelled,
         "missing_groups": [g["members"] for g in groups_missing],
         "position_problems": below,
@@ -500,12 +513,46 @@ def score_timeline(diagram, checklist):
             order_problems.append("milestones aren't in date order along the timeline")
     elif found:
         order_problems.append("no positions to check the order")
+    # phases: each milestone inside a section, frame or band titled with its phase
+    phase_problems = []
+    by_item = {id(item): n for item, n in found}
+    for phase in checklist.get("phases", []):
+        members = [by_item.get(id(items[i])) for i in phase["members"]]
+        outside = [items[i]["label"] for i, n in zip(phase["members"], members) if n and not _held_by(diagram, n, phase["label"])]
+        if outside:
+            phase_problems.append(f"{len(outside)} milestone(s) not in the {phase.get('name', phase['label'])} group")
     return {
-        "passed": not (missing or undated or order_problems),
+        "passed": not (missing or undated or order_problems or phase_problems),
+        "group_problems": phase_problems,
         "steps_found": f"{len(found)}/{len(items)}",
         "missing_steps": missing, "missing_dates": undated, "position_problems": order_problems,
         "mapping": {item["label"]: (n.id, n.label[:60]) for item, n in found},
     }
+
+
+def _held_by(diagram, node, pattern):
+    """The node sits in a group titled with the pattern: a container it's in (by the reader's
+    parents or by position), or a shape around it, titled itself or holding a title (a box or
+    free text) at its top or left."""
+    rule = {"all": [pattern]}
+    parents = containers(diagram)
+    if any(_label_matches(diagram.node(a).label, rule) for a in ancestors(node.id, parents) if diagram.node(a)):
+        return True
+    b = node.box()
+    if not b:
+        return False
+    for shape in diagram.nodes:
+        sb = shape.box()
+        if shape is node or not sb or not _inside(b, sb) or sb == b:
+            continue
+        if _label_matches(shape.label, rule):
+            return True
+        titles = [n.label for n in diagram.nodes if n is not node and n.box() and _inside(n.box(), sb)
+                  and (n.box()[1] - sb[1] < 0.25 * (sb[3] - sb[1]) or n.box()[0] - sb[0] < 0.25 * (sb[2] - sb[0]))]
+        titles += [t["label"] for t in diagram.texts if _inside((t["x"], t["y"], t["x"] + t["w"], t["y"] + t["h"]), sb)]
+        if any(_label_matches(t, rule) for t in titles):
+            return True
+    return False
 
 
 def _in_reading_order(centers, nodes):
@@ -596,7 +643,7 @@ def score_clusters(diagram, checklist):
         if not matched:
             return 0.0, 0.0
         exact = adjusted_rand(truth, predicted)
-        if len(set(predicted)) > 2 * key_groups:
+        if spec.get("exact") or len(set(predicted)) > 2 * key_groups:  # exact: after a merge, no finer split
             return exact, exact
         majority = {}
         for g in set(predicted):
@@ -618,6 +665,8 @@ def score_clusters(diagram, checklist):
             out.append(group)
         return out
 
+    wording = [f"missing words: {p}" for p in checklist.get("texts", [])
+               if not re.search(p, _all_text(diagram) + " " + " ".join(t["label"].lower() for t in diagram.texts))]
     threshold = spec.get("min_agreement", 0.8)
     # the favourable reading: one that passes, then the best agreement, then every group titled
     groups = max(readings, key=lambda g: (agreement(g)[0] >= threshold and not untitled_groups(g),
@@ -626,7 +675,8 @@ def score_clusters(diagram, checklist):
     ari, exact = agreement(groups)
     untitled = untitled_groups(groups)
     return {
-        "passed": not missing and ari >= threshold and not untitled,
+        "passed": not missing and ari >= threshold and not untitled and not wording,
+        "wording_problems": wording,
         "steps_found": f"{len(found)}/{len(notes)}",
         "missing_steps": missing, "groups": len(set(predicted)), "agreement": round(ari, 3),
         "agreement_exact": round(exact, 3),

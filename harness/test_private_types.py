@@ -187,3 +187,61 @@ def test_lanes_drawn_as_plain_bands_with_a_header_box():
     assert score(d, SWIM)["passed"], score(d, SWIM)
     nodes[-2] = {**nodes[-2], "y": 40 + 120 * 2 + 20, "x": 700}  # the fix drawn in the ops band
     assert "fix isn't in lane dev" in score(diagram(nodes, [("t", "x", ""), ("x", "d", "")]), SWIM)["lane_problems"]
+
+
+def test_moved_branch_old_connection_must_be_gone():
+    spec = {"nodes": {"q": {"all": ["need"]}, "a": {"all": ["option a"]}, "s": {"all": ["sub"]}},
+            "edges": [["q", "s"], ["s", "a"]], "gone_edges": [["q", "a"]]}
+    moved = diagram(TREE[:2] + [{"id": "s", "label": "Sub question"}], [("q", "s", ""), ("s", "a", "")])
+    assert score(moved, spec)["passed"]
+    both = diagram(TREE[:2] + [{"id": "s", "label": "Sub question"}], [("q", "s", ""), ("s", "a", ""), ("q", "a", "")])
+    result = score(both, spec)
+    assert not result["passed"] and result["extra_connections"] == ["q -> a"]
+
+
+PHASED = {"timeline": MILESTONES["timeline"],
+          "phases": [{"label": "planning", "members": [0]}, {"label": "release", "members": [1, 2]}]}
+
+
+def test_timeline_phases_as_sections_or_titled_bands():
+    in_sections = diagram([{"id": "p", "label": "Planning", "is_container": True, **box(0, 0, 150, 120)},
+                           {"id": "r", "label": "Release", "is_container": True, **box(160, 0, 400, 120)},
+                           {"id": "k", "label": "Kickoff 2025-01-06", "parent": "p", **box(10, 40)},
+                           {"id": "b", "label": "Beta 2025-03-03", "parent": "r", **box(170, 40)},
+                           {"id": "l", "label": "Launch 2025-06-02", "parent": "r", **box(400, 40)}])
+    assert score(in_sections, PHASED)["passed"]
+    bands = diagram([{"id": "p", "label": "", **box(0, 0, 150, 120)}, {"id": "pt", "label": "Planning", **box(5, 2, 80, 20)},
+                     {"id": "r", "label": "Release phase", **box(160, 0, 400, 120)},
+                     {"id": "k", "label": "Kickoff 2025-01-06", **box(10, 40)},
+                     {"id": "b", "label": "Beta 2025-03-03", **box(170, 40)},
+                     {"id": "l", "label": "Launch 2025-06-02", **box(400, 40)}])
+    assert score(bands, PHASED)["passed"]
+    loose = diagram([{"id": "r", "label": "Release", **box(160, 0, 400, 120)},
+                     {"id": "k", "label": "Kickoff 2025-01-06", **box(10, 40)},
+                     {"id": "b", "label": "Beta 2025-03-03", **box(170, 40)},
+                     {"id": "l", "label": "Launch 2025-06-02", **box(600, 40)}])
+    result = score(loose, PHASED)
+    assert not result["passed"] and len(result["group_problems"]) == 2
+
+
+def test_clusters_after_a_merge_no_finer_split_and_the_new_title():
+    merged = {"clusters": {"notes": [{"text": t, "group": "all"} for t, _ in NOTES], "exact": True}, "texts": ["everything"]}
+    one = [{"id": "g", "label": "Everything", "is_container": True, **box(0, 0, 900, 600)}]
+    one += [{"id": f"n{k}", "label": t, "parent": "g", **box(10 + 120 * k, 50)} for k, (t, _) in enumerate(NOTES)]
+    assert score(diagram(one), merged)["passed"]
+    two = [{"id": "g", "label": "Everything", "is_container": True, **box(0, 0, 900, 600)},
+           {"id": "h", "label": "More", "is_container": True, **box(0, 700, 900, 600)}]
+    two += [{"id": f"n{k}", "label": t, "parent": "g" if k < 3 else "h", **box(10 + 120 * k, 50)} for k, (t, _) in enumerate(NOTES)]
+    assert not score(diagram(two), merged)["passed"]
+    renamed = [dict(n, label="All of it") if n["id"] == "g" else n for n in one]
+    assert score(diagram(renamed), merged)["wording_problems"]
+
+
+def test_branches_labelled_by_answer_boxes():
+    spec = {"nodes": {"q": {"all": ["need"]}, "a": {"all": ["option a"]}, "b": {"all": ["option b"]}},
+            "edges": [["q", "a"], ["q", "b"]], "labelled_branches": ["q"]}
+    boxes = diagram(TREE + [{"id": "y", "label": "Yes"}, {"id": "n", "label": "No"}],
+                    [("q", "y", ""), ("y", "a", ""), ("q", "n", ""), ("n", "b", "")])
+    assert score(boxes, spec)["passed"]
+    bare = diagram(TREE, [("q", "a", ""), ("q", "b", "")])
+    assert score(bare, spec)["unlabelled_branches"] == ["q"]
