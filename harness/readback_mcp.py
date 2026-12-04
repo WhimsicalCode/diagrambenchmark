@@ -148,7 +148,7 @@ def whimsical_from_fetch(rows, connector_lines):
             if parent:
                 titles.setdefault(parent, []).append(label)
             else:
-                diagram.notes.append(f"free text: {label!r}")
+                diagram.note_text(label, x, y, w, h)
             continue
         diagram.nodes.append(Node(id=oid, label=label, kind=kind, x=float(x), y=float(y), w=float(w), h=float(h),
                                   is_decision=kind == "shape:diamond", is_container="[group:" in text,
@@ -466,6 +466,8 @@ def lucid_from_regions(regions):
     seen, children, order = set(), {}, 0
 
     def add_node(item, kind=None, label=None, decision=False):
+        if "id" not in item and item.get("itemId"):  # standalone items (sticky notes…) carry itemId and text
+            item = {**item, "id": item["itemId"], "label": item.get("label") or item.get("text")}
         if item.get("id") in seen:
             return
         seen.add(item["id"])
@@ -528,18 +530,32 @@ def lucid_from_regions(regions):
                 diagram.edges.append(Edge(id=f"m{order}", source=f"participant:{a}", target=f"participant:{b}",
                                           label=text, order=order))
 
+        def frames(container, parent=None):  # the containers region: frames with their items
+            for child in container.get("childContainers") or []:
+                cid = child.get("containerId")
+                if cid and cid not in seen:
+                    seen.add(cid)
+                    x, y, w, h = _lucid_box(child)
+                    diagram.nodes.append(Node(id=cid, label=child.get("label") or _lucid_label(child), kind="frame",
+                                              x=x, y=y, w=w, h=h, is_container=True, parent=parent))
+                    for item in child.get("itemIds") or []:
+                        children.setdefault(item, cid)
+                frames(child, cid)
+        if isinstance(region.get("containers"), dict):
+            frames(region["containers"])
+
         def walk(value):  # shapes and lines in regions not handled above (sticky notes, tables…)
             if isinstance(value, dict):
                 if value.get("id") and value.get("sourceId") is not None and value.get("targetId") is not None:
                     add_edge(value)
-                elif value.get("id") and "BoundingBox" in (value.get("properties") or {}):
+                elif (value.get("id") or value.get("itemId")) and "BoundingBox" in (value.get("properties") or {}):
                     add_node(value)
                 for v in value.values():
                     walk(v)
             elif isinstance(value, list):
                 for v in value:
                     walk(v)
-        walk({k: v for k, v in region.items() if k not in ("flowcharts", "erds", "mindMaps", "sequenceDiagrams")})
+        walk({k: v for k, v in region.items() if k not in ("flowcharts", "erds", "mindMaps", "sequenceDiagrams", "containers")})
 
     for node in diagram.nodes:
         if node.id in children:
@@ -714,7 +730,7 @@ def figjam_from_file(document):
             return
         elif kind == "TEXT":
             if n.get("characters"):
-                diagram.notes.append(f"free text: {n['characters']!r}")
+                diagram.note_text(n["characters"], *box(n))
         elif kind == "CONNECTOR":
             connectors.append(n)
         elif kind in FIGMA_CONTAINERS:
@@ -868,7 +884,8 @@ def miro_from_svg(svg):
             diagram.object_types.append("mindmap")  # Miro's own mind-map widget
         if tag in ("textArea", "text"):
             if _plain("".join(element.itertext())):
-                diagram.notes.append(f"free text: {_plain(''.join(element.itertext()))!r}")
+                diagram.note_text(_plain("".join(element.itertext())), dx + num("x"), dy + num("y"),
+                                  num("width", 0), num("height", 0))
             return
         if tag in ("rect", "circle", "ellipse", "polygon") and a.get("data-type") not in ("frame", "container"):
             if tag == "circle":
@@ -1032,7 +1049,7 @@ def mural_from_widgets(listed, raw):
             diagram.nodes.append(Node(id=w["widget_id"], label="\n".join([title] * bool(title) + [l for l in lines if l]),
                                       kind="table", parent=props.get("parentId"), **box))
         elif w.get("text"):
-            diagram.notes.append(f"free text: {_markdown_plain(w['text'])!r}")
+            diagram.note_text(_markdown_plain(w["text"]), **{k: v for k, v in zip("xywh", box.values())})
     cell_table = {c["id"]: (c.get("properties") or {}).get("parentId") for c in raw.values()
                   if c.get("type", "").endswith("TableCellWidget")}
     for w, props in arrows:
@@ -1092,7 +1109,7 @@ def tldraw_from_shapes(shapes):
             diagram.nodes.append(Node(id=s["id"], label=s["name"] or s["text"] or "", kind=s["type"], x=x, y=y, w=w, h=h,
                                       is_container=True, parent=parent))
         elif s["type"] == "text" and s["text"]:
-            diagram.notes.append(f"free text: {s['text']!r}")
+            diagram.note_text(s["text"], x, y, w, h)
     for s in shapes:
         if s["type"] != "arrow":
             continue

@@ -575,17 +575,42 @@ def score_clusters(diagram, checklist):
         else:
             missing.append(note["text"][:60])
     parents = containers(diagram)
-    groups = {}
-    if any(n.id in parents for n in matched.values()):
-        for i, n in matched.items():
-            groups[i] = parents.get(n.id, "(ungrouped)")
-    else:
-        groups = _by_proximity(matched)
+    found = matched
+    matched = {i: n for i, n in matched.items() if notes[i].get("group")}  # group null: any group will do
     truth = [notes[i]["group"] for i in matched]
+    readings = []  # ways to read the groups; the favourable one counts
+    if any(n.id in parents for n in matched.values()):
+        readings.append({i: parents.get(n.id, "(ungrouped)") for i, n in matched.items()})
+    else:
+        readings.append(_by_proximity(matched))
+        titled = _by_title(diagram, nodes, matched, taken)
+        if titled:
+            readings.append(titled)
+    key_groups = len(set(truth))
+
+    def agreement(groups):
+        """Agreement with the key, a finer split allowed: each group counts as the need most
+        of its notes share (two groups for two kinds of one need both count as that need), with at most
+        twice the key's number of groups."""
+        predicted = [groups[i] for i in matched]
+        if not matched:
+            return 0.0, 0.0
+        exact = adjusted_rand(truth, predicted)
+        if len(set(predicted)) > 2 * key_groups:
+            return exact, exact
+        majority = {}
+        for g in set(predicted):
+            members = [t for t, p in zip(truth, predicted) if p == g]
+            majority[g] = max(sorted(set(members)), key=members.count)
+        return max(exact, adjusted_rand(truth, [majority[p] for p in predicted])), exact
+
+    groups = max(readings, key=lambda g: agreement(g)[0])
     predicted = [groups[i] for i in matched]
-    ari = adjusted_rand(truth, predicted) if matched else 0.0
+    ari, exact = agreement(groups)
     untitled = []
     for group in set(predicted):
+        if str(group).startswith("title-"):
+            continue
         container = diagram.node(group)
         if container and container.label.strip():
             continue
@@ -596,8 +621,9 @@ def score_clusters(diagram, checklist):
     threshold = spec.get("min_agreement", 0.8)
     return {
         "passed": not missing and ari >= threshold and not untitled,
-        "steps_found": f"{len(matched)}/{len(notes)}",
+        "steps_found": f"{len(found)}/{len(notes)}",
         "missing_steps": missing, "groups": len(set(predicted)), "agreement": round(ari, 3),
+        "agreement_exact": round(exact, 3),
         "agreement_needed": threshold, "untitled_groups": len(untitled),
     }
 
@@ -624,14 +650,36 @@ def _by_proximity(matched):
     return {i: f"near-{root(i)}" for i, _ in items} | {i: "(no position)" for i in matched if i not in group}
 
 
+def _by_title(diagram, nodes, matched, notes):
+    """Each note under the title heading its column (the closest one above it, overlapping it
+    across), else beside its row (the closest one to its left): groups laid out as titled
+    columns or rows with no frame around them."""
+    titles = [(n.id, n.box()) for n in nodes if n.id not in notes and n.box()] + \
+        [(f"text{k}", (t["x"], t["y"], t["x"] + t["w"], t["y"] + t["h"])) for k, t in enumerate(diagram.texts)]
+    if not titles:
+        return None
+    groups = {}
+    for i, n in matched.items():
+        b = n.box()
+        if not b:
+            groups[i] = "(no position)"
+            continue
+        above = [(b[1] - t[3], tid) for tid, t in titles if t[0] < b[2] and t[2] > b[0] and t[3] <= b[1] + 1]
+        left = [(b[0] - t[2], tid) for tid, t in titles if t[1] < b[3] and t[3] > b[1] and t[2] <= b[0] + 1]
+        pick = min(above or left, default=None)
+        groups[i] = f"title-{pick[1]}" if pick else f"alone-{i}"
+    return groups
+
+
 def _title_near(diagram, nodes, members, notes):
     """A shape that isn't a note, just above or at the top of a group of notes."""
     boxes = [m.box() for m in members if m.box()]
     if not boxes:
         return False
     left, top, right = min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes)
-    return any(n.id not in notes and n.center() and left - 40 <= n.center()[0] <= right + 40
-               and top - 160 <= n.center()[1] <= top + 20 for n in nodes)
+    near = lambda cx, cy: left - 40 <= cx <= right + 40 and top - 160 <= cy <= top + 20
+    return any(n.id not in notes and n.center() and near(*n.center()) for n in nodes) or \
+        any(near(t["x"] + t["w"] / 2, t["y"] + t["h"] / 2) for t in diagram.texts)
 
 
 def adjusted_rand(truth, predicted):

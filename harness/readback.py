@@ -234,6 +234,9 @@ def excalidraw_from_elements(elements):
             arrow["label"]["text"] = f"{arrow['label'].get('text', '')} {text}".strip()
         else:
             diagram.notes.append(f"free text not attached to a shape or arrow: {text!r}")
+            if None not in (e.get("x"), e.get("y")):
+                diagram.texts.append({"label": text, "x": float(e["x"]), "y": float(e["y"]),
+                                      "w": float(e.get("width") or 0), "h": float(e.get("height") or 0)})
     lifelines = _lifelines(arrows, diagram.nodes)  # a sequence diagram: participants' vertical lines
     for a in arrows:
         if a["id"] in lifelines:

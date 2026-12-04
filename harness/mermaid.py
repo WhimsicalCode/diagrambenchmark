@@ -108,6 +108,20 @@ RENDER = r"""async ([code, margin, module]) => {
                         type: 'timeline', box: drawn ? box(drawn.getBoundingClientRect()) : null});
       });
     });
+  } else if (type === 'kanban') {
+    // columns hold cards: a column is a group, a card a note
+    const data = db.getData ? db.getData() : {nodes: []};
+    const drawn = id => { const g = el.querySelector(`[id="${CSS.escape(id)}"]`);
+                          return g ? box((g.querySelector('rect') || g).getBoundingClientRect()) : null; };
+    for (const n of data.nodes || []) {
+      if (n.isGroup) out.groups.push({id: n.id, label: n.label || n.id, members: [], box: drawn(n.id)});
+    }
+    for (const n of data.nodes || []) {
+      if (n.isGroup) continue;
+      out.steps.push({id: n.id, label: n.label || '', type: 'kanban-card', box: drawn(n.id)});
+      const g = out.groups.find(g => g.id === n.parentId);
+      if (g) g.members.push(n.id);
+    }
   } else if (type === 'mindmap') {
     const walk = (n, parent) => {
       const id = 'node_' + n.id;
@@ -157,6 +171,6 @@ def render(code, margin=None):
     for link in out["links"]:
         diagram.edges.append(Edge(id=link["id"], source=link["from"], target=link["to"],
                                   label=clean_label(link["label"]), order=link.get("order")))
-    if out["type"] not in ("flowchart-v2", "flowchart", "flowchart-elk", "graph", "sequence", "er", "mindmap", "timeline"):
+    if out["type"] not in ("flowchart-v2", "flowchart", "flowchart-elk", "graph", "sequence", "er", "mindmap", "timeline", "kanban"):
         diagram.notes.append(f"Mermaid diagram type {out['type']!r}: not read yet")
     return png, out.get("geometry"), diagram

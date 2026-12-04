@@ -140,3 +140,17 @@ def test_timeline_in_rows():
     shuffled = at([(0, 0), (400, 0), (200, 0), (400, 150), (200, 150), (0, 150)])
     assert score(wrapped, six)["passed"] and score(snake, six)["passed"]
     assert score(shuffled, six)["position_problems"]
+
+
+def test_clusters_as_titled_columns_or_finer_groups():
+    """Columns under titles, close together, with no frame; a finer split of the same needs."""
+    cols = [{"id": "ts", "label": "Shipping", **box(0, 0)}, {"id": "tm", "label": "Money", **box(170, 0)}]
+    for k, (t, g) in enumerate(NOTES):
+        cols.append({"id": f"n{k}", "label": t, **box(0 if g == "shipping" else 170, 70 + 70 * (k % 3))})
+    assert score(diagram(cols), CLUSTERS)["passed"]
+    finer = [{"id": f"g{k}", "label": f"Need {k}", "is_container": True, **box(400 * k, 0)} for k in range(4)]
+    for k, (t, g) in enumerate(NOTES):  # shipping split 2+1, money split 2+1
+        finer.append({"id": f"n{k}", "label": t, "parent": f"g{[0, 0, 1, 2, 2, 3][k]}", **box(400 * [0, 0, 1, 2, 2, 3][k] + 10, 10 + 70 * k)})
+    assert score(diagram(finer), CLUSTERS)["passed"]
+    mixed = [n if not n["id"].startswith("n") else {**n, "parent": "g0" if n["id"] in ("n0", "n3") else n["parent"]} for n in finer]
+    assert not score(diagram(mixed), CLUSTERS)["passed"]

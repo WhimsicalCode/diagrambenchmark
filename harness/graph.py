@@ -48,6 +48,15 @@ class Diagram:
     # layout follows its branches), "sequence" (a sequence-diagram object that keeps lifelines
     # and messages in order). Shapes and connectors drawn to look like one don't count.
     object_types: list[str] = field(default_factory=list)
+    # free text that isn't a step, with its box: {"label", "x", "y", "w", "h"} (a group's
+    # title above it, a caption); never a step, only used to find titles
+    texts: list[dict] = field(default_factory=list)
+
+    def note_text(self, label, x=None, y=None, w=None, h=None):
+        """Free text: kept as a note, and with its position when it has one."""
+        self.notes.append(f"free text: {label!r}")
+        if None not in (x, y, w, h):
+            self.texts.append({"label": label, "x": float(x), "y": float(y), "w": float(w), "h": float(h)})
 
     def node(self, node_id):
         return next((n for n in self.nodes if n.id == node_id), None)
@@ -59,7 +68,8 @@ class Diagram:
     def from_dict(cls, data):
         return cls(product=data["product"], nodes=[Node(**n) for n in data["nodes"]],
                    edges=[Edge(**e) for e in data["edges"]], source=data.get("source", ""),
-                   notes=data.get("notes", []), object_types=data.get("object_types", []))
+                   notes=data.get("notes", []), object_types=data.get("object_types", []),
+                   texts=data.get("texts", []))
 
 
 def clean_label(value):
