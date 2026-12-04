@@ -912,7 +912,34 @@ def miro_from_svg(svg):
         if a.get("data-arrow") == "start":
             start, end = end, start
         diagram.edges.append(Edge(id=mid, source=start, target=end, label=_plain(a.get("data-content", ""))))
+    _texts_onto_shapes(diagram)
     return diagram
+
+
+def _texts_onto_shapes(diagram):
+    """Free text sitting on a shape that holds no other shape (a card with its title and date
+    as separate texts) is that shape's text: appended to its label, top to bottom."""
+    from harness.score import _inside
+    shapes = [n for n in diagram.nodes if not n.is_container and n.box()]
+    leaves = [n for n in shapes if not any(m is not n and m.box() != n.box() and _inside(m.box(), n.box()) for m in shapes)]
+    kept, added = [], {}
+    for t in diagram.texts:
+        tb = (t["x"], t["y"], t["x"] + t["w"], t["y"] + t["h"])
+        cx, cy = t["x"] + t["w"] / 2, t["y"] + t["h"] / 2
+        holders = [n for n in leaves if n.box()[0] <= cx <= n.box()[2] and n.box()[1] <= cy <= n.box()[3] and _inside(tb, n.box())]
+        if holders:
+            n = min(holders, key=lambda n: (n.box()[2] - n.box()[0]) * (n.box()[3] - n.box()[1]))
+            added.setdefault(n.id, []).append(t)
+        else:
+            kept.append(t)
+    for nid, texts in added.items():
+        n = diagram.node(nid)
+        n.label = "\n".join([n.label] * bool(n.label.strip()) + [t["label"] for t in sorted(texts, key=lambda t: (t["y"], t["x"]))])
+        for t in texts:
+            note = f"free text: {t['label']!r}"
+            if note in diagram.notes:
+                diagram.notes.remove(note)
+    diagram.texts = kept
 
 
 def miro_bounds(svg):

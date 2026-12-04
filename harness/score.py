@@ -37,15 +37,21 @@ def _norm(text):
 
 # ---------------------------------------------------------------- containment
 
-def containers(diagram):
+def containers(diagram, by_center=False):
     """parent of each node: from the reader (node.parent), else the smallest container
-    whose box holds it."""
+    whose box holds it (with by_center, holds its centre: a step that overflows its lane)."""
     parents = {n.id: n.parent for n in diagram.nodes if n.parent}
     boxes = [n for n in diagram.nodes if n.is_container and n.box()]
+
+    def holds(c, n):
+        if by_center and not n.is_container:
+            x, y = n.center()
+            return c.box()[0] <= x <= c.box()[2] and c.box()[1] <= y <= c.box()[3]
+        return _inside(n.box(), c.box())
     for n in diagram.nodes:
         if n.id in parents or not n.box():
             continue
-        holders = [c for c in boxes if c is not n and _inside(n.box(), c.box())]
+        holders = [c for c in boxes if c is not n and holds(c, n)]
         if holders:
             parents[n.id] = min(holders, key=lambda c: (c.box()[2] - c.box()[0]) * (c.box()[3] - c.box()[1])).id
     return parents
@@ -95,7 +101,7 @@ def match_nodes(diagram, checklist):
     # step in its lane is the more favourable one)
     in_lane = {}
     if checklist.get("lanes"):
-        parents = containers(diagram)
+        parents = containers(diagram, by_center=True)
         lane_ids = {k: set(lane_containers(diagram, parents, r)) for k, r in checklist["lanes"].items()}
         for s, r in single.items():
             if r.get("lane") and lane_ids.get(r["lane"]):
@@ -158,6 +164,14 @@ def _graph(diagram, checklist):
     return following
 
 
+def _to_segment(p, a, b):
+    """Distance from a point to the segment between two others."""
+    (px, py), (ax, ay), (bx, by) = p, a, b
+    dx, dy = bx - ax, by - ay
+    k = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / ((dx * dx + dy * dy) or 1)))
+    return ((px - ax - k * dx) ** 2 + (py - ay - k * dy) ** 2) ** 0.5
+
+
 def _check(diagram, checklist, mapping):
     """Required connections missing and decisions with unlabelled branches, for a mapping."""
     named = set().union(*(_ids(v) for v in mapping.values())) if mapping else set()
@@ -197,9 +211,23 @@ def _check(diagram, checklist, mapping):
         node_ids = _ids(mapping.get(step))
         out = [e for e in diagram.edges if e.source in node_ids]
 
-        def labelled(e):  # on the arrow, or an answer box it leads to ("Yes", "No: …")
-            target = diagram.node(e.target)
-            return e.label.strip() or (target and re.match(r"\s*(yes|no)\b", target.label, re.I))
+        def labelled(e):  # on the arrow, an answer box it leads to ("Yes", "No: …"), or answer text on its line
+            target, source = diagram.node(e.target), diagram.node(e.source)
+            if e.label.strip() or (target and re.match(r"\s*(yes|no)\b", target.label, re.I)):
+                return True
+            if not (source and target and source.center() and target.center()):
+                return False
+            sb, tb = source.box(), target.box()
+
+            def in_gap(cx, cy):  # between the two boxes (the arrow may bend around)
+                if max(sb[3], tb[3]) - min(sb[1], tb[1]) and (min(sb[3], tb[3]) <= cy <= max(sb[1], tb[1])):
+                    return min(sb[0], tb[0]) - 40 <= cx <= max(sb[2], tb[2]) + 40
+                if min(sb[2], tb[2]) <= cx <= max(sb[0], tb[0]):
+                    return min(sb[1], tb[1]) - 40 <= cy <= max(sb[3], tb[3]) + 40
+                return False
+            return any(re.match(r"\s*(yes|no)\b", t["label"], re.I) and len(t["label"].split()) <= 4 and (
+                _to_segment((t["x"] + t["w"] / 2, t["y"] + t["h"] / 2), source.center(), target.center()) <= 40
+                or in_gap(t["x"] + t["w"] / 2, t["y"] + t["h"] / 2)) for t in diagram.texts)
         if len(out) < 2 or not all(labelled(e) for e in out):
             unlabelled.append(step)
     return missing_edges, unlabelled
@@ -240,16 +268,29 @@ def lane_containers(diagram, parents, rule):
     """The containers that are this lane: titled with the lane's name, or untitled and
     holding a header box with the lane's name at its left or top edge (a lane drawn as a
     rectangle with its title in a box at its edge, as on Excalidraw)."""
-    def at_edge(n, c, tolerance=8):
-        b, cb = n.box(), c.box()
-        return b and cb and (abs(b[0] - cb[0]) <= tolerance or abs(b[1] - cb[1]) <= tolerance)
     out = [c.id for c in diagram.nodes if c.is_container and _label_matches(c.label, rule)]
     for c in diagram.nodes:
         if c.is_container and not c.label.strip() and c.id not in out and any(
-                parents.get(n.id) == c.id and not n.is_container and at_edge(n, c) and _label_matches(n.label, rule)
+                not n.is_container and _label_matches(n.label, rule) and
+                ((parents.get(n.id) == c.id and _at_edge(n.box(), c.box())) or _beside(n.box(), c.box()))
                 for n in diagram.nodes):
             out.append(c.id)
     return out
+
+
+def _at_edge(b, cb, tolerance=8):
+    """A box inside another, at its left or top edge."""
+    return bool(b and cb) and (abs(b[0] - cb[0]) <= tolerance or abs(b[1] - cb[1]) <= tolerance)
+
+
+def _beside(b, cb, tolerance=8):
+    """A box just outside another's left or top edge, along most of it (a lane's header)."""
+    if not (b and cb):
+        return False
+    overlap_y = min(b[3], cb[3]) - max(b[1], cb[1])
+    overlap_x = min(b[2], cb[2]) - max(b[0], cb[0])
+    return (abs(b[2] - cb[0]) <= tolerance and overlap_y >= 0.8 * min(b[3] - b[1], cb[3] - cb[1])) or \
+        (abs(b[3] - cb[1]) <= tolerance and overlap_x >= 0.8 * min(b[2] - b[0], cb[2] - cb[0]))
 
 
 def _lanes(diagram, checklist, mapping):
@@ -259,7 +300,7 @@ def _lanes(diagram, checklist, mapping):
     lanes = checklist.get("lanes")
     if not lanes:
         return []
-    parents = containers(diagram)
+    parents = containers(diagram, by_center=True)
     within = descendants(parents)
     found = {k: lane_containers(diagram, parents, r) for k, r in lanes.items()}
     problems = [f"lane {k} not found" for k, ids in found.items() if not ids]
@@ -492,7 +533,11 @@ def score_timeline(diagram, checklist):
     in the milestone's own shape, in a shape connected to it, or in the nearest shape
     holding a date (an axis label)."""
     items = checklist["timeline"]
-    nodes = [n for n in diagram.nodes if not n.is_container]
+    from harness.graph import Node
+    # milestones may be free text beside a dot on a line: positioned free text counts as shapes here
+    nodes = [n for n in diagram.nodes if not n.is_container] + [
+        Node(id=f"text:{k}", label=t["label"], kind="text", x=t["x"], y=t["y"], w=t["w"], h=t["h"])
+        for k, t in enumerate(diagram.texts)]
     found, missing, undated = [], [], []
     used = set()
     for item in items:
@@ -549,7 +594,8 @@ def _held_by(diagram, node, pattern):
             return True
         titles = [n.label for n in diagram.nodes if n is not node and n.box() and _inside(n.box(), sb)
                   and (n.box()[1] - sb[1] < 0.25 * (sb[3] - sb[1]) or n.box()[0] - sb[0] < 0.25 * (sb[2] - sb[0]))]
-        titles += [t["label"] for t in diagram.texts if _inside((t["x"], t["y"], t["x"] + t["w"], t["y"] + t["h"]), sb)]
+        titles += [t["label"] for t in diagram.texts  # by its centre: a title may be wider than a narrow band
+                   if sb[0] <= t["x"] + t["w"] / 2 <= sb[2] and sb[1] <= t["y"] + t["h"] / 2 <= sb[1] + 0.25 * (sb[3] - sb[1])]
         if any(_label_matches(t, rule) for t in titles):
             return True
     return False
@@ -786,8 +832,8 @@ def _lane_bands(diagram, lanes):
         if band.label.strip():
             continue
         inside = [n for n in shapes if n is not band and _inside(n.box(), b)]
-        header = [n for n in inside if (abs(n.box()[0] - b[0]) <= 8 or abs(n.box()[1] - b[1]) <= 8)
-                  and any(_label_matches(n.label, r) for r in rules)]
+        header = [n for n in inside if _at_edge(n.box(), b) and any(_label_matches(n.label, r) for r in rules)] + \
+            [n for n in shapes if n is not band and _beside(n.box(), b) and any(_label_matches(n.label, r) for r in rules)]
         if header:
             bands.append(band.id)
     if not bands:

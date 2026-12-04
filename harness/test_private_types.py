@@ -258,3 +258,61 @@ def test_clusters_a_note_inside_a_longer_one_takes_its_own_shape():
              {"id": "p", "label": "Where is my parcel", "parent": "b", **box(510, 50)}]
     result = score(diagram(g + notes), spec)
     assert result["passed"] and result["steps_found"] == "3/3"
+
+
+def test_lane_header_just_outside_its_band():
+    nodes = []
+    for k, (lane, sid, text) in enumerate((("Team lead", "t", "Triage the bug"), ("Developer", "x", "Fix it"), ("Operations", "d", "Deploy"))):
+        nodes += [{"id": f"h{k}", "label": lane, **box(0, 170 * k, 160, 160)},
+                  {"id": f"band{k}", "label": "", "is_container": True, **box(160, 170 * k, 900, 160)},
+                  {"id": sid, "label": text, "parent": f"band{k}", **box(200 + 200 * k, 170 * k + 40)}]
+    assert score(diagram(nodes, [("t", "x", ""), ("x", "d", "")]), SWIM)["passed"]
+
+
+def test_branch_labelled_by_free_text_on_the_arrow():
+    spec = {"nodes": {"q": {"all": ["need"]}, "a": {"all": ["option a"]}, "b": {"all": ["option b"]}},
+            "edges": [["q", "a"], ["q", "b"]], "labelled_branches": ["q"]}
+    nodes = [{"id": "q", "label": "Which do you need?", **box(200, 0)}, {"id": "a", "label": "Option A", **box(0, 300)},
+             {"id": "b", "label": "Option B", **box(400, 300)}]
+    d = diagram(nodes, [("q", "a", ""), ("q", "b", "")])
+    d.note_text("Yes", 140, 160, 30, 20)   # on the line from q to a
+    d.note_text("No", 340, 150, 30, 20)    # on the line from q to b
+    assert score(d, spec)["passed"]
+    far = diagram(nodes, [("q", "a", ""), ("q", "b", "")])
+    far.note_text("Yes", 900, 900, 30, 20)
+    assert score(far, spec)["unlabelled_branches"] == ["q"]
+
+
+def test_timeline_milestones_as_free_text_beside_dots():
+    d = diagram([{"id": f"dot{i}", "label": "", **box(200 * i, 0, 20, 20)} for i in range(3)])
+    for i, text in enumerate(("Kickoff 2025-01-06", "Beta 2025-03-03", "Launch 2025-06-02")):
+        d.note_text(text, 200 * i - 30, 30, 100, 20)
+    assert score(d, MILESTONES)["passed"]
+
+
+def test_texts_on_a_card_are_its_label():
+    from harness.readback_mcp import _texts_onto_shapes
+    d = diagram([{"id": "card", "label": "", **box(0, 0, 180, 130)}, {"id": "lane", "label": "", **box(0, 200, 900, 200)},
+                 {"id": "step", "label": "Step", **box(20, 240)}])
+    d.note_text("Kickoff", 10, 10, 100, 20)
+    d.note_text("2025-01-06", 10, 60, 100, 20)
+    d.note_text("Lane title", 600, 210, 100, 20)  # on a shape that holds another: stays free text
+    _texts_onto_shapes(d)
+    assert d.node("card").label == "Kickoff\n2025-01-06" and [t["label"] for t in d.texts] == ["Lane title"]
+
+
+def test_branch_answer_in_the_gap_between_its_boxes():
+    spec = {"nodes": {"q": {"all": ["need"]}, "a": {"all": ["option a"]}}, "edges": [["q", "a"]], "labelled_branches": []}
+    nodes = [{"id": "q", "label": "Which do you need?", **box(800, 110, 300, 92)}, {"id": "a", "label": "Option A", **box(760, 280, 380, 92)},
+             {"id": "b", "label": "Option B", **box(1300, 280)}]
+    d = diagram(nodes, [("q", "a", ""), ("q", "b", "No")])
+    d.note_text("Yes", 738, 218, 41, 32)
+    assert score(d, {**spec, "labelled_branches": ["q"]})["passed"]
+
+
+def test_step_overflowing_its_lane_is_in_it():
+    nodes = []
+    for k, (lane, sid, text) in enumerate((("Team lead", "t", "Triage the bug"), ("Developer", "x", "Fix it"), ("Operations", "d", "Deploy"))):
+        nodes += [{"id": lane, "label": lane, "is_container": True, **box(0, 170 * k, 900, 160)},
+                  {"id": sid, "label": text, **box(200 + 200 * k, 170 * k + 30, 200, 150)}]  # pokes 20 px below
+    assert score(diagram(nodes, [("t", "x", ""), ("x", "d", "")]), SWIM)["passed"]
