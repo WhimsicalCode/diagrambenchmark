@@ -78,6 +78,7 @@ Chrome (renders pictures through Playwright). Then `uv sync` in the repository.
 | `ANTHROPIC_API_KEY_DIAGRAM_AGENT` | the agent's model calls (Console key "diagram-agent") |
 | `ANTHROPIC_API_KEY_DIAGRAM_AGENT_JUDGES` | the layout judge's calls (key "diagram-agent-judges") |
 | `MCP_TOKEN_DIAGRAMZU` | Diagramzu's API token (`dz_live_…`) |
+| `OPENAI_API_KEY`, `GOOGLE_CLOUD_PROJECT` | the product-list check, with the agent's Anthropic key ([product-list.md](../product-list.md)) |
 
 Each benchmark has its own key so its usage shows apart in the Claude Console. The
 harness reads the environment first, then `env`, so CI secrets with the same names
@@ -120,9 +121,10 @@ Benchmark"): some products put the workspace name in every reply.
 
 ### 4 weeks before the run month
 
-1. **Re-apply the product-list rule** and record the result in the internal notes:
-   AI answers to the MCP prompts in the LLM tracker, search results and demand for
-   "<product> mcp". Products come in or out by the rule only.
+1. **Re-apply the product-list rule** ([product-list.md](../product-list.md)): run the
+   AI-answer check, then check the feature rules on the makers' docs for every product
+   over the cutoff. Keep the output for the edition's release. Products come in or out by
+   the rule only.
 2. **Re-check each product's MCP server, plans, prices and terms**, from the vendors'
    own pages, and record them with the date read in the internal notes. The price
    column on the page uses US prices in US dollars.
@@ -279,6 +281,11 @@ the first runs get wrong (`harness/test_score.py`).
   refresh token), then shows the account through the harness's Claude Code. Sign the
   browser in to the test account first. Sessions run in Claude Code, so the token is used
   by the client it was issued to.
+- **Mural** reads back through `list_widgets` (absolute boxes) and `get_widget_by_id`
+  (Mural's raw state: shape types, connector ends `startRefId`/`endRefId`, labels, parents);
+  the picture is Mural's own `get_canvas_screenshot`. It can't delete a mural: cleanup
+  deletes every widget and renames it. Daily allowance: 1,000 tool calls and 200
+  screenshots (`check_usage`), reset at 00:00 UTC: an edition's Mural runs may need two days.
 - **The computer must not sleep during a run.** A Mac that sleeps loses its network: the
   agent's API calls fail and retry for many minutes, and the run is lost (2026-12-03). The
   harness keeps it awake while a batch runs (`caffeinate`); keep it plugged in, lid open.

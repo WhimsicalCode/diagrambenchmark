@@ -70,6 +70,16 @@ def created(product_id, calls):
                 found = readback_mcp.MIRO_BOARD.search(c["result"] or "")
                 if found:
                     items.append({"id": found.group(0)})
+    if product_id == "mural":  # murals it created, and any it drew on (e.g. the account's starter mural)
+        for c in calls:
+            if not c["is_error"] and c["name"].split("__")[-1] == "create_mural":
+                try:
+                    items.append({"id": json.loads(c["result"] or "")["mural_id"]})
+                except (ValueError, KeyError):
+                    pass
+        written = readback_mcp.mural_id(calls)
+        if written:
+            items.append({"id": written})
     if product_id == "eraser":  # the file the agent last created or changed, and any map it made
         file_id, _ = readback_mcp.eraser_ids(calls)
         if file_id:
@@ -170,6 +180,24 @@ def miro_empty(product, url):
     return count == 0, f"emptied and renamed (Miro can't delete through MCP); {count} item(s) left"
 
 
+def mural_empty(product, mural):
+    """Mural's MCP server can't delete a mural: every widget on it is deleted instead, and
+    the mural is renamed, so a later agent finds nothing to reuse."""
+    text, is_error = readback_mcp.call_tool("mural", product, "list_widgets", {"mural_id": mural, "view": "compact"})
+    if is_error:
+        return False, text[:150]
+    ids = [w["widget_id"] for w in json.loads(text).get("widgets", [])]
+    if ids:
+        text, is_error = readback_mcp.call_tool("mural", product, "delete_widgets",
+                                                {"mural_id": mural, "widget_ids": ids, "delete_contents": True})
+        if is_error:
+            return False, text[:150]
+    readback_mcp.call_tool("mural", product, "update_mural_settings", {"mural_id": mural, "title": "archived"})
+    text, _ = readback_mcp.call_tool("mural", product, "list_widgets", {"mural_id": mural, "view": "compact"})
+    left = len(json.loads(text).get("widgets", []))
+    return left == 0, f"emptied and renamed (Mural can't delete through MCP); {left} widget(s) left"
+
+
 _SPACES = {}
 
 
@@ -198,6 +226,8 @@ def delete(product_id, product, item):
         return datadef_empty(product, item["id"])
     if product_id == "miro":
         return miro_empty(product, item["id"])
+    if product_id == "mural":
+        return mural_empty(product, item["id"])
     if product_id == "diagramzu":
         if not item.get("space"):
             return False, "no space id in the create reply"
@@ -251,7 +281,7 @@ if __name__ == "__main__":
     parser.add_argument("--delete", action="store_true", help="delete them (otherwise only list)")
     args = parser.parse_args()
     products = load_products()
-    product_ids = args.product or ["whimsical", "diagramzu", "mermaid", "eraser", "lucid", "datadef", "miro"]
+    product_ids = args.product or ["whimsical", "diagramzu", "mermaid", "eraser", "lucid", "datadef", "miro", "mural"]
     total = 0
     for run_dir, product_id, items in left_behind(product_ids):
         total += len(items)

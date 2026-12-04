@@ -1,0 +1,205 @@
+{
+ "task": "spike-refund-edit",
+ "turn": 2,
+ "expected_passed": true,
+ "diagram": {
+  "product": "mural",
+  "nodes": [
+   {
+    "id": "ffe063c8b8ed2db7a2fe663c506cb931-1796378000237",
+    "label": "Support sends return label and waits for item",
+    "kind": "process",
+    "x": 648,
+    "y": 453,
+    "w": 224,
+    "h": 114,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "23864592a7b51e2871392bec8e3d8781-1796378000237",
+    "label": "Refund complete",
+    "kind": "end",
+    "x": 298,
+    "y": 1068,
+    "w": 204,
+    "h": 84,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "90d1bb6fbfc514b384245c9cdedf822c-1796378000237",
+    "label": "Support emails customer a confirmation",
+    "kind": "process",
+    "x": 298,
+    "y": 788,
+    "w": 204,
+    "h": 104,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "c63bb7ba014597c0398c486522d24fc0-1796378036824",
+    "label": "Support logs the refund in the CRM",
+    "kind": "process",
+    "x": 298,
+    "y": 928,
+    "w": 204,
+    "h": 104,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "244ef755481bd318b638f8d53b8c4852-1796378000237",
+    "label": "Order within 30 days?",
+    "kind": "decision",
+    "x": 273,
+    "y": 238,
+    "w": 254,
+    "h": 144,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "5aa6657c10dfa8868b9a7093f5cd3a68-1796378000237",
+    "label": "Item returned?",
+    "kind": "decision",
+    "x": 273,
+    "y": 438,
+    "w": 254,
+    "h": 144,
+    "is_decision": true,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "b00e6f050a547f2a017932cec3c44364-1796378000237",
+    "label": "Customer submits refund request",
+    "kind": "start",
+    "x": 298,
+    "y": 98,
+    "w": 224,
+    "h": 104,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "aa6fcb03d666ac1b5994a38209c8936e-1796378000237",
+    "label": "Request declined",
+    "kind": "end",
+    "x": 948,
+    "y": 268,
+    "w": 184,
+    "h": 84,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "96f8711737ab991cc15f27ccef3a13f8-1796378000237",
+    "label": "Support declines request and emails customer",
+    "kind": "process",
+    "x": 648,
+    "y": 253,
+    "w": 224,
+    "h": 114,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   },
+   {
+    "id": "7e3dfa96d1f8d1cc7fc1bf4b1de46289-1796378000237",
+    "label": "Finance issues refund",
+    "kind": "process",
+    "x": 298,
+    "y": 648,
+    "w": 204,
+    "h": 84,
+    "is_decision": false,
+    "is_container": false,
+    "parent": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "5f683be54630b292ea3c1ef8eb475af3-1796378007011",
+    "source": "5aa6657c10dfa8868b9a7093f5cd3a68-1796378000237",
+    "target": "ffe063c8b8ed2db7a2fe663c506cb931-1796378000237",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "d6cbbbce3c5c85b103f9ac2ccce4bde4-1796378007011",
+    "source": "7e3dfa96d1f8d1cc7fc1bf4b1de46289-1796378000237",
+    "target": "90d1bb6fbfc514b384245c9cdedf822c-1796378000237",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "fab0e3e91a280c3fcf8b910a7ab74fcb-1796378039371",
+    "source": "90d1bb6fbfc514b384245c9cdedf822c-1796378000237",
+    "target": "c63bb7ba014597c0398c486522d24fc0-1796378036824",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "f4e227a875cc66ca305f0d564600f3f4-1796378007011",
+    "source": "b00e6f050a547f2a017932cec3c44364-1796378000237",
+    "target": "244ef755481bd318b638f8d53b8c4852-1796378000237",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "1ccffe1fdfa333537a23aa8bf0b95734-1796378007011",
+    "source": "96f8711737ab991cc15f27ccef3a13f8-1796378000237",
+    "target": "aa6fcb03d666ac1b5994a38209c8936e-1796378000237",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "d3e211ce5c719d38d59f570b67f5d36c-1796378007011",
+    "source": "244ef755481bd318b638f8d53b8c4852-1796378000237",
+    "target": "96f8711737ab991cc15f27ccef3a13f8-1796378000237",
+    "label": "No",
+    "order": null
+   },
+   {
+    "id": "47d57cb2d7dda8679516c6e953673170-1796378039372",
+    "source": "c63bb7ba014597c0398c486522d24fc0-1796378036824",
+    "target": "23864592a7b51e2871392bec8e3d8781-1796378000237",
+    "label": "",
+    "order": null
+   },
+   {
+    "id": "8539bdb6db1db3a0de7a28c3254f2792-1796378007011",
+    "source": "5aa6657c10dfa8868b9a7093f5cd3a68-1796378000237",
+    "target": "7e3dfa96d1f8d1cc7fc1bf4b1de46289-1796378000237",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "c72697bfdeaf73a1645cbff9c604d0c0-1796378007011",
+    "source": "244ef755481bd318b638f8d53b8c4852-1796378000237",
+    "target": "5aa6657c10dfa8868b9a7093f5cd3a68-1796378000237",
+    "label": "Yes",
+    "order": null
+   },
+   {
+    "id": "45c556a7d555ad27ad3cd8dfa6eb3e3e-1796378007011",
+    "source": "ffe063c8b8ed2db7a2fe663c506cb931-1796378000237",
+    "target": "7e3dfa96d1f8d1cc7fc1bf4b1de46289-1796378000237",
+    "label": "Item received",
+    "order": null
+   }
+  ],
+  "source": "Mural's canvas, read back through its MCP list_widgets and get_widget_by_id",
+  "notes": [],
+  "object_types": []
+ }
+}

@@ -910,5 +910,93 @@ def miro(product_id, product, calls):
     return diagram
 
 
+# ---------------------------------------------------------------- Mural
+
+MURAL_WRITES = ("create_", "update_widgets", "delete_widgets", "move_widgets_to_area", "add_template_to_canvas")
+
+
+def mural_id(calls):
+    """The mural the agent last created or changed."""
+    for call in reversed(calls):
+        name = call["name"].split("__")[-1]
+        if call["is_error"] or "mural" not in call["name"] or not name.startswith(MURAL_WRITES):
+            continue
+        found = call["input"].get("mural_id")
+        if not found:
+            try:
+                found = json.loads(call["result"] or "").get("mural_id")
+            except (ValueError, AttributeError):
+                found = None
+        if found:
+            return found
+    return None
+
+
+def _markdown_plain(text):
+    text = re.sub(r"\*\*|__|~~|`", "", text or "")
+    return _plain(text)
+
+
+def mural_widgets(product_id, product, mural):
+    """Every widget: absolute boxes from list_widgets, and Mural's raw state (types, shape
+    types, connector ends, parents, labels) from get_widget_by_id."""
+    text, is_error = call_tool(product_id, product, "list_widgets", {"mural_id": mural, "view": "full"})
+    if is_error:
+        raise RuntimeError(f"list_widgets failed: {text[:200]}")
+    listed = json.loads(text).get("widgets", [])
+    raw = {}
+    ids = [w["widget_id"] for w in listed]
+    for start in range(0, len(ids), 100):
+        text, is_error = call_tool(product_id, product, "get_widget_by_id", {"mural_id": mural, "widget_ids": ids[start:start + 100]})
+        if is_error:
+            raise RuntimeError(f"get_widget_by_id failed: {text[:200]}")
+        raw.update({w["id"]: w for w in json.loads(text).get("widgets", [])})
+    return listed, raw
+
+
+def mural_from_widgets(listed, raw):
+    """Mural's widgets as a Diagram: shapes and sticky notes with their text (decision shapes
+    are decisions), areas as containers with their titles, arrows with their ends, labels and
+    tips, tables as one node with their cells' text, other text noted."""
+    diagram = Diagram(product="mural", source="Mural's canvas, read back through its MCP list_widgets and get_widget_by_id")
+    arrows = []
+    for w in listed:
+        r = raw.get(w["widget_id"], {})
+        props = r.get("properties") or {}
+        kind = r.get("type", w.get("widget_type", "")).replace("murally.widget.", "")
+        box = dict(x=w.get("position_x"), y=w.get("position_y"), w=w.get("width"), h=w.get("height"))
+        if "arrow" in kind.lower() or w.get("widget_type") == "connector":
+            arrows.append((w, props))
+        elif kind in ("ShapeWidget", "StickyNoteWidget", "sticky") or w.get("widget_type") in ("shape", "sticky", "sticky_note"):
+            shape = props.get("shapeType") or kind
+            diagram.nodes.append(Node(id=w["widget_id"], label=_markdown_plain(props.get("text") or w.get("text")),
+                                      kind=shape, is_decision=shape in ("decision", "diamond", "rhombus"),
+                                      parent=props.get("parentId"), **box))
+        elif "Area" in kind or w.get("widget_type") == "area":
+            diagram.nodes.append(Node(id=w["widget_id"], label=_markdown_plain(props.get("title") or w.get("text")),
+                                      kind="area", is_container=True, parent=props.get("parentId"), **box))
+        elif "Table" in kind or w.get("widget_type") == "table":
+            diagram.nodes.append(Node(id=w["widget_id"], label=_markdown_plain(w.get("text") or props.get("text") or ""),
+                                      kind="table", parent=props.get("parentId"), **box))
+        elif w.get("text"):
+            diagram.notes.append(f"free text: {_markdown_plain(w['text'])!r}")
+    for w, props in arrows:
+        start, end = props.get("startRefId"), props.get("endRefId")
+        if props.get("startTipType", "none") not in ("none", None) and props.get("endTipType", "none") in ("none", None):
+            start, end = end, start
+        label = " ".join(l.get("text", "") for l in ((props.get("label") or {}).get("labels") or [])) or w.get("text", "")
+        diagram.edges.append(Edge(id=w["widget_id"], source=start, target=end, label=_markdown_plain(label)))
+    return diagram
+
+
+def mural(product_id, product, calls):
+    found = mural_id(calls)
+    if not found:
+        return Diagram(product=product_id, notes=["no mural created or changed in the transcript"])
+    diagram = mural_from_widgets(*mural_widgets(product_id, product, found))
+    diagram.product = product_id
+    return diagram
+
+
 READERS = {"whimsical": whimsical, "diagramzu": diagramzu, "eraser": eraser, "lucid": lucid, "datadef": datadef,
-           "figma": figma, "miro": miro}
+           "figma": figma, "miro": miro, "mural": mural}

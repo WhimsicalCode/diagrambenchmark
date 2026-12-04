@@ -404,6 +404,13 @@ def render_snapshot(product_id, product, calls, out_dir):
             png = r.read()
         png, geometry = _reframe(png), None
         source = "Figma's own render (REST images endpoint), first page, 1x"
+    elif product_id == "mural":
+        found = readback_mcp.mural_id(calls)
+        if not found:
+            raise RuntimeError("no mural to draw")
+        png = readback_mcp.call_image(product_id, product, "get_canvas_screenshot", {"mural_id": found})
+        png, geometry = _reframe(png), None
+        source = "Mural's own canvas screenshot (MCP get_canvas_screenshot)"
     elif product_id == "miro":
         url = readback_mcp.miro_board_url(calls)
         if not url:
