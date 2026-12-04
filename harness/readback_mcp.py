@@ -217,7 +217,8 @@ def diagramzu_code(product_id, product, calls):
         return None, f"get_diagram failed: {text[:300]}"
     lines = text.splitlines()
     start = next((i for i, l in enumerate(lines) if re.match(r"\s*(flowchart|graph|sequenceDiagram|stateDiagram|"
-                                                             r"classDiagram|erDiagram|mindmap|%%)", l)), None)
+                                                             r"classDiagram|erDiagram|mindmap|timeline|gantt|journey|"
+                                                             r"quadrantChart|block-beta|%%)", l)), None)
     if start is None:
         return None, "no Mermaid code in get_diagram's reply"
     end = next((i for i in range(start, len(lines)) if lines[i].strip() == "---"), len(lines))
@@ -597,7 +598,9 @@ def datadef_from_text(described, measured=""):
             stack = stack[:depth]
             parent = stack[-1] if stack else None
             columns = re.search(r"cols:\s*(.*)$", rest)
-            text = label + ("\n" + "\n".join(c.strip() for c in columns.group(1).split(",")) if columns else "")
+            described = re.search(r"\s—\s(.*?)(?:\s+cols:|$)", rest)  # the node's description, e.g. its date
+            text = label + ("\n" + described.group(1).strip() if described else "") + \
+                ("\n" + "\n".join(c.strip() for c in columns.group(1).split(",")) if columns else "")
             box = DATADEF_BOX.search(kind + rest)
             x, y, w, h = (float(v) for v in box.groups()) if box else (None,) * 4
             zone = kind.startswith("zone")
@@ -820,6 +823,27 @@ def miro_from_svg(svg):
             return
         if tag == "line" and a.get("data-start") and a.get("data-end"):
             lines.append((mid, a))
+            return
+        if tag == "foreignObject" and a.get("data-type") == "timeline":
+            # Miro's timeline widget: a table of items with their dates; the widget lays them out
+            # by date, so each item is placed along x by its start date
+            import datetime
+            rows = element.findall(".//{*}tr") or element.findall(".//tr")
+            head = [(th.get("data-role") or (th.text or "")).strip().lower() for th in (rows[0].findall("{*}th") or rows[0].findall("th"))] if rows else []
+            title_i = next((i for i, h in enumerate(head) if h in ("title", "name")), 0)
+            date_cols = [i for i, h in enumerate(head) if "start" in h or "end" in h or h == "date"]
+            for k, row in enumerate(rows[1:]):
+                cells = ["".join(c.itertext()).strip() for c in (row.findall("{*}td") or row.findall("td"))]
+                if not cells:
+                    continue
+                # a milestone has one date (Miro puts it in End Date), a phase both: the first given
+                when = next((cells[i] for i in date_cols if i < len(cells) and cells[i]), "")
+                try:
+                    day = datetime.date.fromisoformat(when[:10]).toordinal()
+                except ValueError:
+                    day = k
+                diagram.nodes.append(Node(id=f"{mid}:{k}", label=" ".join(x for x in (cells[title_i], when) if x),
+                                          kind="timeline-item", x=float(day), y=0.0, w=1.0, h=1.0, parent=frame))
             return
         if tag == "foreignObject" and a.get("data-type") == "diagram":
             code = "".join(element.itertext()).strip()

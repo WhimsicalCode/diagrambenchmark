@@ -128,3 +128,15 @@ def test_notes_grouped_by_proximity_with_titles_and_a_mistake():
 def test_adjusted_rand():
     assert adjusted_rand("aabb", "xxyy") == 1.0
     assert adjusted_rand("aabb", "xyxy") < 0
+
+
+def test_timeline_in_rows():
+    """A timeline wrapped onto rows, or snaking back and forth, reads in order."""
+    six = {"timeline": [{"label": f"m{i}", "date": f"d{i}"} for i in range(6)]}
+    def at(order):
+        return diagram([{"id": f"n{i}", "label": f"m{i} d{i}", **box(x, y)} for i, (x, y) in enumerate(order)])
+    wrapped = at([(0, 0), (200, 0), (400, 0), (0, 150), (200, 150), (400, 150)])
+    snake = at([(0, 0), (200, 0), (400, 0), (400, 150), (200, 150), (0, 150)])
+    shuffled = at([(0, 0), (400, 0), (200, 0), (400, 150), (200, 150), (0, 150)])
+    assert score(wrapped, six)["passed"] and score(snake, six)["passed"]
+    assert score(shuffled, six)["position_problems"]

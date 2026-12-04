@@ -487,18 +487,16 @@ def score_timeline(diagram, checklist):
         if not candidates:
             missing.append(item["label"])
             continue
-        node = candidates[0]
+        # several shapes may match (a section title, the milestone): the one with its date wins
+        node = next((n for n in candidates if _dated(diagram, nodes, n, item["date"])), candidates[0])
         used.add(node.id)
         found.append((item, node))
         if not _dated(diagram, nodes, node, item["date"]):
             undated.append(item["label"])
     order_problems = []
-    placed = [(i, n.center()) for i, (_, n) in enumerate(found) if n.center()]
+    placed = [(i, n.center(), n) for i, (_, n) in enumerate(found) if n.center()]
     if len(placed) >= 2:
-        xs, ys = [c[0] for _, c in placed], [c[1] for _, c in placed]
-        axis = 0 if max(xs) - min(xs) >= max(ys) - min(ys) else 1
-        values = [c[axis] for _, c in placed]
-        if any(b < a - 1 for a, b in zip(values, values[1:])):
+        if not _in_reading_order([c for _, c, _ in placed], [n for _, _, n in placed]):
             order_problems.append("milestones aren't in date order along the timeline")
     elif found:
         order_problems.append("no positions to check the order")
@@ -508,6 +506,34 @@ def score_timeline(diagram, checklist):
         "missing_steps": missing, "missing_dates": undated, "position_problems": order_problems,
         "mapping": {item["label"]: (n.id, n.label[:60]) for item, n in found},
     }
+
+
+def _in_reading_order(centers, nodes):
+    """Milestones in date order along the timeline: along one axis; or in rows (or columns)
+    read one after the other, each row either way (wrapped or snaking timelines)."""
+    xs, ys = [c[0] for c in centers], [c[1] for c in centers]
+    main = 0 if max(xs) - min(xs) >= max(ys) - min(ys) else 1  # the timeline's direction
+    values = [c[main] for c in centers]
+    if all(b >= a - 1 for a, b in zip(values, values[1:])):
+        return True
+    for axis in (1, 0):  # rows (bands along y), then columns (bands along x)
+        other = 1 - axis
+        size = sorted((n.h if axis == 1 else n.w) or 0 for n in nodes)[len(nodes) // 2] or 1
+        bands, current = [], [centers[0]]
+        for a, b in zip(centers, centers[1:]):
+            if abs(b[axis] - a[axis]) <= size / 2:
+                current.append(b)
+            else:
+                bands.append(current)
+                current = [b]
+        bands.append(current)
+        starts = [band[0][axis] for band in bands]
+        if len(bands) > 1 and all(b > a for a, b in zip(starts, starts[1:])) and all(
+                all(y >= x - 1 for x, y in zip([c[other] for c in band], [c[other] for c in band][1:])) or
+                all(y <= x + 1 for x, y in zip([c[other] for c in band], [c[other] for c in band][1:]))
+                for band in bands):
+            return True
+    return False
 
 
 def _dated(diagram, nodes, node, date_pattern):

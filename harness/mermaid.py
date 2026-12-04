@@ -95,11 +95,18 @@ RENDER = r"""async ([code, margin, module]) => {
                                                               to: byInternal[rel.entityB] || rel.entityB, label: rel.roleA || ''}));
   } else if (type === 'timeline') {
     const texts = [...el.querySelectorAll('text')];
+    // one step per event (a period may hold several: "2020 : event a : event b"), each with
+    // its period, at the event's own drawn text, else the period's
+    const at = label => texts.find(x => x.textContent.replace(/\s+/g, ' ').trim() === label.replace(/\s+/g, ' ').trim());
     db.getTasks().forEach((t, i) => {
       const period = (t.task || '').trim();
-      const drawn = texts.find(x => x.textContent.replace(/\s+/g, ' ').trim() === period);
-      out.steps.push({id: 't' + i, label: [t.section, period + ':', ...(t.events || []).map(e => e.trim())].filter(Boolean).join(' '),
-                      type: 'timeline', box: drawn ? box(drawn.getBoundingClientRect()) : null});
+      const events = (t.events || []).map(e => e.trim()).filter(Boolean);
+      const periodBox = at(period);
+      (events.length ? events : ['']).forEach((ev, j) => {
+        const drawn = (ev && at(ev)) || periodBox;
+        out.steps.push({id: 't' + i + '_' + j, label: [t.section, period + ':', ev].filter(Boolean).join(' '),
+                        type: 'timeline', box: drawn ? box(drawn.getBoundingClientRect()) : null});
+      });
     });
   } else if (type === 'mindmap') {
     const walk = (n, parent) => {
