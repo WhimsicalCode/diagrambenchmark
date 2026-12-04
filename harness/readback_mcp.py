@@ -285,15 +285,19 @@ def eraser_elements(elements, diagram):
     """Eraser's scene elements (freeform diagrams and map views alike): shapes with their
     texts and boxes, relationships with their ends and arrowheads."""
     for e in elements:
-        if e.get("tag") in ("Shape", "Icon"):  # an icon with its caption is a node too
+        tag = e.get("tag")
+        # shapes, icons with captions, and BPMN's activities, events and gateways (a gateway decides)
+        if tag in ("Shape", "Icon", "Activity", "Event", "Gateway", "Task", "Note"):
             label = " ".join(t.get("text", "") for t in e.get("texts", []))
-            diagram.nodes.append(Node(id=e["id"], label=label.strip(), kind=e.get("shape") or e.get("icon") or "rectangle",
+            kind = e.get("shape") or (tag.lower() if tag not in ("Shape", "Icon") else e.get("icon")) or "rectangle"
+            diagram.nodes.append(Node(id=e["id"], label=label.strip(), kind=kind,
                                       x=e.get("x"), y=e.get("y"), w=e.get("width"), h=e.get("height"),
-                                      is_decision=e.get("shape") == "diamond"))
-        elif e.get("tag") == "Group":  # a titled group: what its box holds is inside it
-            diagram.nodes.append(Node(id=e["id"], label=((e.get("title") or {}).get("text") or "").strip(), kind="group",
-                                      x=e.get("x"), y=e.get("y"), w=e.get("width"), h=e.get("height"),
-                                      is_container=True))
+                                      is_decision=e.get("shape") == "diamond" or tag == "Gateway",
+                                      parent=e.get("containerId")))
+        elif tag in ("Group", "Lane", "Pool"):  # titled groups and BPMN lanes and pools
+            diagram.nodes.append(Node(id=e["id"], label=((e.get("title") or {}).get("text") or "").strip(),
+                                      kind=tag.lower(), x=e.get("x"), y=e.get("y"), w=e.get("width"), h=e.get("height"),
+                                      is_container=True, parent=e.get("containerId")))
     for e in elements:
         if e.get("tag") == "Relationship":
             source, target = e.get("from"), e.get("to")
@@ -468,7 +472,7 @@ def lucid_from_regions(regions):
         props = item.get("properties") or {}
         shape = kind or item.get("shapeType") or props.get("BlockClass", "")
         container = "container" in shape.lower() or "Container" in props.get("BlockClass", "") or \
-            "Swimlane" in props.get("BlockClass", "")
+            "swimlane" in props.get("BlockClass", "").lower() or "swimlane" in shape.lower()
         diagram.nodes.append(Node(id=item["id"], label=label if label is not None else _lucid_label(item), kind=shape,
                                   x=x, y=y, w=w, h=h, is_container=container,
                                   is_decision=decision or "decision" in shape.lower()))

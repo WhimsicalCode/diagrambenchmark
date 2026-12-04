@@ -91,7 +91,16 @@ def match_nodes(diagram, checklist):
     candidates = {s: [n.id for n in nodes if n.id not in multi_ids and _label_matches(n.label, r)]
                   for s, r in single.items()}
     order = sorted(candidates, key=lambda s: len(candidates[s]))
-    best, best_key, leaves = {}, (-1, -1, -1), 0
+    # steps with a lane: which of their candidates sit in that lane (a reading that puts a
+    # step in its lane is the more favourable one)
+    in_lane = {}
+    if checklist.get("lanes"):
+        parents = containers(diagram)
+        lane_ids = {k: set(lane_containers(diagram, parents, r)) for k, r in checklist["lanes"].items()}
+        for s, r in single.items():
+            if r.get("lane") and lane_ids.get(r["lane"]):
+                in_lane[s] = {i for i in candidates[s] if set(ancestors(i, parents)) & lane_ids[r["lane"]]}
+    best, best_key, leaves = {}, (-1, -1, -1, -1), 0
 
     def search(i, chosen):
         nonlocal best, best_key, leaves
@@ -102,6 +111,7 @@ def match_nodes(diagram, checklist):
             mapping = {**{s: chosen.get(s) for s in single}, **{s: ids or None for s, ids in multi.items()}}
             missing_edges, unlabelled = _check(diagram, checklist, mapping)
             key = (sum(1 for v in mapping.values() if v), len(checklist.get("edges", [])) - len(missing_edges),
+                   sum(1 for st, ids in in_lane.items() if mapping.get(st) in ids),
                    len(checklist.get("labelled_branches", [])) - len(unlabelled))
             if key > best_key:
                 best, best_key = mapping, key
@@ -217,6 +227,22 @@ def _below(diagram, checklist, mapping):
     return problems
 
 
+def lane_containers(diagram, parents, rule):
+    """The containers that are this lane: titled with the lane's name, or untitled and
+    holding a header box with the lane's name at its left or top edge (a lane drawn as a
+    rectangle with its title in a box at its edge, as on Excalidraw)."""
+    def at_edge(n, c, tolerance=8):
+        b, cb = n.box(), c.box()
+        return b and cb and (abs(b[0] - cb[0]) <= tolerance or abs(b[1] - cb[1]) <= tolerance)
+    out = [c.id for c in diagram.nodes if c.is_container and _label_matches(c.label, rule)]
+    for c in diagram.nodes:
+        if c.is_container and not c.label.strip() and c.id not in out and any(
+                parents.get(n.id) == c.id and not n.is_container and at_edge(n, c) and _label_matches(n.label, rule)
+                for n in diagram.nodes):
+            out.append(c.id)
+    return out
+
+
 def _lanes(diagram, checklist, mapping):
     """Swimlanes: every lane found (a container, by its title), every step with a `lane`
     inside it, every handoff (a connection from a step in one lane to a step in another),
@@ -226,8 +252,7 @@ def _lanes(diagram, checklist, mapping):
         return []
     parents = containers(diagram)
     within = descendants(parents)
-    found = {k: [c.id for c in diagram.nodes if c.is_container and _label_matches(c.label, r)]
-             for k, r in lanes.items()}
+    found = {k: lane_containers(diagram, parents, r) for k, r in lanes.items()}
     problems = [f"lane {k} not found" for k, ids in found.items() if not ids]
     for step, rule in checklist["nodes"].items():
         if rule.get("lane") and _ids(mapping.get(step)) and found.get(rule["lane"]):
@@ -244,10 +269,14 @@ def _lanes(diagram, checklist, mapping):
         if top not in boxes or len(boxes) < 2:
             problems.append(f"lane {top}: no positions to check")
         else:
-            rows = sorted(b[2] - b[0] for b in boxes.values())[len(boxes) // 2] >= \
-                sorted(b[3] - b[1] for b in boxes.values())[len(boxes) // 2]
-            axis = 1 if rows else 0  # lanes as rows: compare tops; as columns: compare lefts
-            if any(b[axis] < boxes[top][axis] for k, b in boxes.items() if k != top):
+            # "at the top": the topmost lane passes; with lanes side by side in columns (their
+            # tops aligned), the leftmost passes too. Clusters scattered over the page
+            # aren't columns: only "topmost" counts for them.
+            topmost = not any(b[1] < boxes[top][1] for k, b in boxes.items() if k != top)
+            tops = [b[1] for b in boxes.values()]
+            columns = max(tops) - min(tops) <= 0.1 * max(b[3] - b[1] for b in boxes.values())
+            leftmost = not any(b[0] < boxes[top][0] for k, b in boxes.items() if k != top)
+            if not (topmost or (columns and leftmost)):
                 problems.append(f"lane {top} doesn't come first")
     return problems
 
