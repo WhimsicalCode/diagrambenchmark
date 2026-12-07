@@ -687,8 +687,16 @@ def figma_get(path):
     from harness.oauth import USER_AGENT
     request = urllib.request.Request("https://api.figma.com/v1" + path, headers={
         "X-Figma-Token": private_env()["FIGMA_READ_TOKEN"], "User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=120) as response:
-        body = response.read()
+    import time, urllib.error
+    for attempt in range(4):  # Figma's API sometimes answers 500 or 429 for a moment
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response:
+                body = response.read()
+            break
+        except urllib.error.HTTPError as error:
+            if error.code not in (429, 500, 502, 503, 504) or attempt == 3:
+                raise
+            time.sleep(5 * 2 ** attempt)
     if RECORDING is not None:
         RECORDING.append({"tool": "rest:" + path, "arguments": {}, "text": body.decode(), "is_error": False})
     return json.loads(body)
