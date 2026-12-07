@@ -271,6 +271,15 @@ def focus_section(runs, products, name, focus, intro, task_names=None):
             f"{layout_html}")
 
 
+def _retired(task_id):
+    """A private task replaced by another (status "retired …"): left out of summaries."""
+    from harness.run import load_task
+    try:
+        return load_task(task_id).get("status", "").startswith("retired")
+    except FileNotFoundError:
+        return False
+
+
 def build(since, notes, title, focus=None, figures_task="supabase-architecture", orders=None, only=None, private=None,
           show_private=False):
     runs = runs_from_orders(orders) if orders else runs_since(since)
@@ -278,7 +287,7 @@ def build(since, notes, title, focus=None, figures_task="supabase-architecture",
     # no task name, prompt, failure reason or picture, until they're published
     # (with show_private, for a page that stays with us: their names and reasons too)
     private_runs = [{**r, "private": not show_private, "private_task": True}
-                    for r in runs_from_orders(private) if r["task"] not in TASKS] if private else []
+                    for r in runs_from_orders(private) if r["task"] not in TASKS and not _retired(r["task"])] if private else []
     runs = [r for r in runs if r["task"] in TASKS] + private_runs
     if only:
         runs = [r for r in runs if r["product"] in only]
