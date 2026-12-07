@@ -373,7 +373,8 @@ Private tasks may also use these checklist types (tests in `harness/test_private
   wrong where a renderer draws lanes or dividers as plain shapes: read disagreements before
   blaming a judge. Calibration 2026-12-07: all three judges 65/65 on planted flaws; on 80
   real pictures 92-94% of answers match the geometry; the three agree on 73 of 80 pictures.
-  A panel verdict costs about $0.04 a picture.
+  A panel verdict costs about $0.15 a picture on real diagrams (Claude $0.03, OpenAI $0.07,
+  Gemini $0.05, medians lower): about $140 for an edition's 950 pictures.
 - **A crash between turns** used to leave the client waiting; it now stops the
   session. If a run hangs anyway, kill the `claude-code` process and rerun.
 - **Hidden elements:** agents sometimes leave invisible, zero-length arrows; only what's

@@ -184,7 +184,7 @@ def panel(verdicts, judges=None):
     of the judges that answered see one), each judge's defect count, the median crossings,
     and the cost. None when no judge answered."""
     answered = {m: v for m, v in (verdicts or {}).items() if v.get("answers") and (judges is None or m in judges)}
-    cost = sum(v.get("cost_usd") or 0 for v in (verdicts or {}).values())
+    cost = sum(v.get("cost_usd") or 0 for m, v in (verdicts or {}).items() if judges is None or m in judges)
     if not answered:
         return None, cost
     counts = {m: sum(v["answers"][q]["count"] for q in DEFECTS if q in v["answers"]) for m, v in answered.items()}
