@@ -10,7 +10,14 @@ TOLERANCE = 2  # px: a stroke grazing a box edge isn't a hit
 
 
 def check(geometry):
-    shapes = [s for s in geometry["shapes"] if s.get("box") and not s.get("container")]
+    # a "shape" under 10 px thick is a line (a sequence diagram's section divider), not a box
+    boxed = [s for s in geometry["shapes"] if s.get("box") and min(s["box"][2] - s["box"][0], s["box"][3] - s["box"][1]) >= 10]
+    # a shape that wholly holds other shapes is a container (a lane or a group's background
+    # drawn as a plain rectangle), even when the renderer didn't say so
+    holders = {s["id"] for s in boxed if not s.get("free_text") and any(
+        o is not s and not o.get("free_text") and o["box"] != s["box"] and _inside(o["box"], _grow(s["box"], TOLERANCE))
+        for o in boxed)}
+    shapes = [s for s in boxed if not s.get("container") and s["id"] not in holders]
     steps = [s for s in shapes if not s.get("free_text")]
     connectors = [c for c in geometry["connectors"] if len(c.get("points") or []) >= 2]
     by_id = {s["id"]: s for s in shapes}

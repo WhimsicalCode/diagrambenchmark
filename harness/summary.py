@@ -76,6 +76,8 @@ td.task{min-width:280px}td.task b{font-weight:650;font-size:15px}
 .tag{display:inline-block;margin-left:8px;padding:0 6px;border-radius:3px;font-size:10.5px;line-height:17px;
 letter-spacing:.04em;text-transform:uppercase;vertical-align:2px;color:var(--muted);border:1px solid currentColor}
 .tag.private{color:#7a4fd6}
+details{border-top:1px solid var(--line,#e5e5e5);padding:10px 0}details summary{cursor:pointer;font-size:15px}
+ul.judges{list-style:none;padding-left:0}ul.judges li{margin:2px 0}
 .desc{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
 td.marks{white-space:nowrap}.run{display:inline-flex;gap:3px;margin-right:9px;vertical-align:middle}
 .t{display:inline-block;width:12px;height:12px;border-radius:2px}
@@ -188,17 +190,36 @@ DEFECTS = ["connector_through_shape", "label_overlaps", "overlapping_shapes", "t
 
 
 def judge_flags(turn_dir, questions=DEFECTS):
-    """The judge's count for the given questions (by default the defects: crossings are
-    counted apart, since some are unavoidable), and what the judging cost."""
-    judges = load(turn_dir / "judges.json")
-    if not judges:
+    """The panel's verdict on a turn's picture: 1 if more than half of the judges see a defect,
+    else 0 (with ["crossings"]: the judges' median count of crossings, counted apart since some
+    can't be avoided), and what the judging cost. None when no judge answered."""
+    from harness import judge
+    verdicts = load(turn_dir / "judges.json")
+    if not verdicts:
         return None, 0.0
-    verdict = next(iter(judges.values()))
-    if not verdict.get("answers"):
-        return None, sum(v.get("cost_usd") or 0 for v in judges.values())
-    flags = sum(verdict["answers"][q]["count"] for q in questions if q in verdict["answers"])
-    return flags, sum(v.get("cost_usd") or 0 for v in judges.values())
+    verdict, cost = judge.panel(verdicts, judge.JUDGES)
+    if verdict is None:
+        return None, cost
+    if questions == ["crossings"]:
+        return verdict["crossings"], cost
+    return int(verdict["defect"]), cost
 
+
+def flagged_block(turn_dir, title, e=html.escape):
+    """A flagged picture: what each judge saw, in its colour, and the picture with their marks."""
+    from harness import annotate, judge
+    verdicts = load(turn_dir / "judges.json") or {}
+    _, sentences = annotate.flaws(verdicts, judge.JUDGES)
+    marked = annotate.annotate(turn_dir, judge.JUDGES) if (turn_dir / "render.png").exists() else None
+    src = picture(marked or turn_dir / "render.png", width=1100)
+    items = []
+    for model in judge.JUDGES:
+        colour, vendor = annotate.COLOURS.get(model, "#333"), annotate.VENDORS.get(model, model)
+        found = sentences.get(model)
+        text = ("; ".join(f"{annotate.WORDS[q]} ({n}): {w}" for q, n, w in found) if found else "no defect")
+        items.append(f"<li><b style='color:{colour}'>{e(vendor)}</b> {e(text)}</li>")
+    return (f"<div class='miss'><h3>{title}</h3><ul class='judges'>{''.join(items)}</ul>"
+            + (f"<figure class='wide'><div class='frame'><img src='{src}' alt=''></div></figure>" if src else "") + "</div>")
 
 def picture(path, width=900):
     if not path.exists():
@@ -246,25 +267,14 @@ def focus_section(runs, products, name, focus, intro, task_names=None):
     total = [t for r in mine for t in r["score"]["turns"] if outcome(r, t)[0] != "na"]
     head = (f"<p class='note'>{e(name[focus])} passed {sum(t['passed'] for t in total)} of {len(total)} turns. "
             f"Tasks passed in full: {e(', '.join(passed_tasks)) or 'none'}.</p>")
-    # layout: what the judge saw in its pictures (defects, crossings apart)
-    words = {"connector_through_shape": "a line runs through a box", "label_overlaps": "a label overlaps other text",
-             "overlapping_shapes": "boxes overlap", "text_cut_off": "text is cut off or covered"}
+    # layout: the pictures the panel flagged, with each judge's marks
     layout = []
     for r in sorted(mine, key=lambda r: order.index(r["task"])):
         for td in sorted(r["dir"].glob("turn-*")):
-            judges = load(td / "judges.json") or {}
-            answers = (next(iter(judges.values()), {}) or {}).get("answers") or {}
-            found = [(words[q], answers[q]) for q in DEFECTS if answers.get(q, {}).get("count")]
-            if not found:
-                continue
-            step = "first diagram" if td.name == "turn-1" else "the change"
-            src = picture(td / "render.png")
-            layout.append(f"<div class='miss'><h3>{e(names[r['task']][0])}, {step}</h3><ul>"
-                          + "".join(f"<li>{e(w.capitalize())} ({a['count']}): <span class='count' style='display:inline'>"
-                                    f"{e(a['where'])}</span></li>" for w, a in found) + "</ul>"
-                          + (f"<figure class='wide'><div class='frame'><img src='{src}' alt=''></div></figure>" if src else "")
-                          + "</div>")
-    layout_html = (f"<h3 class='sub'>Layout: what the judge saw in {e(name[focus])}'s pictures</h3>" + "".join(layout)) \
+            if judge_flags(td)[0]:
+                step = "first diagram" if td.name == "turn-1" else "the change"
+                layout.append(flagged_block(td, f"{e(names[r['task']][0])}, {step}"))
+    layout_html = (f"<h3 class='sub'>Layout: the pictures the judges flagged in {e(name[focus])}'s runs</h3>" + "".join(layout)) \
         if layout else ""
     return (f"<h2>Where {e(name[focus])} fell short</h2>{intro}{head}"
             f"<h3 class='sub'>Content: what the checklist found missing</h3>{''.join(items) or '<p>Nothing failed.</p>'}"
@@ -363,13 +373,55 @@ def build(since, notes, title, focus=None, figures_task="supabase-architecture",
             f"{min(times):.0f}–{max(times):.0f}</span></td>"
             f"<td class='n'>{statistics.median([t['session'].get('tool_calls', 0) for t in tturns]):.0f}</td>"
             f"<td class='n'>${cost / max(len(tturns), 1):.3f}</td>"
-            f"<td class='n'>{sum(1 for f in flags if f)}/{len(flags)}</td>"
+            f"<td class='n'>{sum(1 for f in flags if not f)}/{len(flags)} <span class='count' style='display:inline'>"
+            f"{100 * sum(1 for f in flags if not f) / max(len(flags), 1):.0f}%</span></td>"
             f"<td class='n'>{f'{statistics.median(crossings):g}' if crossings else '–'}</td></tr>")
     split_head = "<th class='n'>Public</th><th class='n'>Private</th>" if private_tasks else ""
     per_product = ("<div class='scroll'><table><tr><th>Product</th><th class='n'>Turns passed</th>" + split_head +
                    "<th class='n'>Time per turn</th><th class='n'>Tool calls per turn</th><th class='n'>Agent cost "
-                   "per turn</th><th class='n'>Pictures with a defect</th><th class='n'>Crossings per picture</th>"
+                   "per turn</th><th class='n'>Clean pictures</th><th class='n'>Crossings per picture</th>"
                    "</tr>" + "".join(product_rows) + "</table></div>")
+
+    # layout, the second headline number: the share of clean pictures (see judge_flags), with
+    # each judge's own count beside it, and a gallery of every flagged picture with their marks
+    from harness import annotate, judge as judge_module
+    shown_runs = runs if show_private else public_runs
+    layout_rows, gallery = [], []
+    for product in products:
+        mine = [r for r in runs if r["product"] == product]
+        dirs = [td for r in mine for td in sorted(r["dir"].glob("turn-*")) if (td / "judges.json").exists()]
+        verdicts = [(td, load(td / "judges.json") or {}) for td in dirs]
+        panel = [(td, judge_module.panel(v, judge_module.JUDGES)[0]) for td, v in verdicts]
+        panel = [(td, p) for td, p in panel if p]
+        if not panel:
+            continue
+        clean = sum(not p["defect"] for _, p in panel)
+        per_judge = [sum(1 for _, p in panel if p["counts"].get(m, 0) > 0) for m in judge_module.JUDGES]
+        unanimous = sum(1 for _, p in panel if p["judges"] == len(judge_module.JUDGES)
+                        and len({c > 0 for c in p["counts"].values()}) == 1)
+        layout_rows.append((-clean / len(panel), f"<tr><td style='white-space:nowrap'>{e(name[product])}</td>"
+                            f"<td class='n'>{clean}/{len(panel)} <span class='count' style='display:inline'>"
+                            f"{100 * clean / len(panel):.0f}%</span></td>"
+                            + "".join(f"<td class='n'>{n}</td>" for n in per_judge)
+                            + f"<td class='n'>{unanimous}/{len(panel)}</td></tr>"))
+        blocks = []
+        for r in sorted((r for r in shown_runs if r["product"] == product), key=lambda r: tasks.index(r["task"])):
+            for td in sorted(r["dir"].glob("turn-*")):
+                if judge_flags(td)[0]:
+                    step = "first diagram" if td.name == "turn-1" else "the change"
+                    blocks.append(flagged_block(td, f"{e(task_names[r['task']][0])}, {step}"))
+        hidden = sum(1 for r in runs if r["product"] == product and r not in shown_runs
+                     for td in r["dir"].glob("turn-*") if judge_flags(td)[0])
+        gallery.append(f"<details><summary><b>{e(name[product])}</b> <span class='count' style='display:inline'>"
+                       f"{len(panel) - clean} of {len(panel)} flagged"
+                       + (f"; {hidden} on private tasks, not shown" if hidden else "") + "</span></summary>"
+                       + ("".join(blocks) or "<p class='note'>None to show.</p>") + "</details>")
+    judge_heads = "".join(f"<th class='n'>Flagged by {e(annotate.VENDORS.get(m, m))}</th>" for m in judge_module.JUDGES)
+    layout_rank = ("<div class='scroll'><table><tr><th>Product</th><th class='n'>Clean pictures</th>" + judge_heads
+                   + "<th class='n'>Judges unanimous</th></tr>"
+                   + "".join(row for _, row in sorted(layout_rows, key=lambda x: x[0])) + "</table></div>")
+    legend = " ".join(f"<b style='color:{annotate.COLOURS[m]}'>{e(annotate.VENDORS[m])}</b> ({e(m)})"
+                      for m in judge_module.JUDGES if m in annotate.COLOURS)
 
     # one picture per product: the architecture task after its edit, the most legible at this size;
     # the caption gives that turn's result over every run, since one picture is one run
@@ -431,14 +483,24 @@ of every count. {"Private tasks change every edition, so no vendor, Whimsical in
 <h2>By product</h2>
 {per_product}
 <p class="note">Turns that weren't counted are left out.{" Public and private: turns passed on each kind of task; the other columns cover both." if private_tasks else ""} Time and tool calls: median per turn, then the range. Agent cost:
-the model's list price. Pictures with a defect: the judge saw at least one line through a box, label over text,
-overlapping boxes or cut-off text. Crossings: median number of crossing lines per picture, counted apart since some
+the model's list price. Clean pictures: those where no more than one of the three judges (Claude, OpenAI, Gemini)
+saw a line through a box, a label over text, overlapping boxes or cut-off text. Crossings: median number of crossing lines per picture, counted apart since some
 can't be avoided.</p>
+<h2>Layout: clean pictures</h2>
+<p class="note">The second number: the share of each product's pictures with no defect. Three judges from three vendors,
+{legend}, each look at every picture without knowing the product or the task, and a picture is clean when no more than one
+of them sees a line through a box, a label over text, overlapping boxes or cut-off text. Their counts are beside it,
+and how often all three agreed.</p>
+{layout_rank}
 {focus_html}
 <h2>What the diagrams look like</h2>
 <p class="note">{e(figure_notes.get(figures_task, TASKS[figures_task][0]))}, each drawn by the product's own renderer.
 One picture is one run: the squares give that turn in every run.</p>
 <div class="figures">{''.join(figures)}</div>
+<h2>Pictures the judges flagged</h2>
+<p class="note">Every picture the panel flagged, with each judge's marks in its colour ({legend}), numbered in the order
+of the judge's list. Click a product to open its pictures.</p>
+<div class="gallery">{''.join(gallery)}</div>
 {bottom}
 <footer>Generated {generated} by <code>harness.summary</code>.</footer>
 </main>

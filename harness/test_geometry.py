@@ -57,3 +57,20 @@ def test_loose_arrow_end_on_a_group_border_points_at_the_group():
     assert nearest_node([group, first, outside], (150, 100)) == "g"  # on the border, short of A
     assert nearest_node([group, first, outside], (150, 120)) == "a"  # touching A
     assert nearest_node([group, first, outside], (450, 105)) == "b"  # near B, not in the group
+
+
+def test_a_plain_rectangle_holding_shapes_is_a_container():
+    from harness.geometry import check
+    lane = {"id": "lane", "box": [0, 0, 1000, 150]}
+    a, b = {"id": "a", "box": [50, 40, 210, 100]}, {"id": "b", "box": [600, 40, 760, 100]}
+    below = {"id": "c", "box": [50, 300, 210, 360]}
+    arrow = {"id": "e", "source": "a", "target": "c", "points": [[130, 100], [130, 300]]}  # leaves the lane
+    result = check({"shapes": [lane, a, b, below], "connectors": [arrow]})
+    assert result["connector_through_shape"] == 0 and result["overlapping_shapes"] == 0
+
+
+def test_a_thin_divider_is_not_a_shape():
+    from harness.geometry import check
+    divider = {"id": "else", "box": [60, 420, 1200, 428]}
+    condition = {"id": "cond", "box": [70, 426, 220, 446]}
+    assert check({"shapes": [divider, condition], "connectors": []})["overlapping_shapes"] == 0

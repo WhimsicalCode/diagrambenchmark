@@ -23,3 +23,7 @@ the question that fits it best.
 
 For each question, give the count, and in "where" the shapes or labels involved, in a
 few words, so a person can check. Leave "where" empty when the count is 0.
+
+In "places", give one box per flaw you counted, around the flaw, so it can be marked on the
+image: [left, top, right, bottom] as fractions of the image's width and height, from 0
+(left or top edge) to 1 (right or bottom edge). Leave "places" empty when the count is 0.

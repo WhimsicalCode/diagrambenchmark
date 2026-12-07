@@ -136,33 +136,91 @@ async def render_all():
     return out
 
 
-def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    rows = []
-    for name, (png, geo) in asyncio.run(render_all()).items():
-        case_dir = OUT / name
-        case_dir.mkdir(exist_ok=True)
-        (case_dir / "render.png").write_bytes(png)
-        truth = geometry.check(geo)
-        (case_dir / "render.json").write_text(json.dumps({"geometry": geo, "truth": truth}, indent=1))
-        verdicts = judge.judge_run(case_dir)
-        for model, verdict in verdicts.items():
-            if not verdict.get("answers"):
-                print(f"{name}: no verdict ({verdict.get('error')})")
-                continue
-            answers = {q: verdict["answers"][q]["count"] for q in judge.QUESTIONS}
-            rows.append((name, model, {q: truth[q] for q in judge.QUESTIONS}, answers))
-    agree_count = agree_presence = total = 0
-    print("| Case | Question | Geometry | Judge |")
-    print("|---|---|---|---|")
+def agreement(rows):
+    """Per judge: answers with the same count, and with the same yes/no, as the geometry."""
+    out = {}
     for name, model, truth, answers in rows:
+        a = out.setdefault(model, {"same_count": 0, "same_yes_no": 0, "answers": 0, "misses": []})
         for q in judge.QUESTIONS:
-            total += 1
-            agree_count += truth[q] == answers[q]
-            agree_presence += (truth[q] > 0) == (answers[q] > 0)
-            if truth[q] != answers[q]:
-                print(f"| {name} | {q} | {truth[q]} | {answers[q]} |")
-    print(f"\nSame count: {agree_count}/{total}. Same yes/no: {agree_presence}/{total}.")
+            a["answers"] += 1
+            a["same_count"] += truth[q] == answers[q]
+            a["same_yes_no"] += (truth[q] > 0) == (answers[q] > 0)
+            if (truth[q] > 0) != (answers[q] > 0):
+                a["misses"].append(f"{name} {q}: geometry {truth[q]}, judge {answers[q]}")
+    return out
+
+
+def _rows(cases, judges):
+    """(case, judge, truth, answers) for each case directory and judge, judging where needed."""
+    rows = []
+    for name, case_dir, truth in cases:
+        verdicts = json.loads((case_dir / "judges.json").read_text()) if (case_dir / "judges.json").exists() else {}
+        missing = [m for m in judges if not (verdicts.get(m) or {}).get("answers")
+                   or "places" not in next(iter(verdicts[m]["answers"].values()))]
+        if missing:
+            verdicts.update(judge.judge_run(case_dir, missing) if len(missing) == len(judges) else
+                            {m: judge.ask(m, (case_dir / "render.png").read_bytes(), judge.PROMPT.read_text())
+                             for m in missing})
+            (case_dir / "judges.json").write_text(json.dumps(verdicts, indent=1))
+        for model in judges:
+            v = verdicts.get(model) or {}
+            if v.get("answers"):
+                rows.append((name, model, {q: truth[q] for q in judge.QUESTIONS},
+                             {q: v["answers"][q]["count"] for q in judge.QUESTIONS}))
+            else:
+                print(f"{name}: {model} gave no verdict ({v.get('error')})")
+    return rows
+
+
+def planted_cases():
+    return [(d.name, d, json.loads((d / "render.json").read_text())["truth"])
+            for d in sorted(OUT.iterdir()) if (d / "render.json").exists()]
+
+
+def held_out_cases():
+    """Real run pictures whose exact geometry gives the right answers (draw.io, Excalidraw,
+    Mermaid flowcharts): never used to tune the prompt."""
+    cases = []
+    for render_json in sorted((DATA_DIR / "runs").glob("**/turn-*/render.json")):
+        geo = json.loads(render_json.read_text()).get("geometry")
+        if geo and (render_json.parent / "render.png").exists():
+            turn = render_json.parent
+            cases.append((f"{turn.parts[-4]}/{turn.parts[-3]}/{turn.parts[-2]}/{turn.name}", turn, geometry.check(geo)))
+    return cases
+
+
+def report(title, rows):
+    print(f"\n{title}")
+    for model, a in agreement(rows).items():
+        print(f"  {model}: same yes/no {a['same_yes_no']}/{a['answers']}, same count {a['same_count']}/{a['answers']}")
+        for m in a["misses"][:12]:
+            print("     ", m)
+
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--judges", default=",".join(judge.JUDGES))
+    parser.add_argument("--render", action="store_true", help="draw the planted cases again first")
+    parser.add_argument("--held-out", type=int, default=0, help="also this many real pictures with geometry")
+    parser.add_argument("--skip", type=int, default=0, help="after this many (the 40 used to choose the judges)")
+    args = parser.parse_args()
+    judges = args.judges.split(",")
+    if args.render:
+        OUT.mkdir(parents=True, exist_ok=True)
+        for name, (png, geo) in asyncio.run(render_all()).items():
+            case_dir = OUT / name
+            case_dir.mkdir(exist_ok=True)
+            (case_dir / "render.png").write_bytes(png)
+            (case_dir / "render.json").write_text(json.dumps({"geometry": geo, "truth": geometry.check(geo)}, indent=1))
+    report("Planted flaws", _rows(planted_cases(), judges))
+    if args.held_out:
+        import random
+        cases = held_out_cases()
+        random.Random(20261207).shuffle(cases)
+        chosen = cases[args.skip:args.skip + args.held_out]
+        report(f"Real pictures with exact geometry: {len(chosen)} of {len(cases)} (after the first {args.skip})",
+               _rows(chosen, judges))
 
 
 if __name__ == "__main__":

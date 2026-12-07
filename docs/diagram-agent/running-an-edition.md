@@ -18,8 +18,9 @@ bottom once; then follow "An edition, step by step".
 | Read-back recorded per turn, `reread` with newer readers | built |
 | Fixtures: real read-backs with hand-checked verdicts (`harness/fixtures/`) | built |
 | Pictures by each product's own renderer, exact geometric layout checks | built |
-| Layout judge: one model (Claude); calibration on planted flaws | built |
-| Judge panel from three vendors, held-out calibration set | not built |
+| Layout judges: a panel from three vendors (Claude, OpenAI, Gemini), boxes around each flaw, marked pictures (`harness.annotate`) | built |
+| Judge calibration: planted flaws, and real pictures with exact geometry (40 to choose the models, 80 for the published agreement) | built |
+| Layout as a second headline number (clean pictures), with a gallery of flagged pictures in the summary | built |
 | Redaction of runs for publication | built |
 | Private-task fingerprints | built |
 | Local report page; round summary (`harness.summary`, by `--since` or `--order` batch files, `--product`, `--focus`, `--private-order`: private tasks in the same tables, passed or failed only; `--show-private` for a copy with their names and reasons, not to share) | built |
@@ -78,7 +79,7 @@ Chrome (renders pictures through Playwright). Then `uv sync` in the repository.
 | `ANTHROPIC_API_KEY_DIAGRAM_AGENT` | the agent's model calls (Console key "diagram-agent") |
 | `ANTHROPIC_API_KEY_DIAGRAM_AGENT_JUDGES` | the layout judge's calls (key "diagram-agent-judges") |
 | `MCP_TOKEN_DIAGRAMZU` | Diagramzu's API token (`dz_live_…`) |
-| `OPENAI_API_KEY`, `GOOGLE_CLOUD_PROJECT` | the product-list check, with the agent's Anthropic key ([product-list.md](../product-list.md)) |
+| `OPENAI_API_KEY`, `GOOGLE_CLOUD_PROJECT` | the OpenAI and Gemini layout judges (Gemini through Vertex AI, signed in with `gcloud auth application-default login`), and the product-list check ([product-list.md](../product-list.md)) |
 
 Each benchmark has its own key so its usage shows apart in the Claude Console. The
 harness reads the environment first, then `env`, so CI secrets with the same names
@@ -199,8 +200,9 @@ Benchmark"): some products put the workspace name in every reply.
 | `uv run -m harness.run report --task T` | summary table in the terminal |
 | `uv run -m harness.render <run dir>` | redraw every turn (products read from the transcript) |
 | `uv run -m harness.cleanup [--delete]` | list (and delete) what earlier runs left in the products |
-| `uv run -m harness.judge <turn dir>...` | rejudge pictures |
-| `uv run -m harness.calibrate` | the judge against planted-flaw diagrams |
+| `uv run -m harness.judge <turn dir>...` | judge pictures again with the whole panel |
+| `uv run -m harness.annotate <turn dir>...` | the picture with each judge's marks (`annotated.png`) |
+| `uv run -m harness.calibrate [--held-out 80 --skip 40] [--judges a,b]` | the judges against planted flaws and real pictures with exact geometry |
 | `uv run -m harness.report --open` | local report page of every run |
 | `uv run -m harness.redact <run dir> <out dir>` | redact a run for publication |
 | `uv run -m harness.login <product>` | sign a test account in |
@@ -362,6 +364,16 @@ Private tasks may also use these checklist types (tests in `harness/test_private
 - **Whimsical's snapshot** has no margin; the harness reframes every picture the same way.
 - **Diagramzu** names a new space after the account: put it in `redact.json`.
 - **The judge model rejects `temperature`**; don't set it.
+- **The layout panel.** Three judges, one per vendor, chosen 2026-12-07 (`JUDGES` in
+  `harness/judge.py`): each answers the prompt in `diagram-agent/judges/layout.md` in the same
+  schema, with a box around every flaw (fractions of the image). A picture is clean when no
+  more than one judge sees a defect; crossings are counted apart (median). The exact
+  geometry (draw.io, Excalidraw, Mermaid flowcharts) is a check on the judges, but it
+  misses what it can't measure (text spilling out of a box, routed connectors) and has been
+  wrong where a renderer draws lanes or dividers as plain shapes: read disagreements before
+  blaming a judge. Calibration 2026-12-07: all three judges 65/65 on planted flaws; on 80
+  real pictures 92-94% of answers match the geometry; the three agree on 73 of 80 pictures.
+  A panel verdict costs about $0.04 a picture.
 - **A crash between turns** used to leave the client waiting; it now stops the
   session. If a run hangs anyway, kill the `claude-code` process and rerun.
 - **Hidden elements:** agents sometimes leave invisible, zero-length arrows; only what's
