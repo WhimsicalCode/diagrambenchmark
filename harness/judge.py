@@ -128,7 +128,7 @@ def _gemini(model, b64, prompt):
                   f"models/{model}:generateContent", {
                       "contents": [{"role": "user", "parts": [{"inlineData": {"mimeType": "image/png", "data": b64}},
                                                               {"text": prompt}]}],
-                      "generationConfig": {"responseMimeType": "application/json",
+                      "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": 32768,
                                            "responseJsonSchema": ANSWER_SCHEMA}},
                   {"Authorization": "Bearer " + token, "x-goog-user-project": project})
     candidate = (reply.get("candidates") or [{}])[0]
