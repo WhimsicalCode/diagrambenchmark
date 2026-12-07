@@ -120,7 +120,7 @@ def _openai(model, b64, prompt):
     return text, usage.get("input_tokens", 0), usage.get("output_tokens", 0), reply.get("model"), reply.get("status")
 
 
-def _gemini(model, b64, prompt):
+def _gemini(model, b64, prompt, thinking=None):
     project = private_env()["GOOGLE_CLOUD_PROJECT"]
     token = subprocess.run(["gcloud", "auth", "application-default", "print-access-token"],
                            capture_output=True, text=True, check=True).stdout.strip()
@@ -129,7 +129,8 @@ def _gemini(model, b64, prompt):
                       "contents": [{"role": "user", "parts": [{"inlineData": {"mimeType": "image/png", "data": b64}},
                                                               {"text": prompt}]}],
                       "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": 32768,
-                                           "responseJsonSchema": ANSWER_SCHEMA}},
+                                           "responseJsonSchema": ANSWER_SCHEMA,
+                                           **({"thinkingConfig": {"thinkingLevel": thinking}} if thinking else {})}},
                   {"Authorization": "Bearer " + token, "x-goog-user-project": project})
     candidate = (reply.get("candidates") or [{}])[0]
     text = "".join(p.get("text", "") for p in candidate.get("content", {}).get("parts", []) if not p.get("thought"))
@@ -144,19 +145,24 @@ def ask(model, png, prompt, attempts=2):
     b64 = base64.b64encode(png).decode()
     call = _claude if model.startswith("claude") else _openai if model.startswith("gpt") else _gemini
     started = time.time()
+    thinking = None
     for attempt in range(1, attempts + 1):
         try:
-            text, tokens_in, tokens_out, served, stop = call(model, b64, prompt)
+            text, tokens_in, tokens_out, served, stop = (call(model, b64, prompt, thinking) if thinking
+                                                         else call(model, b64, prompt))
         except (SystemExit, Exception) as error:  # one judge failing loses only its own verdict
             return {"answers": None, "error": str(error)[:500], "model": model}
         try:
             answer = json.loads(text)
         except ValueError:
+            if call is _gemini and stop == "MAX_TOKENS":
+                thinking = "MEDIUM"  # it spent everything thinking (a huge flowchart): less, once
             continue  # e.g. cut short: ask again
         price_in, price_out = PRICES.get(model, (0, 0))
         return {"answers": answer, "usage": {"input_tokens": tokens_in, "output_tokens": tokens_out},
                 "model": served or model, "cost_usd": round((tokens_in * price_in + tokens_out * price_out) / 1e6, 5),
                 "attempts": attempt, "stop_reason": stop, "seconds": round(time.time() - started, 1),
+                **({"thinking_level": thinking} if thinking else {}),
                 **({"picture_scaled": round(scale, 3)} if scale < 1 else {})}
     return {"answers": None, "error": f"no complete answer after {attempts} attempts", "model": model}
 
