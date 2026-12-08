@@ -68,13 +68,17 @@ def redact_run(run_dir, out_dir):
     run_dir, out_dir = Path(run_dir), Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     counts = {}
-    texts = {p: p.read_text() for p in run_dir.iterdir() if p.suffix in (".jsonl", ".json", ".txt")}
+    # every file, turn folders and saved tool replies included (read-backs hold board ids and names)
+    files = [p for p in sorted(run_dir.rglob("*")) if p.is_file()]
+    texts = {p: p.read_text() for p in files if p.suffix in (".jsonl", ".json", ".txt", ".svg", ".md")}
     boards = board_ids(texts.values())
-    for path in run_dir.iterdir():
+    for path in files:
+        target = out_dir / path.relative_to(run_dir)
+        target.parent.mkdir(parents=True, exist_ok=True)
         if path in texts:
-            (out_dir / path.name).write_text(redact_text(texts[path], counts, boards))
-        elif path.is_file():
-            shutil.copy2(path, out_dir / path.name)
+            target.write_text(redact_text(texts[path], counts, boards))
+        else:
+            shutil.copy2(path, target)
     (out_dir / "redactions.json").write_text(json.dumps(counts, indent=1))
     return counts
 

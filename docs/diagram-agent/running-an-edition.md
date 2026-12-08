@@ -26,6 +26,10 @@ bottom once; then follow "An edition, step by step".
 | Local report page; round summary (`harness.summary`, by `--since` or `--order` batch files, `--product`, `--focus`, `--private-order`: private tasks in the same tables, passed or failed only; `--show-private` for a copy with their names and reasons, not to share) | built |
 | Release assets, the published page (`web/`) | not built |
 
+| Provenance in every run's `meta.json`: edition, batch, harness commit and uncommitted files, judges and their prompt's fingerprint, the server profile, warning flags | built |
+| Server profiles: each product's MCP server version, instructions and tools, at a batch's start and end (`runs/servers/<batch>/`) | built |
+| Edition files: declared plans and rules (`diagram-agent/editions/<edition>.json`), and the records of a running edition (`<data dir>/editions/<edition>/`: batches, runs set aside) | built |
+
 Update this table as parts are built.
 
 ## What an edition is
@@ -196,6 +200,9 @@ Benchmark"): some products put the workspace name in every reply.
 | `uv run -m harness.run score <run dir>` | rescore a run from its saved files |
 | `uv run -m harness.run reread <run dir>...` | read every turn again with the current readers, then score |
 | `uv run -m harness.run run ... --top-up` | only the runs missing to reach `--runs` per task and product |
+| `uv run -m harness.run run ... --edition 2026-12` | runs that belong to an edition (`--top-up` then counts only its runs) |
+| `uv run -m harness.run set-aside <run dir> --why "…" --kind connection\|sign-in\|harness\|product-service` | a run lost to the test or a connection: moved to `discarded/`, logged in the edition's records |
+| `uv run -m harness.servers <product>...` | what a product's MCP server offers (version, instructions, tools) |
 | `uv run diagram-agent/build_tasks.py` | rebuild the fixed tasks from their pinned sources |
 | `uv run -m harness.run report --task T` | summary table in the terminal |
 | `uv run -m harness.render <run dir>` | redraw every turn (products read from the transcript) |
@@ -379,3 +386,8 @@ Private tasks may also use these checklist types (tests in `harness/test_private
   session. If a run hangs anyway, kill the `claude-code` process and rerun.
 - **Hidden elements:** agents sometimes leave invisible, zero-length arrows; only what's
   drawn counts.
+- **Server profiles hold account details.** Whimsical's server instructions name the test
+  workspace. Redact profiles like transcripts before publishing (`redact.redact_text`).
+- **`harness_flags` in a run's meta** (server failed at start, sign-in rejected, read-back
+  failed…) are signs for a person to check, not verdicts: read the run, then `set-aside`
+  it if it was lost to the test or a connection.

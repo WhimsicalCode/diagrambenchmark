@@ -95,10 +95,76 @@ def snapshot(out_dir, product_id, product, n):
         (turn_dir / "render-error.txt").write_text(repr(error))
 
 
-def completed(task_id, product_id):
-    """Runs of a task on a product that finished and were scored."""
+def completed(task_id, product_id, edition=None):
+    """Runs of a task on a product that finished and were scored (of this edition, if given:
+    runs from test rounds don't count towards it; runs set aside are in discarded/)."""
     folder = DATA_DIR / "runs" / task_id / product_id
-    return len(list(folder.glob("*/score.json"))) if folder.exists() else 0
+    if not folder.exists():
+        return 0
+    done = [d for d in folder.glob("*/score.json")]
+    if edition:
+        done = [d for d in done if (json.loads((d.parent / "meta.json").read_text()) if (d.parent / "meta.json").exists()
+                                    else {}).get("edition") == edition]
+    return len(done)
+
+
+def provenance():
+    """What ran: the harness's commit (and whether the tree had uncommitted changes), the
+    judges and their prompt's fingerprint, the products file's fingerprint."""
+    import hashlib
+    import subprocess
+    from harness import judge
+
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.rstrip("\n")
+    sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+    return {"harness_commit": git("rev-parse", "HEAD"),
+            "harness_uncommitted": [l[3:] for l in git("status", "--porcelain", "--", "harness", "diagram-agent").splitlines()],
+            "judges": judge.JUDGES, "judge_prompt_sha256": sha(judge.PROMPT),
+            "products_sha256": sha(BENCHMARK / "products.json")}
+
+
+def edition_dir(edition):
+    """The edition's own records (batches, servers, runs set aside), next to the runs."""
+    return DATA_DIR / "editions" / edition
+
+
+def set_aside(run_dir, why, kind):
+    """A run lost to the test or a connection, not to the product (rule: redone within the
+    run window): moved to discarded/, with why, and logged in its edition's records."""
+    import shutil
+    run_dir = Path(run_dir).resolve()
+    rel = run_dir.relative_to((DATA_DIR / "runs").resolve())
+    meta = json.loads((run_dir / "meta.json").read_text()) if (run_dir / "meta.json").exists() else {}
+    record = {"run": str(rel), "why": why, "kind": kind, "set_aside_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+              "edition": meta.get("edition"), "flags": meta.get("harness_flags", [])}
+    target = DATA_DIR / "discarded" / rel
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(run_dir), target)
+    (target / "set-aside.json").write_text(json.dumps(record, indent=1))
+    if meta.get("edition"):
+        log = edition_dir(meta["edition"]) / "set-aside.json"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        entries = json.loads(log.read_text()) if log.exists() else []
+        log.write_text(json.dumps(entries + [record], indent=1))
+    return target
+
+
+def harness_flags(out_dir):
+    """Signs, in the transcript, that a run may have been lost to the test or a connection
+    rather than to the product: for a person to check, never acted on by themselves."""
+    import re
+    text = (out_dir / "transcript.jsonl").read_text() if (out_dir / "transcript.jsonl").exists() else ""
+    checks = [("server failed to connect at session start", r'"status": ?"failed"'),
+              ("sign-in rejected", r"rejected the Authorization header|re-authori[sz]e|invalid_token"),
+              ("connection timed out", r"CONNECT_TIMEOUT"),
+              ("agent's API errors", r'"subtype": ?"error_during_execution"|overloaded_error|"api_error_status": ?(?!null)\S')]
+    flags = [name for name, pattern in checks if re.search(pattern, text)]
+    for turn in sorted(out_dir.glob("turn-*")):
+        notes = (json.loads((turn / "diagram.json").read_text()) if (turn / "diagram.json").exists() else {}).get("notes", [])
+        if any(n.startswith("read-back failed") for n in notes):
+            flags.append(f"{turn.name}: read-back failed")
+    return flags
 
 
 def stay_awake():
@@ -112,27 +178,42 @@ def stay_awake():
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def run(task_ids, product_ids, runs, model, judge=True, top_up=False):
+def run(task_ids, product_ids, runs, model, judge=True, top_up=False, edition=None):
+    from harness import servers
     stay_awake()
     products = load_products()
     tasks = {task_id: load_task(task_id) for task_id in task_ids}
     order = [(task_id, product_id, n) for task_id in task_ids for product_id in product_ids
-             for n in range((completed(task_id, product_id) if top_up else 0) + 1, runs + 1)]
+             for n in range((completed(task_id, product_id, edition) if top_up else 0) + 1, runs + 1)]
     random.shuffle(order)  # randomized run order across tasks and products (rule 7)
     (DATA_DIR / "runs").mkdir(parents=True, exist_ok=True)
-    (DATA_DIR / "runs" / f"order-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json").write_text(
-        json.dumps(order, indent=1))
+    batch = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())
+    (DATA_DIR / "runs" / f"order-{batch}.json").write_text(json.dumps(order, indent=1))
+    # what each product's server offers the agent, as the batch starts (and again as it ends)
+    server_dir = DATA_DIR / "runs" / "servers" / batch
+    used = sorted({p for _, p, _ in order})
+    profiles = servers.save_all(used, products, server_dir, "start")
+    context = {"edition": edition, "batch": f"order-{batch}.json", **provenance()}
+    if edition:
+        log = edition_dir(edition) / "batches.json"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        entries = json.loads(log.read_text()) if log.exists() else []
+        log.write_text(json.dumps(entries + [{"batch": context["batch"], "started_at": batch, "tasks": task_ids,
+                                              "products": product_ids, "runs": runs, "harness_commit": context["harness_commit"],
+                                              "servers": f"runs/servers/{batch}/"}], indent=1))
     for i, (task_id, product_id, n) in enumerate(order, start=1):
         task = tasks[task_id]
         stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
         out_dir = DATA_DIR / "runs" / task_id / product_id / f"{stamp}-{n}"
         print(f"[{i}/{len(order)}] {task_id} · {product_id} run {n}: {out_dir}", flush=True)
         try:
-            run_one(task_id, task, product_id, products[product_id], model, out_dir, judge)
+            run_one(task_id, task, product_id, products[product_id], model, out_dir, judge,
+                    {**context, "server_profile": f"servers/{batch}/{profiles[product_id]}"})
         except Exception as error:  # one broken run doesn't stop the batch
             out_dir.mkdir(parents=True, exist_ok=True)
             (out_dir / "harness-error.txt").write_text(traceback.format_exc())
             print(f"  harness error, see {out_dir / 'harness-error.txt'}: {error!r}", flush=True)
+    servers.save_all(used, products, server_dir, "end")
 
 
 def naming_the_product(prompt, product):
@@ -148,19 +229,20 @@ def naming_the_product(prompt, product):
     return f"{head.rstrip()} {sentence}{sep}{rest}", sentence
 
 
-def run_one(task_id, task, product_id, product, model, out_dir, judge):
+def run_one(task_id, task, product_id, product, model, out_dir, judge, context=None):
     if product_id == "tldraw":  # its boards must be open in a browser tab: a signed-in tab holds them
         from harness import tldraw as tl
         with tl.Tab() as tab:
             tl.CURRENT = tab
             try:
-                return _run_one(task_id, task, product_id, product, model, out_dir, judge, on_event=tab.watch)
+                return _run_one(task_id, task, product_id, product, model, out_dir, judge, on_event=tab.watch,
+                                context=context)
             finally:
                 tl.CURRENT = None
-    return _run_one(task_id, task, product_id, product, model, out_dir, judge)
+    return _run_one(task_id, task, product_id, product, model, out_dir, judge, context=context)
 
 
-def _run_one(task_id, task, product_id, product, model, out_dir, judge, on_event=None):
+def _run_one(task_id, task, product_id, product, model, out_dir, judge, on_event=None, context=None):
     prompts = [t["prompt"] for t in task["turns"]]
     prompts[0], sentence = naming_the_product(prompts[0], product)
     meta = run_session(BENCHMARK_ID, product_id, product, prompts, model, out_dir, on_event=on_event,
@@ -168,6 +250,8 @@ def _run_one(task_id, task, product_id, product, model, out_dir, judge, on_event
     meta["task"] = task_id
     meta["product_sentence"] = sentence
     meta["prompts_sha256"] = prompts_fingerprint(task)
+    meta.update(context or {"edition": None, **provenance()})
+    meta["harness_flags"] = harness_flags(out_dir)
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=1))
     try:
         result = score_run(out_dir)  # scored first: a judge problem can't stop the score
@@ -281,15 +365,23 @@ def main():
     p.add_argument("--model", default=DEFAULT_MODEL)
     p.add_argument("--no-judge", action="store_true")
     p.add_argument("--top-up", action="store_true", help="only the runs missing to reach --runs per task and product")
+    p.add_argument("--edition", help="the edition these runs belong to, e.g. 2026-12 (--top-up counts only its runs)")
     p = sub.add_parser("score")
     p.add_argument("run_dir")
     p = sub.add_parser("reread", help="read every turn again with the current readers, then score")
     p.add_argument("run_dir", nargs="+")
+    p = sub.add_parser("set-aside", help="a run lost to the test or a connection: move it to discarded/, logged")
+    p.add_argument("run_dir")
+    p.add_argument("--why", required=True)
+    p.add_argument("--kind", required=True, choices=["connection", "sign-in", "harness", "product-service"])
     p = sub.add_parser("report")
     p.add_argument("--task", required=True)
     args = parser.parse_args()
     if args.command == "run":
-        run(args.task, args.product, args.runs, args.model, judge=not args.no_judge, top_up=args.top_up)
+        run(args.task, args.product, args.runs, args.model, judge=not args.no_judge, top_up=args.top_up,
+            edition=args.edition)
+    elif args.command == "set-aside":
+        print("set aside:", set_aside(args.run_dir, args.why, args.kind))
     elif args.command == "score":
         print(json.dumps(score_run(args.run_dir), indent=1))
     elif args.command == "reread":

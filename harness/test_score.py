@@ -124,3 +124,12 @@ def test_reply_saved_by_the_client_is_read_in_full(tmp_path):
     ]
     call = tool_calls(events, saved_dir=tmp_path)[0]
     assert call["result"] == "<mxGraphModel/>" and call["result_truncated"]
+
+
+def test_harness_flags(tmp_path):
+    from harness.run import harness_flags
+    (tmp_path / "transcript.jsonl").write_text('{"type":"result","subtype":"success","api_error_status":null}\n')
+    assert harness_flags(tmp_path) == []
+    (tmp_path / "transcript.jsonl").write_text('{"type":"system","subtype":"init","mcp_servers":[{"name":"x","status":"failed"}]}\n'
+                                               '{"type":"result","subtype":"success","api_error_status":529}\n')
+    assert harness_flags(tmp_path) == ["server failed to connect at session start", "agent's API errors"]
