@@ -373,8 +373,9 @@ def build(since, notes, title, focus=None, figures_task="supabase-architecture",
             f"{min(times):.0f}–{max(times):.0f}</span></td>"
             f"<td class='n'>{statistics.median([t['session'].get('tool_calls', 0) for t in tturns]):.0f}</td>"
             f"<td class='n'>${cost / max(len(tturns), 1):.3f}</td>"
-            f"<td class='n'>{sum(1 for f in flags if not f)}/{len(flags)} <span class='count' style='display:inline'>"
-            f"{100 * sum(1 for f in flags if not f) / max(len(flags), 1):.0f}%</span></td>"
+            + (f"<td class='n'>{sum(1 for f in flags if not f)}/{len(flags)} <span class='count' style='display:inline'>"
+               f"{100 * sum(1 for f in flags if not f) / len(flags):.0f}%</span></td>" if flags else
+               "<td class='n'><span class='count' style='display:inline'>not rated</span></td>") +
             f"<td class='n'>{f'{statistics.median(crossings):g}' if crossings else '–'}</td></tr>")
     split_head = "<th class='n'>Public</th><th class='n'>Private</th>" if private_tasks else ""
     per_product = ("<div class='scroll'><table><tr><th>Product</th><th class='n'>Turns passed</th>" + split_head +

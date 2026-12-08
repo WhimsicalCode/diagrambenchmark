@@ -295,8 +295,21 @@ async def miro_screenshot(url, bounds, width=1600, height=1000):
         if "/login" in page.url or "signup" in page.url:
             raise RuntimeError("the browser profile is signed out: run harness.login miro --browser")
         await page.wait_for_timeout(9000)  # the canvas draws progressively
-        await page.add_style_tag(content='[data-testid="exbed-zoom-controls"], [data-testid="exbed-footer"]'
-                                         '{visibility: hidden !important}')
+        # the embed's own controls, and any message Miro shows above the board (2026-12: an
+        # "install the apps" banner) or toast: hidden, and the top bar's space removed
+        await page.add_style_tag(content='[data-testid="exbed-zoom-controls"], [data-testid="exbed-footer"],'
+                                         '[data-testid="permanent-message"], [role="alert"], [role="status"]'
+                                         '{visibility: hidden !important}'
+                                         '#GLOBAL_TOP{display: none !important}')
+        # anything else fixed over the board's top edge would hide part of the drawing: say so
+        covering = await page.evaluate("""() => [...document.querySelectorAll('body *')].filter(e => {
+            const r = e.getBoundingClientRect(), st = getComputedStyle(e);
+            return r.top < 40 && r.height > 20 && r.height < 120 && r.width > innerWidth * 0.5
+              && st.visibility !== 'hidden' && st.display !== 'none' && (st.position === 'fixed' || st.position === 'absolute')
+              && !e.querySelector('canvas') && e.tagName !== 'CANVAS' && (e.innerText || '').trim().length > 0;
+        }).length""")
+        if covering:
+            print(f"  miro picture: {covering} element(s) still over the board's top edge", flush=True)
         await page.wait_for_timeout(300)
         return await page.screenshot()
 
@@ -433,6 +446,19 @@ def render_snapshot(product_id, product, calls, out_dir):
         if not bounds:
             raise RuntimeError("the Miro board is empty")
         png, geometry = asyncio.run(miro_screenshot(url, bounds)), None
+        # a picture where the drawing is a speck in an empty canvas (Miro's page changed and the
+        # framing failed, as on 2026-12-04) must not be judged as if it were fine
+        # judged without the strips where Miro's overlays sit (top bar, footer): framed to fit,
+        # the drawing spans most of the picture's width or height
+        from PIL import Image
+        image = Image.open(io.BytesIO(png))
+        middle = image.crop((0, 60, image.width, image.height - 70))
+        buffer = io.BytesIO()
+        middle.save(buffer, "PNG")
+        box = _content_box(buffer.getvalue())
+        span = max((box[2] - box[0]) / middle.width, (box[3] - box[1]) / middle.height) if box else 0
+        if span < 0.5:
+            raise RuntimeError(f"Miro picture badly framed: the drawing spans {span:.0%} of it")
         source = "Miro's own renderer: the board in Chrome (view-only embed, signed in as the test account)"
     else:
         raise SystemExit(f"no renderer for {product_id}")
