@@ -117,6 +117,10 @@ def excalidraw_cases():
         "excalidraw-overlapping": case(base(c=ex_box("c", "Pack items", 0, 2, x=120, y=200)), down),
         "excalidraw-several": case(base(e=ex_box("e", "Send invoice", 1, 1, x=360, y=80)),
                                    down + [("a", "c", None), ("b", "d", "Next"), ("c", "f", None)]),
+        # a label typed as free text on the arrow, as agents do: the line strikes it through
+        "excalidraw-struck-label": case(base(), down + [("c", "d", None)]) + [
+            {"type": "text", "id": "t1", "x": col(0, 0)[0] + 52, "y": col(0, 1)[1] - 47, "width": 60, "height": 22,
+             "text": "next", "fontSize": 18}],
     }
 
 
@@ -155,8 +159,10 @@ def _rows(cases, judges):
     rows = []
     for name, case_dir, truth in cases:
         verdicts = json.loads((case_dir / "judges.json").read_text()) if (case_dir / "judges.json").exists() else {}
+        import hashlib
+        current = hashlib.sha256(judge.PROMPT.read_text().encode()).hexdigest()
         missing = [m for m in judges if not (verdicts.get(m) or {}).get("answers")
-                   or "places" not in next(iter(verdicts[m]["answers"].values()))]
+                   or (verdicts[m].get("prompt_sha256") != current)]
         if missing:
             verdicts.update(judge.judge_run(case_dir, missing) if len(missing) == len(judges) else
                             {m: judge.ask(m, (case_dir / "render.png").read_bytes(), judge.PROMPT.read_text())

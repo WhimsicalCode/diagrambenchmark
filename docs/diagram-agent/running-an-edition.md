@@ -175,7 +175,7 @@ Benchmark"): some products put the workspace name in every reply.
     Private tasks are named `<edition>/<file>`, e.g. `2027-02/p1`. The order is
     saved as `runs/order-<time>.json`. Each run reads back, draws, judges and scores
     every turn as it goes.
-12. **Watch for plan limits** (MCP calls a day, AI credits, file caps): a run that hits
+12. **Watch for MCP quotas** (MCP calls a day, AI credits, file caps): a run that hits
     one fails for a reason that isn't the product's quality. Record it in the run's meta
     (see `plan_limit` in earlier runs) and rerun it within the window once fixed.
 
@@ -378,8 +378,11 @@ Private tasks may also use these checklist types (tests in `harness/test_private
   geometry (draw.io, Excalidraw, Mermaid flowcharts) is a check on the judges, but it
   misses what it can't measure (text spilling out of a box, routed connectors) and has been
   wrong where a renderer draws lanes or dividers as plain shapes: read disagreements before
-  blaming a judge. Calibration 2026-12-07: all three judges 65/65 on planted flaws; on 80
-  real pictures 92-94% of answers match the geometry; the three agree on 73 of 80 pictures.
+  blaming a judge. Calibration 2026-12-08, with text struck through by a line added to `label_overlaps`
+  (prompt and geometry): on 14 planted-flaw diagrams 70, 69 and 70 of 70 answers match; on
+  80 real pictures about 91.5% of each judge's answers match the geometry, and the three
+  agree on 69 of 80 pictures. Geometry can't see every struck heading (Mermaid's group titles
+  have no text box), so part of the gap is the reference's.
   A panel verdict costs about $0.15 a picture on real diagrams (Claude $0.03, OpenAI $0.07,
   Gemini $0.05, medians lower): about $140 for an edition's 950 pictures.
 - **A crash between turns** used to leave the client waiting; it now stops the

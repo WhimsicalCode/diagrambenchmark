@@ -169,7 +169,7 @@ def reasons(t, most=3):
 def outcome(run, t):
     """A turn's state ("pass", "fail" or "na") and the sentence that explains it."""
     if limited(run):
-        return "na", "not counted: the free plan ran out during this run"
+        return "na", "not counted: the product's MCP quota ran out during this run"
     if unreadable(run, t["turn"]):
         return "na", ("not counted: " + run["meta"]["lost_turns"]["why"] if t["turn"] in
                       (run["meta"].get("lost_turns") or {}).get("turns", []) else

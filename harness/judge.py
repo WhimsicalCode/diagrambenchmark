@@ -159,7 +159,8 @@ def ask(model, png, prompt, attempts=2):
                 thinking = "MEDIUM"  # it spent everything thinking (a huge flowchart): less, once
             continue  # e.g. cut short: ask again
         price_in, price_out = PRICES.get(model, (0, 0))
-        return {"answers": answer, "usage": {"input_tokens": tokens_in, "output_tokens": tokens_out},
+        import hashlib
+        return {"answers": answer, "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(), "usage": {"input_tokens": tokens_in, "output_tokens": tokens_out},
                 "model": served or model, "cost_usd": round((tokens_in * price_in + tokens_out * price_out) / 1e6, 5),
                 "attempts": attempt, "stop_reason": stop, "seconds": round(time.time() - started, 1),
                 **({"thinking_level": thinking} if thinking else {}),

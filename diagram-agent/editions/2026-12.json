@@ -1,25 +1,86 @@
 {
  "edition": "2026-12",
  "status": "draft: committed with the protocol freeze, before the first run",
- "run_window": {"start": null, "end": null, "hours": 48},
+ "run_window": {
+  "start": null,
+  "end": null,
+  "hours": 48
+ },
  "runs_per_task_and_product": 5,
- "agent": {"client": "Claude Code 2.1.332, pinned", "model": "claude-sonnet-5-5"},
- "judges": ["claude-opus-5-5", "gpt-6.2-astra", "gemini-4-hydrogen"],
+ "agent": {
+  "client": "Claude Code 2.1.332, pinned",
+  "model": "claude-sonnet-5-5"
+ },
+ "judges": [
+  "claude-opus-5-5",
+  "gpt-6.2-astra",
+  "gemini-4-hydrogen"
+ ],
  "rules": {
   "lost_runs": "A run lost to the test or a connection, not to the product (a server that doesn't connect at session start, a sign-in token that expires, an error from the read-back API) is set aside with its reason and run again within the run window. Each one is listed with the results.",
   "reader_fixes": "A reader that misreads a diagram, found after the freeze, is fixed for every product, every run is scored again, and the fix and the results it changed are published.",
-  "plan_limits": "A run that hits a product's plan limit (calls a day, credits, file caps) is recorded as such and run again within the run window once the limit resets."
+  "mcp_quotas": "A run stopped by a product's own MCP quota (a cap on calls, credits or files over a period) is recorded as such and run again within the run window once the quota resets."
  },
  "products": {
-  "drawio":     {"plan": "none: no account needed", "price": null, "source": null, "read": null},
-  "excalidraw": {"plan": "none: no account needed", "price": null, "source": null, "read": null},
-  "whimsical":  {"plan": "TO CONFIRM", "price": null, "source": "https://whimsical.com/pricing", "read": null},
-  "mermaid":    {"plan": "trial (TO CONFIRM: which plan)", "price": null, "source": "https://mermaid.ai/pricing", "read": null},
-  "eraser":     {"plan": "Business", "price": null, "source": "https://www.eraser.io/pricing", "read": null},
-  "figma":      {"plan": "Professional, Full seat", "price": null, "source": "https://www.figma.com/pricing/", "read": null},
-  "lucid":      {"plan": "trial (TO CONFIRM: which plan)", "price": null, "source": "https://lucid.co/pricing", "read": null},
-  "miro":       {"plan": "Business, 14-day trial", "price": null, "source": "https://miro.com/pricing/", "read": null},
-  "tldraw":     {"plan": "free", "price": null, "source": "https://www.tldraw.com/pricing", "read": null},
-  "mural":      {"plan": "free (TO CONFIRM: or paid, for the 1,000 calls a day)", "price": null, "source": "https://www.mural.co/pricing", "read": null}
+  "drawio": {
+   "plan": "none: no account needed",
+   "price": null,
+   "source": null,
+   "read": null
+  },
+  "excalidraw": {
+   "plan": "none: no account needed",
+   "price": null,
+   "source": null,
+   "read": null
+  },
+  "whimsical": {
+   "plan": "Pro",
+   "price": null,
+   "source": "https://whimsical.com/pricing",
+   "read": null
+  },
+  "mermaid": {
+   "plan": "Plus",
+   "price": null,
+   "source": "https://mermaid.ai/pricing",
+   "read": null
+  },
+  "eraser": {
+   "plan": "Business",
+   "price": null,
+   "source": "https://www.eraser.io/pricing",
+   "read": null
+  },
+  "figma": {
+   "plan": "Professional, Full seat",
+   "price": null,
+   "source": "https://www.figma.com/pricing/",
+   "read": null
+  },
+  "lucid": {
+   "plan": "Individual (7-day trial)",
+   "price": null,
+   "source": "https://lucid.co/pricing",
+   "read": null
+  },
+  "miro": {
+   "plan": "Business, 14-day trial",
+   "price": null,
+   "source": "https://miro.com/pricing/",
+   "read": null
+  },
+  "tldraw": {
+   "plan": "free",
+   "price": null,
+   "source": "https://www.tldraw.com/pricing",
+   "read": null
+  },
+  "mural": {
+   "plan": "free (TO CONFIRM: or paid, for the 1,000 calls a day)",
+   "price": null,
+   "source": "https://www.mural.co/pricing",
+   "read": null
+  }
  }
 }

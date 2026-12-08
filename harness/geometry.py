@@ -49,6 +49,21 @@ def check(geometry):
             if d["id"] > c["id"] and _overlap(c["label_box"], d["label_box"]) > TOLERANCE ** 2:
                 label_overlaps.append([c["id"], d["id"]])
 
+    # text struck through: a connector crossing the middle of any text: a label placed on its
+    # line by hand, a box's own text, a group's heading. Labels drawn by the renderer as the
+    # connector's own (label_box) sit on a background or in a gap in the line: not struck.
+    for s in geometry["shapes"]:
+        text = s.get("text_box") or (s["box"] if s.get("free_text") else None)
+        if not text or min(text[2] - text[0], text[3] - text[1]) < 4:
+            continue
+        x0, y0, x1, y1 = text
+        band = [x0 + TOLERANCE, y0 + 0.3 * (y1 - y0), x1 - TOLERANCE, y0 + 0.7 * (y1 - y0)]
+        for c in connectors:
+            if [c["id"], s["id"]] in through:  # already counted, as a line through a box
+                continue
+            if any(_segment_hits_box(p, q, band) for p, q in zip(c["points"], c["points"][1:])):
+                label_overlaps.append([c["id"], s["id"]])
+
     overlapping = []
     for i, a in enumerate(steps):
         for b in steps[i + 1:]:

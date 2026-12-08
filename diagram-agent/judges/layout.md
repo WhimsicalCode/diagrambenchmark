@@ -12,7 +12,9 @@ the question that fits it best.
    neither of its two ends. Running along a shape's edge doesn't count; crossing its
    inside does.
 2. label_overlaps: connector labels that sit on top of a shape, or on top of another
-   label, so that they cover text or outlines.
+   label, so that they cover text or outlines; and text that a connector runs straight
+   through, so the words are struck through (a label drawn on its own line with no gap
+   around it, or any text placed on a line).
 3. overlapping_shapes: pairs of shapes that overlap each other. A shape drawn inside a
    container doesn't count.
 4. text_cut_off: shapes whose text can't be read in full, because it is cut off, spills

@@ -74,3 +74,22 @@ def test_a_thin_divider_is_not_a_shape():
     divider = {"id": "else", "box": [60, 420, 1200, 428]}
     condition = {"id": "cond", "box": [70, 426, 220, 446]}
     assert check({"shapes": [divider, condition], "connectors": []})["overlapping_shapes"] == 0
+
+
+def test_text_struck_through_by_a_line():
+    from harness.geometry import check
+    a, b = {"id": "a", "box": [0, 0, 160, 60]}, {"id": "b", "box": [0, 200, 160, 260]}
+    arrow = {"id": "e", "source": "a", "target": "b", "points": [[80, 60], [80, 200]]}
+    on_line = {"id": "t", "box": [50, 120, 110, 140], "text_box": [50, 120, 110, 140], "free_text": True}
+    beside = {"id": "u", "box": [90, 120, 150, 140], "text_box": [90, 120, 150, 140], "free_text": True}
+    assert check({"shapes": [a, b, on_line], "connectors": [arrow]})["label_overlaps"] == 1
+    assert check({"shapes": [a, b, beside], "connectors": [arrow]})["label_overlaps"] == 0
+
+
+def test_a_line_through_a_box_is_not_also_struck_text():
+    from harness.geometry import check
+    a, b = {"id": "a", "box": [0, 0, 160, 60]}, {"id": "b", "box": [0, 300, 160, 360]}
+    middle = {"id": "m", "box": [0, 150, 160, 210], "text_box": [40, 170, 120, 190]}
+    arrow = {"id": "e", "source": "a", "target": "b", "points": [[80, 60], [80, 300]]}
+    result = check({"shapes": [a, b, middle], "connectors": [arrow]})
+    assert result["connector_through_shape"] == 1 and result["label_overlaps"] == 0
