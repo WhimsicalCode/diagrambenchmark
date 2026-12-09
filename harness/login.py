@@ -289,7 +289,8 @@ def agent_login(product_id, agent):
         settings.setdefault("privacy", {})["usageStatisticsEnabled"] = False
         # pinned: it must never update itself (it installs the new version globally, 2026-12-09)
         settings.setdefault("general", {}).update(enableAutoUpdate=False, enableAutoUpdateNotification=False)
-        settings.setdefault("mcpServers", {})[product_id] = {"httpUrl": product["mcp_url"]}
+        # as Figma's own Gemini CLI extension sets it up (github.com/figma/mcp-server-guide)
+        settings.setdefault("mcpServers", {})[product_id] = {"httpUrl": product["mcp_url"], "oauth": {"enabled": True}}
         settings_file.write_text(json.dumps(settings, indent=1))
         print(f"Gemini CLI starts. Type  /mcp auth {product_id}  and sign in, in a browser signed in to the TEST "
               "account; then type  /quit\n")
