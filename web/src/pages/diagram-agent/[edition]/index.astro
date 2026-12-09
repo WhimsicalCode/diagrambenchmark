@@ -1,4 +1,5 @@
 ---
+import EfficiencyChart from "../../../components/EfficiencyChart.astro"
 import Marks from "../../../components/Marks.astro"
 import Base from "../../../layouts/Base.astro"
 import { edition, editions, pct, url } from "../../../lib/data"
@@ -31,6 +32,9 @@ const cell = (t: string, p: string) => ed.grid.filter((g: any) => g.task === t &
     {whim && <p>Whimsical, which runs the benchmark, is {whim.tied ? "joint " : ""}{ordinal(whim.place)} of {sc.length} on turns passed.</p>}
     {missingJudges.length > 0 && <p class="banner">Layout verdicts incomplete: {missingJudges.map(([m, n]) => `${m} answered on ${n} of ${ed.pictures} pictures`).join("; ")}. Where a judge is missing, a picture is flagged only if both other judges agree.</p>}
   </div>
+
+  <h2>Correctness and tokens</h2>
+  <EfficiencyChart ed={ed} />
 
   <h2>Scorecard</h2>
   <div class="scroll"><table>

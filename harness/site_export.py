@@ -161,6 +161,15 @@ def judges_record(turn_dir):
     return out
 
 
+def tokens(usage):
+    """A turn's tokens: what the model read (fresh, cached, written to cache) and wrote."""
+    u = usage or {}
+    read = sum(u.get(k, 0) or 0 for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
+    out = {"read": read, "cached": u.get("cache_read_input_tokens", 0) or 0, "written": u.get("output_tokens", 0) or 0}
+    out["total"] = out["read"] + out["written"]
+    return out
+
+
 def run_record(r, task_rec, hide):
     run_dir, meta = r["dir"], r["meta"]
     n = int(run_dir.name.rsplit("-", 1)[1])
@@ -184,8 +193,9 @@ def run_record(r, task_rec, hide):
             "reasons": [] if state == "pass" else ([] if private_hidden else
                         [{"kind": label, "text": str(x)} for key, label in REASON_KEYS for x in (t.get(key) or [])]),
             "reason_line": None if private_hidden else (why if state != "pass" else None),
-            "session": {k2: t["session"].get(k2) for k2 in ("duration_ms", "tool_calls", "cost_usd", "input_tokens",
-                                                             "output_tokens", "num_turns") if k2 in t["session"]},
+            "session": {k2: t["session"].get(k2) for k2 in ("duration_ms", "tool_calls", "cost_usd", "num_turns")
+                        if k2 in t["session"]},
+            "tokens": tokens(t["session"].get("usage")),
             "steps_moved": (t.get("stability") or {}).get("steps_moved"),
             "readback": {"source": diagram.get("source"), "shapes": len(diagram.get("nodes", [])),
                          "connections": len(diagram.get("edges", [])), "object_types": diagram.get("object_types", []),
@@ -206,6 +216,7 @@ def run_record(r, task_rec, hide):
         turns.append(turn)
     return {
         "format": FORMAT, "task": task_rec["id"], "product": r["product"], "n": n,
+        "model": meta.get("model"), "agent": meta.get("agent") or ("claude-code" if meta.get("claude_code_version") else None),
         "visibility": task_rec["visibility"],
         "passed_all": all(t["passed"] for t in turns),
         "counted": not limited(r) and not any(unreadable(r, t["turn"]) for t in r["score"]["turns"]),
@@ -263,6 +274,26 @@ def product_record(product_id, product, plan, runs, run_records, hide):
 
 
 # ---------------------------------------------------------------- edition
+
+def efficiency(products, run_records):
+    """The summary chart's points: one per product and model, correctness (share of turns passed)
+    against tokens burnt (median per task run: one run's turns together), with the spread."""
+    points = []
+    models = sorted({r["model"] for r in run_records if r["model"]})
+    for p in products:
+        for m in models + ["all"]:
+            recs = [r for r in run_records if r["product"] == p and (m == "all" or r["model"] == m)]
+            turns = [t for r in recs for t in r["turns"] if t["state"] != "na"]
+            if not turns:
+                continue
+            per_run = sorted(sum(t["tokens"]["total"] for t in r["turns"]) for r in recs)
+            points.append({"product": p, "model": m, "runs": len(recs), "passed": sum(t["passed"] for t in turns),
+                           "turns": len(turns), "correctness": round(sum(t["passed"] for t in turns) / len(turns), 4),
+                           "tokens_median": int(statistics.median(per_run)), "tokens_mean": int(statistics.mean(per_run)),
+                           "tokens_p25": per_run[len(per_run) // 4], "tokens_p75": per_run[(3 * len(per_run)) // 4],
+                           "cost_per_run_usd": round(sum(t["session"].get("cost_usd") or 0 for t in turns) / max(len(recs), 1), 4)})
+    return {"models": models, "points": points}
+
 
 def scorecard(products, run_records):
     rows = []
@@ -346,6 +377,7 @@ def main():
         "tasks": [{k: tasks[t][k] for k in ("id", "title", "summary", "visibility", "kind", "requires_object")} | {"turns": len(tasks[t]["turns"])}
                   for t in task_ids],
         "scorecard": scorecard(product_ids, records),
+        "efficiency": efficiency(product_ids, records),
         "grid": [{"task": x["task"], "product": x["product"], "n": x["n"], "states": [u["state"] for u in x["turns"]],
                   "reasons": [u["reason_line"] for u in x["turns"]]} for x in records],
         "set_aside": [],

@@ -1,0 +1,72 @@
+---
+// The summary chart: each product (and model) as a point, correctness across, tokens burnt
+// per task up the side (fewer tokens higher, so the best corner is top right). The vertical
+// line is the middle half of its runs. Buttons switch between every model's points, one
+// model's, and each product's average across models.
+interface Props { ed: any }
+const { ed } = Astro.props
+const name: Record<string, string> = Object.fromEntries(ed.products.map((p: any) => [p.id, p.name]))
+const models: string[] = ed.efficiency?.models ?? []
+const points: any[] = ed.efficiency?.points ?? []
+const W = 900, H = 520, L = 70, R = 30, T = 24, B = 56
+const maxTok = Math.max(...points.map((p) => p.tokens_p75), 1)
+const yMax = Math.ceil((maxTok * 1.05) / 100000) * 100000
+const x = (c: number) => L + c * (W - L - R)
+const y = (t: number) => T + (t / yMax) * (H - T - B)
+const colours = ["#2f6fdb", "#d9480f", "#0b7a55", "#7a4fd6", "#c2255c", "#b08900", "#0c8599", "#5f3dc4", "#e8590c", "#495057"]
+const colour: Record<string, string> = Object.fromEntries(ed.products.map((p: any, i: number) => [p.id, colours[i % colours.length]]))
+const shapes = ["circle", "square", "diamond"]
+const shape: Record<string, string> = Object.fromEntries(models.map((m, i) => [m, shapes[i % shapes.length]]))
+const NAMES: Record<string, string> = { "claude-opus-5-5": "Opus 5.5", "claude-sonnet-5-5": "Sonnet 5.5",
+  "gpt-6.2-sol": "GPT-6.2 Sol", "gemini-4-neon": "Gemini 4 Neon" }
+const short = (m: string) => NAMES[m] ?? m
+const groups = ["each", ...models, ...(models.length > 1 ? ["all"] : [])]
+const shown = (p: any, g: string) => (g === "each" ? p.model !== "all" : p.model === g)
+const ticksY = Array.from({ length: 6 }, (_, i) => (yMax / 5) * i)
+const mark = (p: any, s: string, cx: number, cy: number) =>
+  s === "square" ? `<rect x="${cx - 6}" y="${cy - 6}" width="12" height="12"/>` :
+  s === "diamond" ? `<path d="M${cx} ${cy - 8}L${cx + 8} ${cy}L${cx} ${cy + 8}L${cx - 8} ${cy}Z"/>` :
+  `<circle cx="${cx}" cy="${cy}" r="7"/>`
+---
+<figure class="effchart">
+  {groups.length > 1 && <div class="layers" role="group" aria-label="Which points">
+    {groups.map((g, i) => <button type="button" data-group={g} class:list={[{ on: i === 0 }]}>{g === "each" ? "Every model" : g === "all" ? "Average of the models" : short(g)}</button>)}
+  </div>}
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Correctness against tokens per task, per product">
+    <g class="axes" font-size="12" fill="#5f5a72">
+      {[0, 0.25, 0.5, 0.75, 1].map((c) => <><line x1={x(c)} x2={x(c)} y1={T} y2={H - B} stroke="#e3e6ea" /><text x={x(c)} y={H - B + 18} text-anchor="middle">{Math.round(c * 100)}%</text></>)}
+      {ticksY.map((t) => <><line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="#e3e6ea" /><text x={L - 8} y={y(t) + 4} text-anchor="end">{t >= 1e6 ? `${t / 1e6}M` : `${Math.round(t / 1000)}k`}</text></>)}
+      <text x={(L + W - R) / 2} y={H - 12} text-anchor="middle" fill="#1a1630" font-weight="600">Correctness: share of turns passed →</text>
+      <text transform={`translate(18 ${(T + H - B) / 2}) rotate(-90)`} text-anchor="middle" fill="#1a1630" font-weight="600">← fewer tokens per task</text>
+    </g>
+    {groups.map((g, gi) => <g data-group={g} style={gi === 0 ? "" : "display:none"}>
+      {points.filter((p) => shown(p, g)).map((p) => {
+        const cx = x(p.correctness), cy = y(p.tokens_median)
+        const s = p.model === "all" ? "circle" : shape[p.model]
+        const label = `${name[p.product]}${p.model !== "all" && models.length > 1 ? `, ${short(p.model)}` : ""}: ${p.passed}/${p.turns} turns passed, ${Math.round(p.tokens_median / 1000)}k tokens per task (median of ${p.runs} runs; middle half ${Math.round(p.tokens_p25 / 1000)}k–${Math.round(p.tokens_p75 / 1000)}k), $${p.cost_per_run_usd.toFixed(2)} per run`
+        return <g fill={colour[p.product]} stroke={colour[p.product]}>
+          <title>{label}</title>
+          <line x1={cx} x2={cx} y1={y(p.tokens_p25)} y2={y(p.tokens_p75)} stroke-width="2" opacity="0.35" />
+          <Fragment set:html={mark(p, s, cx, cy)} />
+          <text x={cx + 11} y={cy + 4} font-size="12" stroke="none" fill="#1a1630">{name[p.product]}{g === "each" && models.length > 1 ? ` · ${short(p.model)}` : ""}</text>
+        </g>
+      })}
+    </g>)}
+  </svg>
+  <figcaption class="note">Each point is a product{models.length > 1 ? " with one model" : ""}: across, the share of turns that passed the answer key; up, the tokens the agent burnt per task (one run's turns together, median of its runs; the line spans the middle half), fewer higher up. Tokens aren't the same unit across model vendors, so compare products within a model. Hover a point for its numbers.</figcaption>
+</figure>
+<style>
+  .effchart svg { width: 100%; height: auto; display: block; }
+  .effchart .layers button { font: inherit; font-size: 12.5px; padding: 3px 10px; border: 1px solid #e3e6ea; background: #fff; border-radius: 4px; cursor: pointer; }
+  .effchart .layers button.on { background: #1a1630; color: #fff; border-color: #1a1630; }
+</style>
+<script>
+  for (const fig of document.querySelectorAll(".effchart")) {
+    for (const b of fig.querySelectorAll<HTMLButtonElement>("button[data-group]")) {
+      b.addEventListener("click", () => {
+        for (const o of fig.querySelectorAll("button[data-group]")) o.classList.toggle("on", o === b)
+        for (const g of fig.querySelectorAll<SVGGElement>("svg > g[data-group]")) g.style.display = g.dataset.group === b.dataset.group ? "" : "none"
+      })
+    }
+  }
+</script>
