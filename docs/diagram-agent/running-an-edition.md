@@ -205,6 +205,7 @@ Benchmark"): some products put the workspace name in every reply.
 | `uv run -m harness.run set-aside <run dir> --why "…" --kind connection\|sign-in\|harness\|product-service` | a run lost to the test or a connection: moved to `discarded/`, logged in the edition's records |
 | `uv run -m harness.servers <product>...` | what a product's MCP server offers (version, instructions, tools) |
 | `uv run -m harness.site_export --edition E --order <batch>...` | the site's data for an edition (`<data dir>/site/`); then `cd web && npm run dev` |
+| `uv run -m harness.site_serve` then `tailscale serve --bg 4322` | the built site (`web/dist`) on the tailnet, only to the logins in `<private dir>/site-viewers`; stop with `tailscale serve --https=443 off` |
 | `uv run diagram-agent/build_tasks.py` | rebuild the fixed tasks from their pinned sources |
 | `uv run -m harness.run report --task T` | summary table in the terminal |
 | `uv run -m harness.render <run dir>` | redraw every turn (products read from the transcript) |
