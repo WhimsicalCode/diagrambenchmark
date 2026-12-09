@@ -265,3 +265,12 @@ def test_lucid_sequence_line_breaks_in_participant_names():
                    ("Client", "Client", "Verify state"),
                    ("Client", "Server (Endpoint)", "POST /token\ncode_verifier"),
                    ("Client", "Server (Endpoint)", "refresh")], got
+
+
+def test_eraser_ids_from_manually_update_file():
+    import json
+    from harness.readback_mcp import eraser_ids
+    call = {"name": "mcp__eraser__manually_update_file", "is_error": False, "input": {"fileId": "F1", "diagrams": []},
+            "result": json.dumps({"file": {"id": "F1", "diagrams": [{"id": "D1"}]},
+                                  "diagrams": [{"diagramId": "D1", "operation": "created"}]})}
+    assert eraser_ids([call]) == ("F1", "D1")

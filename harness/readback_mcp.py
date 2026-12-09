@@ -256,8 +256,13 @@ def eraser_ids(calls):
         if call["name"].endswith("manually_create_diagram") and isinstance(result, dict) and result.get("id"):
             return call["input"].get("fileId"), result["id"]
         if isinstance(result, dict) and result.get("diagrams"):
-            file_id = result.get("fileId") or re.search(r"workspace/([A-Za-z0-9]+)", result.get("fileUrl", "")).group(1)
-            return file_id, result["diagrams"][-1]["id"]
+            # create_diagram: fileId or fileUrl, diagrams[].id; manually_update_file: file.id, diagrams[].diagramId
+            file = result.get("file") if isinstance(result.get("file"), dict) else {}
+            found = re.search(r"workspace/([A-Za-z0-9]+)", result.get("fileUrl") or file.get("fileUrl") or "")
+            file_id = result.get("fileId") or file.get("id") or call["input"].get("fileId") or (found and found.group(1))
+            last = result["diagrams"][-1]
+            if file_id and (last.get("id") or last.get("diagramId")):
+                return file_id, last.get("id") or last.get("diagramId")
         # list_diagrams: the agent found the diagram itself, e.g. after create_diagram timed out
         # while Eraser went on to make it
         if call["name"].endswith("list_diagrams") and isinstance(result, dict) and result.get("items"):
