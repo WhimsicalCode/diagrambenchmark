@@ -217,3 +217,12 @@ def test_tldraw_loose_arrow_ends_stop_at_shapes():
                "arrowheadStart": "none", "arrowheadEnd": "arrow", "ends": {"start": [105, 25], "end": [295, 25]}}]
     d = tldraw_from_shapes(shapes)
     assert (d.edges[0].source, d.edges[0].target) == ("a", "b")
+
+
+def test_whimsical_board_from_edit_board_and_create_resource():
+    from harness.readback_mcp import whimsical_board_id
+    edit = {"name": "mcp__whimsical__edit_board", "is_error": False, "input": {"board_id": "B1", "operations": []}, "result": ""}
+    made = {"name": "mcp__whimsical__create_resource", "is_error": False, "input": {"resource_type": "board"},
+            "result": 'Created board "X" (id: B2).'}
+    assert whimsical_board_id([made, edit]) == "B1"
+    assert whimsical_board_id([made]) == "B2"

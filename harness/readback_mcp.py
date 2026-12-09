@@ -61,7 +61,7 @@ def call_image(product_id, product, name, arguments):
 
 # ---------------------------------------------------------------- Whimsical
 
-WHIMSICAL_WRITES = ("add_board_content", "edit", "auto_layout", "arrange")
+WHIMSICAL_WRITES = ("add_board_content", "edit", "edit_board", "auto_layout", "arrange")
 SUFFIX = re.compile(r"\s*\[(?:[a-z_]+:|@|group:).*$")  # trailing [deco: …] [props: …] [url: …] tags
 
 
@@ -73,11 +73,15 @@ def whimsical_board_id(calls):
             if board:
                 return board
     for call in reversed(calls):
-        if call["name"].endswith("create_file") and not call["is_error"]:
+        if call["name"].endswith(("create_file", "create_resource")) and not call["is_error"]:
+            if call["input"].get("resource_type", "board") != "board":
+                continue
             try:
                 return json.loads(call["result"]).get("id")
-            except (ValueError, TypeError):
-                pass
+            except (ValueError, TypeError, AttributeError):
+                match = re.search(r"Created board .*?\(id: (\w+)\)", call["result"] or "")
+                if match:
+                    return match.group(1)
     return None
 
 
