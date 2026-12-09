@@ -39,6 +39,12 @@ READ = """() => {
                    geo: s.props.geo || null, name: s.props.name || null,
                    text: s.props.richText ? plain(s.props.richText) : (s.props.text || ''),
                    arrowheadStart: s.props.arrowheadStart || null, arrowheadEnd: s.props.arrowheadEnd || null,
+                   // an arrow's two ends on the page, for ends not attached to a shape
+                   ends: s.type === 'arrow' && s.props.start && s.props.end ? (() => {
+                     const t = e.getShapePageTransform(id);
+                     const p = q => { const r = t.applyToPoint(q); return [r.x, r.y]; };
+                     return {start: p(s.props.start), end: p(s.props.end)};
+                   })() : null,
                    bindings});
     }
   }

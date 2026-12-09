@@ -1156,6 +1156,13 @@ def tldraw_from_shapes(shapes):
             continue
         ends = {b["terminal"]: b["to"] for b in s["bindings"]}
         start, end = ends.get("start"), ends.get("end")
+        # an end not attached to a shape: the shape it stops at (within 40 px), as for Excalidraw
+        from harness.graph import nearest_node
+        points = s.get("ends") or {}
+        if not start and points.get("start"):
+            start = nearest_node(diagram.nodes, points["start"])
+        if not end and points.get("end"):
+            end = nearest_node(diagram.nodes, points["end"])
         if (s["arrowheadStart"] or "none") != "none" and (s["arrowheadEnd"] or "none") == "none":
             start, end = end, start
         diagram.edges.append(Edge(id=s["id"], source=start, target=end, label=s["text"] or ""))

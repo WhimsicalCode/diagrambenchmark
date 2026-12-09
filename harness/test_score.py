@@ -207,3 +207,13 @@ def test_er_table_in_its_own_frame_not_the_zone_header_with_a_similar_name():
                                   "key_patterns": ["rating", "comment", "date"]}}, "relations": []}
     result = score(d, spec)
     assert result["passed"], result
+
+
+def test_tldraw_loose_arrow_ends_stop_at_shapes():
+    from harness.readback_mcp import tldraw_from_shapes
+    shapes = [{"id": "a", "type": "geo", "geo": "rectangle", "text": "Gateway", "box": [0, 0, 100, 50], "parentId": "p"},
+              {"id": "b", "type": "geo", "geo": "rectangle", "text": "Auth", "box": [300, 0, 100, 50], "parentId": "p"},
+              {"id": "e", "type": "arrow", "text": "", "box": [105, 25, 190, 0], "parentId": "p", "bindings": [],
+               "arrowheadStart": "none", "arrowheadEnd": "arrow", "ends": {"start": [105, 25], "end": [295, 25]}}]
+    d = tldraw_from_shapes(shapes)
+    assert (d.edges[0].source, d.edges[0].target) == ("a", "b")
