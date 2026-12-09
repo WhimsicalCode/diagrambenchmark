@@ -1,0 +1,76 @@
+---
+import Marks from "../../../../../../components/Marks.astro"
+import Picture from "../../../../../../components/Picture.astro"
+import Base from "../../../../../../layouts/Base.astro"
+import { JUDGE_NAMES, QUESTION_WORDS, edition, editions, run, runsOf, task, turnName, url } from "../../../../../../lib/data"
+export function getStaticPaths() {
+  return editions().flatMap((e) => runsOf(e).map((r) => ({ params: { edition: e, task: r.task, product: r.product, n: r.n } })))
+}
+const { edition: e, task: t, product: p, n } = Astro.params
+const ed = edition(e)
+const rn = run(e, t, p, n)
+const tk = task(e, t)
+const pname = ed.products.find((x: any) => x.id === p)?.name ?? p
+const pv = rn.provenance
+const others = tk.results.filter((r: any) => r.product !== p)
+---
+<Base title={`${tk.title}: ${pname}`} edition={e} ed={ed}>
+  <p class="crumbs"><a href={url.edition(e)}>Diagram Agent {e}</a> / <a href={url.task(e, t)}>{tk.title}</a> / <a href={url.product(e, p)}>{pname}</a></p>
+  <h1>{tk.title}: {pname}, run {rn.n} <Marks states={rn.turns.map((x: any) => x.state)} /></h1>
+  <p class="lede">{pname}, used by {pv.model} in Claude Code {pv.claude_code_version}, on {rn.started_at?.slice(0, 10)}.
+    {rn.passed_all ? " Passed every turn." : ` Passed ${rn.turns.filter((x: any) => x.passed).length} of ${rn.turns.length} turns.`}</p>
+  <details><summary>How this run was made</summary><div class="kv">
+    <span><b>The agent was told</b> "{pv.product_sentence}"</span>
+    <span><b>MCP server</b> {pv.mcp_url}</span>
+    <span><b>Server profile</b> {pv.server_profile ?? "not recorded (recorded from the edition on)"}</span>
+    <span><b>Harness</b> {pv.harness_commit ? pv.harness_commit.slice(0, 8) : "not recorded (recorded from the edition on)"}</span>
+    <span><b>Prompts' fingerprint</b> {pv.prompts_sha256?.slice(0, 12)}</span>
+    <span><b>Judges</b> {(pv.judges ?? ed.judges).join(", ")}</span>
+    <span><b>Wall time</b> {Math.round(rn.wall_time_s / 60)} min</span>
+    {rn.flags.length > 0 && <span class="bad"><b>Warnings</b> {rn.flags.join("; ")}</span>}
+    <span><b>Redacted</b> {Object.entries(rn.redactions).map(([k, v]) => `${v} ${k}`).join(", ") || "nothing"}</span>
+  </div></details>
+
+  {rn.turns.map((turn: any) => <section>
+    <h2>{turnName(turn.n)}: <span class:list={[turn.state === "pass" ? "ok" : turn.state === "fail" ? "bad" : "muted"]}>{turn.state === "pass" ? "passed" : turn.state === "fail" ? "failed" : "not counted"}</span></h2>
+    {tk.turns[turn.n - 1]?.prompt && <details><summary>The message ({tk.turns[turn.n - 1].prompt.length.toLocaleString()} characters)</summary><div class="msg">{tk.turns[turn.n - 1].prompt}</div></details>}
+    <div class="kv">
+      <span><b>Found</b> {turn.found}</span>
+      <span><b>Tool calls</b> {turn.session.tool_calls}</span>
+      <span><b>Time</b> {Math.round((turn.session.duration_ms ?? 0) / 1000)} s</span>
+      <span><b>Agent cost</b> ${(turn.session.cost_usd ?? 0).toFixed(3)}</span>
+      {turn.steps_moved != null && <span><b>Steps moved by the change</b> {turn.steps_moved}</span>}
+    </div>
+    {turn.reasons.length > 0 && <ul>{turn.reasons.map((r: any) => <li class="bad"><span class="muted">{r.kind}:</span> {r.text}</li>)}</ul>}
+    {turn.state === "na" && turn.reason_line && <p class="muted">{turn.reason_line}</p>}
+
+    <div class="cols">
+      <div>
+        <h3>The picture</h3>
+        <Picture edition={e} turn={turn} id={`pic-${turn.n}`} />
+      </div>
+      <div>
+        <h3>Layout: {turn.layout.not_rated ? "not rated" : !turn.layout.panel ? "not judged" : turn.layout.panel.defect ? "flagged" : "clean"}</h3>
+        {turn.layout.not_rated && <p class="note">{turn.layout.not_rated}</p>}
+        <ul class="sentences">{turn.layout.judges.map((j: any) => <li>
+          <b style={`color:${JUDGE_NAMES[j.model]?.colour}`}>{JUDGE_NAMES[j.model]?.vendor}</b>{" "}
+          {!j.answered ? <span class="muted">no verdict ({j.error.slice(0, 80)})</span>
+            : j.flaws.filter((f: any) => f.question !== "crossings").length === 0 ? "no defect"
+            : j.flaws.filter((f: any) => f.question !== "crossings").map((f: any) => <span>{QUESTION_WORDS[f.question]} ({f.count}): <span class="muted">{f.where}</span>. </span>)}
+        </li>)}</ul>
+        {turn.layout.panel && <p class="note">Crossing lines (median of the judges): {turn.layout.panel.crossings}</p>}
+        <h3>What was read back</h3>
+        <p class="note">{turn.readback.shapes} shapes, {turn.readback.connections} connections, {turn.readback.object_types.length ? turn.readback.object_types.join(", ") + " object" : "plain shapes"}; {turn.readback.source}</p>
+        {turn.readback.notes.length > 0 && <details><summary class="note">{turn.readback.notes.length} reader notes</summary><ul class="note">{turn.readback.notes.map((x: string) => <li>{x}</li>)}</ul></details>}
+      </div>
+    </div>
+
+    <details><summary><b>The agent's tool calls</b> ({turn.tool_calls.length}{turn.tool_calls.some((c: any) => c.is_error) ? `, ${turn.tool_calls.filter((c: any) => c.is_error).length} errors` : ""})</summary>
+      {turn.tool_calls.map((c: any) => <div class:list={["call", { err: c.is_error }]}><b>{c.tool}</b> <span class="muted">{c.input}</span>{c.result && <><br /><span class="bad">{c.result}</span></>}</div>)}
+    </details>
+    {turn.answer && <><h3>The agent's answer</h3><div class="msg">{turn.answer}</div></>}
+  </section>)}
+
+  <h2>The same task, other products</h2>
+  <p>{others.map((r: any) => <span style="margin-right:16px;white-space:nowrap"><a href={url.run(e, t, r.product, r.n)}>{ed.products.find((x: any) => x.id === r.product)?.name}</a> <Marks states={r.states} /></span>)}</p>
+</Base>

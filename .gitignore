@@ -4,3 +4,9 @@ docs/internal/
 # Local Python environment
 .venv/
 __pycache__/
+
+# Site: dependencies, build, and the export it reads (outside the repository)
+web/node_modules/
+web/dist/
+web/.astro/
+web/public/data

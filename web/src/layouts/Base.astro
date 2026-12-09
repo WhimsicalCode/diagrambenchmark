@@ -1,0 +1,30 @@
+---
+import "../styles/global.css"
+import { url } from "../lib/data"
+interface Props { title: string; edition?: string; ed?: any; here?: string }
+const { title, edition, ed, here } = Astro.props
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title} · The Diagram Benchmark</title>
+  </head>
+  <body>
+    <nav class="top"><div>
+      <a class="brand" href="/">The Diagram Benchmark</a>
+      {edition && <>
+        <a class:list={[{ on: here === "edition" }]} href={url.edition(edition)}>Results</a>
+        <a class:list={[{ on: here === "products" }]} href={url.edition(edition) + "#products"}>Products</a>
+        <a class:list={[{ on: here === "tasks" }]} href={url.edition(edition) + "#tasks"}>Tasks</a>
+        <a class:list={[{ on: here === "method" }]} href={url.method(edition)}>Method</a>
+      </>}
+    </div></nav>
+    <main>
+      {ed && ed.status !== "edition" && <p class="banner">Prototype built from <b>{ed.edition}</b> ({ed.status}), {ed.dates[0]} to {ed.dates[1]}: one run per task and product. Internal: not a published result.</p>}
+      <slot />
+      <footer>Built from the export of <code>harness.site_export</code> (format {ed?.format ?? 1}).</footer>
+    </main>
+  </body>
+</html>

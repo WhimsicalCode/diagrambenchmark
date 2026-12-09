@@ -24,7 +24,8 @@ bottom once; then follow "An edition, step by step".
 | Redaction of runs for publication | built |
 | Private-task fingerprints | built |
 | Local report page; round summary (`harness.summary`, by `--since` or `--order` batch files, `--product`, `--focus`, `--private-order`: private tasks in the same tables, passed or failed only; `--show-private` for a copy with their names and reasons, not to share) | built |
-| Release assets, the published page (`web/`) | not built |
+| Site export (`harness.site_export`: one edition as JSON and pictures, redacted, format 1) and a prototype site in `web/` (Astro) reading only it | built (prototype) |
+| Release assets, the published site | not built |
 
 | Provenance in every run's `meta.json`: edition, batch, harness commit and uncommitted files, judges and their prompt's fingerprint, the server profile, warning flags | built |
 | Server profiles: each product's MCP server version, instructions and tools, at a batch's start and end (`runs/servers/<batch>/`) | built |
@@ -203,6 +204,7 @@ Benchmark"): some products put the workspace name in every reply.
 | `uv run -m harness.run run ... --edition 2026-12` | runs that belong to an edition (`--top-up` then counts only its runs) |
 | `uv run -m harness.run set-aside <run dir> --why "…" --kind connection\|sign-in\|harness\|product-service` | a run lost to the test or a connection: moved to `discarded/`, logged in the edition's records |
 | `uv run -m harness.servers <product>...` | what a product's MCP server offers (version, instructions, tools) |
+| `uv run -m harness.site_export --edition E --order <batch>...` | the site's data for an edition (`<data dir>/site/`); then `cd web && npm run dev` |
 | `uv run diagram-agent/build_tasks.py` | rebuild the fixed tasks from their pinned sources |
 | `uv run -m harness.run report --task T` | summary table in the terminal |
 | `uv run -m harness.render <run dir>` | redraw every turn (products read from the transcript) |

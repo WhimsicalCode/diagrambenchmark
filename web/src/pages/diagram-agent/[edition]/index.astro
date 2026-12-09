@@ -1,0 +1,69 @@
+---
+import Marks from "../../../components/Marks.astro"
+import Base from "../../../layouts/Base.astro"
+import { edition, editions, pct, url } from "../../../lib/data"
+export function getStaticPaths() { return editions().map((e) => ({ params: { edition: e } })) }
+const { edition: e } = Astro.params
+const ed = edition(e)
+const name = Object.fromEntries(ed.products.map((p: any) => [p.id, p.name]))
+const sc = ed.scorecard
+const ordinal = (n: number) => n + (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? "th")
+// verdict sentences, from fixed templates so they can't be spun
+const leaders = sc.filter((r: any) => r.place === 1)
+const next = sc.find((r: any) => r.place > 1)
+const nextTied = next ? sc.filter((r: any) => r.place === next.place) : []
+const list = (rows: any[]) => rows.map((r: any) => name[r.product]).join(rows.length > 2 ? ", " : " and ").replace(/, ([^,]*)$/, " and $1")
+const byPublic = [...sc].sort((a: any, b: any) => b.public.passed / (b.public.turns || 1) - a.public.passed / (a.public.turns || 1))
+const byLayout = [...sc].filter((r: any) => r.rated_pictures).sort((a: any, b: any) => b.clean_pictures / b.rated_pictures - a.clean_pictures / a.rated_pictures)
+const layoutLeaders = byLayout.filter((r: any) => r.clean_pictures * byLayout[0].rated_pictures === byLayout[0].clean_pictures * r.rated_pictures)
+const missingJudges = Object.entries(ed.judge_coverage ?? {}).filter(([, n]) => (n as number) < ed.pictures)
+const notRated = sc.filter((r: any) => !r.rated_pictures).map((r: any) => name[r.product])
+const whim = sc.find((r: any) => r.product === "whimsical")
+const cell = (t: string, p: string) => ed.grid.filter((g: any) => g.task === t && g.product === p)
+---
+<Base title={`Diagram Agent ${e}`} edition={e} ed={ed} here="edition">
+  <h1>Diagram Agent: {e}</h1>
+  <p class="lede">Each product's MCP server, used by the same agent ({ed.agent?.model}, {ed.agent?.client}) on {ed.tasks.length} real-world tasks, then checked against an answer key by a script. Run by Whimsical, which is one of the products: where another product does better, this page says so.</p>
+  <div class="verdicts">
+    <p><b>{list(leaders)}</b> {leaders.length > 1 ? "pass" : "passes"} the most turns: {leaders[0].passed} of {leaders[0].turns} ({pct(leaders[0].passed, leaders[0].turns)}%).{next && ` ${list(nextTied)} ${nextTied.length > 1 ? "are joint" : "is"} ${ordinal(next.place)}, ${leaders[0].passed - next.passed} behind.`}</p>
+    <p>On the public tasks alone, <b>{name[byPublic[0].product]}</b> leads with {byPublic[0].public.passed} of {byPublic[0].public.turns}.</p>
+    {byLayout.length > 0 && <p>The cleanest pictures are <b>{list(layoutLeaders)}</b>'s: {byLayout[0].clean_pictures} of {byLayout[0].rated_pictures} with no layout defect.{notRated.length > 0 && ` Not rated for layout: ${notRated.join(", ")}.`}</p>}
+    {whim && <p>Whimsical, which runs the benchmark, is {whim.tied ? "joint " : ""}{ordinal(whim.place)} of {sc.length} on turns passed.</p>}
+    {missingJudges.length > 0 && <p class="banner">Layout verdicts incomplete: {missingJudges.map(([m, n]) => `${m} answered on ${n} of ${ed.pictures} pictures`).join("; ")}. Where a judge is missing, a picture is flagged only if both other judges agree.</p>}
+  </div>
+
+  <h2>Scorecard</h2>
+  <div class="scroll"><table>
+    <tr><th></th><th>Product</th><th class="n">Turns passed</th><th class="n">Public</th><th class="n">Private</th><th class="n">Clean pictures</th><th class="n">Tasks passed in full</th><th class="n">Time per turn</th><th class="n">Tool calls</th><th class="n">Agent cost per turn</th></tr>
+    {sc.map((r: any) => <tr>
+      <td class="place">{r.tied ? `=${r.place}` : r.place}</td>
+      <td><a href={url.product(e, r.product)}>{name[r.product]}</a></td>
+      <td class="n"><b>{r.passed}/{r.turns}</b>&nbsp;<span class="muted">{pct(r.passed, r.turns)}%</span></td>
+      <td class="n">{r.public.passed}/{r.public.turns}</td>
+      <td class="n">{r.private.turns ? `${r.private.passed}/${r.private.turns}` : "–"}</td>
+      <td class="n">{r.rated_pictures ? <>{r.clean_pictures}/{r.rated_pictures}&nbsp;<span class="muted">{pct(r.clean_pictures, r.rated_pictures)}%</span></> : <span class="muted">not rated</span>}</td>
+      <td class="n">{r.tasks_passed_on_every_run}/{r.tasks}</td>
+      <td class="n">{r.median_turn_seconds} s</td>
+      <td class="n">{r.median_tool_calls}</td>
+      <td class="n">${r.cost_per_turn_usd.toFixed(3)}</td>
+    </tr>)}
+  </table></div>
+  <p class="note">Turns passed: every step, connection and label of the answer key found in what was read back from the product. Clean pictures: no more than one of three judges (Claude, OpenAI, Gemini) sees a line through a box, a label over text or text struck through, overlapping boxes or cut-off text. With five runs per task, "tasks passed in full" becomes "passed on every run".</p>
+
+  <h2 id="tasks">Every run</h2>
+  <div class="legend"><span><i class="t pass"></i>passed</span><span><i class="t fail"></i>failed</span><span><i class="t na"></i>not counted</span><span>Each group is one run: the first diagram, then the change. Click it to see the run.</span></div>
+  <div class="scroll"><table class="grid">
+    <tr><th style="text-align:left">Task</th>{sc.map((r: any) => <th><a href={url.product(e, r.product)}>{name[r.product]}</a></th>)}</tr>
+    {ed.tasks.map((t: any) => <tr>
+      <td class="task"><a href={url.task(e, t.id)}><b>{t.title}</b></a><span class={`tag ${t.visibility}`}>{t.visibility}</span><span class="desc">{t.summary}</span></td>
+      {sc.map((r: any) => <td class="cell">{cell(t.id, r.product).map((g: any) => <Marks states={g.states} reasons={g.reasons} href={url.run(e, t.id, r.product, g.n)} />)}</td>)}
+    </tr>)}
+  </table></div>
+
+  <h2 id="products">Products</h2>
+  <div class="scroll"><table>
+    <tr><th>Product</th><th>Plan</th><th class="n">Turns passed</th></tr>
+    {ed.products.map((p: any) => { const r = sc.find((x: any) => x.product === p.id); return <tr><td><a href={url.product(e, p.id)}>{p.name}</a></td><td class="muted">{p.plan}</td><td class="n">{r.passed}/{r.turns}</td></tr> })}
+  </table></div>
+  <p class="note">{ed.runs} runs, {ed.turns} turns, {ed.dates[0]} to {ed.dates[1]}. AI costs: agent ${ed.cost_usd.agent}, judges ${ed.cost_usd.judges}.</p>
+</Base>

@@ -1,0 +1,16 @@
+{
+  "name": "thediagrambenchmark-web",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "link-data": "node scripts/link-data.mjs",
+    "dev": "npm run link-data && astro dev",
+    "build": "npm run link-data && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^6.0.8"
+  }
+}
