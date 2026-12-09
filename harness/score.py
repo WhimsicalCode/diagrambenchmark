@@ -466,8 +466,9 @@ def score_er(diagram, checklist):
             fb = diagram.node(frame).box()
             loose = [t["label"] for t in diagram.texts if fb and fb[0] <= t["x"] + t["w"] / 2 <= fb[2]
                      and fb[1] <= t["y"] + t["h"] / 2 <= fb[3]]
-            text = "\n".join([text] + [diagram.node(i).label for i in sorted(descendants(parents).get(frame, set()))
-                                         if diagram.node(i) and i != node.id] + loose)
+            text = "\n".join([text, diagram.node(frame).label]  # the frame's own text: columns written in the box
+                             + [diagram.node(i).label for i in sorted(descendants(parents).get(frame, set()))
+                                if diagram.node(i) and i != node.id] + loose)
         return text
     for key, spec in checklist["tables"].items():
         pattern = spec.get("name_pattern")

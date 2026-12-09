@@ -226,3 +226,18 @@ def test_whimsical_board_from_edit_board_and_create_resource():
             "result": 'Created board "X" (id: B2).'}
     assert whimsical_board_id([made, edit]) == "B1"
     assert whimsical_board_id([made]) == "B2"
+
+
+def test_er_columns_written_in_the_box_under_a_header():
+    from harness.graph import Diagram, Edge, Node
+    from harness.score import score
+    nodes = []
+    for i, (name, cols) in enumerate((("Artist", "PK ArtistId INTEGER\nName"), ("Album", "PK AlbumId\nTitle\nFK ArtistId"))):
+        nodes += [Node(id=f"b{i}", label=cols, kind="rectangle", x=400 * i, y=0, w=320, h=125, is_container=True),
+                  Node(id=f"h{i}", label=name, kind="rectangle", x=400 * i, y=0, w=320, h=39, parent=f"b{i}")]
+    d = Diagram(product="excalidraw", nodes=nodes, edges=[Edge(id="e", source="b1", target="b0", label="")])
+    spec = {"tables": {"artist": {"name": "Artist", "key_columns": ["ArtistId"]},
+                       "album": {"name": "Album", "key_columns": ["AlbumId", "ArtistId"]}},
+            "relations": [["album", "artist"]]}
+    result = score(d, spec)
+    assert result["passed"], result
