@@ -148,3 +148,19 @@ def test_er_tables_as_stacked_boxes_inside_a_group():
                        "album": {"name": "Album", "key_columns": ["AlbumId", "ArtistId"]}},
             "relations": [["album", "artist"]]}
     assert score(d, spec)["passed"]
+
+
+def test_eraser_freeform_database_tables():
+    from harness.graph import Diagram
+    from harness.readback_mcp import eraser_elements
+    from harness.score import score
+    elements = [{"tag": "DatabaseTable", "label": "Artist", "id": "Artist", "x": 0, "y": 0, "width": 200, "height": 80,
+                 "fields": [{"name": "ArtistId", "type": "INTEGER", "meta": "PK"}, {"name": "Name", "type": "NVARCHAR"}]},
+                {"tag": "DatabaseTable", "label": "Album", "id": "Album", "x": 300, "y": 0, "width": 200, "height": 80,
+                 "fields": [{"name": "AlbumId", "type": "INTEGER", "meta": "PK"}, {"name": "ArtistId", "meta": "FK"}]},
+                {"tag": "DatabaseRelationship", "from": "Album", "to": "Artist", "id": "r1"}]
+    d = eraser_elements(elements, Diagram(product="eraser"))
+    spec = {"tables": {"artist": {"name": "Artist", "key_columns": ["ArtistId"]},
+                       "album": {"name": "Album", "key_columns": ["AlbumId", "ArtistId"]}},
+            "relations": [["album", "artist"]]}
+    assert score(d, spec)["passed"]

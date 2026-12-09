@@ -295,12 +295,18 @@ def eraser_elements(elements, diagram):
                                       x=e.get("x"), y=e.get("y"), w=e.get("width"), h=e.get("height"),
                                       is_decision=e.get("shape") == "diamond" or tag == "Gateway",
                                       parent=e.get("containerId")))
+        elif tag == "DatabaseTable":  # an ER table: its name, then a line per field (name, type, keys)
+            fields = ["  ".join(x for x in (f.get("name", ""), f.get("type", ""), f.get("meta", "")) if x)
+                      for f in e.get("fields") or []]
+            diagram.nodes.append(Node(id=e["id"], label="\n".join([e.get("label") or e["id"], *fields]).strip(),
+                                      kind="database-table", x=e.get("x"), y=e.get("y"), w=e.get("width"),
+                                      h=e.get("height"), parent=e.get("containerId")))
         elif tag in ("Group", "Lane", "Pool"):  # titled groups and BPMN lanes and pools
             diagram.nodes.append(Node(id=e["id"], label=((e.get("title") or {}).get("text") or "").strip(),
                                       kind=tag.lower(), x=e.get("x"), y=e.get("y"), w=e.get("width"), h=e.get("height"),
                                       is_container=True, parent=e.get("containerId")))
     for e in elements:
-        if e.get("tag") == "Relationship":
+        if e.get("tag") in ("Relationship", "DatabaseRelationship"):
             source, target = e.get("from"), e.get("to")
             if e.get("startArrowhead") and not e.get("endArrowhead"):
                 source, target = target, source
