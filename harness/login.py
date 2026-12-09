@@ -12,7 +12,7 @@
     uv run -m harness.login status     every product: how it signs in, and whether it is
     uv run -m harness.login key OPENAI_API_KEY_DIAGRAM_AGENT   an API key, typed at a hidden prompt,
                                        saved in the private env file (then checked if it's OpenAI's)
-    uv run -m harness.login figma --agent codex|gemini   the agent tool's own sign-in, for products
+    uv run -m harness.login figma --agent codex|gemini|pi   the agent tool's own sign-in, for products
                                        whose OAuth the harness can't share across tools (Figma,
                                        tldraw): in the harness's own home for that tool
 
@@ -300,8 +300,18 @@ def agent_login(product_id, agent):
                "GOOGLE_GENAI_USE_VERTEXAI": "true", "GOOGLE_CLOUD_LOCATION": "global",
                "GOOGLE_CLOUD_PROJECT": private_env().get("GOOGLE_CLOUD_PROJECT", "")}
         subprocess.run([str(GEMINI), "--skip-trust"], env=env, cwd=str(home))
+    elif agent == "pi":
+        from harness import agent_pi
+        mcp = home / "mcp.json"
+        config = json.loads(mcp.read_text()) if mcp.exists() else {"autoEnableCodemode": False, "mcpServers": {}}
+        config["mcpServers"][product_id] = {"url": product["mcp_url"], "exposure": "deferred"}
+        mcp.write_text(json.dumps(config, indent=1))
+        print(f"pi sign-in to {product['name']}: a browser page opens (or paste the address you land on). Use the "
+              "TEST account.\n")
+        subprocess.run([str(agent_pi.binary()), "mcp", "login", product_id],
+                       env={**os.environ, "PI_CODING_AGENT_DIR": str(home), "PI_SKIP_VERSION_CHECK": "1"})
     else:
-        raise SystemExit(f"unknown agent tool {agent!r}: codex or gemini")
+        raise SystemExit(f"unknown agent tool {agent!r}: codex, gemini or pi")
 
 
 def save_key(name):
