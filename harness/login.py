@@ -10,12 +10,16 @@
                                        only boards open in a browser tab)
     uv run -m harness.login check <product>   which account the credential is for (via Claude Code)
     uv run -m harness.login status     every product: how it signs in, and whether it is
+    uv run -m harness.login figma --agent codex|gemini   the agent tool's own sign-in, for products
+                                       whose OAuth the harness can't share across tools (Figma,
+                                       tldraw): in the harness's own home for that tool
 
 Credentials stay in the private folder (~/.config/thediagrambenchmark): OAuth tokens in
 tokens/<product>.json, issued tokens in env under the product's `token_env` name.
 """
 
 import asyncio
+from pathlib import Path
 import getpass
 import json
 import sys
@@ -244,6 +248,59 @@ def check(product_id):
     shutil.rmtree(out, ignore_errors=True)
 
 
+CODEX = Path.home() / ".cache" / "thediagrambenchmark" / "codex-0.172.0" / "node_modules" / ".bin" / "codex"
+GEMINI = Path.home() / ".cache" / "thediagrambenchmark" / "gemini-cli-0.72.0" / "node_modules" / ".bin" / "gemini"
+
+
+def agent_home(agent):
+    """The harness's own home for an agent tool (never the user's ~/.codex or ~/.gemini), where its
+    sign-ins to products are kept, as files: private folder, readable by this user only."""
+    home = PRIVATE_DIR / "agents" / agent
+    home.mkdir(parents=True, exist_ok=True)
+    for d in (PRIVATE_DIR / "agents", home):
+        d.chmod(0o700)
+    return home
+
+
+def agent_login(product_id, agent):
+    """Sign an agent tool in to a product with its own OAuth, interactively: Codex prints the link
+    (open it in a browser signed in to the test account, then paste back the address you land
+    on); Gemini CLI starts, and `/mcp auth <product>` signs in, then `/quit`."""
+    import os
+    import subprocess
+    from harness.run import load_products
+    product = load_products()[product_id]
+    home = agent_home(agent)
+    if agent == "codex":
+        config = home / "config.toml"
+        text = config.read_text() if config.exists() else 'mcp_oauth_credentials_store = "file"\n'
+        if f"[mcp_servers.{product_id}]" not in text:
+            text += f'\n[mcp_servers.{product_id}]\nurl = "{product["mcp_url"]}"\n'
+            config.write_text(text)
+        print(f"Codex sign-in to {product['name']}: open the link below in a browser signed in to the TEST "
+              "account, approve, then paste the address the browser lands on (even if the page doesn't load).\n")
+        subprocess.run([str(CODEX), "mcp", "login", product_id, "--no-browser"], env={**os.environ, "CODEX_HOME": str(home)})
+    elif agent == "gemini":
+        settings_dir = home / ".gemini"
+        settings_dir.mkdir(exist_ok=True)
+        settings_file = settings_dir / "settings.json"
+        settings = json.loads(settings_file.read_text()) if settings_file.exists() else {}
+        settings.setdefault("security", {}).setdefault("auth", {})["selectedType"] = "vertex-ai"
+        settings.setdefault("privacy", {})["usageStatisticsEnabled"] = False
+        # pinned: it must never update itself (it installs the new version globally, 2026-12-09)
+        settings.setdefault("general", {}).update(enableAutoUpdate=False, enableAutoUpdateNotification=False)
+        settings.setdefault("mcpServers", {})[product_id] = {"httpUrl": product["mcp_url"]}
+        settings_file.write_text(json.dumps(settings, indent=1))
+        print(f"Gemini CLI starts. Type  /mcp auth {product_id}  and sign in, in a browser signed in to the TEST "
+              "account; then type  /quit\n")
+        env = {**os.environ, "GEMINI_CLI_HOME": str(home), "GEMINI_FORCE_FILE_STORAGE": "true",
+               "GOOGLE_GENAI_USE_VERTEXAI": "true", "GOOGLE_CLOUD_LOCATION": "global",
+               "GOOGLE_CLOUD_PROJECT": private_env().get("GOOGLE_CLOUD_PROJECT", "")}
+        subprocess.run([str(GEMINI), "--skip-trust"], env=env, cwd=str(home))
+    else:
+        raise SystemExit(f"unknown agent tool {agent!r}: codex or gemini")
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args == ["status"]:
@@ -254,6 +311,8 @@ if __name__ == "__main__":
         read_token(args[0])
     elif len(args) == 2 and args[1] == "--browser":
         browser_login(args[0])
+    elif len(args) == 3 and args[1] == "--agent":
+        agent_login(args[0], args[2])
     elif len(args) == 2 and args[0] == "logout":
         logout(args[1])
     elif args and args[0] not in ("logout", "status", "check") and set(args[1:]) <= {"--again"}:
