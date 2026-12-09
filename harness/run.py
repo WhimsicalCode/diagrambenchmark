@@ -96,11 +96,17 @@ def snapshot(out_dir, product_id, product, n):
 
 
 def agent_for(model):
-    """The vendor's own agent tool for a model: Claude Code, Codex CLI or Gemini CLI."""
+    """The agent tool for a model: "pi/<model>" runs in pi (the same harness for every model);
+    a bare model in its vendor's own tool: Claude Code, Codex CLI or Gemini CLI."""
+    if model.startswith("pi/"):
+        return "pi"
     return "gemini" if model.startswith("gemini") else "codex" if model.startswith("gpt") else "claude"
 
 
 def session_runner(model):
+    if agent_for(model) == "pi":
+        from harness import agent_pi
+        return lambda *a, **k: agent_pi.run_session(*a[:4], model[3:], *a[5:], **k)
     if agent_for(model) == "gemini":
         from harness import agent_gemini
         return agent_gemini.run_session
@@ -121,7 +127,7 @@ def completed(task_id, product_id, edition=None, model=None):
     if edition:
         done = [d for d in done if meta(d).get("edition") == edition]
     if model:
-        done = [d for d in done if meta(d).get("model") == model]
+        done = [d for d in done if meta(d).get("run_as", meta(d).get("model")) == model]
     return len(done)
 
 
@@ -222,7 +228,7 @@ def run(task_ids, product_ids, runs, models, judge=True, top_up=False, edition=N
     for i, (task_id, product_id, n, model) in enumerate(order, start=1):
         task = tasks[task_id]
         stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-        out_dir = DATA_DIR / "runs" / task_id / product_id / f"{stamp}-{model}-{n}"
+        out_dir = DATA_DIR / "runs" / task_id / product_id / f"{stamp}-{model.replace('/', '_')}-{n}"
         print(f"[{i}/{len(order)}] {task_id} · {product_id} · {model} run {n}: {out_dir}", flush=True)
         try:
             run_one(task_id, task, product_id, products[product_id], model, out_dir, judge,
@@ -268,6 +274,7 @@ def _run_one(task_id, task, product_id, product, model, out_dir, judge, on_event
     meta["task"] = task_id
     meta["product_sentence"] = sentence
     meta["prompts_sha256"] = prompts_fingerprint(task)
+    meta["run_as"] = model  # "pi/<model>" or the bare model (its vendor's tool)
     meta.update(context or {"edition": None, **provenance()})
     meta["harness_flags"] = harness_flags(out_dir)
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=1))
@@ -381,7 +388,8 @@ def main():
     p.add_argument("--product", required=True, action="append")
     p.add_argument("--runs", type=int, default=1)
     p.add_argument("--model", action="append", help="repeat for several; each runs in its vendor's own tool "
-                                                    "(claude-*: Claude Code, gpt-*: Codex CLI, gemini-*: Gemini CLI)")
+                                                    "(claude-*: Claude Code, gpt-*: Codex CLI, gemini-*: Gemini CLI), "
+                                                    "or in pi with a pi/ prefix (pi/claude-opus-5-5)")
     p.add_argument("--no-judge", action="store_true")
     p.add_argument("--top-up", action="store_true", help="only the runs missing to reach --runs per task and product")
     p.add_argument("--edition", help="the edition these runs belong to, e.g. 2026-12 (--top-up counts only its runs)")

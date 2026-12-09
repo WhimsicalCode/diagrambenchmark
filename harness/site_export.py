@@ -216,7 +216,8 @@ def run_record(r, task_rec, hide):
         turns.append(turn)
     return {
         "format": FORMAT, "task": task_rec["id"], "product": r["product"], "n": n,
-        "model": meta.get("model"), "agent": meta.get("agent") or ("claude-code" if meta.get("claude_code_version") else None),
+        "model": meta.get("run_as", meta.get("model")),
+        "agent": meta.get("agent") or ("claude-code" if meta.get("claude_code_version") else None),
         "visibility": task_rec["visibility"],
         "passed_all": all(t["passed"] for t in turns),
         "counted": not limited(r) and not any(unreadable(r, t["turn"]) for t in r["score"]["turns"]),

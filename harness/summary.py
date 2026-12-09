@@ -130,13 +130,13 @@ def runs_from_orders(order_files):
         for entry in json.loads(path.read_text()):
             task, product, n = entry[:3]
             model = entry[3] if len(entry) > 3 else None  # batches since 2026-12-09 name the model
-            folders = sorted(f for f in (DATA_DIR / "runs" / task / product).glob(f"*-{model}-{n}" if model else f"*-{n}")
+            folders = sorted(f for f in (DATA_DIR / "runs" / task / product).glob(f"*-{model.replace('/', '_')}-{n}" if model else f"*-{n}")
                              if f.name[:16] >= start[:15] and (f / "score.json").exists())
             if not folders:
                 continue
             run_dir = folders[0]
             meta = load(run_dir / "meta.json") or {}
-            out.append({"dir": run_dir, "task": task, "product": product, "meta": meta, "model": meta.get("model"),
+            out.append({"dir": run_dir, "task": task, "product": product, "meta": meta, "model": meta.get("run_as", meta.get("model")),
                         "score": load(run_dir / "score.json"), "started": meta.get("started_at", run_dir.name)})
     return out
 

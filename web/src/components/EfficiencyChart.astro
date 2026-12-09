@@ -19,7 +19,7 @@ const shapes = ["circle", "square", "diamond"]
 const shape: Record<string, string> = Object.fromEntries(models.map((m, i) => [m, shapes[i % shapes.length]]))
 const NAMES: Record<string, string> = { "claude-opus-5-5": "Opus 5.5", "claude-sonnet-5-5": "Sonnet 5.5",
   "gpt-6.2-sol": "GPT-6.2 Sol", "gemini-4-neon": "Gemini 4 Neon" }
-const short = (m: string) => NAMES[m] ?? m
+const short = (m: string) => (m.startsWith("pi/") ? `${NAMES[m.slice(3)] ?? m.slice(3)} in pi` : `${NAMES[m] ?? m}`)
 const groups = ["each", ...models, ...(models.length > 1 ? ["all"] : [])]
 const shown = (p: any, g: string) => (g === "each" ? p.model !== "all" : p.model === g)
 const ticksY = Array.from({ length: 6 }, (_, i) => (yMax / 5) * i)
