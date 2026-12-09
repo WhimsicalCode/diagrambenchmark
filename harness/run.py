@@ -186,7 +186,9 @@ def harness_flags(out_dir):
     # a sign-in problem shows in a failed tool call's result, not in what the agent drew or wrote
     # (an OAuth diagram's own text says "401 invalid_token")
     from harness import transcript as tr
-    failed = [c["result"] or "" for c in tr.tool_calls([json.loads(l) for l in text.splitlines() if l.strip()]) if c["is_error"]]
+    # an error message may repeat the call's input (the diagram, with its own "401"): only what comes before it
+    failed = [re.split(r'"args"\s*:|"arguments"\s*:|<svg', c["result"] or "")[0]
+              for c in tr.tool_calls([json.loads(l) for l in text.splitlines() if l.strip()]) if c["is_error"]]
     if any(re.search(r"rejected the Authorization header|re-authori[sz]e|invalid_token|\b401\b|unauthori[sz]ed", f, re.I)
            for f in failed):
         flags.append("sign-in rejected")
