@@ -10,6 +10,8 @@
                                        only boards open in a browser tab)
     uv run -m harness.login check <product>   which account the credential is for (via Claude Code)
     uv run -m harness.login status     every product: how it signs in, and whether it is
+    uv run -m harness.login key OPENAI_API_KEY_DIAGRAM_AGENT   an API key, typed at a hidden prompt,
+                                       saved in the private env file (then checked if it's OpenAI's)
     uv run -m harness.login figma --agent codex|gemini   the agent tool's own sign-in, for products
                                        whose OAuth the harness can't share across tools (Figma,
                                        tldraw): in the harness's own home for that tool
@@ -302,6 +304,25 @@ def agent_login(product_id, agent):
         raise SystemExit(f"unknown agent tool {agent!r}: codex or gemini")
 
 
+def save_key(name):
+    """An API key from a hidden prompt into the private env file; an OpenAI key is checked against
+    the models list (no cost)."""
+    import urllib.request
+    value = getpass.getpass(f"{name} (hidden, Enter to keep the current one): ").strip()
+    if not value:
+        raise SystemExit("Nothing changed.")
+    set_env(name, value)
+    print(f"Saved {name} ({len(value)} characters) in {PRIVATE_DIR / 'env'}.")
+    if name.startswith("OPENAI"):
+        request = urllib.request.Request("https://api.openai.com/v1/models", headers={"Authorization": f"Bearer {value}"})
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                models = [m["id"] for m in json.loads(response.read())["data"]]
+            print(f"OpenAI accepts it: {len(models)} models, gpt-6.2-sol {'available' if 'gpt-6.2-sol' in models else 'NOT available'}.")
+        except Exception as error:
+            print(f"OpenAI refused it: {error}")
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args == ["status"]:
@@ -312,6 +333,8 @@ if __name__ == "__main__":
         read_token(args[0])
     elif len(args) == 2 and args[1] == "--browser":
         browser_login(args[0])
+    elif len(args) == 2 and args[0] == "key":
+        save_key(args[1])
     elif len(args) == 3 and args[1] == "--agent":
         agent_login(args[0], args[2])
     elif len(args) == 2 and args[0] == "logout":
