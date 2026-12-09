@@ -41,6 +41,7 @@ def containers(diagram, by_center=False):
     """parent of each node: from the reader (node.parent), else the smallest container
     whose box holds it (with by_center, holds its centre: a step that overflows its lane)."""
     parents = {n.id: n.parent for n in diagram.nodes if n.parent}
+    given = dict(parents)  # the product's own parents, before any is refined
     boxes = [n for n in diagram.nodes if n.is_container and n.box()]
 
     def holds(c, n):
@@ -49,7 +50,19 @@ def containers(diagram, by_center=False):
             return c.box()[0] <= x <= c.box()[2] and c.box()[1] <= y <= c.box()[3]
         return _inside(n.box(), c.box())
     for n in diagram.nodes:
-        if n.id in parents or not n.box():
+        if not n.box():
+            continue
+        if n.id in parents:
+            # the product's own parent, unless a smaller box inside that parent wraps the shape (a frame
+            # drawn around a table's name and columns, all of them children of one big area)
+            outer = diagram.node(parents[n.id])
+            if not (outer and outer.box()):
+                continue
+            area = lambda c: (c.box()[2] - c.box()[0]) * (c.box()[3] - c.box()[1])
+            tighter = [c for c in boxes if c is not n and c is not outer and holds(c, n) and _inside(c.box(), outer.box())
+                       and area(c) < area(outer) and given.get(c.id) == outer.id]
+            if tighter:
+                parents[n.id] = min(tighter, key=area).id
             continue
         holders = [c for c in boxes if c is not n and holds(c, n)]
         if holders:
@@ -405,21 +418,66 @@ def _stacked(diagram, parents, tolerance=8):
     return stacked
 
 
+def _table_frames(diagram, checklist):
+    """An unlabelled shape wrapping a table's name is that table's frame, a container, even when the
+    product didn't make it one (a rectangle drawn around a table, its name and columns inside)."""
+    import copy
+    names = [_norm(spec["name"]) for spec in checklist["tables"].values()]
+    first = lambda n: _norm(re.split(r"\n|\||:|\(|\[|-{3,}|\s{2,}", n.label.strip() or " ")[0])
+    titled = [n for n in diagram.nodes if n.box() and first(n) in names]
+    frames = [f.id for f in diagram.nodes if f.box() and not f.is_container and not f.label.strip()
+              and any(t is not f and _inside(t.box(), f.box()) for t in titled)]
+    if not frames:
+        return diagram
+    out = copy.deepcopy(diagram)
+    for n in out.nodes:
+        if n.id in frames:
+            n.is_container = True
+    return out
+
+
 def score_er(diagram, checklist):
+    diagram = _table_frames(diagram, checklist)
     parents = _stacked(diagram, containers(diagram))
     first_line = lambda n: _norm(re.split(r"\n|\||:|\(|\[|-{3,}|\s{2,}", n.label.strip() or " ")[0])
     container_ids = {n.id for n in diagram.nodes if n.is_container}
     tops = [n for n in diagram.nodes if n.id not in parents or n.is_container or parents[n.id] in container_ids]
     tables, missing_tables, missing_columns, shown, total_columns = {}, [], {}, 0, 0
+
+    def named(n, spec):
+        pattern = spec.get("name_pattern")
+        return re.search(pattern, first_line(n)) if pattern else first_line(n) == _norm(spec["name"])
+    titles = {n.id for n in tops for spec in checklist["tables"].values() if named(n, spec)}
+
+    def own_frame(node_id):
+        """The frame right around a table's name, if no other table's name is inside it."""
+        frame = parents.get(node_id)
+        if not frame or not diagram.node(frame):
+            return None
+        if any(t != node_id and frame in ancestors(t, parents) for t in titles):
+            return None
+        return frame
+    def full_text(node):
+        """A table's name and columns, with what a frame around its name alone holds (shapes, and
+        free text: columns written as text)."""
+        text = table_text(diagram, node, parents)
+        frame = own_frame(node.id)
+        if frame:
+            fb = diagram.node(frame).box()
+            loose = [t["label"] for t in diagram.texts if fb and fb[0] <= t["x"] + t["w"] / 2 <= fb[2]
+                     and fb[1] <= t["y"] + t["h"] / 2 <= fb[3]]
+            text = "\n".join([text] + [diagram.node(i).label for i in sorted(descendants(parents).get(frame, set()))
+                                         if diagram.node(i) and i != node.id] + loose)
+        return text
     for key, spec in checklist["tables"].items():
         pattern = spec.get("name_pattern")
         found = [n for n in tops if (re.search(pattern, first_line(n)) if pattern else first_line(n) == _norm(spec["name"]))]
         if not found:
             missing_tables.append(spec["name"])
             continue
-        node = max(found, key=lambda n: len(table_text(diagram, n, parents)))
+        node = max(found, key=lambda n: len(full_text(n)))
         tables[key] = node.id
-        text = table_text(diagram, node, parents)
+        text = full_text(node)
         # keys (primary and foreign) decide the pass; other columns are counted
         lacking = [c for c in spec.get("key_columns", []) if _norm(c) not in _norm(text)]
         lacking += [p for p in spec.get("key_patterns", []) if not re.search(p, text.lower())]
@@ -429,10 +487,18 @@ def score_er(diagram, checklist):
         total_columns += len(others)
         shown += sum(1 for c in others if _norm(c) in _norm(text))
     owner = {}  # every node to the table it belongs to (a column row belongs to its table)
+    within = descendants(parents)
     for key, node_id in tables.items():
         owner[node_id] = key
-        for child in descendants(parents).get(node_id, set()):
+        for child in within.get(node_id, set()):
             owner.setdefault(child, key)
+        # a frame around the table's name and nothing else that is a table: the frame is the table
+        # (connectors drawn to the frame, the name a text inside it)
+        frame = own_frame(node_id)
+        if frame:
+            owner.setdefault(frame, key)
+            for child in within.get(frame, set()):
+                owner.setdefault(child, key)
     linked = set()
     for e in diagram.edges:
         a, b = owner.get(e.source), owner.get(e.target)

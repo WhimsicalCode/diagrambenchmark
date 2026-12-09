@@ -164,3 +164,46 @@ def test_eraser_freeform_database_tables():
                        "album": {"name": "Album", "key_columns": ["AlbumId", "ArtistId"]}},
             "relations": [["album", "artist"]]}
     assert score(d, spec)["passed"]
+
+
+def test_er_connectors_drawn_to_a_frame_around_the_table_name():
+    from harness.graph import Diagram, Edge, Node
+    from harness.score import score
+    nodes = []
+    for i, (name, cols) in enumerate((("Artist", "ArtistId"), ("Album", "AlbumId ArtistId"))):
+        nodes += [Node(id=f"f{i}", label="", kind="rounded_square", x=300 * i, y=0, w=260, h=200, is_container=True),
+                  Node(id=f"t{i}", label=name, kind="text", x=300 * i + 10, y=10, w=200, h=30, parent=f"f{i}"),
+                  Node(id=f"c{i}", label=cols, kind="text", x=300 * i + 10, y=50, w=200, h=60, parent=f"f{i}")]
+    d = Diagram(product="x", nodes=nodes, edges=[Edge(id="e", source="f1", target="f0", label="")])
+    spec = {"tables": {"artist": {"name": "Artist", "key_columns": ["ArtistId"]},
+                       "album": {"name": "Album", "key_columns": ["AlbumId", "ArtistId"]}},
+            "relations": [["album", "artist"]]}
+    assert score(d, spec)["passed"]
+
+
+def test_er_a_group_around_all_tables_doesnt_lend_columns():
+    from harness.graph import Diagram, Node
+    from harness.score import score
+    group = Node(id="g", label="Catalog", kind="rectangle", x=0, y=0, w=900, h=400, is_container=True)
+    nodes = [group, Node(id="t0", label="Artist", kind="text", x=10, y=10, w=200, h=30, parent="g"),
+             Node(id="t1", label="Album", kind="text", x=400, y=10, w=200, h=30, parent="g"),
+             Node(id="c1", label="AlbumId ArtistId", kind="text", x=400, y=200, w=200, h=30, parent="g")]
+    spec = {"tables": {"artist": {"name": "Artist", "key_columns": ["ArtistId"]},
+                       "album": {"name": "Album", "key_columns": ["AlbumId"]}}, "relations": []}
+    assert "Artist" in score(Diagram(product="x", nodes=nodes), spec)["missing_key_columns"]
+
+
+def test_er_table_in_its_own_frame_not_the_zone_header_with_a_similar_name():
+    from harness.graph import Diagram, Node
+    from harness.score import score
+    area = Node(id="a", label="", kind="area", x=0, y=0, w=2000, h=1000, is_container=True)
+    nodes = [area,
+             Node(id="h", label="Reviews", kind="rounded_square", x=50, y=20, w=200, h=50, parent="a"),
+             Node(id="f", label="", kind="rectangle", x=300, y=200, w=600, h=300, parent="a"),
+             Node(id="t", label="Review", kind="rectangle", x=301, y=201, w=598, h=70, parent="a")]
+    d = Diagram(product="mural", nodes=nodes)
+    d.note_text("[PK] ReviewId\n[FK] TrackId\nRating\nComment\nReviewDate", 320, 290, 560, 190)
+    spec = {"tables": {"review": {"name": "Review", "name_pattern": "^reviews?", "key_columns": ["ReviewId", "TrackId"],
+                                  "key_patterns": ["rating", "comment", "date"]}}, "relations": []}
+    result = score(d, spec)
+    assert result["passed"], result
