@@ -179,10 +179,17 @@ def harness_flags(out_dir):
     import re
     text = (out_dir / "transcript.jsonl").read_text() if (out_dir / "transcript.jsonl").exists() else ""
     checks = [("server failed to connect at session start", r'"status": ?"failed"'),
-              ("sign-in rejected", r"rejected the Authorization header|re-authori[sz]e|invalid_token"),
+
               ("connection timed out", r"CONNECT_TIMEOUT"),
               ("agent's API errors", r'"subtype": ?"error_during_execution"|overloaded_error|"api_error_status": ?(?!null)\S')]
     flags = [name for name, pattern in checks if re.search(pattern, text)]
+    # a sign-in problem shows in a failed tool call's result, not in what the agent drew or wrote
+    # (an OAuth diagram's own text says "401 invalid_token")
+    from harness import transcript as tr
+    failed = [c["result"] or "" for c in tr.tool_calls([json.loads(l) for l in text.splitlines() if l.strip()]) if c["is_error"]]
+    if any(re.search(r"rejected the Authorization header|re-authori[sz]e|invalid_token|\b401\b|unauthori[sz]ed", f, re.I)
+           for f in failed):
+        flags.append("sign-in rejected")
     for turn in sorted(out_dir.glob("turn-*")):
         notes = (json.loads((turn / "diagram.json").read_text()) if (turn / "diagram.json").exists() else {}).get("notes", [])
         if any(n.startswith("read-back failed") for n in notes):

@@ -391,7 +391,10 @@ def _stacked(diagram, parents, tolerance=8):
     """Boxes stacked under a table's name box, touching it, with the same left edge and width:
     a table drawn as a title box over a column box (or a column box per row). Each stacked box
     is treated as inside the box above it."""
-    boxes = [n for n in diagram.nodes if n.box() and not n.is_container and n.id not in parents]
+    container_ids = {n.id for n in diagram.nodes if n.is_container}
+    # tables may sit inside a group (a zone around them all): only boxes inside another box are out
+    boxes = [n for n in diagram.nodes if n.box() and not n.is_container
+             and (n.id not in parents or parents[n.id] in container_ids)]
     stacked = dict(parents)
     for lower in boxes:
         x0, y0, x1, _ = lower.box()
@@ -405,7 +408,8 @@ def _stacked(diagram, parents, tolerance=8):
 def score_er(diagram, checklist):
     parents = _stacked(diagram, containers(diagram))
     first_line = lambda n: _norm(re.split(r"\n|\||:|\(|\[|-{3,}|\s{2,}", n.label.strip() or " ")[0])
-    tops = [n for n in diagram.nodes if n.id not in parents or n.is_container]
+    container_ids = {n.id for n in diagram.nodes if n.is_container}
+    tops = [n for n in diagram.nodes if n.id not in parents or n.is_container or parents[n.id] in container_ids]
     tables, missing_tables, missing_columns, shown, total_columns = {}, [], {}, 0, 0
     for key, spec in checklist["tables"].items():
         pattern = spec.get("name_pattern")

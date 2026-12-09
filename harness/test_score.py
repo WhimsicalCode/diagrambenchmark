@@ -133,3 +133,18 @@ def test_harness_flags(tmp_path):
     (tmp_path / "transcript.jsonl").write_text('{"type":"system","subtype":"init","mcp_servers":[{"name":"x","status":"failed"}]}\n'
                                                '{"type":"result","subtype":"success","api_error_status":529}\n')
     assert harness_flags(tmp_path) == ["server failed to connect at session start", "agent's API errors"]
+
+
+def test_er_tables_as_stacked_boxes_inside_a_group():
+    from harness.graph import Diagram, Edge, Node
+    from harness.score import score
+    zone = Node(id="z", label="Music Catalog", kind="rectangle", x=0, y=0, w=800, h=600, is_container=True)
+    nodes = [zone]
+    for i, (name, cols) in enumerate((("Artist", "PK ArtistId\nName"), ("Album", "PK AlbumId\nTitle\nFK ArtistId"))):
+        nodes += [Node(id=f"t{i}", label=name, kind="rectangle", x=40 + 300 * i, y=100, w=260, h=36, parent="z"),
+                  Node(id=f"c{i}", label=cols, kind="rectangle", x=40 + 300 * i, y=136, w=260, h=60, parent="z")]
+    d = Diagram(product="x", nodes=nodes, edges=[Edge(id="e", source="c1", target="c0", label="")])
+    spec = {"tables": {"artist": {"name": "Artist", "key_columns": ["ArtistId"]},
+                       "album": {"name": "Album", "key_columns": ["AlbumId", "ArtistId"]}},
+            "relations": [["album", "artist"]]}
+    assert score(d, spec)["passed"]
