@@ -31,7 +31,10 @@ PROMPT = Path(__file__).resolve().parent.parent / "diagram-agent" / "judges" / "
 # One judge per vendor: of each vendor's top two models (all five got the planted-flaw set
 # right), the one that agreed most with exact geometry on 40 real pictures, kept apart from
 # the 80 that give the published agreement (2026-12-07, harness.calibrate).
-JUDGES = ["claude-opus-5-5", "gpt-6.2-astra", "gemini-4-hydrogen"]
+# 2026-12-09 (protocol change, David and Kaspars): one judge, Claude Opus 5.5, as in Whimsical's
+# MCP evals. Calibrated with the others on 2026-12-08: 70/70 planted, 365/400 on 80 real pictures.
+JUDGES = ["claude-opus-5-5"]
+PANEL_CANDIDATES = ["claude-opus-5-5", "gpt-6.2-astra", "gemini-4-hydrogen"]  # calibrated, not used
 # List prices per million tokens (input, output), read 2026-12-07 from
 # platform.claude.com/docs/en/about-claude/pricing, developers.openai.com/api/docs/pricing
 # and cloud.google.com/vertex-ai/generative-ai/pricing (global endpoint). Reasoning tokens

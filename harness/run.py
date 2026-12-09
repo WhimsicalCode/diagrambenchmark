@@ -95,16 +95,33 @@ def snapshot(out_dir, product_id, product, n):
         (turn_dir / "render-error.txt").write_text(repr(error))
 
 
-def completed(task_id, product_id, edition=None):
+def agent_for(model):
+    """The vendor's own agent tool for a model: Claude Code, Codex CLI or Gemini CLI."""
+    return "gemini" if model.startswith("gemini") else "codex" if model.startswith("gpt") else "claude"
+
+
+def session_runner(model):
+    if agent_for(model) == "gemini":
+        from harness import agent_gemini
+        return agent_gemini.run_session
+    if agent_for(model) == "codex":
+        from harness import agent_codex
+        return agent_codex.run_session
+    return run_session
+
+
+def completed(task_id, product_id, edition=None, model=None):
     """Runs of a task on a product that finished and were scored (of this edition, if given:
     runs from test rounds don't count towards it; runs set aside are in discarded/)."""
     folder = DATA_DIR / "runs" / task_id / product_id
     if not folder.exists():
         return 0
     done = [d for d in folder.glob("*/score.json")]
+    meta = lambda d: json.loads((d.parent / "meta.json").read_text()) if (d.parent / "meta.json").exists() else {}
     if edition:
-        done = [d for d in done if (json.loads((d.parent / "meta.json").read_text()) if (d.parent / "meta.json").exists()
-                                    else {}).get("edition") == edition]
+        done = [d for d in done if meta(d).get("edition") == edition]
+    if model:
+        done = [d for d in done if meta(d).get("model") == model]
     return len(done)
 
 
@@ -178,20 +195,21 @@ def stay_awake():
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def run(task_ids, product_ids, runs, model, judge=True, top_up=False, edition=None):
+def run(task_ids, product_ids, runs, models, judge=True, top_up=False, edition=None):
     from harness import servers
     stay_awake()
     products = load_products()
     tasks = {task_id: load_task(task_id) for task_id in task_ids}
-    order = [(task_id, product_id, n) for task_id in task_ids for product_id in product_ids
-             for n in range((completed(task_id, product_id, edition) if top_up else 0) + 1, runs + 1)]
+    models = [models] if isinstance(models, str) else models
+    order = [(task_id, product_id, n, model) for model in models for task_id in task_ids for product_id in product_ids
+             for n in range((completed(task_id, product_id, edition, model) if top_up else 0) + 1, runs + 1)]
     random.shuffle(order)  # randomized run order across tasks and products (rule 7)
     (DATA_DIR / "runs").mkdir(parents=True, exist_ok=True)
     batch = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())
     (DATA_DIR / "runs" / f"order-{batch}.json").write_text(json.dumps(order, indent=1))
     # what each product's server offers the agent, as the batch starts (and again as it ends)
     server_dir = DATA_DIR / "runs" / "servers" / batch
-    used = sorted({p for _, p, _ in order})
+    used = sorted({o[1] for o in order})
     profiles = servers.save_all(used, products, server_dir, "start")
     context = {"edition": edition, "batch": f"order-{batch}.json", **provenance()}
     if edition:
@@ -201,11 +219,11 @@ def run(task_ids, product_ids, runs, model, judge=True, top_up=False, edition=No
         log.write_text(json.dumps(entries + [{"batch": context["batch"], "started_at": batch, "tasks": task_ids,
                                               "products": product_ids, "runs": runs, "harness_commit": context["harness_commit"],
                                               "servers": f"runs/servers/{batch}/"}], indent=1))
-    for i, (task_id, product_id, n) in enumerate(order, start=1):
+    for i, (task_id, product_id, n, model) in enumerate(order, start=1):
         task = tasks[task_id]
         stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-        out_dir = DATA_DIR / "runs" / task_id / product_id / f"{stamp}-{n}"
-        print(f"[{i}/{len(order)}] {task_id} · {product_id} run {n}: {out_dir}", flush=True)
+        out_dir = DATA_DIR / "runs" / task_id / product_id / f"{stamp}-{model}-{n}"
+        print(f"[{i}/{len(order)}] {task_id} · {product_id} · {model} run {n}: {out_dir}", flush=True)
         try:
             run_one(task_id, task, product_id, products[product_id], model, out_dir, judge,
                     {**context, "server_profile": f"servers/{batch}/{profiles[product_id]}"})
@@ -245,8 +263,8 @@ def run_one(task_id, task, product_id, product, model, out_dir, judge, context=N
 def _run_one(task_id, task, product_id, product, model, out_dir, judge, on_event=None, context=None):
     prompts = [t["prompt"] for t in task["turns"]]
     prompts[0], sentence = naming_the_product(prompts[0], product)
-    meta = run_session(BENCHMARK_ID, product_id, product, prompts, model, out_dir, on_event=on_event,
-                       after_turn=lambda turn: snapshot(out_dir, product_id, product, turn))
+    meta = session_runner(model)(BENCHMARK_ID, product_id, product, prompts, model, out_dir, on_event=on_event,
+                                 after_turn=lambda turn: snapshot(out_dir, product_id, product, turn))
     meta["task"] = task_id
     meta["product_sentence"] = sentence
     meta["prompts_sha256"] = prompts_fingerprint(task)
@@ -362,7 +380,8 @@ def main():
     p.add_argument("--task", required=True, action="append", help="repeat for several tasks")
     p.add_argument("--product", required=True, action="append")
     p.add_argument("--runs", type=int, default=1)
-    p.add_argument("--model", default=DEFAULT_MODEL)
+    p.add_argument("--model", action="append", help="repeat for several; each runs in its vendor's own tool "
+                                                    "(claude-*: Claude Code, gpt-*: Codex CLI, gemini-*: Gemini CLI)")
     p.add_argument("--no-judge", action="store_true")
     p.add_argument("--top-up", action="store_true", help="only the runs missing to reach --runs per task and product")
     p.add_argument("--edition", help="the edition these runs belong to, e.g. 2026-12 (--top-up counts only its runs)")
@@ -378,7 +397,7 @@ def main():
     p.add_argument("--task", required=True)
     args = parser.parse_args()
     if args.command == "run":
-        run(args.task, args.product, args.runs, args.model, judge=not args.no_judge, top_up=args.top_up,
+        run(args.task, args.product, args.runs, args.model or [DEFAULT_MODEL], judge=not args.no_judge, top_up=args.top_up,
             edition=args.edition)
     elif args.command == "set-aside":
         print("set aside:", set_aside(args.run_dir, args.why, args.kind))
