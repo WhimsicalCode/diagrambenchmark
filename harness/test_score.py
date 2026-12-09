@@ -274,3 +274,9 @@ def test_eraser_ids_from_manually_update_file():
             "result": json.dumps({"file": {"id": "F1", "diagrams": [{"id": "D1"}]},
                                   "diagrams": [{"diagramId": "D1", "operation": "created"}]})}
     assert eraser_ids([call]) == ("F1", "D1")
+
+
+def test_clean_label_hr_and_cells():
+    from harness.graph import clean_label
+    assert clean_label("<b>Artist</b><hr><b>PK</b> ArtistId<br>Name") == "Artist\nPK ArtistId\nName"
+    assert clean_label("<table><tr><th>Album</th></tr><tr><td>PK</td><td>AlbumId</td></tr></table>") == "Album\nPK AlbumId"

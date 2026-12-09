@@ -76,7 +76,8 @@ def clean_label(value):
     """Plain text from a label that may hold HTML, entities or line breaks."""
     if not value:
         return ""
-    text = re.sub(r"<br\s*/?>|</(div|p|li|tr)>", "\n", value, flags=re.I)
+    text = re.sub(r"<br\s*/?>|<hr\s*/?>|</(div|p|li|tr|h[1-6]|table)>", "\n", value, flags=re.I)
+    text = re.sub(r"</t[dh]>", " ", text, flags=re.I)  # a table's cells: words apart
     text = re.sub(r"<[^>]+>", "", text)
     lines = (re.sub(r"[ \t\r\f\v\xa0]+", " ", line).strip() for line in html.unescape(text).split("\n"))
     return "\n".join(line for line in lines if line)  # line breaks kept: a table's name is its first line
