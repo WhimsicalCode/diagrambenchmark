@@ -241,3 +241,27 @@ def test_er_columns_written_in_the_box_under_a_header():
             "relations": [["album", "artist"]]}
     result = score(d, spec)
     assert result["passed"], result
+
+
+def test_lucid_sequence_multiline_labels():
+    from harness.readback_mcp import lucid_from_regions
+    uml = ("User-Agent -> Server: 4: GET /authorize\n(client_id, state,\ncode_challenge, code_challenge_method)\n"
+           "note over Server: MUST NOT redirect\nuser-agent to invalid redirect_uri\n"
+           "alt bad\n    Server -> Client: 5: error\nend")
+    d = lucid_from_regions([{"sequenceDiagrams": [{"plantUmlString": uml}]}])
+    labels = [e.label for e in d.edges]
+    assert labels == ["4: GET /authorize\n(client_id, state,\ncode_challenge, code_challenge_method)", "5: error"], labels
+
+
+def test_lucid_sequence_line_breaks_in_participant_names():
+    from harness.readback_mcp import lucid_from_regions
+    uml = ("activate Server\n(Endpoint)\ndeactivate Client\nUser-Agent -> Server\n(Endpoint): (A) GET /authorize\n"
+           "alt bad\n    Server\n(Endpoint) -> User-Agent: error page\n    Client -> Client: Verify state\n"
+           "else ok\n    Client -> Server\n(Endpoint): POST /token\ncode_verifier\nend\nClient -> Server\n(Endpoint): refresh")
+    d = lucid_from_regions([{"sequenceDiagrams": [{"plantUmlString": uml}]}])
+    got = [(e.source.split(":", 1)[1], e.target.split(":", 1)[1], e.label) for e in d.edges]
+    assert got == [("User-Agent", "Server (Endpoint)", "(A) GET /authorize"),
+                   ("Server (Endpoint)", "User-Agent", "error page"),
+                   ("Client", "Client", "Verify state"),
+                   ("Client", "Server (Endpoint)", "POST /token\ncode_verifier"),
+                   ("Client", "Server (Endpoint)", "refresh")], got

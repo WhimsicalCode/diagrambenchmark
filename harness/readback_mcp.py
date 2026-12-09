@@ -407,6 +407,39 @@ def eraser(product_id, product, calls):
 
 LUCID_WRITES = ("lucid_create", "lucid_convert", "lucid_run_script", "lucid_import_integration_cards")
 BOUNDING_BOX = re.compile(r"x:\s*(-?[\d.]+),\s*y:\s*(-?[\d.]+),\s*w:\s*([\d.]+),\s*h:\s*([\d.]+)")
+PLANTUML_STATEMENT = re.compile(
+    r"^\s*(?:@\w+|'|!|==|\.\.\.|\|\|\||[hr]?note\b|end\b|endlegend\b|alt\b|else\b|opt\b|loop\b|par\b|break\b|"
+    r"critical\b|group\b|activate\b|deactivate\b|destroy\b|create\b|participant\b|actor\b|boundary\b|"
+    r"control\b|entity\b|database\b|collections\b|queue\b|autonumber\b|title\b|header\b|footer\b|"
+    r"legend\b|skinparam\b|box\b|ref\b|return\b|hide\b|show\b|newpage\b|delay\b)", re.I)
+PLANTUML_ARROW = re.compile(r"\s<?-{1,2}>{1,2}\s|\s<-{1,2}\s")
+
+
+def plantuml_statements(text):
+    """Lucid's PlantUML, its statements whole: Lucid writes a line break inside a label, a note
+    or a participant's name as a new line, unindented, where its own statements are indented by
+    block. A line starts a statement if it is indented, a keyword, or, after a complete
+    statement, a message; any other line continues the statement above it."""
+    statements, indented = [], False
+
+    def complete(statement):
+        if PLANTUML_STATEMENT.match(statement):
+            return True
+        arrow = PLANTUML_ARROW.search(" ".join(statement.split()) + " ")
+        return bool(arrow) and ":" in " ".join(statement.split())[arrow.end() - 1:]
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        starts = (line[0].isspace() or PLANTUML_STATEMENT.match(line) or not statements
+                  or (not indented and complete(statements[-1]) and PLANTUML_ARROW.search(f" {line.strip()} ")))
+        if starts:
+            statements.append(line.strip())
+            indented = line[0].isspace()
+        else:
+            statements[-1] += "\n" + line.strip()
+    return statements
+
+
 PLANTUML_MESSAGE = re.compile(r"^\s*(.+?)\s*(<?-{1,2}>{0,2})\s*(.+?)\s*:\s*(.*?)\s*$")
 
 
@@ -525,11 +558,22 @@ def lucid_from_regions(regions):
                     diagram.edges.append(Edge(id=f"mm-{child}", source=node["id"], target=child))
                     children.pop(child, None)  # a mind-map child is a link, not containment
         for sequence in region.get("sequenceDiagrams", []):
-            for line in (sequence.get("plantUmlString") or "").splitlines():
-                found = PLANTUML_MESSAGE.match(line)
-                if not found or "-" not in found.group(2):
+            for statement in plantuml_statements(sequence.get("plantUmlString") or ""):
+                if PLANTUML_STATEMENT.match(statement):
                     continue
-                a, arrow, b, text = found.groups()
+                head, colon, text = statement.partition(":")
+                head = " ".join(head.split())
+                spaced = PLANTUML_ARROW.search(head)  # "User-Agent -> Server": a hyphen in a name isn't an arrow
+                if colon and spaced:
+                    a, arrow, b = head[:spaced.start()].strip(), spaced.group().strip(), head[spaced.end():].strip()
+                else:
+                    found = PLANTUML_MESSAGE.match(head + ":") if colon else None
+                    if not found or "-" not in found.group(2):
+                        continue
+                    a, arrow, b, _ = found.groups()
+                if not (a and b):
+                    continue
+                text = "\n".join(line.strip() for line in text.strip().splitlines())
                 if arrow.startswith("<"):
                     a, b = b, a
                 for name in (a, b):
