@@ -360,7 +360,9 @@ def score_run(out_dir):
     for n, turn in enumerate(task["turns"], start=1):
         turn_dir = out_dir / f"turn-{n}"
         if n > len(turns) or not (turn_dir / "diagram.json").exists():
-            results.append({"turn": n, "passed": False, "steps_found": "0/" + str(len(turn["checklist"]["nodes"])),
+            ck = turn["checklist"]
+            wanted = ck.get("nodes") or ck.get("participants") or ck.get("tables") or ck.get("notes") or ck.get("events") or []
+            results.append({"turn": n, "passed": False, "steps_found": "0/" + str(len(wanted)),
                             "notes": ["the conversation ended before this turn"], "session": {"tool_calls": 0,
                                                                                           "duration_ms": 0}})
             continue
