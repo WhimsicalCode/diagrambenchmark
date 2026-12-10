@@ -53,7 +53,16 @@ def access_token(product_id, server_url=None):
         raise SystemExit(f"{product_id}: not signed in. Run: uv run -m harness.login {product_id}")
     # refresh when under 30 minutes remain: a token that expires between two turns breaks the run
     if data.get("expires_at") and time.time() > data["expires_at"] - 1800:
-        data = _refresh(product_id, data)
+        # one refresh at a time across processes (parallel batches of one product): a refresh
+        # token is used once, so a second process refreshing with it gets a 400. Under the lock,
+        # read the file again: another process may have refreshed it meanwhile.
+        import fcntl
+        lock_path = _path(product_id).with_suffix(".lock")
+        with open(lock_path, "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            data = _load(product_id)
+            if data.get("expires_at") and time.time() > data["expires_at"] - 1800:
+                data = _refresh(product_id, data)
     return data["tokens"]["access_token"]
 
 
