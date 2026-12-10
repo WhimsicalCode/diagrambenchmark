@@ -1,7 +1,7 @@
 {
  "task": "supabase-architecture",
  "turn": 1,
- "expected_passed": false,
+ "expected_passed": true,
  "diagram": {
   "product": "miro",
   "nodes": [
@@ -305,5 +305,6 @@
   "source": "Miro's board, read back through its MCP canvas_read_as_svg",
   "notes": [],
   "object_types": []
- }
+ },
+ "changed": "2026-12-10: passes. Its only failure was the missing studio -> db, no longer required: Studio queries the database through postgres-meta, not directly."
 }

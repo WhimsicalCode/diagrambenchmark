@@ -1,7 +1,7 @@
 {
  "task": "supabase-architecture",
  "turn": 1,
- "expected_passed": false,
+ "expected_passed": true,
  "diagram": {
   "product": "whimsical",
   "nodes": [
@@ -269,5 +269,6 @@
   "source": "board read back through Whimsical's MCP fetch (detailed; tables fetched one by one)",
   "notes": [],
   "object_types": []
- }
+ },
+ "changed": "2026-12-10: passes. Its only failure was the missing studio -> db, no longer required: Studio queries the database through postgres-meta, not directly."
 }

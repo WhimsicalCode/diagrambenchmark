@@ -1,7 +1,7 @@
 {
  "task": "supabase-architecture",
  "turn": 1,
- "expected_passed": false,
+ "expected_passed": true,
  "diagram": {
   "product": "eraser",
   "nodes": [
@@ -300,5 +300,6 @@
   "source": "freeform definition read back through Eraser's MCP get_diagram",
   "notes": [],
   "object_types": []
- }
+ },
+ "changed": "2026-12-10: passes. Its only failure was the missing studio -> db, no longer required: Studio queries the database through postgres-meta, not directly."
 }

@@ -1,7 +1,7 @@
 {
  "task": "supabase-architecture",
  "turn": 2,
- "expected_passed": false,
+ "expected_passed": true,
  "diagram": {
   "product": "datadef",
   "nodes": [
@@ -315,5 +315,6 @@
   "source": "Datadef's canvas, read back through its MCP canvas_describe_canvas",
   "notes": [],
   "object_types": []
- }
+ },
+ "changed": "2026-12-10: passes. Its only failure was the missing studio -> db, no longer required: Studio queries the database through postgres-meta, not directly."
 }

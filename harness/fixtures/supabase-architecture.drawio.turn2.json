@@ -1,7 +1,7 @@
 {
  "task": "supabase-architecture",
  "turn": 2,
- "expected_passed": false,
+ "expected_passed": true,
  "diagram": {
   "product": "drawio",
   "nodes": [
@@ -298,5 +298,6 @@
   "source": "result of mcp__drawio__create_diagram",
   "notes": [],
   "object_types": []
- }
+ },
+ "changed": "2026-12-10: passes. Its only failure was the missing studio -> db, no longer required: Studio queries the database through postgres-meta, not directly."
 }

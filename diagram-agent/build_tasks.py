@@ -190,7 +190,10 @@ def supabase_architecture():
     }
     gateway_services = ["auth", "rest", "realtime", "storage", "functions", "meta"]
     edges = ([["gateway", s] for s in gateway_services + ["studio"]]
-             + [[s, "db"] for s in ["auth", "rest", "realtime", "storage", "meta", "supavisor", "functions", "studio"]]
+             # not studio -> db: Studio holds the database's address but queries it through
+             # postgres-meta, sending meta the connection string (apps/studio/lib/api/self-hosted/
+             # query.ts, checked 2026-12-10): drawing it isn't wrong, leaving it out isn't either
+             + [[s, "db"] for s in ["auth", "rest", "realtime", "storage", "meta", "supavisor", "functions"]]
              + [["storage", "imgproxy"], ["studio", "meta"]])
     turn1 = {"nodes": services, "edges": edges, "undirected": True}
     turn2 = {**turn1, "groups": [{"members": gateway_services, "excluding": ["db"]}], "below": [["db", "all"]]}

@@ -1,7 +1,7 @@
 {
  "task": "supabase-architecture",
  "turn": 1,
- "expected_passed": false,
+ "expected_passed": true,
  "diagram": {
   "product": "diagramzu",
   "nodes": [
@@ -295,5 +295,6 @@
   "source": "Mermaid code read back through Diagramzu's MCP get_diagram, Mermaid code (flowchart-v2), drawn by mermaid 12.4.0",
   "notes": [],
   "object_types": []
- }
+ },
+ "changed": "2026-12-10: passes. Its only failure was the missing studio -> db, no longer required: Studio queries the database through postgres-meta, not directly."
 }

@@ -1,7 +1,7 @@
 {
  "task": "supabase-architecture",
  "turn": 2,
- "expected_passed": false,
+ "expected_passed": true,
  "diagram": {
   "product": "mermaid",
   "nodes": [
@@ -300,5 +300,6 @@
   "source": "Mermaid code of the last render or save in the transcript, Mermaid code (flowchart-v2), drawn by mermaid 12.4.0",
   "notes": [],
   "object_types": []
- }
+ },
+ "changed": "2026-12-10: passes. Its only failure was the missing studio -> db, no longer required: Studio queries the database through postgres-meta, not directly."
 }

@@ -1,7 +1,7 @@
 {
  "task": "supabase-architecture",
  "turn": 2,
- "expected_passed": false,
+ "expected_passed": true,
  "diagram": {
   "product": "excalidraw",
   "nodes": [
@@ -312,5 +312,6 @@
   "source": "elements of the last create_view call, checkpoints resolved",
   "notes": [],
   "object_types": []
- }
+ },
+ "changed": "2026-12-10: passes. Its only failure was the missing studio -> db, no longer required: Studio queries the database through postgres-meta, not directly."
 }

@@ -1,7 +1,7 @@
 {
  "task": "supabase-architecture",
  "turn": 1,
- "expected_passed": false,
+ "expected_passed": true,
  "diagram": {
   "product": "mural",
   "nodes": [
@@ -281,5 +281,6 @@
   "source": "Mural's canvas, read back through its MCP list_widgets and get_widget_by_id",
   "notes": [],
   "object_types": []
- }
+ },
+ "changed": "2026-12-10: passes. Its only failure was the missing studio -> db, no longer required: Studio queries the database through postgres-meta, not directly."
 }

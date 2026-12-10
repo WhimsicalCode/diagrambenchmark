@@ -144,10 +144,6 @@
             "db"
           ],
           [
-            "studio",
-            "db"
-          ],
-          [
             "storage",
             "imgproxy"
           ],
@@ -290,10 +286,6 @@
           ],
           [
             "functions",
-            "db"
-          ],
-          [
-            "studio",
             "db"
           ],
           [
