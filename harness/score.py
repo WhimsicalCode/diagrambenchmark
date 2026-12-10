@@ -148,22 +148,8 @@ def match_nodes(diagram, checklist):
             del chosen[step]
 
     search(0, {})
-    if COPIES:
-        # a step drawn more than once (the same name in two boxes, to keep lines short): every
-        # copy is that step, so a connection drawn to any copy counts
-        norm = lambda t: re.sub(r"\s+", " ", t.strip().lower())
-        taken = {i for v in best.values() for i in _ids(v)}
-        for step, value in list(best.items()):
-            if step in multi or value is None or isinstance(value, (list, set, tuple)):
-                continue
-            node = diagram.node(value)
-            copies = [n.id for n in nodes if n.id != value and n.id not in taken and norm(n.label) == norm(node.label)]
-            if copies:
-                best[step] = [value] + copies
     return best
 
-
-COPIES = False  # pending a decision (2026-12-10): copies of a step count as that step
 
 
 def _text_inside_top(diagram, container):
