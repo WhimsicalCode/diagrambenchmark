@@ -535,12 +535,21 @@ def score_sequence(diagram, checklist):
     missing = [k for k, ids in found.items() if not ids]
     messages = sorted([e for e in diagram.edges if e.source and e.target],
                       key=lambda e: (e.order is None, e.order if e.order is not None else 0))
+    # a note right after a message, over one of its participants, is part of it: the details
+    # of a request written under its arrow ("GET /authorize", then a note with its parameters)
+    texts = [m.label for m in messages]
+    for note in sorted(diagram.sequence_notes or [], key=lambda n: n["order"]):
+        before = [i for i, m in enumerate(messages) if m.order is not None and m.order < note["order"]]
+        if before:
+            i = max(before, key=lambda k: messages[k].order)
+            if {messages[i].source, messages[i].target} & set(note.get("over") or []):
+                texts[i] += "\n" + note["label"]
     def find(wanted, position, used=()):
         sources = set().union(*(found[p] for p in wanted["from"]))
         targets = set().union(*(found[p] for p in wanted["to"]))
         return next((i for i in range(position, len(messages))
                      if i not in used and messages[i].source in sources and messages[i].target in targets
-                     and re.search(wanted["label"], messages[i].label.lower())), None)
+                     and re.search(wanted["label"], texts[i].lower())), None)
 
     def candidates(wanted, position, taken, limit=6):
         out = []

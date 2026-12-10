@@ -81,6 +81,7 @@ RENDER = r"""async ([code, margin, module]) => {
     db.getMessages().forEach((m, i) => {
       // 2 is a note; 10 to 23 are loops, alternatives, boxes and activations: not messages
       if (m.from && m.to && m.message !== undefined && m.type !== 2 && !(m.type >= 10 && m.type <= 23)) out.links.push({id: 'm' + i, from: m.from, to: m.to, label: m.message || '', order: i});
+      else if (m.type === 2 && m.message) (out.sequence_notes = out.sequence_notes || []).push({label: m.message, order: i, over: [...new Set([m.from, m.to].filter(Boolean))]});
     });
   } else if (type === 'er') {
     const entities = db.getEntities();
@@ -174,6 +175,8 @@ def render(code, margin=None):
     for link in out["links"]:
         diagram.edges.append(Edge(id=link["id"], source=link["from"], target=link["to"],
                                   label=clean_label(link["label"]), order=link.get("order")))
+    for note in out.get("sequence_notes") or []:
+        diagram.sequence_notes.append({**note, "label": clean_label(note["label"])})
     if out["type"] not in ("flowchart-v2", "flowchart", "flowchart-elk", "graph", "sequence", "er", "mindmap", "timeline", "kanban"):
         diagram.notes.append(f"Mermaid diagram type {out['type']!r}: not read yet")
     return png, out.get("geometry"), diagram

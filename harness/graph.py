@@ -51,6 +51,9 @@ class Diagram:
     # free text that isn't a step, with its box: {"label", "x", "y", "w", "h"} (a group's
     # title above it, a caption); never a step, only used to find titles
     texts: list[dict] = field(default_factory=list)
+    # a sequence diagram's notes: {"label", "order" (in the messages' order: a note after
+    # message k has an order between k's and the next one's), "over": [participant node ids]}
+    sequence_notes: list[dict] = field(default_factory=list)
 
     def note_text(self, label, x=None, y=None, w=None, h=None):
         """Free text: kept as a note, and with its position when it has one."""
@@ -69,7 +72,7 @@ class Diagram:
         return cls(product=data["product"], nodes=[Node(**n) for n in data["nodes"]],
                    edges=[Edge(**e) for e in data["edges"]], source=data.get("source", ""),
                    notes=data.get("notes", []), object_types=data.get("object_types", []),
-                   texts=data.get("texts", []))
+                   texts=data.get("texts", []), sequence_notes=data.get("sequence_notes", []))
 
 
 def clean_label(value):

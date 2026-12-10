@@ -280,3 +280,32 @@ def test_clean_label_hr_and_cells():
     from harness.graph import clean_label
     assert clean_label("<b>Artist</b><hr><b>PK</b> ArtistId<br>Name") == "Artist\nPK ArtistId\nName"
     assert clean_label("<table><tr><th>Album</th></tr><tr><td>PK</td><td>AlbumId</td></tr></table>") == "Album\nPK AlbumId"
+
+
+def _seq_spec():
+    return {"participants": {k: {"all": [k]} for k in ("client", "server", "browser")},
+            "messages": [{"from": ["browser"], "to": ["server"], "label": "challenge"}]}
+
+
+def test_sequence_note_right_after_a_message_is_part_of_it():
+    from harness.graph import Diagram, Edge, Node
+    from harness.score import score_sequence
+    nodes = [Node(id=i, label=i.title(), kind="participant") for i in ("client", "server", "browser")]
+    edges = [Edge(id="m1", source="browser", target="server", label="GET /authorize", order=1),
+             Edge(id="m2", source="server", target="browser", label="login page", order=2)]
+    d = Diagram(product="x", nodes=nodes, edges=edges, object_types=["sequence"])
+    assert not score_sequence(d, _seq_spec())["passed"]
+    d.sequence_notes = [{"label": "client_id, code_challenge", "order": 1.5, "over": ["browser", "server"]}]
+    assert score_sequence(d, _seq_spec())["passed"]
+    d.sequence_notes = [{"label": "client_id, code_challenge", "order": 2.5, "over": ["browser", "server"]}]
+    assert not score_sequence(d, _seq_spec())["passed"]  # after another message: not this one's
+    d.sequence_notes = [{"label": "client_id, code_challenge", "order": 1.5, "over": ["client"]}]
+    assert not score_sequence(d, _seq_spec())["passed"]  # over neither of its participants
+
+
+def test_lucid_sequence_notes_read():
+    from harness.readback_mcp import lucid_from_regions
+    uml = "Browser -> Server: GET /authorize\nnote over Browser, Server: client_id,\ncode_challenge\nServer -> Browser: page"
+    d = lucid_from_regions([{"sequenceDiagrams": [{"plantUmlString": uml}]}])
+    assert d.sequence_notes == [{"label": "client_id,\ncode_challenge", "order": 1.5,
+                                 "over": ["participant:Browser", "participant:Server"]}]

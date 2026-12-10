@@ -129,6 +129,9 @@ def whimsical_table_text(markdown):
     return "\n".join(r for r in rows if r)
 
 
+FRAGMENT = re.compile(r"^\s*(alt|else|opt|loop|par|and|break|critical|group|ref|neg|option)\b", re.I)
+
+
 def whimsical_from_fetch(rows, connector_lines):
     """Rows of the detailed fetch: type,id,parentId,x,y,width,height,color,locked,text.
     Shapes and notes are steps; a shape holding others ("[group: n members]") is a container;
@@ -170,6 +173,15 @@ def whimsical_from_fetch(rows, connector_lines):
         diagram.object_types.append("mindmap")
     if "sd-actor" in kinds_found:  # Whimsical's sequence diagram object
         diagram.object_types.append("sequence")
+        # its notes: shapes (not fragments, not groups) across one or more lifelines, in order
+        # by their top, among the messages (whose order is their height on the board)
+        actors = [n for n in diagram.nodes if n.kind == "sd-actor" and n.box()]
+        for n in diagram.nodes:
+            if not n.kind.startswith("shape") or n.is_container or not n.box() or FRAGMENT.match(n.label):
+                continue
+            over = [a.id for a in actors if n.x - 1 <= a.x + a.w / 2 <= n.x + n.w + 1]
+            if over and n.label:
+                diagram.sequence_notes.append({"label": n.label, "order": n.y, "over": over})
     for line in connector_lines:
         cid, _, rest = line.partition(": ")
         ends = re.match(r"(\S+) -- (\S+)", rest)
@@ -417,6 +429,7 @@ PLANTUML_STATEMENT = re.compile(
     r"critical\b|group\b|activate\b|deactivate\b|destroy\b|create\b|participant\b|actor\b|boundary\b|"
     r"control\b|entity\b|database\b|collections\b|queue\b|autonumber\b|title\b|header\b|footer\b|"
     r"legend\b|skinparam\b|box\b|ref\b|return\b|hide\b|show\b|newpage\b|delay\b)", re.I)
+PLANTUML_NOTE = re.compile(r"^\s*[hr]?note\s+(?:over|left\s+of|right\s+of)\s+([^:\n]+?)\s*(?::\s*|\n)(.*)$", re.I | re.S)
 PLANTUML_ARROW = re.compile(r"\s<?-{1,2}>{1,2}\s|\s<-{1,2}\s")
 
 
@@ -564,6 +577,13 @@ def lucid_from_regions(regions):
                     children.pop(child, None)  # a mind-map child is a link, not containment
         for sequence in region.get("sequenceDiagrams", []):
             for statement in plantuml_statements(sequence.get("plantUmlString") or ""):
+                note = PLANTUML_NOTE.match(statement)
+                if note:  # a note: over or beside participants, after the message before it
+                    names = [" ".join(n.split()) for n in re.split(r",", note.group(1)) if n.strip()]
+                    text = re.sub(r"\n?\s*end\s*note\s*$", "", note.group(2) or "", flags=re.I)
+                    diagram.sequence_notes.append({"label": "\n".join(l.strip() for l in text.strip().splitlines()),
+                                                   "order": order + 0.5, "over": [f"participant:{n}" for n in names]})
+                    continue
                 if PLANTUML_STATEMENT.match(statement):
                     continue
                 head, colon, text = statement.partition(":")
