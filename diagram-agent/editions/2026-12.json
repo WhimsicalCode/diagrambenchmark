@@ -47,9 +47,9 @@
   },
   "whimsical": {
    "plan": "Pro",
-   "price": null,
+   "price": "$10 a month per editor (list price)",
    "source": "https://whimsical.com/pricing",
-   "read": null
+   "read": "2026-12-10"
   },
   "mermaid": {
    "plan": "Plus",
@@ -59,15 +59,15 @@
   },
   "eraser": {
    "plan": "Business",
-   "price": null,
+   "price": "$45 a member a month billed yearly, or $60 monthly (list price)",
    "source": "https://www.eraser.io/pricing",
-   "read": null
+   "read": "2026-12-10"
   },
   "figma": {
    "plan": "Professional, Full seat",
-   "price": null,
+   "price": "$16 a month for a Full seat (list price)",
    "source": "https://www.figma.com/pricing/",
-   "read": null
+   "read": "2026-12-10"
   },
   "lucid": {
    "plan": "Individual",
@@ -77,9 +77,9 @@
   },
   "miro": {
    "plan": "Business",
-   "price": null,
+   "price": "$20 a member a month billed yearly (list price)",
    "source": "https://miro.com/pricing/",
-   "read": null
+   "read": "2026-12-10"
   },
   "tldraw": {
    "plan": "free",
