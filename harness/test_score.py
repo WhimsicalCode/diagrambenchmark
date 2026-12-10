@@ -369,3 +369,20 @@ def test_group_titled_by_text_across_its_top():
     d.note_text("Close an account", 20, 20, 200, 30)
     d.note_text("a stray note", 20, 250, 100, 20)
     assert _text_inside_top(d, d.nodes[0]) == "Close an account"
+
+
+def test_whimsical_fetch_follows_next_page_in_text(monkeypatch):
+    import json
+    from harness import readback_mcp
+    pages = [
+        {"text": "Board: Showing 1 of 2 rows.\\nNext page: fetch {\"id\":\"B\",\"cursor\":\"C2\"}\n\ntype,id,parentId,x,y,width,height,color,locked,text\nshape:rect,a,,0,0,100,50,Blue,false,Start\n"},
+        {"text": "Board: rows 2 of 2.\n\ntype,id,parentId,x,y,width,height,color,locked,text\nshape:rect,b,,0,100,100,50,Blue,false,End\n"},
+    ]
+    calls = []
+    def fake(product_id, product, name, arguments):
+        calls.append(arguments)
+        return json.dumps(pages[len(calls) - 1]), False
+    monkeypatch.setattr(readback_mcp, "call_tool", fake)
+    d = readback_mcp.whimsical("whimsical", {}, [{"name": "mcp__whimsical__edit_board", "is_error": False,
+                                                 "input": {"board_id": "B"}, "result": ""}])
+    assert [n.label for n in d.nodes] == ["Start", "End"] and calls[1].get("cursor") == "C2"

@@ -113,7 +113,8 @@ def whimsical(product_id, product, calls):
         header = table.find("type,id,parentId")
         rows += list(csv.reader(io.StringIO(table[header:])))[1:] if header >= 0 else []
         connectors += [line for line in connector_part.splitlines() if " -- " in line]
-        match = re.search(r'"(?:next_)?cursor"\s*:\s*"([^"]+)"', text)
+        # the next page's cursor: in the reply, or in the text's "Next page: fetch {...}" line
+        match = re.search(r'"(?:next_)?cursor"\s*:\s*"([^"]+)"', body) or re.search(r'"(?:next_)?cursor"\s*:\s*"([^"]+)"', text)
         cursor = match.group(1) if match else None
         if not cursor:
             break
