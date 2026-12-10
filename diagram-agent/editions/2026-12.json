@@ -30,7 +30,8 @@
  "rules": {
   "lost_runs": "A run lost to the test or a connection, not to the product (a server that doesn't connect at session start, a sign-in token that expires, an error from the read-back API) is set aside with its reason and run again within the run window. Each one is listed with the results.",
   "reader_fixes": "A reader that misreads a diagram, found after the freeze, is fixed for every product, every run is scored again, and the fix and the results it changed are published.",
-  "mcp_quotas": "A run stopped by a product's own MCP quota (a cap on calls, credits or files over a period) is recorded as such and run again within the run window once the quota resets."
+  "mcp_quotas": "A run stopped by a product's own MCP quota (a cap on calls, credits or files over a period) is recorded as such and run again within the run window once the quota resets.",
+  "time_limit": "Each conversation (both turns) has 20 minutes. A run that hits the limit is stopped and scored on what it had drawn: being too slow counts against the product, not as a lost run."
  },
  "products": {
   "drawio": {
