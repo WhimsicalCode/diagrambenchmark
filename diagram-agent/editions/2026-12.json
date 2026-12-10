@@ -1,9 +1,9 @@
 {
  "edition": "2026-12",
- "status": "draft: committed with the protocol freeze, before the first run",
+ "status": "frozen 2026-12-10: the protocol, tasks, setups and plans as run",
  "run_window": {
-  "start": null,
-  "end": null,
+  "start": "2026-12-10T14:23:05Z",
+  "end": "2026-12-12T14:23:05Z",
   "hours": 48
  },
  "runs_per_task_and_product": 2,
@@ -94,5 +94,17 @@
    "source": "https://www.mural.co/pricing",
    "read": "2026-12-10"
   }
- }
+ },
+ "tasks": {
+  "public": [
+   "chinook-er",
+   "gdpr-rights-mindmap",
+   "http-decision-flow",
+   "oauth-pkce-sequence",
+   "pep-lifecycle",
+   "supabase-architecture"
+  ],
+  "private": "4 tasks, fingerprinted in 2026-12/private-tasks.sha256, published after the edition"
+ },
+ "runs_note": "2 runs per task, product and model: 10 tasks x 10 products x 3 models x 2 = 600 runs"
 }
