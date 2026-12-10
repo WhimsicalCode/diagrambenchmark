@@ -129,6 +129,7 @@ def run_session(benchmark, product_id, product, prompts, model, out_dir, after_t
     work = Path(tempfile.mkdtemp(prefix="tdb-gemini-work-"))
     started = time.time()
     turn_ends, seen, cost, usage_total, statuses = [], set(), 0.0, {"input": 0, "cached": 0, "output": 0, "thoughts": 0}, []
+    before = dict(usage_total)  # the conversation's tokens at the end of the turn before
     try:
         (home / ".gemini" / "policies").mkdir(parents=True)
         (home / "tmp").mkdir()
@@ -227,9 +228,12 @@ def run_session(benchmark, product_id, product, prompts, model, out_dir, after_t
                       "total_cost_usd": round(cost, 6) if price else None,
                       "duration_ms": int((time.time() - turn_start) * 1000),
                       "num_turns": sum(1 for _ in [1]),
-                      "usage": {"input_tokens": usage_total["input"] - usage_total["cached"],
-                                "cache_read_input_tokens": usage_total["cached"], "output_tokens": usage_total["output"]
-                                + usage_total["thoughts"], "reasoning_output_tokens": usage_total["thoughts"]}})
+                      # cost: the conversation's so far (as Claude Code's); tokens: this turn's own
+                      "usage": {"input_tokens": (usage_total["input"] - usage_total["cached"]) - (before["input"] - before["cached"]),
+                                "cache_read_input_tokens": usage_total["cached"] - before["cached"],
+                                "output_tokens": usage_total["output"] + usage_total["thoughts"] - before["output"] - before["thoughts"],
+                                "reasoning_output_tokens": usage_total["thoughts"] - before["thoughts"]}})
+                before = dict(usage_total)
                 turn_ends.append(round(time.time() - started, 1))
                 if after_turn:
                     after_turn(n)

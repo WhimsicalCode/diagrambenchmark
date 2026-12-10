@@ -223,8 +223,14 @@ Benchmark"): some products put the workspace name in every reply.
 
 `<data dir>/runs/<task>/<product>/<time>-<n>/`:
 
-- `transcript.jsonl`: everything the agent and the product said, from Claude Code.
-- `meta.json`: model, Claude Code version, command, turn end times, cleanup, notes.
+- `transcript.jsonl`: everything the agent and the product said, from the agent's tool
+  (Claude Code's own stream; for Codex, Gemini CLI and pi, the adapter writes the same
+  shape). Each turn ends with a `result` line: `total_cost_usd` is the conversation's cost
+  so far (the turn's cost is the difference), `usage` is that turn's own tokens. The tools
+  report differently (Codex and Gemini CLI give running token totals; Codex's, for a resumed
+  thread, include the earlier turns): each adapter converts. Runs from 2026-12-09 written
+  before the adapters converted were rewritten so (`usage_corrected` on their result lines).
+- `meta.json`: model, the agent tool and its version, command, turn end times, cleanup, notes.
 - `score.json`: per turn, the checklist result, the session totals (calls, time,
   cost) and edit stability.
 - `turn-<n>/`: the diagram after turn n: `diagram.json` (read back), `readback-raw.json`

@@ -174,6 +174,8 @@ def run_session(benchmark, product_id, product, prompts, model, out_dir, after_t
     started = time.time()
     turn_ends, usage, thread_id = [], {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0,
                                        "reasoning_output_tokens": 0}, None
+    thread_total = dict.fromkeys(usage, 0)  # Codex's running total for the thread
+    cost_total = 0.0
     try:
         (home / "config.toml").write_text(_config(product_id, product, model))
         if own_credentials.exists():
@@ -202,6 +204,7 @@ def run_session(benchmark, product_id, product, prompts, model, out_dir, after_t
                 command = head + [prompt]
                 emit({"type": "user", "message": {"role": "user", "content": prompt}})
                 turn_start, turn_ok, turn_usage = time.time(), False, False
+                usage = dict.fromkeys(usage, 0)
                 proc = subprocess.Popen(command, cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                         stderr=stderr, text=True, start_new_session=True)
                 deadline = started + timeout_s
@@ -216,22 +219,28 @@ def run_session(benchmark, product_id, product, prompts, model, out_dir, after_t
                         continue
                     t, item = ev.get("type"), ev.get("item") or {}
                     if t == "thread.started":
+                        if ev.get("thread_id") != thread_id:  # a new thread (the resume failed): its own total
+                            thread_total = dict.fromkeys(usage, 0)
                         thread_id = ev.get("thread_id")
                     elif t == "item.completed" and item.get("type") == "mcp_tool_call":
                         rollout.json_calls.append(item)
                     elif t == "turn.completed":
+                        # the thread's running total (a resumed thread counts its earlier turns too):
+                        # this turn's is what it adds to the total at the end of the turn before
                         turn_ok, turn_usage = True, True
                         for k in usage:
-                            usage[k] += (ev.get("usage") or {}).get(k, 0) or 0
+                            total = (ev.get("usage") or {}).get(k, 0) or 0
+                            usage[k], thread_total[k] = total - thread_total[k], total
                     elif t in ("turn.failed", "error"):
                         stderr.write(line)
                     rollout.drain(thread_id)
                 proc.wait()
                 rollout.drain(thread_id, final=True)
                 price = PRICES.get(model)
-                cost = None if not price else round(((usage["input_tokens"] - usage["cached_input_tokens"]) * price[0]
-                                                    + usage["cached_input_tokens"] * price[1]
-                                                    + usage["output_tokens"] * price[2]) / 1e6, 6)
+                if price:  # the conversation's cost so far (as Claude Code's), from this turn's tokens added on
+                    cost_total += ((usage["input_tokens"] - usage["cached_input_tokens"]) * price[0]
+                                   + usage["cached_input_tokens"] * price[1] + usage["output_tokens"] * price[2]) / 1e6
+                cost = round(cost_total, 6) if price else None
                 ok = proc.returncode == 0 and turn_ok
                 emit({"type": "result", "subtype": "success" if ok else "error", "is_error": not ok,
                       "result": rollout.last_text, "total_cost_usd": cost,

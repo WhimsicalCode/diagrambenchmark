@@ -73,6 +73,7 @@ def run_session(benchmark, product_id, product, prompts, model, out_dir, after_t
     sessions = agent_dir / "sessions"
     started = time.time()
     turn_ends, cost, usage = [], 0.0, {"input": 0, "cacheRead": 0, "cacheWrite": 0, "output": 0, "reasoning": 0}
+    before = dict(usage)  # the conversation's tokens at the end of the turn before
     try:
         own = product["auth"] == "claude_code" or product_id in OWN_SIGN_IN
         server = {"url": product["mcp_url"], "exposure": "deferred"}
@@ -160,9 +161,13 @@ def run_session(benchmark, product_id, product, prompts, model, out_dir, after_t
                 ok = ok and settled
                 emit({"type": "result", "subtype": "success" if ok else "error", "is_error": not ok, "result": final,
                       "total_cost_usd": round(cost, 6), "duration_ms": int((time.time() - turn_start) * 1000), "num_turns": 1,
-                      "usage": {"input_tokens": usage["input"], "cache_read_input_tokens": usage["cacheRead"],
-                                "cache_creation_input_tokens": usage["cacheWrite"], "output_tokens": usage["output"],
-                                "reasoning_output_tokens": usage["reasoning"]}})
+                      # cost: the conversation's so far (as Claude Code's); tokens: this turn's own
+                      "usage": {"input_tokens": usage["input"] - before["input"],
+                                "cache_read_input_tokens": usage["cacheRead"] - before["cacheRead"],
+                                "cache_creation_input_tokens": usage["cacheWrite"] - before["cacheWrite"],
+                                "output_tokens": usage["output"] - before["output"],
+                                "reasoning_output_tokens": usage["reasoning"] - before["reasoning"]}})
+                before = dict(usage)
                 turn_ends.append(round(time.time() - started, 1))
                 if after_turn:
                     after_turn(n)
