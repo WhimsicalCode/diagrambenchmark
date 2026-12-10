@@ -222,8 +222,18 @@ def run(task_ids, product_ids, runs, models, judge=True, top_up=False, edition=N
              for n in range((completed(task_id, product_id, edition, model) if top_up else 0) + 1, runs + 1)]
     random.shuffle(order)  # randomized run order across tasks and products (rule 7)
     (DATA_DIR / "runs").mkdir(parents=True, exist_ok=True)
-    batch = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())
-    (DATA_DIR / "runs" / f"order-{batch}.json").write_text(json.dumps(order, indent=1))
+    # the batch file, claimed atomically: two batches started in the same second (parallel
+    # batches, one per product) used to write the same file, and one batch's runs went unlisted
+    stamp = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())
+    for k in range(100):
+        batch = stamp if k == 0 else f"{stamp}-{k}"
+        try:
+            fd = os.open(DATA_DIR / "runs" / f"order-{batch}.json", os.O_WRONLY | os.O_CREAT | os.O_EXCL)
+            break
+        except FileExistsError:
+            continue
+    with os.fdopen(fd, "w") as f:
+        f.write(json.dumps(order, indent=1))
     # what each product's server offers the agent, as the batch starts (and again as it ends)
     server_dir = DATA_DIR / "runs" / "servers" / batch
     used = sorted({o[1] for o in order})
