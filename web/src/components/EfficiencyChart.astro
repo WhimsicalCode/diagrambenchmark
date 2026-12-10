@@ -3,6 +3,7 @@
 // per task up the side (fewer tokens higher, so the best corner is top right). The vertical
 // line is the middle half of its runs. Buttons switch between every model's points, one
 // model's, and each product's average across models.
+import { BRAND } from "../lib/data"
 interface Props { ed: any }
 const { ed } = Astro.props
 const name: Record<string, string> = Object.fromEntries(ed.products.map((p: any) => [p.id, p.name]))
@@ -14,7 +15,10 @@ const yMax = Math.ceil((maxTok * 1.05) / 100000) * 100000
 const x = (c: number) => L + c * (W - L - R)
 const y = (t: number) => T + (t / yMax) * (H - T - B)
 const colours = ["#2f6fdb", "#d9480f", "#0b7a55", "#7a4fd6", "#c2255c", "#b08900", "#0c8599", "#5f3dc4", "#e8590c", "#495057"]
-const colour: Record<string, string> = Object.fromEntries(ed.products.map((p: any, i: number) => [p.id, colours[i % colours.length]]))
+const colour: Record<string, string> = Object.fromEntries(ed.products.map((p: any, i: number) => [p.id, BRAND[p.id] ?? colours[i % colours.length]]))
+// a light colour (Miro's yellow) gets a darker outline, so the point shows on white
+const lum = (h: string) => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255 }
+const outline: Record<string, string> = Object.fromEntries(Object.entries(colour).map(([k, v]) => [k, lum(v) > 0.7 ? "#9a7b00" : v]))
 const shapes = ["circle", "square", "diamond"]
 const shape: Record<string, string> = Object.fromEntries(models.map((m, i) => [m, shapes[i % shapes.length]]))
 const NAMES: Record<string, string> = { "claude-opus-5-5": "Opus 5.5", "claude-sonnet-5-5": "Sonnet 5.5",
@@ -24,6 +28,39 @@ const short = (m: string) => (m.startsWith("pi/") ? `${NAMES[m.slice(3)] ?? m.sl
 const anyPi = models.some((m) => m.startsWith("pi/"))
 const groups = models.length > 3 ? ["all", ...models, "each"] : ["each", ...models, ...(models.length > 1 ? ["all"] : [])]
 const shown = (p: any, g: string) => (g === "each" ? p.model !== "all" : p.model === g)
+// Names next to points, placed greedily: right of the point, else left, else hidden (the point
+// keeps its hover text) where it would overlap a name already placed or run off the chart
+const CHAR = 7.6
+function placeLabels(g: string) {
+  const ps = points.filter((p) => shown(p, g)).sort((a, b) => b.correctness - a.correctness || a.tokens_median - b.tokens_median)
+  const at = (p: any) => [x(p.correctness), y(p.tokens_median)]
+  const taken: number[][] = ps.map((p) => { const [cx, cy] = at(p); return [cx - 8, cy - 8, cx + 8, cy + 8] })
+  // points drawn on top of each other share one label, their names together
+  const clusters: any[][] = []
+  for (const p of ps) {
+    const [cx, cy] = at(p)
+    const near = clusters.find((c) => c.some((q) => Math.hypot(at(q)[0] - cx, at(q)[1] - cy) < 13))
+    near ? near.push(p) : clusters.push([p])
+  }
+  const out = new Map<any, { text: string; side: "left" | "right" | null; dy: number }>()
+  for (const c of clusters) {
+    const lead = c[0]
+    const text = c.map((p) => `${name[p.product]}${g === "each" && models.length > 1 ? ` · ${short(p.model)}` : ""}`).join(", ")
+    const ys = c.map((p) => at(p)[1])
+    const [cx] = at(lead), cy = (Math.min(...ys) + Math.max(...ys)) / 2, w = text.length * CHAR
+    const own = c.map((p) => { const [px, py] = at(p); return [px - 8, py - 8, px + 8, py + 8].join() })
+    // beside the points first, then a line above or below them
+    const tries: ["left" | "right", number][] = [["right", 0], ["left", 0], ["left", 15], ["right", 15], ["left", -15], ["right", -15]]
+    const box = (side: string, dy: number) => side === "right" ? [cx + 10, cy - 9 + dy, cx + 12 + w, cy + 7 + dy] : [cx - 12 - w, cy - 9 + dy, cx - 10, cy + 7 + dy]
+    const fits = (b: number[]) => b[0] >= L && b[2] <= W - 2 && !taken.some((t) => !own.includes(t.join()) && b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])
+    const hit = tries.find(([side, dy]) => fits(box(side, dy)))
+    if (hit) taken.push(box(hit[0], hit[1]))
+    out.set(lead, { text, side: hit ? hit[0] : null, dy: hit ? hit[1] + cy - at(lead)[1] : 0 })
+    for (const p of c.slice(1)) out.set(p, { text: "", side: null, dy: 0 })
+  }
+  return out
+}
+const placed = Object.fromEntries(groups.map((g) => [g, placeLabels(g)]))
 const ticksY = Array.from({ length: 6 }, (_, i) => (yMax / 5) * i)
 const mark = (p: any, s: string, cx: number, cy: number) =>
   s === "square" ? `<rect x="${cx - 6}" y="${cy - 6}" width="12" height="12"/>` :
@@ -44,18 +81,19 @@ const mark = (p: any, s: string, cx: number, cy: number) =>
     {groups.map((g, gi) => <g data-group={g} style={gi === 0 ? "" : "display:none"}>
       {points.filter((p) => shown(p, g)).map((p) => {
         const cx = x(p.correctness), cy = y(p.tokens_median)
+        const tag = placed[g].get(p)
         const s = p.model === "all" ? "circle" : shape[p.model]
         const label = `${name[p.product]}${p.model !== "all" && models.length > 1 ? `, ${short(p.model)}` : ""}: ${p.passed}/${p.turns} turns passed, ${Math.round(p.tokens_median / 1000)}k tokens per task (median of ${p.runs} runs; middle half ${Math.round(p.tokens_p25 / 1000)}k–${Math.round(p.tokens_p75 / 1000)}k), $${p.cost_per_run_usd.toFixed(2)} per run`
-        return <g fill={p.model.startsWith("pi/") ? "#fff" : colour[p.product]} stroke={colour[p.product]} stroke-width="2">
+        return <g fill={p.model.startsWith("pi/") ? "#fff" : colour[p.product]} stroke={outline[p.product]} stroke-width="2">
           <title>{label}</title>
-          <line x1={cx} x2={cx} y1={y(p.tokens_p25)} y2={y(p.tokens_p75)} stroke-width="2" opacity="0.35" />
+          <line x1={cx} x2={cx} y1={y(p.tokens_p25)} y2={y(p.tokens_p75)} stroke={colour[p.product]} stroke-width="2" opacity="0.4" />
           <Fragment set:html={mark(p, s, cx, cy)} />
-          <text x={cx + 11} y={cy + 4} font-size="12" stroke="none" stroke-width="0" fill="#1a1630">{name[p.product]}{g === "each" && models.length > 1 ? ` · ${short(p.model)}` : ""}</text>
+          {tag?.side && <text x={tag.side === "left" ? cx - 11 : cx + 11} y={cy + 4 + tag.dy} text-anchor={tag.side === "left" ? "end" : "start"} font-size="12" stroke="none" stroke-width="0" fill="#1a1630">{tag.text}</text>}
         </g>
       })}
     </g>)}
   </svg>
-  <figcaption class="note">Each point is a product{models.length > 1 ? " with one model" : ""}: across, the share of turns that passed the answer key; up, the tokens the agent burnt per task (one run's turns together, median of its runs; the line spans the middle half), fewer higher up. Hollow marks: the model in pi; filled: in its vendor's own tool. Tokens aren't the same unit across model vendors, so compare products within a model. Hover a point for its numbers.</figcaption>
+  <figcaption class="note">Each point is a product{models.length > 1 ? " with one model" : ""}: across, the share of turns that passed the answer key; up, the tokens the agent burnt per task (one run's turns together, median of its runs; the line spans the middle half), fewer higher up. Hollow marks: the model in pi; filled: in its vendor's own tool. Tokens aren't the same unit across model vendors, so compare products within a model. Where names would overlap, some are left out: hover a point for its name and numbers.</figcaption>
 </figure>
 <style>
   .effchart svg { width: 100%; height: auto; display: block; }

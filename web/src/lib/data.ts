@@ -63,3 +63,11 @@ export const turnName = (n: number) => (n === 1 ? "First diagram" : n === 2 ? "T
 /** The setups (model and agent tool) of an edition, and a run's setup label from the grid. */
 export const setups = (ed: Any): Any[] => ed.setups ?? []
 export const setupLabel = (ed: Any, id: string): string => setups(ed).find((s: Any) => s.id === id)?.label ?? id
+
+/** Each product's colour on charts: the dominant colour of its logo (its favicon, read
+ * 2026-12-10), ignoring white and the tile's background. Where the logo has several colours in
+ * equal shares (Eraser, FigJam, Mural), the one furthest from the other products' is used. */
+export const BRAND: Record<string, string> = {
+  drawio: "#F08705", eraser: "#1FA3DC", excalidraw: "#6965DB", figma: "#F24E1E", lucid: "#282C33",
+  mermaid: "#E0095F", miro: "#FFD02F", mural: "#008038", tldraw: "#000000", whimsical: "#C850F8",
+}
