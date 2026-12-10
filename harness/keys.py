@@ -53,14 +53,17 @@ def check(models, judges=()):
     for model in list(models) + [("judge", j) for j in judges]:
         who, m = model if isinstance(model, tuple) else ("agent", model)
         m = m.split("/", 1)[1] if m.startswith("pi/") else m
-        if m.startswith("claude"):
-            status, why = check_anthropic("diagram-agent-judges" if who == "judge" else "diagram-agent", m)
-        elif m.startswith("gpt"):
-            status, why = check_openai(m)
-        elif m.startswith("gemini"):
-            status, why = check_google(m)
-        else:
-            continue
+        for attempt in range(3):  # a slow answer once (Vertex AI timing out) isn't a dead key
+            if m.startswith("claude"):
+                status, why = check_anthropic("diagram-agent-judges" if who == "judge" else "diagram-agent", m)
+            elif m.startswith("gpt"):
+                status, why = check_openai(m)
+            elif m.startswith("gemini"):
+                status, why = check_google(m)
+            else:
+                status = 200
+            if status is not None:
+                break
         if status != 200:
             problems.append(f"{who} {m}: {status} {why}")
     if problems:
