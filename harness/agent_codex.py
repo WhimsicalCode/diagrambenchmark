@@ -54,6 +54,12 @@ def _config(product_id, product, model):
              "", "[features]", *[f"{f} = false" for f in OFF], "",
              f"[mcp_servers.{product_id}]", f'url = "{product["mcp_url"]}"',
              'default_tools_approval_mode = "approve"', "tool_timeout_sec = 120"]
+    # the product's official Codex plugin, if it has one: its server's headers (its skills would
+    # need Codex's shell to be read, which the benchmark turns off)
+    from harness import setups
+    extra = (setups.setup_for(product, "codex-cli") or {}).get("headers") or {}
+    if extra:
+        lines.append("http_headers = { " + ", ".join(f"{json.dumps(k)} = {json.dumps(v)}" for k, v in extra.items()) + " }")
     if product["auth"] not in ("none",) and not own:
         lines.append(f'bearer_token_env_var = "{TOKEN_VAR}"')
     return "\n".join(lines) + "\n"
@@ -262,7 +268,8 @@ def run_session(benchmark, product_id, product, prompts, model, out_dir, after_t
                 "exit_code": 0, "thread_id": thread_id,
                 "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started)),
                 "wall_time_s": round(time.time() - started, 1), "turns_completed": len(turn_ends),
-                "turn_ended_at_s": turn_ends, "command": head[1:]}
+                "turn_ended_at_s": turn_ends, "command": head[1:],
+                "setup": __import__("harness.setups", fromlist=["summary"]).summary(product_id, product, "codex-cli")}
     finally:
         shutil.rmtree(home, ignore_errors=True)
         shutil.rmtree(work, ignore_errors=True)

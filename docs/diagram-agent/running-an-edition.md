@@ -220,6 +220,24 @@ Benchmark"): some products put the workspace name in every reply.
 | `uv run -m harness.private commit/verify <edition>` | private-task fingerprints |
 | `uv run -m pytest harness` | the tests (scorer, readers, geometry) |
 
+## Official setups
+
+Each product runs with what its maker ships for each agent tool: its plugin (Claude Code,
+Codex) or extension (Gemini CLI), with the skills bundled in it; skills published apart don't
+count (decided 2026-12-10). They're listed in `products.json` (`setups`), each at a pinned
+commit, and fetched by `harness/setups.py` (`uv run -m harness.setups` lists them). The
+harness keeps its own sign-in: a plugin's server entry gives the address and headers, the
+harness adds its token. Each run records the setup it used (`setup` in its meta).
+
+- Claude Code: the plugin is loaded with `--plugin-dir` (its server entry removed), and the
+  Skill tool is on for every product, as for Claude Code users (its built-in skills too).
+- Codex: only the plugin's headers. Codex reads skills through its shell, which the benchmark
+  turns off (Miro's Codex skills are about code review and specs).
+- Gemini CLI: the extension is installed in the run's home without its server entry (its
+  skills and context come with it); draw.io's extension runs draw.io's local server
+  (`@drawio/mcp`, with `DRAWIO_BROWSER=off`: no browser on the test machine), whose links
+  carry the diagram, read back from them.
+
 ## A run's files
 
 `<data dir>/runs/<task>/<product>/<time>-<n>/`:

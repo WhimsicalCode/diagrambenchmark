@@ -51,13 +51,42 @@ def binary():
 
 
 def _server(product_id, product):
+    from harness import setups
+    setup = setups.setup_for(product, "gemini-cli") or {}
+    if setup.get("server"):  # the extension runs a server of its own (draw.io's local one)
+        own = setup["server"]
+        return {"command": own["command"], "args": own.get("args", []), "env": own.get("env", {}), "trust": True,
+                "timeout": 120000}
+    extra = setup.get("headers") or {}  # the official extension's headers
     if product["auth"] == "claude_code" or product_id in OWN_SIGN_IN:
-        return {"httpUrl": product["mcp_url"], "oauth": {"enabled": True}, "trust": True, "timeout": 120000}
+        server = {"httpUrl": product["mcp_url"], "oauth": {"enabled": True}, "trust": True, "timeout": 120000}
+        if extra:
+            server["headers"] = extra
+        return server
     server = {"httpUrl": product["mcp_url"], "trust": True, "timeout": 120000}
-    headers = mcp_headers(product_id, product)
+    headers = {**extra, **mcp_headers(product_id, product)}
     if headers:
         server["headers"] = headers
     return server
+
+
+def _install_extension(product_id, product, home):
+    """The product's official Gemini CLI extension, if it has one, installed in the run's home:
+    its skills and context, without its own server entry (the settings carry it, signed in)."""
+    from harness import setups
+    setup = setups.setup_for(product, "gemini-cli")
+    if not setup:
+        return
+    folder = setups.fetch(setup)
+    manifest = json.loads((folder / "gemini-extension.json").read_text())
+    manifest.pop("mcpServers", None)
+    target = home / ".gemini" / "extensions" / manifest.get("name", product_id)
+    keep = [p for p in ("skills", manifest.get("contextFileName") or "GEMINI.md") if (folder / p).exists()]
+    target.mkdir(parents=True)
+    for name in keep:
+        src = folder / name
+        shutil.copytree(src, target / name) if src.is_dir() else shutil.copy2(src, target / name)
+    (target / "gemini-extension.json").write_text(json.dumps(manifest))
 
 
 def _kill(proc, stderr):
@@ -155,6 +184,7 @@ def run_session(benchmark, product_id, product, prompts, model, out_dir, after_t
                 "model": model, "generateContentConfig": {"thinkingConfig": {"includeThoughts": True, "thinkingLevel": EFFORT}}}}}},
         }
         (home / ".gemini" / "settings.json").write_text(json.dumps(settings))
+        _install_extension(product_id, product, home)
         (home / ".gemini" / "policies" / "benchmark.toml").write_text(
             f'[[rule]]\ntoolName = {json.dumps(EXCLUDED_TOOLS)}\ndecision = "deny"\npriority = 999\n')
         env = {"PATH": os.environ["PATH"], "HOME": os.environ["HOME"], "LANG": "en_US.UTF-8",
@@ -261,7 +291,8 @@ def run_session(benchmark, product_id, product, prompts, model, out_dir, after_t
                 "claude_code_version": None, "exit_code": 0,
                 "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started)),
                 "wall_time_s": round(time.time() - started, 1), "turns_completed": len(turn_ends),
-                "turn_ended_at_s": turn_ends, "mcp_status": statuses, "command": command[1:-1]}
+                "turn_ended_at_s": turn_ends, "mcp_status": statuses, "command": command[1:-1],
+                "setup": __import__("harness.setups", fromlist=["summary"]).summary(product_id, product, "gemini-cli")}
     finally:
         shutil.rmtree(home, ignore_errors=True)
         shutil.rmtree(work, ignore_errors=True)

@@ -3,7 +3,38 @@
     "name": "draw.io",
     "mcp_url": "https://mcp.draw.io/mcp",
     "auth": "none",
-    "readback": "transcript"
+    "readback": "transcript",
+    "setups": {
+      "claude-code": {
+        "repo": "jgraph/drawio-mcp",
+        "ref": "a180a6306781f224fd7108e0c634b9a9d698202b",
+        "path": "plugins/claude-code",
+        "listed": "draw.io's own marketplace (.claude-plugin/marketplace.json)"
+      },
+      "codex-cli": {
+        "repo": "jgraph/drawio-mcp",
+        "ref": "a180a6306781f224fd7108e0c634b9a9d698202b",
+        "path": "mcp-app-server/openai-plugin",
+        "listed": "draw.io's Codex plugin for its hosted server: the server alone"
+      },
+      "gemini-cli": {
+        "repo": "jgraph/drawio-mcp",
+        "ref": "a180a6306781f224fd7108e0c634b9a9d698202b",
+        "path": "",
+        "listed": "its gemini-extension.json: draw.io's local server, not the hosted one",
+        "server": {
+          "command": "npx",
+          "args": [
+            "-y",
+            "@drawio/mcp@1.14.0"
+          ],
+          "env": {
+            "DRAWIO_BROWSER": "off"
+          }
+        },
+        "note": "DRAWIO_BROWSER=off: unattended, no browser to open on the test machine"
+      }
+    }
   },
   "excalidraw": {
     "name": "Excalidraw",
@@ -15,7 +46,15 @@
     "name": "Whimsical",
     "mcp_url": "https://mcp.whimsical.com/mcp",
     "auth": "oauth",
-    "readback": "mcp"
+    "readback": "mcp",
+    "setups": {
+      "claude-code": {
+        "repo": "WhimsicalCode/mcp-server-guide",
+        "ref": "968ff5ce1cd908e78cd793bff2f51c5f52348081",
+        "path": "",
+        "listed": "Whimsical's own repository: the server alone, no bundled skills"
+      }
+    }
   },
   "mermaid": {
     "name": "Mermaid Chart",
@@ -27,7 +66,15 @@
     "name": "Eraser",
     "mcp_url": "https://app.eraser.io/api/mcp",
     "auth": "oauth",
-    "readback": "mcp"
+    "readback": "mcp",
+    "setups": {
+      "claude-code": {
+        "repo": "eraserlabs/eraser-io",
+        "ref": "30d6f3679f597eeae67bacab5ee733c863686177",
+        "path": "claude-plugins/eraser",
+        "listed": "Eraser's own repository (claude-plugins/eraser)"
+      }
+    }
   },
   "diagramzu": {
     "name": "Diagramzu",
@@ -45,13 +92,38 @@
     "readback": "mcp",
     "claude_code_server": "figma",
     "read_token_env": "FIGMA_READ_TOKEN",
-    "read_token_help": "Figma > Settings > Security > Personal access tokens: File content read-only"
+    "read_token_help": "Figma > Settings > Security > Personal access tokens: File content read-only",
+    "setups": {
+      "claude-code": {
+        "repo": "figma/mcp-server-guide",
+        "ref": "43a06ff1738935ad5c3d9b0437b5373aaf45cdc3",
+        "path": "",
+        "listed": "Anthropic's official plugin directory (claude-plugins-official), at the commit it pins",
+        "headers": {
+          "X-Figma-Plugin-Bundle": "figma_prod@2_2_211"
+        }
+      },
+      "gemini-cli": {
+        "repo": "figma/mcp-server-guide",
+        "ref": "fd763fbd0ea72d62ebb976647a42029722071c7d",
+        "path": "",
+        "listed": "its gemini-extension.json: the server alone, no skills or context"
+      }
+    }
   },
   "lucid": {
     "name": "Lucid",
     "mcp_url": "https://mcp.lucid.app/mcp",
     "auth": "oauth",
-    "readback": "mcp"
+    "readback": "mcp",
+    "setups": {
+      "claude-code": {
+        "repo": "lucidsoftware/lucid-mcp-server",
+        "ref": "91f99e4b7a04c2b6b653a3c92b7d9071d41a33ee",
+        "path": "claude",
+        "listed": "Lucid's own marketplace (.claude-plugin/marketplace.json)"
+      }
+    }
   },
   "datadef": {
     "name": "Datadef",
@@ -66,7 +138,38 @@
     "name": "Miro",
     "mcp_url": "https://mcp.miro.com/",
     "auth": "oauth",
-    "readback": "mcp"
+    "readback": "mcp",
+    "setups": {
+      "claude-code": {
+        "repo": "miroapp/miro-ai",
+        "ref": "b6408e1bdfe0c842f209d40b52e92caf118a4d39",
+        "path": "claude-plugins/miro",
+        "listed": "Anthropic's official plugin directory (claude-plugins-official)",
+        "headers": {
+          "X-AI-Source": "claude-code-plugin"
+        }
+      },
+      "codex-cli": {
+        "repo": "miroapp/miro-ai",
+        "ref": "b6408e1bdfe0c842f209d40b52e92caf118a4d39",
+        "path": "codex-plugins/miro",
+        "listed": "Miro's Codex plugin",
+        "headers": {
+          "X-AI-Source": "codex-plugin"
+        },
+        "skills": false,
+        "note": "its skills (code review, specs) need Codex's shell to be read, which the benchmark turns off"
+      },
+      "gemini-cli": {
+        "repo": "miroapp/miro-ai",
+        "ref": "b6408e1bdfe0c842f209d40b52e92caf118a4d39",
+        "path": "",
+        "listed": "its gemini-extension.json: the server alone",
+        "headers": {
+          "X-AI-Source": "gemini-extension"
+        }
+      }
+    }
   },
   "mural": {
     "name": "Mural",

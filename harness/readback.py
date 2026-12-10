@@ -14,7 +14,30 @@ from harness.graph import Diagram, Edge, Node, clean_label, nearest_node
 
 # ---------------------------------------------------------------- draw.io
 
-DRAWIO_WRITE_TOOLS = ("create_diagram", "create_semantic_diagram")
+DRAWIO_WRITE_TOOLS = ("create_diagram", "create_semantic_diagram",
+                      # draw.io's local server (its Gemini CLI extension): it answers with a link that
+                      # carries the diagram, compressed, as draw.io opens it
+                      "open_drawio_xml", "open_drawio_mermaid", "open_drawio_csv", "create_drawio_file")
+
+
+def drawio_link_content(text):
+    """The diagram a draw.io link carries: ("xml", xml) from #R, or (type, code) from
+    #create={type, compressed, data}; data is base64 of raw-deflated, URI-encoded text."""
+    import base64
+    import urllib.parse
+    import zlib
+    match = re.search(r"https://app\.diagrams\.net/\S*#(R|create=)(\S+)", text or "")
+    if not match:
+        return None, None
+    unpack = lambda data: urllib.parse.unquote(zlib.decompress(base64.b64decode(data), -15).decode())
+    try:
+        if match.group(1) == "R":
+            return "xml", unpack(urllib.parse.unquote(match.group(2)))
+        spec = json.loads(urllib.parse.unquote(match.group(2)))
+        data = unpack(spec["data"]) if spec.get("compressed") else spec.get("data")
+        return spec.get("type"), data
+    except (ValueError, KeyError, zlib.error):
+        return None, None
 
 
 def drawio_from_transcript(calls):
@@ -54,6 +77,11 @@ def last_drawio_mermaid(calls):
                 return None
             if reply.get("mermaid"):
                 return reply["mermaid"]
+    for call in reversed(calls):  # draw.io's local server: the Mermaid its link carries
+        if call["name"].endswith(DRAWIO_WRITE_TOOLS) and not call["is_error"]:
+            kind, data = drawio_link_content(call["result"])
+            if kind:
+                return data if kind == "mermaid" else None
     return None
 
 
@@ -76,8 +104,14 @@ def _last_drawio(calls):
             source = f"result of {call['name']}"
         except (ValueError, AttributeError):
             pass
+        if not xml:
+            kind, data = drawio_link_content(call["result"])
+            if kind == "xml":
+                xml, source = data, f"the diagram in {call['name']}'s link (draw.io's local server)"
         if not xml and call["input"].get("xml"):
             xml, source = call["input"]["xml"], f"xml sent to {call['name']}"
+        if not xml and call["name"].endswith("create_drawio_file") and call["input"].get("content"):
+            xml, source = call["input"]["content"], f"xml sent to {call['name']}"
         if xml:
             return xml, source
     return None, None

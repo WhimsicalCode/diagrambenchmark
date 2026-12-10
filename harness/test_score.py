@@ -345,3 +345,18 @@ def test_mural_unattached_connector_end_stops_at_a_shape():
                  "properties": {"startRefId": None, "endRefId": "t", "points": [{"x": 180, "y": 0}, {"x": 0, "y": 0}, {"x": 0, "y": 543}, {"x": 180, "y": 543}]}}}
     d = mural_from_widgets(listed, raw)
     assert (d.edges[0].source, d.edges[0].target) == ("h", "t")
+
+
+def test_drawio_local_server_link_decoded():
+    import base64, urllib.parse, zlib
+    from harness.readback import drawio_from_transcript
+    xml = ('<mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>'
+           '<mxCell id="a" value="Start" vertex="1" parent="1"><mxGeometry x="0" y="0" width="80" height="40" as="geometry"/></mxCell>'
+           '</root></mxGraphModel>')
+    c = zlib.compressobj(9, zlib.DEFLATED, -15)
+    data = base64.b64encode(c.compress(urllib.parse.quote(xml).encode()) + c.flush()).decode()
+    url = "https://app.diagrams.net/?grid=0&pv=0&border=10&edit=_blank#R" + urllib.parse.quote(data, safe="")
+    call = {"name": "mcp__drawio__open_drawio_xml", "is_error": False, "input": {"content": "<other/>"},
+            "result": f"Draw.io Editor URL:\n{url}\n\nNo browser was opened."}
+    d = drawio_from_transcript([call])
+    assert [n.label for n in d.nodes] == ["Start"], d.notes
