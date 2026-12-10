@@ -309,3 +309,28 @@ def test_lucid_sequence_notes_read():
     d = lucid_from_regions([{"sequenceDiagrams": [{"plantUmlString": uml}]}])
     assert d.sequence_notes == [{"label": "client_id,\ncode_challenge", "order": 1.5,
                                  "over": ["participant:Browser", "participant:Server"]}]
+
+
+def test_eraser_code_positions_from_its_drawio_export(monkeypatch):
+    from harness import readback_mcp
+    from harness.eraser_dsl import parse
+    d = parse('api [label: "API"]\ndb [label: "DB"]\napi > db')
+    xml = ('<mxfile><diagram><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>'
+           '<mxCell id="2" value="API" style="shape=image" vertex="1" parent="1"><mxGeometry x="10" y="20" width="50" height="50" as="geometry"/></mxCell>'
+           '<mxCell id="3" value="DB" style="shape=image" vertex="1" parent="1"><mxGeometry x="10" y="300" width="50" height="50" as="geometry"/></mxCell>'
+           '</root></mxGraphModel></diagram></mxfile>')
+    monkeypatch.setattr(readback_mcp, "call_tool", lambda *a, **k: ('{"format": "drawio"}\n' + xml, False))
+    readback_mcp.eraser_positions("eraser", {}, ("f", "d"), d)
+    assert {n.label: n.y for n in d.nodes} == {"API": 20.0, "DB": 300.0}
+
+
+def test_below_unchecked_when_no_positions_were_read():
+    from harness.graph import Diagram, Edge, Node
+    from harness.score import score
+    d = Diagram(product="eraser", nodes=[Node(id="a", label="API", kind="x"), Node(id="b", label="DB", kind="x")],
+                edges=[Edge(id="e", source="a", target="b", label="")])
+    spec = {"nodes": {"api": {"all": ["api"]}, "db": {"all": ["db"]}}, "edges": [["api", "db"]], "below": [["db", "all"]]}
+    assert not score(d, spec)["passed"]
+    d.notes.append("positions: none read: Eraser's draw.io export failed (x)")
+    result = score(d, spec)
+    assert result["passed"] and result["unchecked"] == ["db: no positions to check"]

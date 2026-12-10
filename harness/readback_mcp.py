@@ -29,7 +29,18 @@ async def _call(url, token, name, arguments, want_image=False):
                     if result.is_error or not images:
                         raise RuntimeError(f"{name} returned no image")
                     return base64.b64decode(images[0].data)
-                return "\n".join(getattr(c, "text", "") or "" for c in result.content), result.is_error
+                parts = []
+                for c in result.content:
+                    if c.type == "resource":  # an embedded file (Eraser's draw.io export): its text
+                        res = c.resource
+                        if getattr(res, "text", None):
+                            parts.append(res.text)
+                        elif getattr(res, "blob", None):
+                            import base64
+                            parts.append(base64.b64decode(res.blob).decode("utf-8", "replace"))
+                    else:
+                        parts.append(getattr(c, "text", "") or "")
+                return "\n".join(parts), result.is_error
 
 
 # Every read-back reply is recorded with the turn (readback-raw.json), so a turn can be
@@ -392,6 +403,44 @@ def eraser_code_from_transcript(calls):
     return None, None
 
 
+NO_POSITIONS = "positions: none read"  # a read-back with no positions to check at all
+
+
+def eraser_positions(product_id, product, ids, diagram):
+    """A diagram written as code has no positions: Eraser lays it out when it draws it. Its
+    own draw.io export (the Export menu) has that layout, every node with its label and box,
+    the same as its PNG and SVG (checked 2026-12-10: 11 of 11 icons one constant offset
+    apart). Each node takes the box of the export's node with the same label."""
+    from harness.readback import drawio_from_xml
+    file_id, diagram_id = ids
+    try:
+        text, is_error = call_tool(product_id, product, "export_diagram", {
+            "fileId": file_id, "diagramId": diagram_id, "format": "drawio", "returnAs": "stream"})
+        start = text.find("<mxfile") if not is_error else -1
+        if start < 0:
+            raise RuntimeError(text[:150])
+        exported = drawio_from_xml(text[start:text.rindex("</mxfile>") + len("</mxfile>")])
+    except Exception as error:  # noqa: BLE001 (an old run's recording has no export)
+        diagram.notes.append(f"{NO_POSITIONS}: Eraser's draw.io export failed ({str(error)[:120]})")
+        return
+    boxes = {}
+    for n in exported.nodes:
+        if n.box():
+            boxes.setdefault(_norm_label(n.label), []).append(n)
+    placed = 0
+    for n in diagram.nodes:
+        found = boxes.get(_norm_label(n.label))
+        if found:
+            m = found.pop(0)
+            n.x, n.y, n.w, n.h = m.x, m.y, m.w, m.h
+            placed += 1
+    diagram.notes.append(f"positions from Eraser's draw.io export: {placed}/{len(diagram.nodes)} nodes placed")
+
+
+def _norm_label(label):
+    return re.sub(r"\s+", " ", (label or "").strip().lower())
+
+
 def eraser(product_id, product, calls):
     from harness import eraser_dsl
     map_id = eraser_map_id(calls)
@@ -404,6 +453,8 @@ def eraser(product_id, product, calls):
     if data and data.get("code") and not data.get("freeformDefinition"):
         diagram = eraser_code(data.get("diagramType"), data["code"])
         diagram.source = f"{data.get('diagramType')} code read back through Eraser's MCP get_diagram"
+        if data.get("diagramType") not in ("sequence-diagram", "entity-relationship-diagram"):
+            eraser_positions(product_id, product, eraser_ids(calls), diagram)
         return diagram
     if not data:
         kind, code = eraser_code_from_transcript(calls)

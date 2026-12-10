@@ -366,6 +366,11 @@ def score_steps(diagram, checklist):
     missing_edges = [x for x in missing_edges if not x.endswith(" should be gone")]
     groups_missing = _groups(diagram, checklist, mapping)
     below = _below(diagram, checklist, mapping)
+    # a read-back with no positions at all (an Eraser diagram written as code, before its
+    # positions were read from its export): "at the bottom" can't be checked, so it isn't failed
+    unchecked = [p for p in below if p.endswith("no positions to check")] \
+        if any(n.startswith("positions: none read") for n in diagram.notes) else []
+    below = [p for p in below if p not in unchecked]
     lanes = _lanes(diagram, checklist, mapping)
     wording = _wording(diagram, checklist)
     missing_nodes = [s for s, n in mapping.items() if not n]
@@ -382,6 +387,7 @@ def score_steps(diagram, checklist):
         "unlabelled_branches": unlabelled,
         "missing_groups": [g["members"] for g in groups_missing],
         "position_problems": below,
+        "unchecked": unchecked,
         "lane_problems": lanes,
         "wording_problems": wording,
         "decision_shapes": sum(1 for s in decisions if mapping.get(s) and any(
