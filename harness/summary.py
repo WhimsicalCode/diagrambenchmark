@@ -169,6 +169,10 @@ def reasons(t, most=3):
     """Why a turn failed, in a line: what the checklist found missing or wrong."""
     found = list(t.get("object_problems") or []) + [f"{label}: {item}" if label else item
                                                     for key, label in REASONS for item in t.get(key) or []]
+    if t.get("untitled_groups"):  # sorting tasks: groups the reader couldn't find a title for
+        found.append(f"{t['untitled_groups']} group(s) without a title")
+    if t.get("agreement") is not None and t.get("agreement_needed") and t["agreement"] < t["agreement_needed"]:
+        found.append(f"groups agree {t['agreement']:.2f} with the key (needs {t['agreement_needed']})")
     found = [x.replace(" -> ", " → ") for x in found]
     if not found and not t["passed"]:
         found = [f"{t.get('steps_found', '?')} steps found"]

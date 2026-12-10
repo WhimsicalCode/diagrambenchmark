@@ -148,7 +148,32 @@ def match_nodes(diagram, checklist):
             del chosen[step]
 
     search(0, {})
+    if COPIES:
+        # a step drawn more than once (the same name in two boxes, to keep lines short): every
+        # copy is that step, so a connection drawn to any copy counts
+        norm = lambda t: re.sub(r"\s+", " ", t.strip().lower())
+        taken = {i for v in best.values() for i in _ids(v)}
+        for step, value in list(best.items()):
+            if step in multi or value is None or isinstance(value, (list, set, tuple)):
+                continue
+            node = diagram.node(value)
+            copies = [n.id for n in nodes if n.id != value and n.id not in taken and norm(n.label) == norm(node.label)]
+            if copies:
+                best[step] = [value] + copies
     return best
+
+
+COPIES = False  # pending a decision (2026-12-10): copies of a step count as that step
+
+
+def _text_inside_top(diagram, container):
+    """Free text inside a container, in its top part: the container's title."""
+    x0, y0, x1, y1 = container.box()
+    for t in diagram.texts:
+        cx, cy = t["x"] + t["w"] / 2, t["y"] + t["h"] / 2
+        if x0 <= cx <= x1 and y0 <= cy <= y0 + max(80, 0.25 * (y1 - y0)) and t["label"].strip():
+            return t["label"]
+    return None
 
 
 def _ids(value):
@@ -798,6 +823,8 @@ def score_clusters(diagram, checklist):
             container = diagram.node(group)
             if container and container.label.strip():
                 continue
+            if container and container.box() and _text_inside_top(diagram, container):
+                continue  # titled by free text across its top (a FigJam section's heading)
             members = [matched[i] for i in matched if groups[i] == group]
             if not container and _title_near(diagram, nodes, members, set(taken)):
                 continue

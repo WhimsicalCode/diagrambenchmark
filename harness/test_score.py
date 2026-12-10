@@ -360,3 +360,12 @@ def test_drawio_local_server_link_decoded():
             "result": f"Draw.io Editor URL:\n{url}\n\nNo browser was opened."}
     d = drawio_from_transcript([call])
     assert [n.label for n in d.nodes] == ["Start"], d.notes
+
+
+def test_group_titled_by_text_across_its_top():
+    from harness.graph import Diagram, Node
+    from harness.score import _text_inside_top
+    d = Diagram(product="figma", nodes=[Node(id="s", label="", kind="section", x=0, y=0, w=400, h=300, is_container=True)])
+    d.note_text("Close an account", 20, 20, 200, 30)
+    d.note_text("a stray note", 20, 250, 100, 20)
+    assert _text_inside_top(d, d.nodes[0]) == "Close an account"
