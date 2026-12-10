@@ -71,9 +71,9 @@
   },
   "lucid": {
    "plan": "Individual",
-   "price": null,
+   "price": "€15 a month",
    "source": "https://lucid.co/pricing",
-   "read": null
+   "read": "2026-12-10"
   },
   "miro": {
    "plan": "Business",
