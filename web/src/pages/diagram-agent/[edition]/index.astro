@@ -31,7 +31,7 @@ const cantReach = (s: any, p: string) => s.couldnt_connect.some((c: any) => c[0]
   <h1>Diagram Agent: {e}</h1>
   <p class="lede">{SU.length > 1
     ? `Each product's MCP server, used by ${SU.length} setups (${[...new Set(SU.map((s: any) => s.model_name))].join(", ")}, each in its vendor's own agent tool and in pi) on ${ed.tasks.length} real-world tasks, then checked against an answer key by a script.`
-    : `Each product's MCP server, used by the same agent (${ed.agent?.model}, ${ed.agent?.client}) on ${ed.tasks.length} real-world tasks, then checked against an answer key by a script.`} Run by Whimsical, which is one of the products: where another product does better, this page says so.</p>
+    : `Each product's MCP server, used by the same agent (${SU[0]?.label ?? `${ed.agent?.model}, ${ed.agent?.client}`}) on ${ed.tasks.length} real-world tasks, then checked against an answer key by a script.`} Run by Whimsical, which is one of the products: where another product does better, this page says so.</p>
   <div class="verdicts">
     <p><b>{list(leaders)}</b> {leaders.length > 1 ? "pass" : "passes"} the most turns: {leaders[0].passed} of {leaders[0].turns} ({pct(leaders[0].passed, leaders[0].turns)}%).{next && ` ${list(nextTied)} ${nextTied.length > 1 ? "are joint" : "is"} ${ordinal(next.place)}, ${leaders[0].passed - next.passed} behind.`}</p>
     <p>On the public tasks alone, <b>{name[byPublic[0].product]}</b> leads with {byPublic[0].public.passed} of {byPublic[0].public.turns}.</p>

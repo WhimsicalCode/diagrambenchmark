@@ -17,6 +17,7 @@ import time
 from pathlib import Path
 
 CLAUDE_CODE_VERSION = "2.1.332"
+EFFORT = "medium"  # the protocol: every model at medium effort, set explicitly (not the tool's default)
 PRIVATE_DIR = Path(os.environ.get("TDB_PRIVATE_DIR", "~/.config/thediagrambenchmark")).expanduser()
 CACHE_DIR = Path(os.environ.get("TDB_CACHE_DIR", "~/.cache/thediagrambenchmark")).expanduser()
 
@@ -105,7 +106,7 @@ def run_session(benchmark, product_id, product, prompts, model, out_dir, after_t
             # not --bare: it sets CLAUDE_CODE_SIMPLE, which takes tool search away; the fresh
             # HOME, config and working directories below keep the session isolated instead
             str(claude_binary()), "-p",
-            "--model", model,
+            "--model", model, "--effort", EFFORT,
             "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
             # no built-in tools but ToolSearch: with it, MCP tools load on demand, as Claude
             # Code users get them by default (tool search); without it, they'd load upfront
@@ -167,7 +168,7 @@ def run_session(benchmark, product_id, product, prompts, model, out_dir, after_t
             exit_code = "timeout" if timed_out else proc.returncode
         return {
             "benchmark": benchmark, "product": product_id, "mcp_url": product["mcp_url"], "model": model,
-            "claude_code_version": CLAUDE_CODE_VERSION, "exit_code": exit_code,
+            "claude_code_version": CLAUDE_CODE_VERSION, "effort": EFFORT, "exit_code": exit_code,
             "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started)),
             "wall_time_s": round(time.time() - started, 1), "turns_completed": len(turn_ends),
             "turn_ended_at_s": turn_ends,

@@ -10,7 +10,7 @@ const words: Record<string, string> = { lost_runs: "Runs lost to the test or a c
   <p class="crumbs"><a href={url.edition(e)}>Diagram Agent {e}</a> / method</p>
   <h1>How the Diagram Agent benchmark works</h1>
   <ul>
-    <li><b>One agent for every product:</b> {ed.agent?.model} in {ed.agent?.client}, connected to one product's MCP server at a time, told in the same words for every product which one to use.</li>
+    <li><b>{(ed.setups?.length ?? 0) > 1 ? "The same agents for every product" : "One agent for every product"}:</b> {ed.setups?.length ? ed.setups.map((s: any) => s.label).join(", ") : `${ed.agent?.model} in ${ed.agent?.client}`}, connected to one product's MCP server at a time, told in the same words for every product which one to use.</li>
     <li><b>Real material:</b> each task gives a real public document and asks for a diagram of it, then a change.</li>
     <li><b>Checked against an answer key,</b> on what is read back from the product itself, by a script: the same diagram always gets the same verdict.</li>
     <li><b>Layout, a second number:</b> three judges from three vendors look at each picture without knowing the product or task. {ed.judges.map((j: string) => <span style={`color:${JUDGE_NAMES[j]?.colour}`}>{JUDGE_NAMES[j]?.vendor} ({j}) </span>)}</li>

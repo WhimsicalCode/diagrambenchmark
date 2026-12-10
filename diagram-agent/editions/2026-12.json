@@ -6,15 +6,26 @@
   "end": null,
   "hours": 48
  },
- "runs_per_task_and_product": 5,
+ "runs_per_task_and_product": 2,
  "agent": {
-  "client": "Claude Code 2.1.332, pinned",
-  "model": "claude-sonnet-5-5"
+  "harness": "native: each model in its vendor's own agent tool, pinned; medium effort",
+  "setups": [
+   {
+    "model": "claude-opus-5-5",
+    "client": "Claude Code 2.1.332"
+   },
+   {
+    "model": "gpt-6.2-sol",
+    "client": "Codex CLI 0.172.0"
+   },
+   {
+    "model": "gemini-4-neon",
+    "client": "Gemini CLI 0.72.0"
+   }
+  ]
  },
  "judges": [
-  "claude-opus-5-5",
-  "gpt-6.2-astra",
-  "gemini-4-hydrogen"
+  "claude-opus-5-5"
  ],
  "rules": {
   "lost_runs": "A run lost to the test or a connection, not to the product (a server that doesn't connect at session start, a sign-in token that expires, an error from the read-back API) is set aside with its reason and run again within the run window. Each one is listed with the results.",
