@@ -211,7 +211,9 @@ def stay_awake():
 
 
 def run(task_ids, product_ids, runs, models, judge=True, top_up=False, edition=None):
-    from harness import servers
+    from harness import keys, servers
+    from harness import judge as judging
+    keys.check(models if not isinstance(models, str) else [models], judging.JUDGES if judge else ())
     stay_awake()
     products = load_products()
     tasks = {task_id: load_task(task_id) for task_id in task_ids}

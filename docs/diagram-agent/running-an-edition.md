@@ -203,6 +203,7 @@ Benchmark"): some products put the workspace name in every reply.
 | `uv run -m harness.run run ... --top-up` | only the runs missing to reach `--runs` per task and product |
 | `uv run -m harness.run run ... --edition 2026-12` | runs that belong to an edition (`--top-up` then counts only its runs) |
 | `uv run -m harness.run set-aside <run dir> --why "…" --kind connection\|sign-in\|harness\|product-service` | a run lost to the test or a connection: moved to `discarded/`, logged in the edition's records |
+| `uv run -m harness.keys [MODEL...]` | check every agent and judge key answers (each batch does this first, and stops if one doesn't) |
 | `uv run -m harness.servers <product>...` | what a product's MCP server offers (version, instructions, tools) |
 | `uv run -m harness.site_export --edition E --order <batch>...` | the site's data for an edition (`<data dir>/site/`); then `cd web && npm run dev` |
 | `uv run -m harness.site_serve` then `tailscale serve --bg 4322` | the built site (`web/dist`) on the tailnet, only to the logins in `<private dir>/site-viewers`; stop with `tailscale serve --https=443 off` |
