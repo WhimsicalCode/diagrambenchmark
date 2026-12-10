@@ -339,7 +339,10 @@ Private tasks may also use these checklist types (tests in `harness/test_private
   (Mural's raw state: shape types, connector ends `startRefId`/`endRefId`, labels, parents);
   the picture is Mural's own `get_canvas_screenshot`. It can't delete a mural: cleanup
   deletes every widget and renames it. Daily allowance: 1,000 tool calls and 200
-  screenshots (`check_usage`), reset at 00:00 UTC: an edition's Mural runs may need two days.
+  screenshots (`check_usage`), reset at 00:00 UTC, the same on the free plan and on Team+
+  (checked 2026-12-10). A run uses about 30 calls and 5 screenshots, agent and harness
+  together: an edition's 60 Mural runs need two days, split across midnight UTC. Team+ is
+  for the free plan's limit on boards, not the MCP allowance.
 - **tldraw edits and reads only boards open in a browser tab.** The harness plays the user
   who opens the link: for each tldraw run, a browser signed in as the test account
   (`uv run -m harness.login tldraw --browser`) opens every board named in the session as
