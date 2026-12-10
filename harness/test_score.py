@@ -334,3 +334,14 @@ def test_below_unchecked_when_no_positions_were_read():
     d.notes.append("positions: none read: Eraser's draw.io export failed (x)")
     result = score(d, spec)
     assert result["passed"] and result["unchecked"] == ["db: no positions to check"]
+
+
+def test_mural_unattached_connector_end_stops_at_a_shape():
+    from harness.readback_mcp import mural_from_widgets
+    listed = [{"widget_id": "h", "widget_type": "shape", "text": "Employee", "position_x": 790, "position_y": 1910, "width": 484, "height": 54},
+              {"widget_id": "t", "widget_type": "shape", "text": "PK EmployeeId", "position_x": 790, "position_y": 1964, "width": 484, "height": 600},
+              {"widget_id": "c", "widget_type": "connector", "text": "ReportsTo", "position_x": 610, "position_y": 1937, "width": 180, "height": 543}]
+    raw = {"c": {"id": "c", "type": "murally.widget.ArrowWidget", "x": 610, "y": 1937,
+                 "properties": {"startRefId": None, "endRefId": "t", "points": [{"x": 180, "y": 0}, {"x": 0, "y": 0}, {"x": 0, "y": 543}, {"x": 180, "y": 543}]}}}
+    d = mural_from_widgets(listed, raw)
+    assert (d.edges[0].source, d.edges[0].target) == ("h", "t")

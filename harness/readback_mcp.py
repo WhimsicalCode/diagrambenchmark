@@ -1189,7 +1189,7 @@ def mural_from_widgets(listed, raw):
         kind = r.get("type", w.get("widget_type", "")).replace("murally.widget.", "")
         box = dict(x=w.get("position_x"), y=w.get("position_y"), w=w.get("width"), h=w.get("height"))
         if "arrow" in kind.lower() or w.get("widget_type") == "connector":
-            arrows.append((w, props))
+            arrows.append((w, props, r))
         elif kind in ("ShapeWidget", "StickyNoteWidget", "sticky") or w.get("widget_type") in ("shape", "sticky", "sticky_note"):
             shape = props.get("shapeType") or kind
             diagram.nodes.append(Node(id=w["widget_id"], label=_markdown_plain(props.get("text") or w.get("text")),
@@ -1217,9 +1217,23 @@ def mural_from_widgets(listed, raw):
             diagram.note_text(_markdown_plain(w["text"]), **{k: v for k, v in zip("xywh", box.values())})
     cell_table = {c["id"]: (c.get("properties") or {}).get("parentId") for c in raw.values()
                   if c.get("type", "").endswith("TableCellWidget")}
-    for w, props in arrows:
+    from harness.graph import nearest_node
+    for w, props, r in arrows:
         start, end = props.get("startRefId"), props.get("endRefId")
         start, end = cell_table.get(start, start), cell_table.get(end, end)  # a cell's arrow is its table's
+        points = props.get("points") or []
+        if points and w.get("position_x") is not None and w.get("position_y") is not None:
+            # points are relative to the arrow's own x, y, which are relative to its parent area:
+            # its absolute origin from list_widgets' absolute box, whose corner is the lowest point
+            ox = w["position_x"] - min(p["x"] for p in points)
+            oy = w["position_y"] - min(p["y"] for p in points)
+            at = lambda p: (ox + p["x"], oy + p["y"])
+
+            # an end Mural left unattached: the shape it stops at (within 40 px), as for Excalidraw.
+            # An attached end keeps its attachment: Mural's stored points can be stale after
+            # shapes move (and an attachment can be too: no way to tell from the data alone)
+            start = start or nearest_node(diagram.nodes, at(points[0]))
+            end = end or nearest_node(diagram.nodes, at(points[-1]))
         if props.get("startTipType", "none") not in ("none", None) and props.get("endTipType", "none") in ("none", None):
             start, end = end, start
         label = " ".join(l.get("text", "") for l in ((props.get("label") or {}).get("labels") or [])) or w.get("text", "")
