@@ -44,6 +44,30 @@ REASON_KEYS = [("missing_steps", "missing step"), ("missing_connections", "missi
                ("missing_dates", "missing date"), ("position_problems", "position"), ("lane_problems", "lanes"),
                ("group_problems", "groups"), ("wording_problems", "wording"), ("object_problems", "object")]
 
+# Each run's setup: the model, and the agent tool it ran in, its vendor's own ("native") or pi
+TOOLS = {"claude": ("claude-code", "Claude Code"), "gpt": ("codex-cli", "Codex CLI"), "gemini": ("gemini-cli", "Gemini CLI")}
+MODEL_NAMES = {"claude-opus-5-5": "Opus 5.5", "claude-sonnet-5-5": "Sonnet 5.5", "gpt-6.2-sol": "GPT-6.2 Sol",
+               "gemini-4-neon": "Gemini 4 Neon"}
+# Agent tools that can't sign in to a product's server at all: their runs are shown, not counted
+CANT_CONNECT = {
+    ("gemini-cli", "figma"): "couldn't connect: Gemini CLI rejects Figma's sign-in (its OAuth origin check: "
+                             "https://www.figma.com doesn't match https://api.figma.com)",
+    ("pi", "figma"): "couldn't connect: Figma refuses pi's sign-in (client registration answers 403)",
+}
+
+
+def setup_of(run_as):
+    """A run's setup from its run_as ("claude-opus-5-5", "pi/gpt-6.2-sol"): an id for URLs,
+    the model, the tool, and whether the tool is the model vendor's own or pi."""
+    run_as = run_as or "claude-sonnet-5-5"
+    in_pi = run_as.startswith("pi/")
+    model = run_as[3:] if in_pi else run_as
+    tool, tool_name = ("pi", "pi") if in_pi else TOOLS.get(model.split("-")[0], ("unknown", "unknown"))
+    return {"id": run_as.replace("/", "-"), "run_as": run_as, "model": model,
+            "model_name": MODEL_NAMES.get(model, model), "tool": tool, "tool_name": tool_name,
+            "harness": "pi" if in_pi else "native",
+            "label": f"{MODEL_NAMES.get(model, model)} in {tool_name}"}
+
 
 def slug(task_id):
     return task_id.replace("/", "-")
@@ -172,7 +196,13 @@ def tokens(usage):
 
 def run_record(r, task_rec, hide):
     run_dir, meta = r["dir"], r["meta"]
-    n = int(run_dir.name.rsplit("-", 1)[1])
+    # the run's key in URLs and files: the folder name after its time ("pi_gpt-6.2-sol-1"), unique
+    # across models; runs from before models were named keep their number
+    n = run_dir.name.split("Z-", 1)[1] if "Z-" in run_dir.name else run_dir.name.rsplit("-", 1)[1]
+    setup = setup_of(meta.get("run_as") or meta.get("model"))
+    product_calls = sum(1 for c in transcript.tool_calls(transcript.load(run_dir / "transcript.jsonl"))
+                        if c["name"].startswith(f"mcp__{r['product']}__"))
+    cant_connect = CANT_CONNECT.get((setup["tool"], r["product"])) if not product_calls else None
     private_hidden = hide and task_rec["visibility"] == "private"
     texts = [p.read_text() for p in run_dir.rglob("*") if p.is_file() and p.suffix in (".jsonl", ".json", ".txt")]
     red = Redactor(texts)
@@ -183,6 +213,8 @@ def run_record(r, task_rec, hide):
         k = t["turn"]
         td = run_dir / f"turn-{k}"
         state, why = outcome(r, t)
+        if cant_connect:
+            state, why = "na", "not counted: " + cant_connect
         calls_all = transcript.tool_calls(transcript.up_to_turn(events, k), saved_dir=run_dir / "tool-results")
         before = len(transcript.tool_calls(transcript.up_to_turn(events, k - 1), saved_dir=run_dir / "tool-results")) if k > 1 else 0
         diagram = json.loads((td / "diagram.json").read_text()) if (td / "diagram.json").exists() else {}
@@ -216,13 +248,13 @@ def run_record(r, task_rec, hide):
         turns.append(turn)
     return {
         "format": FORMAT, "task": task_rec["id"], "product": r["product"], "n": n,
-        "model": meta.get("run_as", meta.get("model")),
+        "model": meta.get("run_as", meta.get("model")), "setup": setup, "couldnt_connect": cant_connect,
         "agent": meta.get("agent") or ("claude-code" if meta.get("claude_code_version") else None),
         "visibility": task_rec["visibility"],
         "passed_all": all(t["passed"] for t in turns),
-        "counted": not limited(r) and not any(unreadable(r, t["turn"]) for t in r["score"]["turns"]),
+        "counted": not cant_connect and not limited(r) and not any(unreadable(r, t["turn"]) for t in r["score"]["turns"]),
         "started_at": meta.get("started_at"), "wall_time_s": meta.get("wall_time_s"),
-        "provenance": {k2: meta.get(k2) for k2 in ("claude_code_version", "model", "mcp_url", "harness_commit",
+        "provenance": {k2: meta.get(k2) for k2 in ("claude_code_version", "agent", "agent_version", "effort", "model", "mcp_url", "harness_commit",
                                                    "harness_uncommitted", "judges", "judge_prompt_sha256", "server_profile",
                                                    "prompts_sha256", "product_sentence", "batch", "edition")},
         "flags": meta.get("harness_flags") or [],
@@ -270,7 +302,8 @@ def product_record(product_id, product, plan, runs, run_records, hide):
             "fingerprint": profile.get("fingerprint"), "taken_at": profile.get("taken_at"), "when": when},
         "tools": sorted(tools, key=lambda t: (-t["calls"], t["name"])),
         "called_but_not_offered": sorted(t for t in used if offered and t not in offered),
-        "runs": [{"task": rec["task"], "n": rec["n"], "states": [t["state"] for t in rec["turns"]]} for rec in run_records],
+        "runs": [{"task": rec["task"], "n": rec["n"], "setup": rec["setup"]["id"], "states": [t["state"] for t in rec["turns"]]}
+                 for rec in run_records],
     }
 
 
@@ -294,6 +327,21 @@ def efficiency(products, run_records):
                            "tokens_p25": per_run[len(per_run) // 4], "tokens_p75": per_run[(3 * len(per_run)) // 4],
                            "cost_per_run_usd": round(sum(t["session"].get("cost_usd") or 0 for t in turns) / max(len(recs), 1), 4)})
     return {"models": models, "points": points}
+
+
+def setups_record(products, records):
+    out = []
+    for sid in sorted({r["setup"]["id"] for r in records}, key=lambda i: (i.startswith("pi-"), i)):
+        recs = [r for r in records if r["setup"]["id"] == sid]
+        turns = [t for r in recs for t in r["turns"] if t["state"] != "na"]
+        out.append({**recs[0]["setup"], "runs": len(recs),
+                    "passed": sum(t["passed"] for t in turns), "turns": len(turns),
+                    "cost_usd": round(sum(t["session"].get("cost_usd") or 0 for r in recs for t in r["turns"]), 2),
+                    "cost_per_run_usd": round(sum(t["session"].get("cost_usd") or 0 for r in recs for t in r["turns"]) / len(recs), 3),
+                    "tokens_per_run_median": int(statistics.median(sum(t["tokens"]["total"] for t in r["turns"]) for r in recs)),
+                    "couldnt_connect": sorted({(r["product"], r["couldnt_connect"]) for r in recs if r["couldnt_connect"]}),
+                    "scorecard": scorecard([p for p in products if any(r["product"] == p for r in recs)], recs)})
+    return out
 
 
 def scorecard(products, run_records):
@@ -339,8 +387,11 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     declared = json.loads(Path(args.edition_file or BENCHMARK / "editions" / "2026-12.json").read_text())
     products = load_products()
-    runs = [r for r in runs_from_orders(args.order)
-            if not load_task(r["task"]).get("status", "").startswith("retired")]
+    runs, seen = [], set()
+    for r in runs_from_orders(args.order):  # a run found through two batch files counts once
+        if r["dir"] not in seen and not load_task(r["task"]).get("status", "").startswith("retired"):
+            seen.add(r["dir"])
+            runs.append(r)
     product_ids = [p for p in products if any(r["product"] == p for r in runs)]
     task_ids = [t for t in TASKS if any(r["task"] == t for r in runs)] + sorted({r["task"] for r in runs if r["task"] not in TASKS})
     tasks = {t: task_record(t, args.hide_private) for t in task_ids}
@@ -354,7 +405,7 @@ def main():
         print(f"  {rec['task']} · {rec['product']} {rec['n']}: {''.join('✓' if t['passed'] else '✗' for t in rec['turns'])}", flush=True)
     for t in task_ids:
         rec = dict(tasks[t])
-        rec["results"] = [{"product": x["product"], "n": x["n"], "states": [u["state"] for u in x["turns"]],
+        rec["results"] = [{"product": x["product"], "n": x["n"], "setup": x["setup"]["id"], "states": [u["state"] for u in x["turns"]],
                            "pictures": [u["picture"]["page"] if u["picture"] else None for u in x["turns"]],
                            "pictures_unusable": [bool(u["layout"].get("not_rated")) for u in x["turns"]]}
                           for x in records if x["task"] == tasks[t]["id"]]
@@ -379,8 +430,11 @@ def main():
                   for t in task_ids],
         "scorecard": scorecard(product_ids, records),
         "efficiency": efficiency(product_ids, records),
-        "grid": [{"task": x["task"], "product": x["product"], "n": x["n"], "states": [u["state"] for u in x["turns"]],
+        "grid": [{"task": x["task"], "product": x["product"], "n": x["n"], "setup": x["setup"]["id"],
+                  "states": [u["state"] for u in x["turns"]],
                   "reasons": [u["reason_line"] for u in x["turns"]]} for x in records],
+        # each setup (model and agent tool) apart: its own scorecard, cost, and who it couldn't reach
+        "setups": setups_record(product_ids, records),
         "set_aside": [],
         # how many pictures each judge gave a verdict on: a judge that couldn't answer
         # (e.g. out of credits) shows here, and on each picture

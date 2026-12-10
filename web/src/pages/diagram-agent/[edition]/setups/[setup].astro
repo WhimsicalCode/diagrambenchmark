@@ -1,0 +1,48 @@
+---
+import Marks from "../../../../components/Marks.astro"
+import Base from "../../../../layouts/Base.astro"
+import { edition, editions, pct, setups, url } from "../../../../lib/data"
+export function getStaticPaths() {
+  return editions().flatMap((e) => setups(edition(e)).map((s: any) => ({ params: { edition: e, setup: s.id } })))
+}
+const { edition: e, setup: sid } = Astro.params
+const ed = edition(e)
+const su = setups(ed).find((s: any) => s.id === sid)
+const name = Object.fromEntries(ed.products.map((p: any) => [p.id, p.name]))
+const sc = su.scorecard
+const cell = (t: string, p: string) => ed.grid.filter((g: any) => g.task === t && g.product === p && g.setup === sid)
+const cant = Object.fromEntries(su.couldnt_connect)
+---
+<Base title={`${su.label}: Diagram Agent ${e}`} edition={e} ed={ed} here="compare">
+  <p class="crumbs"><a href={url.edition(e)}>Diagram Agent {e}</a> / <a href={url.compare(e)}>setups</a></p>
+  <h1>{su.label}</h1>
+  <p class="lede">{su.model_name}, in {su.harness === "pi" ? "pi, the same agent tool for every model" : `${su.tool_name}, its vendor's own agent tool`}: {su.passed} of {su.turns} counted turns passed ({pct(su.passed, su.turns)}%), over {su.runs} runs.</p>
+  <div class="kv">
+    <span><b>Agent cost</b> ${su.cost_usd.toFixed(2)}, ${su.cost_per_run_usd.toFixed(2)} per run</span>
+    <span><b>Tokens per run</b> {Math.round(su.tokens_per_run_median / 1000)}k (median)</span>
+    {su.couldnt_connect.length > 0 && <span class="bad"><b>Couldn't connect</b> {su.couldnt_connect.map((c: any) => `${name[c[0]]}: ${c[1].replace("couldn't connect: ", "")}`).join("; ")}</span>}
+  </div>
+
+  <h2>Scorecard</h2>
+  <div class="scroll"><table>
+    <tr><th></th><th>Product</th><th class="n">Turns passed</th><th class="n">Clean pictures</th><th class="n">Time per turn</th><th class="n">Tool calls</th><th class="n">Agent cost per turn</th></tr>
+    {sc.map((r: any) => <tr>
+      <td class="place">{cant[r.product] ? "" : r.tied ? `=${r.place}` : r.place}</td>
+      <td><a href={url.product(e, r.product)}>{name[r.product]}</a></td>
+      <td class="n">{cant[r.product] ? <span class="muted">can't connect</span> : <><b>{r.passed}/{r.turns}</b>&nbsp;<span class="muted">{pct(r.passed, r.turns)}%</span></>}</td>
+      <td class="n">{r.rated_pictures ? `${r.clean_pictures}/${r.rated_pictures}` : <span class="muted">not rated</span>}</td>
+      <td class="n">{r.median_turn_seconds ?? "–"} s</td>
+      <td class="n">{r.median_tool_calls ?? "–"}</td>
+      <td class="n">${r.cost_per_turn_usd.toFixed(3)}</td>
+    </tr>)}
+  </table></div>
+
+  <h2>Every run</h2>
+  <div class="scroll"><table class="grid">
+    <tr><th style="text-align:left">Task</th>{sc.map((r: any) => <th><a href={url.product(e, r.product)}>{name[r.product]}</a></th>)}</tr>
+    {ed.tasks.map((t: any) => <tr>
+      <td class="task"><a href={url.task(e, t.id)}><b>{t.title}</b></a><span class="desc">{t.summary}</span></td>
+      {sc.map((r: any) => <td class="cell">{cell(t.id, r.product).map((g: any) => <Marks states={g.states} reasons={g.reasons} href={url.run(e, t.id, r.product, g.n)} />)}</td>)}
+    </tr>)}
+  </table></div>
+</Base>

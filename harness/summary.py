@@ -150,8 +150,15 @@ def unreadable(run, n):
     product = load_products()[run["product"]]
     t = run["score"]["turns"][n - 1]
     notes = " ".join((load(turn_dir / "diagram.json") or {}).get("notes", []))
-    return (product["readback"] == "mcp" and str(t.get("steps_found", "")).startswith("0/")
-            and (not (turn_dir / "readback-raw.json").exists() or "not in the turn's recording" in notes))
+    if not (product["readback"] == "mcp" and str(t.get("steps_found", "")).startswith("0/")
+            and (not (turn_dir / "readback-raw.json").exists() or "not in the turn's recording" in notes)):
+        return False
+    # nothing read because nothing was drawn (the agent asked a question instead) is a failure,
+    # not a turn the harness couldn't read: unreadable only if the agent used the product's tools
+    from harness import transcript
+    events = transcript.up_to_turn(transcript.load(run["dir"] / "transcript.jsonl"), n)
+    return any(c["name"].startswith(f"mcp__{run['product']}__") and not c["is_error"]
+               for c in transcript.tool_calls(events))
 
 
 def limited(run):

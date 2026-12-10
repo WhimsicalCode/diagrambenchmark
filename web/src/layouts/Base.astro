@@ -18,11 +18,12 @@ const { title, edition, ed, here } = Astro.props
         <a class:list={[{ on: here === "edition" }]} href={url.edition(edition)}>Results</a>
         <a class:list={[{ on: here === "products" }]} href={url.edition(edition) + "#products"}>Products</a>
         <a class:list={[{ on: here === "tasks" }]} href={url.edition(edition) + "#tasks"}>Tasks</a>
+        {(ed?.setups?.length ?? 0) > 1 && <a class:list={[{ on: here === "compare" }]} href={url.compare(edition)}>Native vs pi</a>}
         <a class:list={[{ on: here === "method" }]} href={url.method(edition)}>Method</a>
       </>}
     </div></nav>
     <main>
-      {ed && ed.status !== "edition" && <p class="banner">Prototype built from <b>{ed.edition}</b> ({ed.status}), {ed.dates[0]} to {ed.dates[1]}: one run per task and product. Internal: not a published result.</p>}
+      {ed && ed.status !== "edition" && <p class="banner">Prototype built from <b>{ed.edition}</b> ({ed.status}), {ed.dates[0]} to {ed.dates[1]}: one run per task, product{(ed.setups?.length ?? 0) > 1 ? " and setup" : ""}. Internal: not a published result.</p>}
       <slot />
       <footer>Built from the export of <code>harness.site_export</code> (format {ed?.format ?? 1}).</footer>
     </main>

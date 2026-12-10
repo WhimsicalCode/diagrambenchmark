@@ -1,0 +1,62 @@
+---
+import Base from "../../../layouts/Base.astro"
+import { edition, editions, pct, setups, url } from "../../../lib/data"
+export function getStaticPaths() {
+  return editions().filter((e) => setups(edition(e)).some((s: any) => s.harness === "pi")).map((e) => ({ params: { edition: e } }))
+}
+const { edition: e } = Astro.params
+const ed = edition(e)
+const SU = setups(ed)
+const name = Object.fromEntries(ed.products.map((p: any) => [p.id, p.name]))
+const models = [...new Set(SU.map((s: any) => s.model))] as string[]
+const pair = (m: string) => ({ nat: SU.find((s: any) => s.model === m && s.harness === "native"), pi: SU.find((s: any) => s.model === m && s.harness === "pi") })
+const order = ed.scorecard.map((r: any) => r.product)
+const row = (s: any, p: string) => s?.scorecard.find((r: any) => r.product === p)
+const cant = (s: any, p: string) => !!s?.couldnt_connect.some((c: any) => c[0] === p)
+// totals over the products both setups of a model reach, so access differences don't count twice
+const both = (m: string) => { const { nat, pi } = pair(m); return order.filter((p: string) => row(nat, p) && row(pi, p) && !cant(nat, p) && !cant(pi, p)) }
+const sum = (s: any, ps: string[], k: string) => ps.reduce((a: number, p: string) => a + (row(s, p)?.[k] ?? 0), 0)
+const totals = models.map((m) => { const { nat, pi } = pair(m); const ps = both(m)
+  return { m, nat, pi, ps, natP: sum(nat, ps, "passed"), natT: sum(nat, ps, "turns"), piP: sum(pi, ps, "passed"), piT: sum(pi, ps, "turns") } })
+const all = totals.reduce((a, t) => ({ natP: a.natP + t.natP, natT: a.natT + t.natT, piP: a.piP + t.piP, piT: a.piT + t.piT }), { natP: 0, natT: 0, piP: 0, piT: 0 })
+const unreach = (h: string) => SU.filter((s: any) => s.harness === h).flatMap((s: any) => s.couldnt_connect.map((c: any) => `${name[c[0]]} with ${s.model_name}`))
+// each setup's product order, to see whether the ranking holds
+const rank = (s: any) => s.scorecard.filter((r: any) => !cant(s, r.product))
+const sign = (d: number) => (d > 0 ? `+${d}` : d < 0 ? `${d}` : "=")
+---
+<Base title={`Native vs pi: Diagram Agent ${e}`} edition={e} ed={ed} here="compare">
+  <p class="crumbs"><a href={url.edition(e)}>Diagram Agent {e}</a> / native vs pi</p>
+  <h1>Native agent tools against pi</h1>
+  <p class="lede">The same models on the same tasks and products, two ways: each in its vendor's own agent tool ({SU.filter((s: any) => s.harness === "native").map((s: any) => `${s.model_name} in ${s.tool_name}`).join(", ")}), and all in one tool, pi. The question: does the agent tool change which products do well?</p>
+  <div class="verdicts">
+    <p>Over the products both ways reach, <b>native tools pass {all.natP} of {all.natT} turns ({pct(all.natP, all.natT)}%), pi {all.piP} of {all.piT} ({pct(all.piP, all.piT)}%)</b>.</p>
+    {totals.map((t) => <p>{t.nat.model_name}: {t.natP}/{t.natT} in {t.nat.tool_name}, {t.piP}/{t.piT} in pi ({sign(t.piP - t.natP)} in pi), at ${t.nat.cost_per_run_usd.toFixed(2)} and ${t.pi.cost_per_run_usd.toFixed(2)} a run.</p>)}
+    <p>Can't connect natively: {unreach("native").join(", ") || "none"}. In pi: {unreach("pi").join(", ") || "none"}.</p>
+  </div>
+
+  <h2>Turns passed, product by product</h2>
+  <div class="scroll"><table>
+    <tr><th rowspan="2">Product</th>{models.map((m) => <th colspan="3" class="n">{pair(m).nat?.model_name}</th>)}</tr>
+    <tr>{models.map((m) => <><th class="n"><a href={url.setup(e, pair(m).nat.id)}>{pair(m).nat.tool_name}</a></th><th class="n"><a href={url.setup(e, pair(m).pi.id)}>pi</a></th><th class="n muted" title="pi minus native">±</th></>)}</tr>
+    {order.map((p: string) => <tr><td><a href={url.product(e, p)}>{name[p]}</a></td>
+      {models.map((m) => { const { nat, pi } = pair(m); const a = row(nat, p), b = row(pi, p)
+        const cell = (s: any, r: any) => cant(s, p) ? <span class="muted">can't connect</span> : r ? `${r.passed}/${r.turns}` : "–"
+        const d = a && b && !cant(nat, p) && !cant(pi, p) ? b.passed - a.passed : null
+        return <><td class="n">{cell(nat, a)}</td><td class="n">{cell(pi, b)}</td><td class:list={["n", { bad: d !== null && d < 0, good: d !== null && d > 0 }]}>{d === null ? "" : sign(d)}</td></> })}
+    </tr>)}
+  </table></div>
+  <p class="note">±: pi's turns passed minus the native tool's. One run per task, product and setup: a difference of a turn or two is within what reruns of the same setup vary by (11 of 109 turns changed verdict between two identical rounds earlier).</p>
+
+  <h2>The ranking, each way</h2>
+  <div class="scroll"><table>
+    <tr><th class="n">Place</th>{SU.map((s: any) => <th><a href={url.setup(e, s.id)}>{s.model_name}<br /><span class="muted">{s.tool_name}</span></a></th>)}</tr>
+    {order.map((_: string, i: number) => <tr><td class="n">{i + 1}</td>{SU.map((s: any) => { const r = rank(s)[i]; return <td>{r ? <>{r.tied ? "=" : ""}{name[r.product]}{" "}<span class="muted">{r.passed}/{r.turns}</span></> : ""}</td> })}</tr>)}
+  </table></div>
+
+  <h2>Cost and tokens</h2>
+  <div class="scroll"><table>
+    <tr><th>Setup</th><th class="n">Runs</th><th class="n">Agent cost</th><th class="n">Per run</th><th class="n">Tokens per run (median)</th></tr>
+    {SU.map((s: any) => <tr><td><a href={url.setup(e, s.id)}>{s.label}</a></td><td class="n">{s.runs}</td><td class="n">${s.cost_usd.toFixed(2)}</td><td class="n">${s.cost_per_run_usd.toFixed(2)}</td><td class="n">{Math.round(s.tokens_per_run_median / 1000)}k</td></tr>)}
+  </table></div>
+  <p class="note">Cost is priced from each vendor's list prices for the tokens each tool reports. Tokens aren't the same unit across vendors: compare a model with itself, native against pi.</p>
+</Base>

@@ -1,7 +1,7 @@
 ---
 import Marks from "../../../../components/Marks.astro"
 import Base from "../../../../layouts/Base.astro"
-import { edition, editions, img, task, turnName, url } from "../../../../lib/data"
+import { edition, editions, img, setupLabel, task, turnName, url } from "../../../../lib/data"
 export function getStaticPaths() {
   return editions().flatMap((e) => edition(e).tasks.map((t: any) => ({ params: { edition: e, task: t.id } })))
 }
@@ -10,7 +10,8 @@ const ed = edition(e)
 const tk = task(e, t)
 const name = Object.fromEntries(ed.products.map((p: any) => [p.id, p.name]))
 const order = ed.scorecard.map((r: any) => r.product)
-const results = [...tk.results].sort((a: any, b: any) => order.indexOf(a.product) - order.indexOf(b.product))
+const setupOrder = (ed.setups ?? []).map((s: any) => s.id)
+const results = [...tk.results].sort((a: any, b: any) => order.indexOf(a.product) - order.indexOf(b.product) || setupOrder.indexOf(a.setup) - setupOrder.indexOf(b.setup))
 const passedAll = results.filter((r: any) => r.states.every((s: string) => s === "pass")).map((r: any) => name[r.product])
 ---
 <Base title={tk.title} edition={e} ed={ed} here="tasks">
@@ -22,7 +23,7 @@ const passedAll = results.filter((r: any) => r.states.every((s: string) => s ===
     {tk.requires_object && <span><b>Needs</b> the product's own {tk.requires_object === "mindmap" ? "mind-map" : "sequence-diagram"} object</span>}
     {tk.source?.title && <span><b>Source</b> {tk.source.url ? <a href={tk.source.url} target="_blank" rel="noopener">{tk.source.title}</a> : tk.source.title}{tk.source.licence ? ` (${tk.source.licence})` : ""}</span>}
   </div>
-  <p><b>{passedAll.length} of {results.length}</b> products passed every turn{passedAll.length ? `: ${passedAll.join(", ")}` : ""}.</p>
+  <p><b>{passedAll.length} of {results.length}</b> {setupOrder.length > 1 ? "runs" : "products"} passed every turn{passedAll.length && !(setupOrder.length > 1) ? `: ${passedAll.join(", ")}` : ""}.</p>
 
   <h2>The messages</h2>
   {tk.turns.map((turn: any) => turn.prompt ? <details><summary>{turnName(turn.n)} ({turn.prompt.length.toLocaleString()} characters)</summary><div class="msg">{turn.prompt}</div></details> : <p class="muted">{turnName(turn.n)}: kept private.</p>)}
@@ -33,7 +34,7 @@ const passedAll = results.filter((r: any) => r.states.every((s: string) => s ===
     {results.map((r: any) => { const last = r.pictures.length - 1; return (
       <a class="card" href={url.run(e, t, r.product, r.n)}>
         <div class="thumb">{r.pictures[last] ? <img src={img(e, r.pictures[last])} loading="lazy" alt="" /> : <span class="muted">no picture</span>}</div>
-        <b>{name[r.product]}</b> <Marks states={r.states} />
+        <b>{name[r.product]}</b> <Marks states={r.states} />{r.setup && setupOrder.length > 1 && <span class="desc">{setupLabel(ed, r.setup)}</span>}
         <span class="desc">{r.states.length > 1 ? "After the change" : "The diagram"}{r.pictures_unusable?.[last] && <span class="bad"> · picture unusable, see the run</span>}</span>
       </a>) })}
   </div>

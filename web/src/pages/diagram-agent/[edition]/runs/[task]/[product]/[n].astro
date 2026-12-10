@@ -16,8 +16,9 @@ const others = tk.results.filter((r: any) => r.product !== p)
 ---
 <Base title={`${tk.title}: ${pname}`} edition={e} ed={ed}>
   <p class="crumbs"><a href={url.edition(e)}>Diagram Agent {e}</a> / <a href={url.task(e, t)}>{tk.title}</a> / <a href={url.product(e, p)}>{pname}</a></p>
-  <h1>{tk.title}: {pname}, run {rn.n} <Marks states={rn.turns.map((x: any) => x.state)} /></h1>
-  <p class="lede">{pname}, used by {pv.model} in Claude Code {pv.claude_code_version}, on {rn.started_at?.slice(0, 10)}.
+  <h1>{tk.title}: {pname}, {rn.setup && (ed.setups?.length ?? 0) > 1 ? rn.setup.label : `run ${rn.n}`} <Marks states={rn.turns.map((x: any) => x.state)} /></h1>
+  <p class="lede">{pname}, used by {rn.setup?.label ?? pv.model}{pv.agent ? ` (${pv.agent}${pv.agent_version && !String(pv.agent).includes(pv.agent_version) ? ` ${pv.agent_version}` : ""})` : pv.claude_code_version ? ` (Claude Code ${pv.claude_code_version})` : ""}{pv.effort ? `, ${pv.effort} effort` : ""}, on {rn.started_at?.slice(0, 10)}.
+    {rn.couldnt_connect && <b class="bad"> Not counted: {rn.couldnt_connect.replace("couldn't connect: ", "it couldn't connect. ")}.</b>}
     {rn.passed_all ? " Passed every turn." : ` Passed ${rn.turns.filter((x: any) => x.passed).length} of ${rn.turns.length} turns.`}</p>
   <details><summary>How this run was made</summary><div class="kv">
     <span><b>The agent was told</b> "{pv.product_sentence}"</span>

@@ -1,9 +1,9 @@
 ---
 // One run's turns as squares (passed, failed, not counted), optionally linking to the run.
-interface Props { states: string[]; href?: string; reasons?: (string | null)[] }
-const { states, href, reasons = [] } = Astro.props
+interface Props { states: string[]; href?: string; reasons?: (string | null)[]; label?: string }
+const { states, href, reasons = [], label: who } = Astro.props
 const word: Record<string, string> = { pass: "passed", fail: "failed", na: "not counted" }
-const label = states.map((s, i) => `${i === 0 ? "First diagram" : "The change"}: ${reasons[i] || word[s]}`).join(" · ")
+const label = (who ? `${who} · ` : "") + states.map((s, i) => `${i === 0 ? "First diagram" : "The change"}: ${reasons[i] || word[s]}`).join(" · ")
 ---
 {href
   ? <a class="run" href={href} title={label}>{states.map((s) => <i class={`t ${s}`}></i>)}</a>

@@ -20,7 +20,9 @@ const shape: Record<string, string> = Object.fromEntries(models.map((m, i) => [m
 const NAMES: Record<string, string> = { "claude-opus-5-5": "Opus 5.5", "claude-sonnet-5-5": "Sonnet 5.5",
   "gpt-6.2-sol": "GPT-6.2 Sol", "gemini-4-neon": "Gemini 4 Neon" }
 const short = (m: string) => (m.startsWith("pi/") ? `${NAMES[m.slice(3)] ?? m.slice(3)} in pi` : `${NAMES[m] ?? m}`)
-const groups = ["each", ...models, ...(models.length > 1 ? ["all"] : [])]
+// with many setups, every point at once is unreadable: start from each product's average
+const anyPi = models.some((m) => m.startsWith("pi/"))
+const groups = models.length > 3 ? ["all", ...models, "each"] : ["each", ...models, ...(models.length > 1 ? ["all"] : [])]
 const shown = (p: any, g: string) => (g === "each" ? p.model !== "all" : p.model === g)
 const ticksY = Array.from({ length: 6 }, (_, i) => (yMax / 5) * i)
 const mark = (p: any, s: string, cx: number, cy: number) =>
@@ -30,7 +32,7 @@ const mark = (p: any, s: string, cx: number, cy: number) =>
 ---
 <figure class="effchart">
   {groups.length > 1 && <div class="layers" role="group" aria-label="Which points">
-    {groups.map((g, i) => <button type="button" data-group={g} class:list={[{ on: i === 0 }]}>{g === "each" ? "Every model" : g === "all" ? "Average of the models" : short(g)}</button>)}
+    {groups.map((g, i) => <button type="button" data-group={g} class:list={[{ on: i === 0 }]}>{g === "each" ? (anyPi ? "Every setup" : "Every model") : g === "all" ? (anyPi ? "Average of the setups" : "Average of the models") : short(g)}</button>)}
   </div>}
   <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Correctness against tokens per task, per product">
     <g class="axes" font-size="12" fill="#5f5a72">
@@ -44,16 +46,16 @@ const mark = (p: any, s: string, cx: number, cy: number) =>
         const cx = x(p.correctness), cy = y(p.tokens_median)
         const s = p.model === "all" ? "circle" : shape[p.model]
         const label = `${name[p.product]}${p.model !== "all" && models.length > 1 ? `, ${short(p.model)}` : ""}: ${p.passed}/${p.turns} turns passed, ${Math.round(p.tokens_median / 1000)}k tokens per task (median of ${p.runs} runs; middle half ${Math.round(p.tokens_p25 / 1000)}k–${Math.round(p.tokens_p75 / 1000)}k), $${p.cost_per_run_usd.toFixed(2)} per run`
-        return <g fill={colour[p.product]} stroke={colour[p.product]}>
+        return <g fill={p.model.startsWith("pi/") ? "#fff" : colour[p.product]} stroke={colour[p.product]} stroke-width="2">
           <title>{label}</title>
           <line x1={cx} x2={cx} y1={y(p.tokens_p25)} y2={y(p.tokens_p75)} stroke-width="2" opacity="0.35" />
           <Fragment set:html={mark(p, s, cx, cy)} />
-          <text x={cx + 11} y={cy + 4} font-size="12" stroke="none" fill="#1a1630">{name[p.product]}{g === "each" && models.length > 1 ? ` · ${short(p.model)}` : ""}</text>
+          <text x={cx + 11} y={cy + 4} font-size="12" stroke="none" stroke-width="0" fill="#1a1630">{name[p.product]}{g === "each" && models.length > 1 ? ` · ${short(p.model)}` : ""}</text>
         </g>
       })}
     </g>)}
   </svg>
-  <figcaption class="note">Each point is a product{models.length > 1 ? " with one model" : ""}: across, the share of turns that passed the answer key; up, the tokens the agent burnt per task (one run's turns together, median of its runs; the line spans the middle half), fewer higher up. Tokens aren't the same unit across model vendors, so compare products within a model. Hover a point for its numbers.</figcaption>
+  <figcaption class="note">Each point is a product{models.length > 1 ? " with one model" : ""}: across, the share of turns that passed the answer key; up, the tokens the agent burnt per task (one run's turns together, median of its runs; the line spans the middle half), fewer higher up. Hollow marks: the model in pi; filled: in its vendor's own tool. Tokens aren't the same unit across model vendors, so compare products within a model. Hover a point for its numbers.</figcaption>
 </figure>
 <style>
   .effchart svg { width: 100%; height: auto; display: block; }
