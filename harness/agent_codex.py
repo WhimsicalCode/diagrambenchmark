@@ -13,7 +13,7 @@ The transcript comes from the thread's rollout file, which has every call in ord
 the rollout cuts short. Codex reports tokens, not cost: cost is priced from PRICES.
 
 Products signed in through the harness get its token in an environment variable the server
-config names (bearer_token_env_var). Figma and tldraw use Codex's own sign-in, kept as a file in
+config names (bearer_token_env_var). Figma uses Codex's own sign-in, kept as a file in
 the private agents/codex home: copied into the run's home, and copied back afterwards when Codex
 refreshed it.
 """
@@ -34,7 +34,7 @@ EFFORT = "medium"
 # (input, cached input, output) USD per 1M tokens, developers.openai.com/api/docs/pricing, read 2026-12-07.
 PRICES = {"gpt-6.2-sol": (2.00, 0.10, 10.00), "gpt-6.2-astra": (8.00, 0.40, 40.00)}
 OFF = ["shell_tool", "browser_use", "computer_use", "apps", "plugins", "image_generation"]
-OWN_SIGN_IN = ("figma", "tldraw")
+OWN_SIGN_IN = ("figma",)
 TOKEN_VAR = "TDB_MCP_TOKEN"
 
 

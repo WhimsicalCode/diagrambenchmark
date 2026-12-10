@@ -11,7 +11,7 @@ from the server at the start of the run).
 
 One pi process per conversation (`pi --mode rpc`): each message is sent once the previous turn has
 settled, so the server stays connected and tools found earlier stay declared. Each assistant message carries its own usage and cost.
-Figma and tldraw use pi's own sign-in, kept in the private agents/pi folder (to be done).
+Figma uses pi's own sign-in, kept in the private agents/pi folder (Figma refuses pi, 2026-12-09).
 """
 
 import json
@@ -27,7 +27,7 @@ from harness.claude import CACHE_DIR, PRIVATE_DIR, mcp_headers, private_env
 VERSION = "1.8.0"
 EFFORT = "medium"
 PROVIDER = {"claude": "anthropic", "gpt": "openai", "gemini": "google-vertex"}
-OWN_SIGN_IN = ("figma", "tldraw")
+OWN_SIGN_IN = ("figma",)
 _INSTRUCTIONS = {}
 
 
@@ -80,7 +80,7 @@ def run_session(benchmark, product_id, product, prompts, model, out_dir, after_t
         if not own and product["auth"] != "none":
             server["headers"] = mcp_headers(product_id, product)
         (agent_dir / "mcp.json").write_text(json.dumps({"autoEnableCodemode": False, "mcpServers": {product_id: server}}))
-        if own:  # pi's own sign-in to Figma or tldraw, if it was done
+        if own:  # pi's own sign-in to Figma, if it was done
             for f in (PRIVATE_DIR / "agents" / "pi").glob("*.json") if (PRIVATE_DIR / "agents" / "pi").exists() else []:
                 if f.name != "mcp.json":
                     shutil.copy2(f, agent_dir / f.name)

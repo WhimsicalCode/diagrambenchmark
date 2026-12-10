@@ -81,7 +81,10 @@ def _refresh(product_id, data):
     return data
 
 
-async def _login(product_id, server_url):
+async def _login(product_id, server_url, client_metadata_url=None):
+    """Sign in once in a browser. With client_metadata_url, the harness names itself by that URL
+    (a client ID metadata document, which tldraw's sign-in requires: it has no registration
+    endpoint); otherwise it registers as a new client (dynamic registration)."""
     from mcp import ClientSession
     from mcp.client.auth import OAuthClientProvider, TokenStorage
     from mcp.client.streamable_http import streamable_http_client
@@ -130,14 +133,16 @@ async def _login(product_id, server_url):
         await asyncio.get_running_loop().run_in_executor(None, done.wait, 600)
         if "code" not in received:
             raise SystemExit(f"Sign-in failed: {received}")
-        return AuthorizationCodeResult(code=received["code"], state=received.get("state"))
+        # iss: servers that advertise it (tldraw's Clerk) have the library check it (RFC 9207)
+        return AuthorizationCodeResult(code=received["code"], state=received.get("state"), iss=received.get("iss"))
 
     provider = OAuthClientProvider(
         server_url=server_url,
         client_metadata=OAuthClientMetadata(client_name="diagram-client",
                                             redirect_uris=[REDIRECT_URI],
                                             token_endpoint_auth_method="none"),
-        storage=Storage(), redirect_handler=redirect, callback_handler=callback)
+        storage=Storage(), redirect_handler=redirect, callback_handler=callback,
+        client_metadata_url=client_metadata_url)
     async with httpx2.AsyncClient(auth=provider, timeout=60, headers={"User-Agent": USER_AGENT},
                                   event_hooks={"request": [identify]}) as http:
         async with streamable_http_client(server_url, http_client=http) as streams:

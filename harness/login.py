@@ -13,8 +13,8 @@
     uv run -m harness.login key OPENAI_API_KEY_DIAGRAM_AGENT   an API key, typed at a hidden prompt,
                                        saved in the private env file (then checked if it's OpenAI's)
     uv run -m harness.login figma --agent codex|gemini|pi   the agent tool's own sign-in, for products
-                                       whose OAuth the harness can't share across tools (Figma,
-                                       tldraw): in the harness's own home for that tool
+                                       whose OAuth the harness can't share across tools (Figma):
+                                       in the harness's own home for that tool
 
 Credentials stay in the private folder (~/.config/thediagrambenchmark): OAuth tokens in
 tokens/<product>.json, issued tokens in env under the product's `token_env` name.
@@ -128,7 +128,7 @@ def login(product_id, again=False):
         from harness import oauth
         (PRIVATE_DIR / "tokens").mkdir(parents=True, exist_ok=True)
         (PRIVATE_DIR / "tokens").chmod(0o700)
-        asyncio.run(oauth._login(product_id, product["mcp_url"]))
+        asyncio.run(oauth._login(product_id, product["mcp_url"], product.get("client_metadata_url")))
         return
     if product.get("token_help"):
         print(f"Create a token at {product['token_help']} (it's shown only once).")

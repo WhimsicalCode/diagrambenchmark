@@ -77,8 +77,8 @@
   "tldraw": {
     "name": "tldraw",
     "mcp_url": "https://mcp.tldraw.com/mcp",
-    "auth": "claude_code",
-    "claude_code_server": "tldraw",
+    "auth": "oauth",
+    "client_metadata_url": "https://gist.githack.com/david-whimsical/5306c37094a0bb3ce1214a45da2c064b/raw/oauth-client.json",
     "readback": "mcp"
   }
 }

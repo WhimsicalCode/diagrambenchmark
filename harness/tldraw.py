@@ -142,8 +142,9 @@ class Tab:
         """Called with every event of the session: opens any board a tool result names."""
         if event.get("type") != "user":
             return
-        for block in (event.get("message") or {}).get("content") or []:
-            if block.get("type") == "tool_result":
+        content = (event.get("message") or {}).get("content")
+        for block in content if isinstance(content, list) else []:  # a prompt's content is a plain string
+            if isinstance(block, dict) and block.get("type") == "tool_result":
                 text = json.dumps(block.get("content"))
                 for board in set(BOARD_URL.findall(text) + BOARD_ID.findall(text)):
                     if board not in self.pages:

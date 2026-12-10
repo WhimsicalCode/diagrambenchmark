@@ -326,9 +326,14 @@ Private tasks may also use these checklist types (tests in `harness/test_private
   (`uv run -m harness.login tldraw --browser`) opens every board named in the session as
   soon as it appears, and holds it open (`harness/tldraw.py`). The same tab reads the board
   from tldraw's own editor (`window.editor`), draws the picture with tldraw's export, and
-  empties the board at cleanup (no deletion through MCP). Sign-in goes through Claude Code
-  (`uv run -m harness.login tldraw`); tldraw's token lasts a day: sign in again before a
-  batch.
+  empties the board at cleanup (no deletion through MCP). Sign-in is the harness's own
+  (`uv run -m harness.login tldraw`), and every agent client gets its token as a bearer
+  header. tldraw's sign-in has no client registration, only client ID metadata documents,
+  so the harness names itself by a public JSON file (`client_metadata_url` in
+  `products.json`; for now a gist served through githack, to move to thediagrambenchmark.com;
+  moving it means signing in again). The file must be served as `application/json`:
+  tldraw refuses the same file as `text/plain` (a gist's raw URL) with "The Client ID
+  Metadata Document could not be resolved".
 - **The computer must not sleep during a run.** A Mac that sleeps loses its network: the
   agent's API calls fail and retry for many minutes, and the run is lost (2026-12-03). The
   harness keeps it awake while a batch runs (`caffeinate`); keep it plugged in, lid open.

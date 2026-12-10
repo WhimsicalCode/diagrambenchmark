@@ -8,10 +8,11 @@ the change turn resumes the same session (`--resume latest`). The transcript is 
 session file the CLI records, which has every tool call's whole result (its stream-json output
 gives display text only).
 
-Products signed in through the harness get its token as a bearer header. Products whose OAuth
-can't be shared across tools (Figma, tldraw) use Gemini CLI's own sign-in, kept in the private
-agents/gemini home: Gemini CLI 0.72.0 can't complete either (2026-12-09), so those sessions start
-without the server and the run records why.
+Products signed in through the harness get its token as a bearer header (tldraw too, since
+2026-12-09: the harness names itself by a client ID metadata document). Figma, whose OAuth can't
+be shared across tools, uses Gemini CLI's own sign-in, kept in the private agents/gemini home:
+Gemini CLI 0.72.0 can't complete it (2026-12-09), so those sessions start without the server and
+the run records why.
 """
 
 import datetime
@@ -22,6 +23,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -36,7 +38,7 @@ PRICES = {"gemini-4-neon": (3.00, 0.15, 15.00), "gemini-4-hydrogen": (1.50, 0.07
 # would go to a session the transcript doesn't have.
 EXCLUDED_TOOLS = ["run_shell_command", "write_file", "replace", "read_file", "read_many_files", "glob",
                   "list_directory", "grep_search", "web_fetch", "google_web_search", "invoke_agent", "save_memory"]
-OWN_SIGN_IN = ("figma", "tldraw")
+OWN_SIGN_IN = ("figma",)
 
 
 def binary():
@@ -56,6 +58,11 @@ def _server(product_id, product):
     if headers:
         server["headers"] = headers
     return server
+
+
+def _kill(proc, stderr):
+    stderr.write("timeout\n")
+    os.killpg(proc.pid, 9)
 
 
 UNTRUSTED = re.compile(r"<untrusted_context[^>]*>\n?(.*?)\n?</untrusted_context>", re.S)
@@ -133,7 +140,7 @@ def run_session(benchmark, product_id, product, prompts, model, out_dir, after_t
     try:
         (home / ".gemini" / "policies").mkdir(parents=True)
         (home / "tmp").mkdir()
-        # Figma and tldraw: Gemini CLI's own sign-in, if it ever completed, from the private home
+        # Figma: Gemini CLI's own sign-in, if it ever completed, from the private home
         own = PRIVATE_DIR / "agents" / "gemini" / ".gemini"
         for name in ("mcp-oauth-tokens.json", "mcp-oauth-tokens-v2.json"):
             if (own / name).exists():
@@ -175,13 +182,25 @@ def run_session(benchmark, product_id, product, prompts, model, out_dir, after_t
                 last_result, mcp_status = None, None
                 proc = subprocess.Popen(command, cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                         stderr=stderr, text=True, start_new_session=True)
+                # read the output as it comes: the tldraw tab must open a board while the agent works on
+                # it, so each event goes to on_event now (wrapped as a tool result, the shape it watches);
+                # the transcript itself is rebuilt from the session file after the turn
+                timer = threading.Timer(max(60, timeout_s - (time.time() - started)), _kill, (proc, stderr))
+                timer.start()
+                out = []
                 try:
-                    out, _ = proc.communicate(timeout=max(60, timeout_s - (time.time() - started)))
-                except subprocess.TimeoutExpired:
-                    os.killpg(proc.pid, 9)
-                    out, _ = proc.communicate()
-                    stderr.write("timeout\n")
-                for line in out.splitlines():
+                    for line in proc.stdout:
+                        out.append(line)
+                        if on_event and line.startswith("{"):
+                            try:
+                                on_event({"type": "user", "message": {"content": [
+                                    {"type": "tool_result", "content": json.loads(line)}]}})
+                            except Exception as error:  # noqa: BLE001
+                                stderr.write(f"on_event: {error!r}\n")
+                    proc.wait()
+                finally:
+                    timer.cancel()
+                for line in out:
                     try:
                         ev = json.loads(line)
                     except ValueError:
