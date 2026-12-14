@@ -12,6 +12,25 @@ CONNECTOR = re.compile(r"\s+(<-->|<--|-->|<>|--|>|<|-)\s+")
 PROPERTIES = re.compile(r"\[([^\]]*)\]\s*$")
 
 
+def _split_connectors(line):
+    """Like CONNECTOR.split, but never inside quotes or brackets: a label such as
+    "Refund - within 30 days only" isn't a connection."""
+    masked, depth, quoted = [], 0, False
+    for ch in line:
+        if ch == '"':
+            quoted = not quoted
+        elif not quoted and ch in "[{":
+            depth += 1
+        elif not quoted and ch in "]}":
+            depth -= 1
+        masked.append("x" if (quoted or depth > 0) and ch != '"' else ch)
+    pieces, last = [], 0
+    for match in CONNECTOR.finditer("".join(masked)):
+        pieces += [line[last:match.start()], match.group(1)]
+        last = match.end()
+    return pieces + [line[last:]]
+
+
 def _split_outside(text, separator):
     """Split on a separator that isn't inside quotes or brackets."""
     parts, depth, quoted, current = [], 0, False, ""
@@ -99,7 +118,7 @@ def parse(code):
                 stack.pop()
             continue
         parent = stack[-1] if stack else None
-        pieces = CONNECTOR.split(line)
+        pieces = _split_connectors(line)
         if len(pieces) == 1:  # a definition, or members listed with commas
             for member in _split_outside(line, ","):
                 node(member, parent=parent)
