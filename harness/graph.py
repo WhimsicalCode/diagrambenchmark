@@ -99,7 +99,25 @@ def nearest_node(nodes, point, tolerance=40):
         gb, sb = group.box(), step.box()
         if sb[0] >= gb[0] and sb[1] >= gb[1] and sb[2] <= gb[2] and sb[3] <= gb[3]:
             return touched
+        # an end on the border of boxes none of which holds that step (a table's frame, the
+        # step a little further off belonging to the next table): the end is on the box it touches
+        on = [n for n in groups if _distance(n.box(), point) <= 4]
+        if not any(_holds(n.box(), sb) for n in on):
+            return touched
     return found if found else _nearest(groups, point, tolerance)
+
+
+def _distance(b, point):
+    if b is None:
+        return float("inf")
+    dx = max(b[0] - point[0], 0, point[0] - b[2])
+    dy = max(b[1] - point[1], 0, point[1] - b[3])
+    return (dx * dx + dy * dy) ** 0.5
+
+
+def _holds(outer, inner):
+    return bool(outer and inner) and outer[0] <= inner[0] and outer[1] <= inner[1] and \
+        outer[2] >= inner[2] and outer[3] >= inner[3]
 
 
 def _nearest(nodes, point, tolerance):
