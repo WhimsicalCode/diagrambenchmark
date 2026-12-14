@@ -258,11 +258,12 @@ def excalidraw_from_elements(elements):
             host.label = f"{host.label} {text}".strip()
             continue
         holders = [n for n in diagram.nodes if n.is_container and _contains(n.box(), (cx, cy, cx, cy))]
-        if holders:  # free text inside a group or lane, not on a step: its title
-            holder = min(holders, key=lambda n: (n.box()[2] - n.box()[0]) * (n.box()[3] - n.box()[1]))
+        holder = min(holders, key=lambda n: (n.box()[2] - n.box()[0]) * (n.box()[3] - n.box()[1])) if holders else None
+        arrow = _arrow_near(arrows, e)
+        if holder is not None and (arrow is None or _along_title_edge(holder.box(), e)):
+            # free text inside a group or lane, not on a step nor by an arrow: its title
             holder.label = f"{holder.label}\n{text}".strip()
             continue
-        arrow = _arrow_near(arrows, e)
         if arrow is not None:
             arrow.setdefault("label", {})
             arrow["label"]["text"] = f"{arrow['label'].get('text', '')} {text}".strip()
@@ -330,6 +331,14 @@ def _contains(outer, inner):
     if outer is None or inner is None:
         return False
     return outer[0] <= inner[0] and outer[1] <= inner[1] and outer[2] >= inner[2] and outer[3] >= inner[3]
+
+
+def _along_title_edge(box, text, band=60):
+    """Free text along a container's top edge, or a row's left end, where its title goes (not
+    a branch label by an arrow inside it)."""
+    x, y = text.get("x", 0), text.get("y", 0)
+    row = box[2] - box[0] > box[3] - box[1]
+    return y - box[1] <= band or (row and x - box[0] <= band)
 
 
 def _arrow_near(arrows, text, tolerance=60):
