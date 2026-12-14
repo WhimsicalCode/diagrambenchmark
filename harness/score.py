@@ -541,13 +541,75 @@ def score_er(diagram, checklist):
                              + [diagram.node(i).label for i in sorted(descendants(parents).get(frame, set()))
                                 if diagram.node(i) and i != node.id] + loose)
         return text
+    within_all = descendants(parents)
+
+    def members(node):
+        """A table's shapes: its name, what sits inside it, and the frame right around it."""
+        out = {node.id} | within_all.get(node.id, set())
+        frame = own_frame(node.id)
+        if frame:
+            out |= {frame} | within_all.get(frame, set())
+        return out
+    candidates = {key: [n for n in tops if named(n, spec)] for key, spec in checklist["tables"].items()}
+    linked_ids = {}
+    for e in diagram.edges:
+        linked_ids.setdefault(e.source, set()).add(e.target)
+        linked_ids.setdefault(e.target, set()).add(e.source)
+    candidate_members = {n.id: members(n) for found in candidates.values() for n in found}
+
+    def keys_shown(spec, node):
+        text = full_text(node)
+        return sum(1 for c in spec.get("key_columns", []) if _norm(c) in _norm(text)) + \
+            sum(1 for p in spec.get("key_patterns", []) if re.search(p, text.lower()))
+
+    # several shapes named like a table (a legend chip, an earlier copy of the diagram left
+    # beside the new one): read the tables as one diagram, the connected set of tables that
+    # carries the most relations; each table from it, else the one showing its keys
+    def joined(a, b):
+        reached = set().union(*(linked_ids.get(i, set()) for i in candidate_members[a.id]))
+        return bool(candidate_members[b.id] & reached)
+    shapes = [(key, n) for key, found in candidates.items() for n in found]
+    component = {}
+    for key, n in shapes:
+        if n.id in component:
+            continue
+        component[n.id] = n.id
+        frontier = [n]
+        while frontier:
+            current = frontier.pop()
+            for _, other in shapes:
+                if other.id not in component and joined(current, other):
+                    component[other.id] = n.id
+                    frontier.append(other)
+
+    def relations_in(root):
+        held = 0
+        for a, b in checklist["relations"]:
+            if any(component[x.id] == root and component[y.id] == root and (joined(x, y) or x is y and joined(x, x))
+                   for x in candidates.get(a, []) for y in candidates.get(b, [])):
+                held += 1
+        return held
+    roots = {component[n.id] for _, n in shapes}
+    best_root = max(roots, key=lambda r: (relations_in(r), sum(1 for _, n in shapes if component[n.id] == r)),
+                    default=None)
+
+    def keys_count(key, n):
+        return keys_shown(checklist["tables"][key], n)
+    chosen = {}
+    for key, found in candidates.items():
+        if not found:
+            continue
+        inside = [n for n in found if component[n.id] == best_root]
+        pool = inside if inside and max(keys_count(key, n) for n in inside) >= max(keys_count(key, n) for n in found) \
+            else found
+        chosen[key] = max(pool, key=lambda n, key=key: (keys_count(key, n), len(full_text(n))))
+
     for key, spec in checklist["tables"].items():
-        pattern = spec.get("name_pattern")
-        found = [n for n in tops if (re.search(pattern, first_line(n)) if pattern else first_line(n) == _norm(spec["name"]))]
+        found = candidates[key]
         if not found:
             missing_tables.append(spec["name"])
             continue
-        node = max(found, key=lambda n: len(full_text(n)))
+        node = chosen[key]
         tables[key] = node.id
         text = full_text(node)
         # keys (primary and foreign) decide the pass; other columns are counted
