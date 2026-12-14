@@ -430,3 +430,23 @@ Private tasks may also use these checklist types (tests in `harness/test_private
 - **`harness_flags` in a run's meta** (server failed at start, sign-in rejected, read-back
   failed…) are signs for a person to check, not verdicts: read the run, then `set-aside`
   it if it was lost to the test or a connection.
+- **The flags miss lost runs in Codex and Gemini CLI** (edition 2026-12: 8 runs found only by
+  reading the failures). Codex reports every MCP server's status as "unknown", so a server that
+  didn't connect isn't flagged; the agent then answers in text ("Lucid access is unavailable
+  in this session"). Gemini CLI can lose a server between turns of a resumed session ("Tool
+  … not found"), and both show an expired sign-in only as the agent's words ("unauthorized").
+  During the run window, check every run for: no call to the product's tools in a turn; a
+  tool result with `unauthorized`, `invalid_token` or "not found. Did you mean"; the agent
+  saying the product is unavailable. Set those aside and rerun them inside the window.
+- **Re-reading must replay the recorded replies.** Every reader that calls a product goes
+  through `call_tool`, `figma_get` or the tldraw tab, which replay `readback-raw.json` under
+  `reread`; a reader that fetches live reads the product as it is now (FigJam files keep
+  later turns' diagrams; boards are emptied at cleanup). Before an edition's rereads, reread
+  with unchanged code and check nothing changes.
+- **Rereading is the reader-fix loop.** Back up every turn's `diagram.json` and `score.json`,
+  reread with the fixed readers, list every verdict that changed against the backup, and
+  look at each one's picture before accepting it. A fix that makes one product pass can
+  loosen a check elsewhere (a step near a narrow lane's edge read as its header).
+- **tldraw lines** carry their points from edition 2027-02 on (`points` in the tab's read);
+  2026-12's were recorded with their box only, so a bent line's ends are a guess and a line
+  from a shape back to itself isn't read.
