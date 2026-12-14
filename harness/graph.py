@@ -35,6 +35,7 @@ class Edge:
     target: str | None
     label: str = ""
     order: float | None = None  # sequence diagrams: a message's place, top to bottom
+    directed: bool = True  # a plain line (tldraw's line shape) joins two shapes with no direction
 
 
 @dataclass

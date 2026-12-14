@@ -45,6 +45,14 @@ READ = """() => {
                      const p = q => { const r = t.applyToPoint(q); return [r.x, r.y]; };
                      return {start: p(s.props.start), end: p(s.props.end)};
                    })() : null,
+                   // a line's points on the page, in order (lines don't bind to shapes)
+                   points: s.type === 'line' && s.props.points ? (() => {
+                     const t = e.getShapePageTransform(id);
+                     return Object.values(s.props.points)
+                       .sort((a, b) => a.index < b.index ? -1 : a.index > b.index ? 1 : 0)
+                       .map(q => { const r = t.applyToPoint(q); return [r.x, r.y]; });
+                   })() : null,
+                   closed: s.type === 'draw' ? !!s.props.isClosed : null,
                    bindings});
     }
   }

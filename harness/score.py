@@ -190,6 +190,8 @@ def _graph(diagram, checklist):
     for e in diagram.edges:
         if not (e.source and e.target):
             continue
+        if not undirected and not getattr(e, "directed", True):
+            continue  # a line without a direction doesn't show what follows what
         sources = {e.source} | within.get(e.source, set())
         targets = {e.target} | within.get(e.target, set())
         for s in sources:

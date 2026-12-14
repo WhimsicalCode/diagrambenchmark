@@ -1284,7 +1284,8 @@ def tldraw_shapes(board):
 def tldraw_from_shapes(shapes):
     """tldraw shapes as a Diagram: geo shapes and notes with their text (a diamond is a
     decision), frames (with their names) and groups as containers, arrows from their
-    bindings with their labels and arrowheads, text shapes noted as free text."""
+    bindings with their labels and arrowheads, lines between the shapes at their ends,
+    pen strokes drawn around shapes as boxes, text shapes noted as free text."""
     diagram = Diagram(product="tldraw", source="tldraw board, read from tldraw's own editor in a signed-in tab")
     containers = {s["id"] for s in shapes if s["type"] in ("frame", "group")}
     for s in shapes:
@@ -1299,7 +1300,22 @@ def tldraw_from_shapes(shapes):
                                       is_container=True, parent=parent))
         elif s["type"] == "text" and s["text"]:
             diagram.note_text(s["text"], x, y, w, h)
+    # a pen stroke drawn around shapes (a dashed boundary drawn by hand) is a box like a
+    # rectangle; a stroke around nothing (a squiggle, an underline) isn't anything
     for s in shapes:
+        if s["type"] == "draw" and s["box"] and s.get("closed") is not False:
+            x, y, w, h = s["box"]
+            if any(_holds_box((x, y, x + w, y + h), n.box()) for n in diagram.nodes):
+                parent = s["parentId"] if s["parentId"] in containers else None
+                diagram.nodes.append(Node(id=s["id"], label="", kind="draw", x=x, y=y, w=w, h=h, parent=parent,
+                                          is_container=True))
+    for s in shapes:
+        if s["type"] == "line":
+            ends = _tldraw_line_ends(s, diagram)
+            if ends:
+                diagram.edges.append(Edge(id=s["id"], source=ends[0], target=ends[1], label=s["text"] or "",
+                                          directed=False))
+            continue
         if s["type"] != "arrow":
             continue
         ends = {b["terminal"]: b["to"] for b in s["bindings"]}
@@ -1315,6 +1331,55 @@ def tldraw_from_shapes(shapes):
             start, end = end, start
         diagram.edges.append(Edge(id=s["id"], source=start, target=end, label=s["text"] or ""))
     return diagram
+
+
+def _holds_box(outer, inner):
+    return bool(outer and inner) and outer[0] <= inner[0] and outer[1] <= inner[1] and \
+        outer[2] >= inner[2] and outer[3] >= inner[3]
+
+
+def _tldraw_line_ends(s, diagram):
+    """The two shapes a line joins: the shapes at its first and last points (within 40 px, as
+    for a loose arrow end). Lines read before their points were recorded (edition 2026-12)
+    have only their box: a straight line's ends are its box's ends; a bent line's, one of
+    the box's diagonals when exactly one of them joins two shapes. A line from a shape back
+    to itself can't be told from its box, and isn't read from one."""
+    from harness.graph import nearest_node
+    if s.get("points"):
+        a, b = nearest_node(diagram.nodes, s["points"][0]), nearest_node(diagram.nodes, s["points"][-1])
+        if a and b:
+            return a, b
+        diagram.notes.append(f"line {s['id']} doesn't join two shapes")
+        return None
+    if not s.get("box"):
+        return None
+    x, y, w, h = s["box"]
+    if w <= 1 or h <= 1:  # straight: a divider along a row of shapes isn't a link
+        a, b = nearest_node(diagram.nodes, (x, y)), nearest_node(diagram.nodes, (x + w, y + h))
+        if a and b and a != b and not _crosses(diagram, (x, y, x + w, y + h), {a, b}):
+            return a, b
+        return None
+    pairs = []
+    for p, q in (((x, y), (x + w, y + h)), ((x, y + h), (x + w, y))):
+        a, b = nearest_node(diagram.nodes, p), nearest_node(diagram.nodes, q)
+        if a and b and a != b:
+            pairs.append((a, b))
+    if len(pairs) == 1 or (len(pairs) == 2 and set(pairs[0]) == set(pairs[1])):  # both diagonals: the same two shapes
+        return pairs[0]
+    diagram.notes.append(f"line {s['id']} read from its box only: its ends are uncertain, not read")
+    return None
+
+
+def _crosses(diagram, segment, ends):
+    """A straight segment running through a shape other than the two at its ends."""
+    x0, y0, x1, y1 = segment
+    for n in diagram.nodes:
+        b = n.box()
+        if n.id in ends or n.is_container or not b:
+            continue
+        if x0 < b[2] - 2 and x1 > b[0] + 2 and y0 < b[3] - 2 and y1 > b[1] + 2:
+            return True
+    return False
 
 
 def tldraw(product_id, product, calls):
