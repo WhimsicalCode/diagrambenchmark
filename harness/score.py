@@ -22,6 +22,8 @@ checked:
 import itertools
 import re
 
+from harness.graph import Node
+
 SEARCH_LIMIT = 20000  # leaf evaluations in the shape-to-step search
 
 
@@ -99,8 +101,9 @@ def match_nodes(diagram, checklist):
     per decision) maps to every node that matches.
 
     When several shapes could stand for a step, the mapping kept is the one that finds
-    the most steps, then satisfies the most required connections and labelled branches:
-    the most favourable reading."""
+    the most steps, then satisfies the most required connections, groups and positions,
+    lanes and labelled branches: the most favourable reading (with an earlier diagram left
+    beside the new one, the new one when it passes)."""
     nodes = [n for n in diagram.nodes if not n.is_container]
     rules = checklist["nodes"]
     multi = {s: [n.id for n in nodes if _label_matches(n.label, r)] for s, r in rules.items() if r.get("multi")}
@@ -115,11 +118,18 @@ def match_nodes(diagram, checklist):
     in_lane = {}
     if checklist.get("lanes"):
         parents = containers(diagram, by_center=True)
-        lane_ids = {k: set(lane_containers(diagram, parents, r)) for k, r in checklist["lanes"].items()}
+        rules, headers = list(checklist["lanes"].values()), set()
+        lane_ids = {k: set(lane_containers(diagram, parents, r, rules, headers)) for k, r in checklist["lanes"].items()}
+        for s in candidates:  # a lane's header names the role; it isn't one of its steps
+            candidates[s] = [i for i in candidates[s] if i not in headers]
         for s, r in single.items():
             if r.get("lane") and lane_ids.get(r["lane"]):
                 in_lane[s] = {i for i in candidates[s] if set(ancestors(i, parents)) & lane_ids[r["lane"]]}
-    best, best_key, leaves = {}, (-1, -1, -1, -1), 0
+    for s in in_lane:  # the search is bounded: try a step's shapes in its own lane first
+        candidates[s].sort(key=lambda i: i not in in_lane[s])
+    placed = checklist.get("groups") or checklist.get("below")
+    group_within = descendants(containers(diagram)) if checklist.get("groups") else None
+    best, best_key, leaves = {}, (-1, -1, -1, -1, -1), 0
 
     def search(i, chosen):
         nonlocal best, best_key, leaves
@@ -129,8 +139,10 @@ def match_nodes(diagram, checklist):
             leaves += 1
             mapping = {**{s: chosen.get(s) for s in single}, **{s: ids or None for s, ids in multi.items()}}
             missing_edges, unlabelled = _check(diagram, checklist, mapping)
+            misplaced = len(_groups(diagram, checklist, mapping, group_within)) + len(_below(diagram, checklist, mapping)) \
+                if placed else 0
             key = (sum(1 for v in mapping.values() if v), len(checklist.get("edges", [])) - len(missing_edges),
-                   sum(1 for st, ids in in_lane.items() if mapping.get(st) in ids),
+                   -misplaced, sum(1 for st, ids in in_lane.items() if mapping.get(st) in ids),
                    len(checklist.get("labelled_branches", [])) - len(unlabelled))
             if key > best_key:
                 best, best_key = mapping, key
@@ -257,11 +269,11 @@ def _check(diagram, checklist, mapping):
     return missing_edges, unlabelled
 
 
-def _groups(diagram, checklist, mapping):
+def _groups(diagram, checklist, mapping, within=None):
     """For each required group: a container holding all its members and none of the
     excluded steps."""
-    parents = containers(diagram)
-    within = descendants(parents)
+    if within is None:
+        within = descendants(containers(diagram))
     missing = []
     for group in checklist.get("groups", []):
         members = [_ids(mapping.get(m)) for m in group["members"]]
@@ -288,26 +300,68 @@ def _below(diagram, checklist, mapping):
     return problems
 
 
-def lane_containers(diagram, parents, rule):
+def lane_containers(diagram, parents, rule, rules=None, headers=None):
     """The containers that are this lane: titled with the lane's name, or untitled and
     holding a header box with the lane's name at its left or top edge (a lane drawn as a
-    rectangle with its title in a box at its edge, as on Excalidraw)."""
-    out = [c.id for c in diagram.nodes if c.is_container and _label_matches(c.label, rule)]
+    rectangle with its title in a box at its edge, as on Excalidraw). With all the lanes'
+    rules, a title naming two roles ("Reviewer (usually the team lead)") is the one it names
+    first; the header boxes found are added to `headers`."""
+    out = [c.id for c in diagram.nodes if c.is_container and _names(c.label, rule, rules)]
+    boxes = [n.box() for n in diagram.nodes if not n.is_container and n.box()]
+    linked = _linked(diagram)
     for c in diagram.nodes:
-        if c.is_container and not c.label.strip() and c.id not in out and any(
-                not n.is_container and _label_matches(n.label, rule) and
-                ((parents.get(n.id) == c.id and _at_edge(n.box(), c.box())) or _beside(n.box(), c.box()))
-                for n in diagram.nodes):
-            out.append(c.id)
+        if not c.is_container or c.label.strip():
+            continue
+        for n in diagram.nodes:
+            if not n.is_container and n.id not in linked and _is_header(n, rule, rules) and (
+                    (parents.get(n.id) == c.id and _at_edge(n.box(), c.box(), others=boxes))
+                    or (_beside(n.box(), c.box()) and parents.get(n.id) == c.parent)):  # not inside another lane
+                if c.id not in out:
+                    out.append(c.id)
+                if headers is not None:
+                    headers.add(n.id)
     return out
 
 
-def _at_edge(b, cb, tolerance=8):
-    """A box inside another, at its left or top edge."""
-    return bool(b and cb) and (abs(b[0] - cb[0]) <= tolerance or abs(b[1] - cb[1]) <= tolerance)
+def _linked(diagram):
+    """Shapes an arrow starts or ends at: steps, not lane headers."""
+    return {i for e in diagram.edges for i in (e.source, e.target) if i}
 
 
-def _beside(b, cb, tolerance=8):
+def _first(label, rule):
+    text = re.sub(r"\s+", " ", label.lower())
+    found = [m.start() for p in rule.get("all", []) for m in [re.search(p, text)] if m]
+    return min(found) if found else len(text)
+
+
+def _names(label, rule, rules=None):
+    """The label names this lane: it matches the lane's rule, and names no other lane first."""
+    if not _label_matches(label, rule):
+        return False
+    return not rules or all(_first(label, rule) <= _first(label, r) for r in rules
+                            if r is not rule and _label_matches(label, r))
+
+
+HEADER_LENGTH = 80  # a lane's header names the role (and may say what it does), not a whole step
+
+
+def _is_header(node, rule, rules=None):
+    return len(node.label.strip()) <= HEADER_LENGTH and _names(node.label, rule, rules)
+
+
+def _at_edge(b, cb, tolerance=32, others=()):
+    """A box inside a lane at the edge where its title goes, set in by a padding at most:
+    the top of a column (a lane taller than wide), the left end of a row; and the first box
+    from that edge (not a step standing near the edge of a narrow lane)."""
+    if not (b and cb):
+        return False
+    edge = 1 if cb[3] - cb[1] > cb[2] - cb[0] else 0  # a column's title at its top, a row's at its left
+    if abs(b[edge] - cb[edge]) > tolerance:
+        return False
+    return not any(o != b and _inside(o, cb) and o[edge] < b[edge] - 1 for o in others)
+
+
+def _beside(b, cb, tolerance=24):
     """A box just outside another's left or top edge, along most of it (a lane's header)."""
     if not (b and cb):
         return False
@@ -326,7 +380,7 @@ def _lanes(diagram, checklist, mapping):
         return []
     parents = containers(diagram, by_center=True)
     within = descendants(parents)
-    found = {k: lane_containers(diagram, parents, r) for k, r in lanes.items()}
+    found = {k: lane_containers(diagram, parents, r, list(lanes.values())) for k, r in lanes.items()}
     problems = [f"lane {k} not found" for k, ids in found.items() if not ids]
     for step, rule in checklist["nodes"].items():
         if rule.get("lane") and _ids(mapping.get(step)) and found.get(rule["lane"]):
@@ -925,18 +979,27 @@ def _lane_bands(diagram, lanes):
     import copy
     rules = list(lanes.values())
     shapes = [n for n in diagram.nodes if not n.is_container and n.box()]
+    linked = _linked(diagram)
     bands = []
     for band in shapes:
         b = band.box()
-        if band.label.strip():
-            continue
         inside = [n for n in shapes if n is not band and _inside(n.box(), b)]
-        header = [n for n in inside if _at_edge(n.box(), b) and any(_label_matches(n.label, r) for r in rules)] + \
-            [n for n in shapes if n is not band and _beside(n.box(), b) and any(_label_matches(n.label, r) for r in rules)]
+        if band.label.strip():
+            # a band titled by its own text ("Design"), holding steps: a lane too
+            if inside and len(band.label.strip()) <= HEADER_LENGTH \
+                    and sum(1 for r in rules if _label_matches(band.label, r)) == 1:
+                bands.append(band.id)
+            continue
+        header = [n for n in inside if n.id not in linked and _at_edge(n.box(), b, others=[m.box() for m in inside])
+                  and any(_is_header(n, r) for r in rules)] + \
+            [n for n in shapes if n is not band and n.id not in linked and _beside(n.box(), b)
+             and any(_is_header(n, r) for r in rules)
+             and not any(o is not n and o is not band and not o.label.strip() and _inside(n.box(), o.box())
+                         for o in shapes)]  # a header inside another band is that band's
         if header:
             bands.append(band.id)
     if not bands:
-        return diagram
+        return _header_bands(diagram, lanes)
     out = copy.deepcopy(diagram)
     by_id = {n.id: n for n in out.nodes}
     for i in bands:
@@ -950,6 +1013,58 @@ def _lane_bands(diagram, lanes):
             n.parent = min(holders, key=lambda c: (c.box()[2] - c.box()[0]) * (c.box()[3] - c.box()[1])).id
     for i in bands:  # a band sits where the shape it was is (in the frame)
         by_id[i].parent = diagram.node(i).parent
+    return out
+
+
+def _header_bands(diagram, lanes):
+    """Lanes drawn as rows (or columns) with no box of their own: a header box naming each
+    lane, the headers lined up down the left edge (or across the top), with dividing lines
+    or nothing between the lanes. A lane runs from halfway to the previous header to
+    halfway to the next one, across the whole diagram. Only when no lane is a container."""
+    import copy
+    parents = containers(diagram, by_center=True)
+    if any(lane_containers(diagram, parents, r, list(lanes.values())) for r in lanes.values()):
+        return diagram
+    shapes = [n for n in diagram.nodes if not n.is_container and n.box()]
+    headers, linked = [], _linked(diagram)
+    for n in shapes:
+        if n.id in linked:
+            continue
+        hits = [k for k, r in lanes.items() if _is_header(n, r, list(lanes.values()))]
+        if len(hits) == 1:
+            headers.append((hits[0], n))
+    best = []
+    for axis in (0, 1):  # 0: headers down the left edge, lanes are rows; 1: across the top, columns
+        for _, anchor in headers:
+            aligned = [(k, n) for k, n in headers if abs(n.box()[axis] - anchor.box()[axis]) <= 24]
+            if len({k for k, _ in aligned}) == len(aligned) and len(aligned) > len(best[1] if best else []):
+                best = (axis, aligned)
+    if not best or len(best[1]) < max(3, (len(lanes) + 1) // 2):
+        return diagram
+    axis, aligned = best
+    along = 1 - axis  # lanes follow one another along this axis
+    aligned.sort(key=lambda kn: kn[1].box()[along])
+    far = max(n.box()[2 + axis] for n in shapes)
+    out = copy.deepcopy(diagram)
+    bands = []
+    for i, (key, header) in enumerate(aligned):
+        h = header.box()
+        start = h[along] - ((h[along] - aligned[i - 1][1].box()[2 + along]) / 2 if i else 0)
+        end = h[2 + along] + ((aligned[i + 1][1].box()[along] - h[2 + along]) / 2 if i + 1 < len(aligned) else 0)
+        x0, y0, x1, y1 = (h[0], start, far, end) if axis == 0 else (start, h[1], end, far)
+        band = Node(id=f"lane-band-{i}", label=header.label, kind="lane", x=x0, y=y0, w=x1 - x0, h=y1 - y0,
+                    is_container=True, parent=header.parent)
+        out.nodes.append(band)
+        bands.append(band)
+    for n in out.nodes:
+        if n.is_container or not n.box():
+            continue
+        cx, cy = n.center()
+        for band in bands:
+            b = band.box()
+            if b[0] <= cx <= b[2] and b[1] <= cy <= b[3]:
+                n.parent = band.id
+                break
     return out
 
 
