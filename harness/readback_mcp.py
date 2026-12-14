@@ -73,7 +73,8 @@ def call_image(product_id, product, name, arguments):
 # ---------------------------------------------------------------- Whimsical
 
 WHIMSICAL_WRITES = ("add_board_content", "edit", "edit_board", "auto_layout", "arrange")
-SUFFIX = re.compile(r"\s*\[(?:[a-z_]+:|@|group:).*$")  # trailing [deco: …] [props: …] [url: …] tags
+# trailing [deco: …] [props: …] [url: …] [frameType: …] tags (any case: an untitled frame's only text is one)
+SUFFIX = re.compile(r"\s*\[(?:[A-Za-z_]+:|@|group:).*$")
 
 
 def whimsical_board_id(calls):
