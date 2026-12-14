@@ -837,6 +837,9 @@ def score_clusters(diagram, checklist):
         titled = _by_title(diagram, nodes, matched, taken)
         if titled:
             readings.append(titled)
+        headed = _by_heading(diagram, nodes, matched, taken)
+        if headed:
+            readings.append(headed)
     key_groups = len(set(truth))
 
     def agreement(groups):
@@ -865,6 +868,8 @@ def score_clusters(diagram, checklist):
                 continue
             if container and container.box() and _text_inside_top(diagram, container):
                 continue  # titled by free text across its top (a FigJam section's heading)
+            if container and container.box() and _header_inside_top(diagram, container, taken):
+                continue  # titled by a header box across its top (a colored title bar)
             members = [matched[i] for i in matched if groups[i] == group]
             if not container and _title_near(diagram, nodes, members, set(taken)):
                 continue
@@ -930,6 +935,39 @@ def _by_title(diagram, nodes, matched, notes):
         left = [(b[0] - t[2], tid) for tid, t in titles if t[1] < b[3] and t[3] > b[1] and t[2] <= b[0] + 1]
         pick = min(above or left, default=None)
         groups[i] = f"title-{pick[1]}" if pick else f"alone-{i}"
+    return groups
+
+
+def _header_inside_top(diagram, container, notes):
+    """A labelled box inside a container, in its top part, that isn't one of the notes: the
+    container's title bar."""
+    x0, y0, x1, y1 = container.box()
+    for n in diagram.nodes:
+        if n.id in notes or n.id == container.id or n.is_container or not n.label.strip() or not n.center():
+            continue
+        cx, cy = n.center()
+        if x0 <= cx <= x1 and y0 <= cy <= y0 + max(80, 0.25 * (y1 - y0)):
+            return n.label
+    return None
+
+
+def _by_heading(diagram, nodes, matched, notes):
+    """Each note under the heading of its block: the closest title above it whose left edge
+    is at or left of the note's (blocks of notes laid out in a grid, each under a heading
+    narrower than the block)."""
+    titles = [(n.id, n.box()) for n in nodes if n.id not in notes and n.box() and n.label.strip()] + \
+        [(f"text{k}", (t["x"], t["y"], t["x"] + t["w"], t["y"] + t["h"])) for k, t in enumerate(diagram.texts)]
+    if not titles:
+        return None
+    groups = {}
+    for i, n in matched.items():
+        b = n.box()
+        if not b:
+            groups[i] = "(no position)"
+            continue
+        above = [(b[1] - t[3], -t[0], tid) for tid, t in titles if t[3] <= b[1] + 1 and t[0] <= b[0] + 8]
+        pick = min(above, default=None)
+        groups[i] = f"title-{pick[2]}" if pick else f"alone-{i}"
     return groups
 
 
