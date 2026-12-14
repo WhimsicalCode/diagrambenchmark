@@ -812,7 +812,13 @@ def figma_file_key(calls):
 
 
 def figma_get(path):
-    """Figma's REST API with the read-only token (its MCP server admits only listed clients)."""
+    """Figma's REST API with the read-only token (its MCP server admits only listed clients).
+    Re-reading a turn replays the reply recorded then: the file has changed since."""
+    if REPLAY is not None:
+        key = _key("rest:" + path, {})
+        if key not in REPLAY:
+            raise RuntimeError(f"not in the turn's recording: GET {path}")
+        return json.loads(REPLAY[key][0])
     import urllib.request
     from harness.claude import private_env
     from harness.oauth import USER_AGENT
