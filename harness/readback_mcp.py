@@ -845,7 +845,8 @@ def figjam_from_file(document):
     sections and frames as containers, tables (ER diagrams) as one node with their rows,
     connectors with their labels. A connector that ends on another connector (a sequence
     diagram's lifeline) is a message between the lifelines' participants, ordered by height.
-    Free text is noted, not a step."""
+    Free text is noted, not a step, unless it lies on a shape holding no other shape: then
+    it's that shape's text. A layer name is never shown, so it isn't a label."""
     diagram = Diagram(product="figma", source="FigJam file, read back through Figma's REST API")
     lifeline_of, connectors = {}, []
 
@@ -860,7 +861,7 @@ def figjam_from_file(document):
         if kind in ("SHAPE_WITH_TEXT", "STICKY"):
             x, y, w, h = box(n)
             shape = n.get("shapeType", kind)
-            diagram.nodes.append(Node(id=n["id"], label=n.get("characters") or n.get("name", ""), kind=shape,
+            diagram.nodes.append(Node(id=n["id"], label=n.get("characters") or "", kind=shape,
                                       x=x, y=y, w=w, h=h, is_decision=shape in ("DIAMOND",), parent=container))
         elif kind == "TABLE":
             rows = {}
@@ -889,6 +890,7 @@ def figjam_from_file(document):
 
     for page in document.get("children", []):
         walk(page, None)
+    _texts_onto_shapes(diagram)  # as for Miro: a text lying on a card is its text
     ids = {node.id for node in diagram.nodes}
     for c in connectors:  # lifelines: connectors between two shapes, with messages ending on them
         start, end = (c.get("connectorStart") or {}).get("endpointNodeId"), (c.get("connectorEnd") or {}).get("endpointNodeId")
