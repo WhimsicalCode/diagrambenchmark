@@ -1,0 +1,474 @@
+{
+ "source": "GitHub REST API GET /repos/WhimsicalCode/thediagrambenchmark/activity, fetched 2026-12-15 (GitHub keeps this record about 90 days)",
+ "note": "When each commit reached GitHub. The edition 2026-12 freeze (a871e22) was pushed at 2026-12-10T14:23:16Z; the first batch of runs started at 2026-12-10T14:23:49Z.",
+ "activity": [
+  {
+   "id": 53725552323,
+   "timestamp": "2026-12-08T14:45:50Z",
+   "activity_type": "branch_creation",
+   "ref": "refs/heads/main",
+   "before": "0000000000000000000000000000000000000000",
+   "after": "0c0bdb1967db9cff960b47433bc09ca245bb2c55",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 53738742374,
+   "timestamp": "2026-12-08T16:18:22Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "0c0bdb1967db9cff960b47433bc09ca245bb2c55",
+   "after": "8a8322d2381b4ed25546be01275c01823968ea25",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 53844977971,
+   "timestamp": "2026-12-09T08:06:06Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "8a8322d2381b4ed25546be01275c01823968ea25",
+   "after": "e79da76500fc7d892f3aba2bf9d2a1939b8195f6",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 53865122369,
+   "timestamp": "2026-12-09T10:46:35Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "e79da76500fc7d892f3aba2bf9d2a1939b8195f6",
+   "after": "f56bd7a1d5c13431c08283324f0881ceedb03a1e",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 53868857706,
+   "timestamp": "2026-12-09T11:15:43Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "f56bd7a1d5c13431c08283324f0881ceedb03a1e",
+   "after": "886ee1edf99bc2ac425b39eb875aa13e1913053b",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 53875561807,
+   "timestamp": "2026-12-09T12:08:40Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "886ee1edf99bc2ac425b39eb875aa13e1913053b",
+   "after": "b03e47acce8ece96f1bec81c84058876ae445105",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 53876712343,
+   "timestamp": "2026-12-09T12:17:33Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "b03e47acce8ece96f1bec81c84058876ae445105",
+   "after": "6be0435ced611b786197577e999d2250f7fe6473",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 53878505716,
+   "timestamp": "2026-12-09T12:31:13Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "6be0435ced611b786197577e999d2250f7fe6473",
+   "after": "51a0ce988fc07b5171166a46751ed5ce49127e99",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 53881268661,
+   "timestamp": "2026-12-09T12:52:11Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "51a0ce988fc07b5171166a46751ed5ce49127e99",
+   "after": "c9695906381b1a5bafa6b05c8ea4ea03ce73dd99",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 53883415659,
+   "timestamp": "2026-12-09T13:08:01Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "c9695906381b1a5bafa6b05c8ea4ea03ce73dd99",
+   "after": "454f3e03f3fab225374c5a71796b6440d8810d27",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 53888035667,
+   "timestamp": "2026-12-09T13:41:32Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "454f3e03f3fab225374c5a71796b6440d8810d27",
+   "after": "9e21564df39125d58ad2775d5e4e62e88c35d5c8",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 53889897471,
+   "timestamp": "2026-12-09T13:54:49Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "9e21564df39125d58ad2775d5e4e62e88c35d5c8",
+   "after": "6f175e7a0085d083b079a54cf8cc2ab15ac55b05",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 53903272923,
+   "timestamp": "2026-12-09T15:25:45Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "6f175e7a0085d083b079a54cf8cc2ab15ac55b05",
+   "after": "2e49ca9256cc8beda6eb08ddfd3a2e09c1ce6f12",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 53903438470,
+   "timestamp": "2026-12-09T15:26:53Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "2e49ca9256cc8beda6eb08ddfd3a2e09c1ce6f12",
+   "after": "c9320e2886ca432d48421a35fba21705b04b2bfa",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 53904663637,
+   "timestamp": "2026-12-09T15:35:11Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "c9320e2886ca432d48421a35fba21705b04b2bfa",
+   "after": "8482c06d3f3408973d9d077f46eb05cd6c25786a",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 53904809345,
+   "timestamp": "2026-12-09T15:36:09Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "8482c06d3f3408973d9d077f46eb05cd6c25786a",
+   "after": "1079f3087b9a892524715b7eaf6b5acc8cf082da",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 53916985028,
+   "timestamp": "2026-12-09T17:00:24Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "1079f3087b9a892524715b7eaf6b5acc8cf082da",
+   "after": "cf340c27d1ab777c0d3f7c323688d269f674c90d",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 53917245261,
+   "timestamp": "2026-12-09T17:02:10Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "cf340c27d1ab777c0d3f7c323688d269f674c90d",
+   "after": "cae24567f167e860f24faf60852f0874b64cb634",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 53917682154,
+   "timestamp": "2026-12-09T17:05:14Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "cae24567f167e860f24faf60852f0874b64cb634",
+   "after": "891d75f506f5fe69e3ca8cf63a0c75cf6963a0e1",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 53917849961,
+   "timestamp": "2026-12-09T17:06:23Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "891d75f506f5fe69e3ca8cf63a0c75cf6963a0e1",
+   "after": "53743b3f93d3200675ad7872a157d239bfaa1ce4",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 53919011611,
+   "timestamp": "2026-12-09T17:14:36Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "53743b3f93d3200675ad7872a157d239bfaa1ce4",
+   "after": "081194268f1f52d2bc59e4b4f219189fb4418a80",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54019141255,
+   "timestamp": "2026-12-10T08:15:07Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "081194268f1f52d2bc59e4b4f219189fb4418a80",
+   "after": "1012112ead45910f7aece6893ecdf095f1dbfdc2",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54019495952,
+   "timestamp": "2026-12-10T08:18:02Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "1012112ead45910f7aece6893ecdf095f1dbfdc2",
+   "after": "eef842df6efb33c61619da7dbb8c3fd4461382f7",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54020137630,
+   "timestamp": "2026-12-10T08:23:24Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "eef842df6efb33c61619da7dbb8c3fd4461382f7",
+   "after": "f22f3691726243c478647bc97e33dac6a3d94b8f",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54024801788,
+   "timestamp": "2026-12-10T09:01:38Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "f22f3691726243c478647bc97e33dac6a3d94b8f",
+   "after": "a9bff4fdca51ef04900d86ab93be44af5f4c7d2e",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54025808520,
+   "timestamp": "2026-12-10T09:09:31Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "a9bff4fdca51ef04900d86ab93be44af5f4c7d2e",
+   "after": "cbd1ea684320f149a6be66f5edd7817dbf4783ea",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54026051934,
+   "timestamp": "2026-12-10T09:11:24Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "cbd1ea684320f149a6be66f5edd7817dbf4783ea",
+   "after": "90a29a6c0dab0ba068dd4506aac4497c5c1f8469",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54027460654,
+   "timestamp": "2026-12-10T09:22:29Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "90a29a6c0dab0ba068dd4506aac4497c5c1f8469",
+   "after": "1da2fd1f210dd17dd8efc2bf4f2f4f50060310fa",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54028469305,
+   "timestamp": "2026-12-10T09:30:28Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "1da2fd1f210dd17dd8efc2bf4f2f4f50060310fa",
+   "after": "d025a4d74fc68669282973a69e6438e7ec28a5e1",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54029438531,
+   "timestamp": "2026-12-10T09:38:00Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "d025a4d74fc68669282973a69e6438e7ec28a5e1",
+   "after": "b224e24b9a7b94946c5db3a093fcb6e34cc65713",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54030898886,
+   "timestamp": "2026-12-10T09:49:29Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "b224e24b9a7b94946c5db3a093fcb6e34cc65713",
+   "after": "64bc80b76b8427a03c3d55d97fed010e46a947df",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54035684203,
+   "timestamp": "2026-12-10T10:26:19Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "64bc80b76b8427a03c3d55d97fed010e46a947df",
+   "after": "1004ca3e7a0d3bd266387cd1879dd3bbb2f5cba5",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54041332772,
+   "timestamp": "2026-12-10T11:10:01Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "1004ca3e7a0d3bd266387cd1879dd3bbb2f5cba5",
+   "after": "ddbedee827cb5ef5e29363fe5307995e91f5184e",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54054493876,
+   "timestamp": "2026-12-10T12:51:22Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "ddbedee827cb5ef5e29363fe5307995e91f5184e",
+   "after": "e5713fba2e4be1ea748d4a33f2cf9f4bd177569f",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54055398651,
+   "timestamp": "2026-12-10T12:58:07Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "e5713fba2e4be1ea748d4a33f2cf9f4bd177569f",
+   "after": "78dfd0cc77675f9bc5863dd3ad09e322e556689f",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54055473284,
+   "timestamp": "2026-12-10T12:58:40Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "78dfd0cc77675f9bc5863dd3ad09e322e556689f",
+   "after": "ca2c5896798d623f8f236b7a01078e8d859c3006",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54064541758,
+   "timestamp": "2026-12-10T14:03:02Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "ca2c5896798d623f8f236b7a01078e8d859c3006",
+   "after": "31800d44ee62b5270a07be55ad119bcbd65e4453",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54065251175,
+   "timestamp": "2026-12-10T14:07:50Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "31800d44ee62b5270a07be55ad119bcbd65e4453",
+   "after": "50bdd5f7600b78e0ce4f9cc0d3ba6072d39b8446",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54065744339,
+   "timestamp": "2026-12-10T14:11:12Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "50bdd5f7600b78e0ce4f9cc0d3ba6072d39b8446",
+   "after": "583a0d7479d9e5ae1dade1c50e438255915613ab",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54065807723,
+   "timestamp": "2026-12-10T14:11:38Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "583a0d7479d9e5ae1dade1c50e438255915613ab",
+   "after": "3230826d9f07ba23c18d1afe9f22a6228898c360",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54066260318,
+   "timestamp": "2026-12-10T14:14:48Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "3230826d9f07ba23c18d1afe9f22a6228898c360",
+   "after": "68be4cbfcea115bea0d5b085f149faf6f6c79c97",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54066342049,
+   "timestamp": "2026-12-10T14:15:20Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "68be4cbfcea115bea0d5b085f149faf6f6c79c97",
+   "after": "a4983fadf52489b5a674ac46bdd79a5afd6582e9",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54066714510,
+   "timestamp": "2026-12-10T14:17:51Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "a4983fadf52489b5a674ac46bdd79a5afd6582e9",
+   "after": "1cf5cf0711fd69a3f32bd64212423faff44888ad",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54067285489,
+   "timestamp": "2026-12-10T14:21:42Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "1cf5cf0711fd69a3f32bd64212423faff44888ad",
+   "after": "fa841f26cf6d15f2af536062062c57df6779eca8",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54067516753,
+   "timestamp": "2026-12-10T14:23:16Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "fa841f26cf6d15f2af536062062c57df6779eca8",
+   "after": "a871e228ca9a646be3b3d6fd67bc982807c0d82d",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54070341327,
+   "timestamp": "2026-12-10T14:42:15Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "a871e228ca9a646be3b3d6fd67bc982807c0d82d",
+   "after": "2df6987187eb9c74cbf20c96cd2db90137d8ee32",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54074255801,
+   "timestamp": "2026-12-10T15:08:15Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "2df6987187eb9c74cbf20c96cd2db90137d8ee32",
+   "after": "b2c88a54d6410304169f29dd0cd939a7fba13f24",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54794573525,
+   "timestamp": "2026-12-15T09:25:47Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "b2c88a54d6410304169f29dd0cd939a7fba13f24",
+   "after": "a992c9a3c7701bf4d9b03e465570c22f7bd34787",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54794598609,
+   "timestamp": "2026-12-15T09:25:59Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "a992c9a3c7701bf4d9b03e465570c22f7bd34787",
+   "after": "69fa1f2f1f04bd23e41b8a52dce048c62e8fe196",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54804341019,
+   "timestamp": "2026-12-15T10:38:41Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "69fa1f2f1f04bd23e41b8a52dce048c62e8fe196",
+   "after": "d28138780ef89c198600624a33df80e784375bc9",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54807570639,
+   "timestamp": "2026-12-15T11:02:50Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "d28138780ef89c198600624a33df80e784375bc9",
+   "after": "57b64155d6034d6e999b00d9e282cc2844f8ebcb",
+   "actor": "david-whimsical"
+  },
+  {
+   "id": 54808550799,
+   "timestamp": "2026-12-15T11:10:08Z",
+   "activity_type": "push",
+   "ref": "refs/heads/main",
+   "before": "57b64155d6034d6e999b00d9e282cc2844f8ebcb",
+   "after": "0e6da07197e4102bbc63c96b1449b2f8b7999839",
+   "actor": "david-whimsical"
+  }
+ ]
+}
