@@ -11,7 +11,7 @@ Output, under <data dir>/site/diagram-agent/<edition>/ (or --out):
     runs/<task>/<product>/<n>.json   a run, turn by turn: verdict and reasons, what was read
                                      back, picture with overlays (checklist matches, judges'
                                      marks), the agent's tool calls and answer, provenance
-    img/<task>/<product>/<n>/turn-<k>.jpg and -full.png    the picture, for the page and zoom
+    img/<task>/<product>/<n>/turn-<k>.jpg and -full.webp   the picture, for the page and zoom (lossless)
 
 Every text that comes from a run goes through harness.redact (secrets, test-account
 details, board ids). Private tasks are kept with "visibility": "private"; --hide-private
@@ -149,16 +149,22 @@ def overlay_boxes(turn_dir, image, mapping):
 
 
 def export_picture(turn_dir, out, rel):
-    """The page picture (JPEG, at most PAGE_WIDTH wide) and the full one (PNG), and their sizes."""
+    """The page picture (JPEG, at most PAGE_WIDTH wide) and the full one (lossless WebP: every pixel
+    of the product's picture, a third of a PNG's size), and their sizes."""
     image = Image.open(turn_dir / "render.png").convert("RGB")
-    full = out / f"{rel}-full.png"
+    webp = max(image.size) <= 16383  # WebP's limit; larger pictures (a few huge diagrams) stay PNG
+    ext = "webp" if webp else "png"
+    full = out / f"{rel}-full.{ext}"
     full.parent.mkdir(parents=True, exist_ok=True)
-    image.save(full, optimize=True)
+    if webp:
+        image.save(full, "WEBP", lossless=True, method=4)
+    else:
+        image.save(full, optimize=True)
     page = image.copy()
     if page.width > PAGE_WIDTH:
         page = page.resize((PAGE_WIDTH, round(page.height * PAGE_WIDTH / page.width)), Image.LANCZOS)
     page.save(out / f"{rel}.jpg", quality=82, optimize=True)
-    return image, {"page": f"{rel}.jpg", "full": f"{rel}-full.png", "width": image.width, "height": image.height}
+    return image, {"page": f"{rel}.jpg", "full": f"{rel}-full.{ext}", "width": image.width, "height": image.height}
 
 
 # ---------------------------------------------------------------- runs
