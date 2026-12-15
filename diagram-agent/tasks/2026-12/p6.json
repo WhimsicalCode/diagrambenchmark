@@ -1,0 +1,309 @@
+{
+  "id": "p6",
+  "status": "private (draft)",
+  "kind": "sequence",
+  "source": "RFC 8446, The Transport Layer Security (TLS) Protocol Version 1.3, sections 2 and 2.1, text only (Figures 1 and 2 left out), rfc-editor.org/rfc/rfc8446.txt (IETF Trust, as the public OAuth task)",
+  "title": "TLS 1.3 handshake",
+  "summary": "The full TLS 1.3 handshake as a real sequence diagram from the RFC's prose (figures left out): every message on its own arrow, optional ones included, and the failure; then add the HelloRetryRequest path.",
+  "turns": [
+    {
+      "prompt": "Here's the overview of the TLS 1.3 handshake from RFC 8446. Draw the full handshake as a sequence diagram: every message on its own arrow, in order, from the side that sends it. Include the optional messages, marked as optional, and what happens when the handshake fails.\n\n2.  Protocol Overview\n\n   The cryptographic parameters used by the secure channel are produced\n   by the TLS handshake protocol.  This sub-protocol of TLS is used by\n   the client and server when first communicating with each other.  The\n   handshake protocol allows peers to negotiate a protocol version,\n   select cryptographic algorithms, optionally authenticate each other,\n   and establish shared secret keying material.  Once the handshake is\n   complete, the peers use the established keys to protect the\n   application-layer traffic.\n\n   A failure of the handshake or other protocol error triggers the\n   termination of the connection, optionally preceded by an alert\n   message (Section 6).\n\n   TLS supports three basic key exchange modes:\n\n   -  (EC)DHE (Diffie-Hellman over either finite fields or elliptic\n      curves)\n\n   -  PSK-only\n\n   -  PSK with (EC)DHE\n\n   The handshake can be thought of as having three phases:\n\n   -  Key Exchange: Establish shared keying material and select the\n      cryptographic parameters.  Everything after this phase is\n      encrypted.\n\n   -  Server Parameters: Establish other handshake parameters\n      (whether the client is authenticated, application-layer protocol\n      support, etc.).\n\n   -  Authentication: Authenticate the server (and, optionally, the\n      client) and provide key confirmation and handshake integrity.\n\n   In the Key Exchange phase, the client sends the ClientHello\n   (Section 4.1.2) message, which contains a random nonce\n   (ClientHello.random); its offered protocol versions; a list of\n   symmetric cipher/HKDF hash pairs; either a set of Diffie-Hellman key\n   shares (in the \"key_share\" (Section 4.2.8) extension), a set of\n   pre-shared key labels (in the \"pre_shared_key\" (Section 4.2.11)\n   extension), or both; and potentially additional extensions.\n   Additional fields and/or messages may also be present for middlebox\n   compatibility.\n\n   The server processes the ClientHello and determines the appropriate\n   cryptographic parameters for the connection.  It then responds with\n   its own ServerHello (Section 4.1.3), which indicates the negotiated\n   connection parameters.  The combination of the ClientHello and the\n   ServerHello determines the shared keys.  If (EC)DHE key establishment\n   is in use, then the ServerHello contains a \"key_share\" extension with\n   the server's ephemeral Diffie-Hellman share; the server's share MUST\n   be in the same group as one of the client's shares.  If PSK key\n   establishment is in use, then the ServerHello contains a\n   \"pre_shared_key\" extension indicating which of the client's offered\n   PSKs was selected.  Note that implementations can use (EC)DHE and PSK\n   together, in which case both extensions will be supplied.\n\n   The server then sends two messages to establish the Server\n   Parameters:\n\n   EncryptedExtensions:  responses to ClientHello extensions that are\n      not required to determine the cryptographic parameters, other than\n      those that are specific to individual certificates.\n      [Section 4.3.1]\n\n   CertificateRequest:  if certificate-based client authentication is\n      desired, the desired parameters for that certificate.  This\n      message is omitted if client authentication is not desired.\n      [Section 4.3.2]\n\n   Finally, the client and server exchange Authentication messages.  TLS\n   uses the same set of messages every time that certificate-based\n   authentication is needed.  (PSK-based authentication happens as a\n   side effect of key exchange.)  Specifically:\n\n   Certificate:  The certificate of the endpoint and any per-certificate\n      extensions.  This message is omitted by the server if not\n      authenticating with a certificate and by the client if the server\n      did not send CertificateRequest (thus indicating that the client\n      should not authenticate with a certificate).  Note that if raw\n      public keys [RFC7250] or the cached information extension\n      [RFC7924] are in use, then this message will not contain a\n      certificate but rather some other value corresponding to the\n      server's long-term key.  [Section 4.4.2]\n\n   CertificateVerify:  A signature over the entire handshake using the\n      private key corresponding to the public key in the Certificate\n      message.  This message is omitted if the endpoint is not\n      authenticating via a certificate.  [Section 4.4.3]\n\n   Finished:  A MAC (Message Authentication Code) over the entire\n      handshake.  This message provides key confirmation, binds the\n      endpoint's identity to the exchanged keys, and in PSK mode also\n      authenticates the handshake.  [Section 4.4.4]\n\n   Upon receiving the server's messages, the client responds with its\n   Authentication messages, namely Certificate and CertificateVerify (if\n   requested), and Finished.\n\n   At this point, the handshake is complete, and the client and server\n   derive the keying material required by the record layer to exchange\n   application-layer data protected through authenticated encryption.\n   Application Data MUST NOT be sent prior to sending the Finished\n   message, except as specified in Section 2.3.  Note that while the\n   server may send Application Data prior to receiving the client's\n   Authentication messages, any data sent at that point is, of course,\n   being sent to an unauthenticated peer.",
+      "checklist": {
+        "participants": {
+          "client": {
+            "all": [
+              "(?<![a-z0-9])client(?![a-z0-9])|browser"
+            ],
+            "none": [
+              "server"
+            ]
+          },
+          "server": {
+            "all": [
+              "(?<![a-z0-9])server(?![a-z0-9])"
+            ],
+            "none": [
+              "client"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "from": [
+              "client"
+            ],
+            "to": [
+              "server"
+            ],
+            "label": "client.?hello"
+          },
+          {
+            "from": [
+              "server"
+            ],
+            "to": [
+              "client"
+            ],
+            "label": "server.?hello"
+          },
+          {
+            "from": [
+              "server"
+            ],
+            "to": [
+              "client"
+            ],
+            "label": "encrypted.?extensions"
+          },
+          {
+            "from": [
+              "server"
+            ],
+            "to": [
+              "client"
+            ],
+            "label": "certificate.?request"
+          },
+          {
+            "from": [
+              "server"
+            ],
+            "to": [
+              "client"
+            ],
+            "label": "certificate(?!.?(request|verify))"
+          },
+          {
+            "from": [
+              "server"
+            ],
+            "to": [
+              "client"
+            ],
+            "label": "certificate.?verify"
+          },
+          {
+            "from": [
+              "server"
+            ],
+            "to": [
+              "client"
+            ],
+            "label": "finished"
+          },
+          {
+            "from": [
+              "client"
+            ],
+            "to": [
+              "server"
+            ],
+            "label": "certificate(?!.?(request|verify))"
+          },
+          {
+            "from": [
+              "client"
+            ],
+            "to": [
+              "server"
+            ],
+            "label": "certificate.?verify"
+          },
+          {
+            "from": [
+              "client"
+            ],
+            "to": [
+              "server"
+            ],
+            "label": "finished"
+          },
+          {
+            "from": [
+              "client",
+              "server"
+            ],
+            "to": [
+              "server",
+              "client"
+            ],
+            "label": "application.?data"
+          },
+          {
+            "from": [
+              "client",
+              "server"
+            ],
+            "to": [
+              "server",
+              "client"
+            ],
+            "label": "alert|abort|terminat|close|fail",
+            "branch": true,
+            "anywhere": true
+          }
+        ],
+        "requires_object": "sequence"
+      }
+    },
+    {
+      "prompt": "Add what happens when the server doesn't accept the client's key share, as this section of the same RFC describes.\n\n2.1.  Incorrect DHE Share\n\n   If the client has not provided a sufficient \"key_share\" extension\n   (e.g., it includes only DHE or ECDHE groups unacceptable to or\n   unsupported by the server), the server corrects the mismatch with a\n   HelloRetryRequest and the client needs to restart the handshake with\n   an appropriate \"key_share\" extension.  If no\n   common cryptographic parameters can be negotiated, the server MUST\n   abort the handshake with an appropriate alert.\n\n   Note: The handshake transcript incorporates the initial\n   ClientHello/HelloRetryRequest exchange; it is not reset with the\n   new ClientHello.",
+      "checklist": {
+        "participants": {
+          "client": {
+            "all": [
+              "(?<![a-z0-9])client(?![a-z0-9])|browser"
+            ],
+            "none": [
+              "server"
+            ]
+          },
+          "server": {
+            "all": [
+              "(?<![a-z0-9])server(?![a-z0-9])"
+            ],
+            "none": [
+              "client"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "from": [
+              "client"
+            ],
+            "to": [
+              "server"
+            ],
+            "label": "client.?hello"
+          },
+          {
+            "from": [
+              "server"
+            ],
+            "to": [
+              "client"
+            ],
+            "label": "server.?hello"
+          },
+          {
+            "from": [
+              "server"
+            ],
+            "to": [
+              "client"
+            ],
+            "label": "encrypted.?extensions"
+          },
+          {
+            "from": [
+              "server"
+            ],
+            "to": [
+              "client"
+            ],
+            "label": "certificate.?request"
+          },
+          {
+            "from": [
+              "server"
+            ],
+            "to": [
+              "client"
+            ],
+            "label": "certificate(?!.?(request|verify))"
+          },
+          {
+            "from": [
+              "server"
+            ],
+            "to": [
+              "client"
+            ],
+            "label": "certificate.?verify"
+          },
+          {
+            "from": [
+              "server"
+            ],
+            "to": [
+              "client"
+            ],
+            "label": "finished"
+          },
+          {
+            "from": [
+              "client"
+            ],
+            "to": [
+              "server"
+            ],
+            "label": "certificate(?!.?(request|verify))"
+          },
+          {
+            "from": [
+              "client"
+            ],
+            "to": [
+              "server"
+            ],
+            "label": "certificate.?verify"
+          },
+          {
+            "from": [
+              "client"
+            ],
+            "to": [
+              "server"
+            ],
+            "label": "finished"
+          },
+          {
+            "from": [
+              "client",
+              "server"
+            ],
+            "to": [
+              "server",
+              "client"
+            ],
+            "label": "application.?data"
+          },
+          {
+            "from": [
+              "server"
+            ],
+            "to": [
+              "client"
+            ],
+            "label": "hello.?retry|retry.?request|(?<![a-z])hrr(?![a-z])",
+            "anywhere": true
+          },
+          {
+            "from": [
+              "client"
+            ],
+            "to": [
+              "server"
+            ],
+            "label": "client.?hello"
+          },
+          {
+            "from": [
+              "client",
+              "server"
+            ],
+            "to": [
+              "server",
+              "client"
+            ],
+            "label": "alert|abort|terminat|close|fail",
+            "branch": true,
+            "anywhere": true
+          }
+        ],
+        "requires_object": "sequence"
+      }
+    }
+  ]
+}

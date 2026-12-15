@@ -20,6 +20,10 @@ EDITIONS = ROOT / "diagram-agent" / "editions"
 
 
 def private_file(edition):
+    """The private tasks' key fixes: published next to the public ones once the tasks are."""
+    published = EDITIONS / edition / "key-fixes-private.json"
+    if published.exists():
+        return published
     from harness.private import private_dir
     return private_dir(edition) / "key-fixes" / "key-fixes.json"
 

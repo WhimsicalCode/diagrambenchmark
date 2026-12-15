@@ -1,0 +1,111 @@
+{
+ "edition": "2026-12",
+ "fixes": [
+  {
+   "id": "2026-12-k1",
+   "date": "2026-12-15",
+   "task": "2026-12/p5",
+   "turns": [
+    1,
+    2
+   ],
+   "node": "not_eligible",
+   "field": "all",
+   "was": [
+    "not (be )?(eligible|qualify|entitled|get)|no (more |further )?ssp|ssp (ends|stops)|can.?t get|cannot get|isn.?t eligible|ineligible|won.?t (get|qualify)|don.?t qualify|do not qualify|not paid"
+   ],
+   "value": [
+    "not (be )?(eligible|qualify|entitled|get)|no (more |further )?ssp|ssp (ends|stops)|can.?t get|cannot get|isn.?t eligible|ineligible|won.?t (get|qualify)|don.?t qualify|do not qualify|not paid|ssp (has )?(ended|run out|stopped)|(eligibility|entitlement) (has )?ended|no longer (qualify|eligible|get)|must be .{0,40}to qualify"
+   ],
+   "why": "Endings that say SSP has ended, run out or stopped, or that the reader no longer qualifies, mean the same as \"SSP ends\" and \"no more SSP\", which the key accepted."
+  },
+  {
+   "id": "2026-12-k2",
+   "date": "2026-12-15",
+   "task": "2026-12/p5",
+   "turns": [
+    1,
+    2
+   ],
+   "node": "not_eligible",
+   "field": "none",
+   "was": null,
+   "value": [
+    "123\\.25|80 ?%"
+   ],
+   "why": "The ending that gives the amount you get is the eligible one, even when it adds \"you cannot get less than SSP\"."
+  },
+  {
+   "id": "2026-12-k3",
+   "date": "2026-12-15",
+   "task": "2026-12/p5",
+   "turns": [
+    1,
+    2
+   ],
+   "node": "notify",
+   "field": "all",
+   "was": [
+    "tell|told|inform|notif"
+   ],
+   "value": [
+    "tell|told|inform|notif|report"
+   ],
+   "why": "\"Did you report your sickness on time?\" asks the same question as \"Did you tell your employer by the deadline?\"."
+  },
+  {
+   "id": "2026-12-k4",
+   "date": "2026-12-15",
+   "task": "2026-12/p5",
+   "turns": [
+    1,
+    2
+   ],
+   "node": "lose_some",
+   "field": "all",
+   "was": [
+    "lose (some|part)|less ssp|reduc|may lose|might lose|could lose|cost (you )?(some|part)|lower (rate|amount)"
+   ],
+   "value": [
+    "lose (some|part)|less ssp|reduc|may lose|might lose|could lose|cost (you )?(some|part)|lower (rate|amount)|losing (some|part)"
+   ],
+   "why": "\"Risk of losing some SSP\" is \"could lose some SSP\"."
+  },
+  {
+   "id": "2026-12-k5",
+   "date": "2026-12-15",
+   "task": "2026-12/p1",
+   "turns": [
+    1,
+    2
+   ],
+   "node": "ic_announce",
+   "field": "all",
+   "was": [
+    "announce|declare"
+   ],
+   "value": [
+    "announce|declare|take command|name yourself"
+   ],
+   "why": "\"Take command: name yourself, the Deputy and the Scribe\" is the guide's announce step in other words."
+  },
+  {
+   "id": "2026-12-k6",
+   "date": "2026-12-15",
+   "task": "2026-12/p1",
+   "turns": [
+    1,
+    2
+   ],
+   "node": "ic_end",
+   "field": "none",
+   "was": [
+    "after"
+   ],
+   "value": [
+    "^\\W*((follow|begin|start|go to|see)\\W+)?\\W*after an? incident"
+   ],
+   "why": "Only a box that sends everyone to the After an Incident steps isn't the end of the incident; a step ending \"... then After Incident\" still is."
+  }
+ ]
+}

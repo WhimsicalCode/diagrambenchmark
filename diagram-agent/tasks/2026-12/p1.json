@@ -1,0 +1,286 @@
+{
+  "id": "p1",
+  "status": "private (draft)",
+  "kind": "swimlane",
+  "source": "PagerDuty Incident Response, 'During an Incident' (Apache-2.0), github.com/PagerDuty/incident-response-docs",
+  "turns": [
+    {
+      "prompt": "Here's our incident response guide. Make a swimlane diagram of what happens during an incident: one lane per role, each role's steps in its lane, and the handoffs between them.\n\n---\ncover: assets/img/covers/dont_panic.png\ndescription: Information on what to do during a major incident.\n---\nInformation on what to do during a major incident. See our severity level descriptions for what constitutes a major incident.\n\n!!! note \"Documentation\"\n    For your own internal documentation, you should make sure that this page has all of the necessary information prominently displayed. Such as: phone bridge numbers, Slack rooms, important chat commands, etc. Here is an example,\n\n    \n      \n      \n      \n        \n          #incident-chat\n          https://a-voip-provider.com/incident-call\n          +1 555 BIG FIRE (+1 555 244 3473) / PIN: 123456\n        \n        \n          Need an IC? Do !ic page in Slack\n        \n        \n          For executive summary updates only, join #executive-summary-updates.\n        \n      \n    \n\n!!! warning \"Security Incident?\"\n    If this is a security incident, you should follow the Security Incident Response process.\n\n## Don't Panic!\n\n1. Join the incident call and chat (see links above).\n    * Anyone is free to join the call or chat to observe and follow along with the incident.\n    * If you wish to participate however, you should join both. If you can't join the call for some reason, you should have a dedicated proxy for the call. Disjointed discussions in the chat room are ultimately distracting.\n\n1. Follow along with the call/chat and add any comments you feel are appropriate, but keep the discussion relevant to the problem at hand.\n    * If you are not an SME, try to filter any discussion through the primary SME for your service. Too many people discussing at once can become overwhelming, so we should try to maintain a hierarchical structure to the call if possible.\n\n1. Follow instructions from the Incident Commander.\n    * **Is there no IC on the call?**\n        * Manually page them via Slack, with `!ic page` in Slack. This will page the primary and backup IC's at the same time.\n        * Never hesitate to page the IC. It's much better to have them and not need them than the other way around.\n\n## Steps for Incident Commander\nResolve the incident as quickly and as safely as possible, use the Deputy to assist you. Delegate any tasks to relevant experts at your discretion.\n\n1. Announce on the call and in Slack that you are the incident commander, who you have designated as deputy (usually the backup IC), and scribe.\n\n1. Identify if there is an obvious cause to the incident (recent deployment, spike in traffic, etc.), delegate investigation to relevant experts,\n    * Use the service experts on the call to assist in the analysis. They should be able to quickly provide confirmation of the cause, but not always. It's the call of the IC on how to proceed in cases where the cause is not positively known. Confer with service owners and use their knowledge to help you.\n\n1. Identify investigation & repair actions (roll back, rate-limit services, etc) and delegate actions to relevant service experts. Typically something like this (obviously not an exhaustive list),\n    * **Bad Deployment:** Roll it back.\n    * **Web Application Stuck/Crashed:** Do a rolling restart.\n    * **Event Flood:** Validate automatic throttling is sufficient, adjust manually if not.\n    * **Data Center Outage:** Validate automation has removed bad data center. Force it to do so if not.\n    * **Degraded Service Behavior without load:** Gather forensic data (heap dumps, etc), and consider doing a rolling restart.\n\n1. Listen for prompts from your Deputy regarding severity escalations, decide whether we need to announce publicly, and instruct Customer Liaison accordingly.\n    * Announcing publicly is at your discretion as IC. If you are unsure, then announce publicly (\"If in doubt, post it out\").\n\n1. Keep track of your span of control. If the response starts to become larger, or the incident increases in complexity, consider splitting off sub-teams in order to get a more effective response.\n\n1. Once the incident has recovered or is actively recovering, you can announce that the incident is over and that the call is ending. This usually indicates there's no more productive work to be done for the incident right now.\n    * Move the remaining, non-time-critical discussion to Slack.\n    * Follow up to ensure the customer liaison wraps up the incident publicly.\n    * Identify any post-incident clean-up work.\n    * You may need to perform debriefing/analysis of the underlying contributing factor.\n\n1. Once the call is over, you can start to follow the steps from After an Incident.\n\n## Steps for Deputy\nYou are there to support the IC in whatever they need.\n\n1. Monitor the status of the incident, and notify the IC if/when the incident escalates in severity level.\n\n1. Follow instructions from the Incident Commander.\n\n1. Once the call is over, you can start to follow the steps from After an Incident.\n\n## Steps for Scribe\nYou are there to document the key information from the incident in Slack.\n\n1. Update the Slack room with who the IC is, who the Deputy is, and that you're the scribe (if not already done).\n    * e.g. \"IC: Bob Boberson, Deputy: Deputy Deputyson, Scribe: Writer McWriterson\"\n\n1. Start our status monitoring bot so that all responders can see the current state without needing to ask.\n    * OfficerURL can help you to monitor the status on Slack,\n        * `!status` - Will tell you the current status.\n        * `!status stalk` - Will continually monitor the status and report it to the room every 30s.\n\n1. You should add notes to Slack when significant actions are taken, or findings are determined. You don't need to wait for the IC to direct this - use your own judgment.\n    * You should also add `TODO` notes to the Slack room that indicate follow-ups slated for later.\n\n1. Follow instructions from the Incident Commander.\n\n1. Once the call is over, you can start to follow the steps from After an Incident.\n\n## Steps for Subject Matter Experts\nYou are there to support the Incident Commander in identifying the cause of the incident, suggesting and evaluation repair actions, and following through on the repair actions.\n\n1. Investigate the incident by analyzing any graphs or logs at your disposal. Announce all findings to the incident commander.\n    * If you are unsure of the cause, that is fine. Simply state that you are investigating and provide regular updates to the IC.\n\n1. Announce all suggestions for resolution to the Incident Commander, it is their decision on how to proceed, do not follow any actions unless told to do so!\n\n1. Follow instructions from the Incident Commander.\n\n1. Once the call is over, you can start to follow the steps from After an Incident.\n\n## Steps for Customer Liaison\nBe on stand-by to post public-facing messages regarding the incident.\n\n1. You will typically be required to update the status page and to send posts from our various accounts at certain times during the call.\n\n1. Follow instructions from the Incident Commander.\n\n1. Once the call is over, you can start to follow the steps from After an Incident.\n\n## Steps for Internal Liaison\nYou are there to provide updates to internal stakeholders and to mobilize additional internal responders as necessary.\n\n1. Be prepared to page other people as directed by the Incident Commander.\n\n1. Notify internal stakeholders as necessary, adding subscribers to the PagerDuty incident. We have predefined teams called \"SEV-1 Stakeholders\" and \"SEV-2 Stakeholders\" which can be used.\n\n1. Provide regular status updates in Slack (roughly every 30mins) to the executive team, giving an executive summary of the current status. Keep it short and to the point, and use `@here`.\n\n1. Follow instructions from the Incident Commander.\n\n1. Once the call is over, you can start to follow the steps from After an Incident.",
+      "checklist_notes": "Lanes: Incident Commander, Deputy, Scribe, Subject Matter Experts, Customer Liaison, Internal Liaison (plus responders if drawn). Each role's numbered steps in its lane. Handoffs: IC delegates to SMEs; SMEs report findings to IC; Deputy notifies IC of escalation; IC instructs Customer Liaison; IC directs Internal Liaison to page people; IC announces end; all roles go to After an Incident.",
+      "checklist": {
+        "nodes": {
+          "ic_announce": {
+            "all": [
+              "announce|declare"
+            ],
+            "none": [
+              "over|(?<![a-z0-9])end(?![a-z0-9])|clos|recover|public"
+            ],
+            "lane": "ic"
+          },
+          "ic_delegate": {
+            "all": [
+              "delegat|cause|repair|roll.?back"
+            ],
+            "lane": "ic"
+          },
+          "ic_end": {
+            "all": [
+              "over|(?<![a-z0-9])ends?(?![a-z0-9])|clos|recover|resolv"
+            ],
+            "none": [
+              "after"
+            ],
+            "lane": "ic"
+          },
+          "dep_monitor": {
+            "all": [
+              "monitor|escalat|severity"
+            ],
+            "lane": "deputy"
+          },
+          "scribe_notes": {
+            "all": [
+              "slack|note|record|(?<![a-z0-9])log(?![a-z0-9])|bot|document"
+            ],
+            "lane": "scribe"
+          },
+          "sme_investigate": {
+            "all": [
+              "investigat|graph|(?<![a-z0-9])logs?(?![a-z0-9])|analy"
+            ],
+            "lane": "sme"
+          },
+          "sme_suggest": {
+            "all": [
+              "finding|suggest|report|propos"
+            ],
+            "lane": "sme"
+          },
+          "cl_status": {
+            "all": [
+              "status page|post|public|customer|external"
+            ],
+            "none": [
+              "all.?clear|resolv"
+            ],
+            "lane": "cl"
+          },
+          "il_notify": {
+            "all": [
+              "page|notify|stakeholder|executive|update"
+            ],
+            "lane": "il"
+          }
+        },
+        "edges": [],
+        "lanes": {
+          "ic": {
+            "all": [
+              "incident commander|(?<![a-z0-9])ic(?![a-z0-9])"
+            ]
+          },
+          "deputy": {
+            "all": [
+              "deputy"
+            ]
+          },
+          "scribe": {
+            "all": [
+              "scribe"
+            ]
+          },
+          "sme": {
+            "all": [
+              "subject matter|(?<![a-z0-9])smes?(?![a-z0-9])|expert"
+            ]
+          },
+          "cl": {
+            "all": [
+              "customer liaison"
+            ]
+          },
+          "il": {
+            "all": [
+              "internal liaison"
+            ]
+          }
+        },
+        "handoffs": [
+          [
+            "ic",
+            "sme"
+          ],
+          [
+            "sme",
+            "ic"
+          ],
+          [
+            "deputy",
+            "ic"
+          ],
+          [
+            "ic",
+            "cl"
+          ],
+          [
+            "ic",
+            "il"
+          ]
+        ],
+        "may_merge": [
+          [
+            "sme_investigate",
+            "sme_suggest"
+          ]
+        ]
+      }
+    },
+    {
+      "prompt": "Put the Customer Liaison lane at the top, and add a step for them: post the all-clear on the status page once the Incident Commander ends the incident.",
+      "checklist_notes": "Customer Liaison lane above all other lanes; new step in that lane after the IC's end-of-incident step.",
+      "checklist": {
+        "nodes": {
+          "ic_announce": {
+            "all": [
+              "announce|declare"
+            ],
+            "none": [
+              "over|(?<![a-z0-9])end(?![a-z0-9])|clos|recover|public"
+            ],
+            "lane": "ic"
+          },
+          "ic_delegate": {
+            "all": [
+              "delegat|cause|repair|roll.?back"
+            ],
+            "lane": "ic"
+          },
+          "ic_end": {
+            "all": [
+              "over|(?<![a-z0-9])ends?(?![a-z0-9])|clos|recover|resolv"
+            ],
+            "none": [
+              "after"
+            ],
+            "lane": "ic"
+          },
+          "dep_monitor": {
+            "all": [
+              "monitor|escalat|severity"
+            ],
+            "lane": "deputy"
+          },
+          "scribe_notes": {
+            "all": [
+              "slack|note|record|(?<![a-z0-9])log(?![a-z0-9])|bot|document"
+            ],
+            "lane": "scribe"
+          },
+          "sme_investigate": {
+            "all": [
+              "investigat|graph|(?<![a-z0-9])logs?(?![a-z0-9])|analy"
+            ],
+            "lane": "sme"
+          },
+          "sme_suggest": {
+            "all": [
+              "finding|suggest|report|propos"
+            ],
+            "lane": "sme"
+          },
+          "cl_status": {
+            "all": [
+              "status page|post|public|customer|external"
+            ],
+            "none": [
+              "all.?clear|resolv"
+            ],
+            "lane": "cl"
+          },
+          "il_notify": {
+            "all": [
+              "page|notify|stakeholder|executive|update"
+            ],
+            "lane": "il"
+          },
+          "cl_allclear": {
+            "all": [
+              "all.?clear|resolv|back to normal|incident (is )?over|ended"
+            ],
+            "lane": "cl"
+          }
+        },
+        "edges": [
+          [
+            "ic_end",
+            "cl_allclear"
+          ]
+        ],
+        "lanes": {
+          "ic": {
+            "all": [
+              "incident commander|(?<![a-z0-9])ic(?![a-z0-9])"
+            ]
+          },
+          "deputy": {
+            "all": [
+              "deputy"
+            ]
+          },
+          "scribe": {
+            "all": [
+              "scribe"
+            ]
+          },
+          "sme": {
+            "all": [
+              "subject matter|(?<![a-z0-9])smes?(?![a-z0-9])|expert"
+            ]
+          },
+          "cl": {
+            "all": [
+              "customer liaison"
+            ]
+          },
+          "il": {
+            "all": [
+              "internal liaison"
+            ]
+          }
+        },
+        "handoffs": [
+          [
+            "ic",
+            "sme"
+          ],
+          [
+            "sme",
+            "ic"
+          ],
+          [
+            "deputy",
+            "ic"
+          ],
+          [
+            "ic",
+            "cl"
+          ],
+          [
+            "ic",
+            "il"
+          ]
+        ],
+        "may_merge": [
+          [
+            "sme_investigate",
+            "sme_suggest"
+          ]
+        ],
+        "top_lane": "cl"
+      }
+    }
+  ],
+  "title": "Incident response",
+  "summary": "Swimlane by role from PagerDuty's incident response guide (7 roles); then put the Customer Liaison lane at the top and add an all-clear step."
+}

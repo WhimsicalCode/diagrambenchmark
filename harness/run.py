@@ -39,7 +39,8 @@ def task_path(task_id):
     if "/" in task_id:
         from harness.private import private_dir
         edition, name = task_id.split("/", 1)
-        return private_dir(edition) / f"{name}.json"
+        published = BENCHMARK / "tasks" / edition / f"{name}.json"  # once the edition is published
+        return published if published.exists() else private_dir(edition) / f"{name}.json"
     return BENCHMARK / "tasks" / f"{task_id}.json"
 
 

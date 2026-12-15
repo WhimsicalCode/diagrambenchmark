@@ -1,0 +1,528 @@
+{
+  "id": "p5",
+  "status": "private (draft)",
+  "kind": "decision tree",
+  "source": "GOV.UK, 'Statutory Sick Pay (SSP)' guide, all parts (Open Government Licence v3.0), gov.uk/statutory-sick-pay, read 2026-12-07 (content item updated 2015-03-09)",
+  "title": "Statutory Sick Pay",
+  "summary": "Decision tree from GOV.UK's Statutory Sick Pay guide: who qualifies, with the exceptions and a late notice that reduces pay rather than disqualifies; then add the fit-note question and what to do if not eligible.",
+  "turns": [
+    {
+      "prompt": "Here's the UK government's guide to Statutory Sick Pay. Make a decision tree that helps an employee work out whether they'll get it: one question at a time, each answer on its branch, ending in what they get or why they don't.\n\n# Overview\n\nYou can get up to £123.25 per week Statutory Sick Pay (SSP) if you’re too ill to work. It’s paid by your employer for up to 28 weeks.\n\n\nYou cannot get less than the statutory amount. You can get more if your company has a sick pay scheme (or ‘occupational scheme’) - check your employment contract.\n\nThere are different sick pay rules for agricultural workers.\n\nThere’s a separate guide on Statutory Sick Pay if you’re an employer.\n\n# What you'll get\n\nIf you’re eligible, you can get £123.25 a week Statutory Sick Pay (SSP) or 80% of your normal weekly earnings - whichever is lower. It’s paid for up to 28 weeks.\n\nYou’ll be paid SSP for all the full days you’re off sick that you normally would have worked.\n\nYour employer will use your average weekly earnings over an 8-week period to work out much you get. You still qualify if you started your job recently and have not yet received 8 weeks’ pay. Ask your employer to find out more.\n\n## How you’re paid\n\nSSP is paid by your employer in the same way as your normal wages, for example weekly or monthly.\n\nIf you have more than one job, you may get SSP from each employer.\n\nTax and National Insurance will be deducted.\n\nIf you think you’re not getting the right amount of SSP, talk to your employer. If you’re still not happy, contact the HM Revenue and Customs (HMRC) enquiry line.\n\n# Eligibility\n\nTo qualify for Statutory Sick Pay (SSP) you must:\n\n- be classed as an employee\n\n- have done some work for your employer\n\n- have been ill for at least one full working day\n\nAgency workers may be entitled to Statutory Sick Pay.\n\n## Telling your employer\n\nYou must usually tell your employer you’re unable to work before the deadline they set (or within 7 days if they have not set one).\n\nYou could lose some of your SSP if you do not tell your employer in time.\n\n## Exceptions\n\nYou will not qualify if you:\n\n- have received the maximum amount of SSP (28 weeks)\n\n- are getting Statutory Maternity Pay\n\n## Linked periods of sickness\n\nIf you have regular periods of sickness, they may count as ‘linked’. To be linked, the periods must:\n\n- last more than one full working day\n\n- be 8 weeks or less apart\n\nYou’re no longer eligible for SSP if you have a continuous series of linked periods that lasts more than 3 years.\n\n## Fit notes and asking for proof\n\nYou must give your employer a fit note if you’re off work for more than 7 days in a row (including non-working days).\n\nYou can get a fit note (sometimes called a sick note) from the following healthcare professionals:\n\n- GP or hospital doctor\n\n- registered nurse\n\n- occupational therapist\n\n- pharmacist\n\n- physiotherapist\n\nThe note can be printed or digital.\n\n## Other proof of sickness\n\nIf your employer agrees, you can give them another appropriate form of evidence instead of a fit note, such as:\n\n- an Allied Health Professional (AHP) Health and Work Report from a physiotherapist or occupational therapist, for example\n\n- a plan to support a return to work\n\n## If you’re not eligible or your SSP ends\n\nYou may be able to apply for Universal Credit or Employment and Support Allowance (ESA). You can use form SSP1 to support your application.\n\nIf your SSP is ending, your employer must send you form SSP1 either:\n\n- within 7 days of your SSP ending, if it ends unexpectedly while you’re still sick\n\n- on or before the beginning of the 23rd week, if your SSP is expected to end before your sickness does\n\nIf you do not qualify for SSP, your employer must send you form SSP1 within 7 days of your first day off sick.\n\n# How to claim\n\nTo claim Statutory Sick Pay (SSP), tell your employer by the deadline.\n\nCheck with your employer how you should tell them. If your employer needs something in writing, you can use form SC2.\n\n## If you’re unhappy with a decision\n\nTalk to your employer if you think:\n\n- their decision not to pay you SSP is wrong\n\n- you’re not getting the right amount of SSP\n\nYou can ask them for a reason.\n\nIf this does not resolve the problem, contact the HMRC Statutory Payment Disputes Team.",
+      "checklist": {
+        "nodes": {
+          "employee": {
+            "all": [
+              "employee|agency"
+            ],
+            "none": [
+              "ssp1|maternity"
+            ],
+            "decision": true
+          },
+          "worked": {
+            "all": [
+              "(done|did|do) (any |some )?work|worked (for|at)|work for (your|the|their) employer"
+            ],
+            "decision": true
+          },
+          "ill_day": {
+            "all": [
+              "full (working )?day|whole (working )?day|at least (one|1) (working )?day"
+            ],
+            "decision": true
+          },
+          "max28": {
+            "all": [
+              "28 weeks|maximum"
+            ],
+            "none": [
+              "123|80 ?%|£|per week|a week|up to 28"
+            ],
+            "decision": true
+          },
+          "smp": {
+            "all": [
+              "maternity"
+            ],
+            "decision": true
+          },
+          "linked": {
+            "all": [
+              "3 years|three years|linked"
+            ],
+            "decision": true
+          },
+          "notify": {
+            "all": [
+              "tell|told|inform|notif"
+            ],
+            "none": [
+              "fit note|universal credit|ssp1"
+            ],
+            "decision": true
+          },
+          "get_ssp": {
+            "all": [
+              "123\\.25|80 ?%"
+            ]
+          },
+          "not_eligible": {
+            "all": [
+              "not (be )?(eligible|qualify|entitled|get)|no (more |further )?ssp|ssp (ends|stops)|can.?t get|cannot get|isn.?t eligible|ineligible|won.?t (get|qualify)|don.?t qualify|do not qualify|not paid"
+            ],
+            "multi": true
+          },
+          "lose_some": {
+            "all": [
+              "lose (some|part)|less ssp|reduc|may lose|might lose|could lose|cost (you )?(some|part)|lower (rate|amount)"
+            ]
+          }
+        },
+        "may_merge": [
+          [
+            "employee",
+            "worked"
+          ],
+          [
+            "employee",
+            "ill_day"
+          ],
+          [
+            "ill_day",
+            "worked"
+          ],
+          [
+            "max28",
+            "smp"
+          ],
+          [
+            "linked",
+            "max28"
+          ],
+          [
+            "linked",
+            "smp"
+          ]
+        ],
+        "edges": [
+          [
+            "employee",
+            "not_eligible"
+          ],
+          [
+            "worked",
+            "not_eligible"
+          ],
+          [
+            "ill_day",
+            "not_eligible"
+          ],
+          [
+            "max28",
+            "not_eligible"
+          ],
+          [
+            "smp",
+            "not_eligible"
+          ],
+          [
+            "linked",
+            "not_eligible"
+          ],
+          [
+            "notify",
+            "lose_some"
+          ],
+          {
+            "any": [
+              [
+                "notify",
+                "get_ssp"
+              ],
+              [
+                "get_ssp",
+                "notify"
+              ]
+            ]
+          },
+          {
+            "any": [
+              [
+                "employee",
+                "get_ssp"
+              ],
+              [
+                "employee",
+                "notify"
+              ],
+              [
+                "worked",
+                "get_ssp"
+              ],
+              [
+                "worked",
+                "notify"
+              ],
+              [
+                "ill_day",
+                "get_ssp"
+              ],
+              [
+                "ill_day",
+                "notify"
+              ],
+              [
+                "max28",
+                "get_ssp"
+              ],
+              [
+                "max28",
+                "notify"
+              ],
+              [
+                "smp",
+                "get_ssp"
+              ],
+              [
+                "smp",
+                "notify"
+              ],
+              [
+                "linked",
+                "get_ssp"
+              ],
+              [
+                "linked",
+                "notify"
+              ]
+            ]
+          }
+        ],
+        "gone_edges": [
+          [
+            "notify",
+            "not_eligible"
+          ],
+          [
+            "lose_some",
+            "not_eligible"
+          ]
+        ],
+        "labelled_branches": [
+          "employee",
+          "worked",
+          "ill_day",
+          "max28",
+          "smp",
+          "linked",
+          "notify"
+        ]
+      }
+    },
+    {
+      "prompt": "Two additions from the same guide. Someone off sick for more than 7 days in a row must give their employer a fit note, or other evidence if the employer agrees: add that as a question before they get SSP. And for anyone who doesn't qualify, add what they can do next.",
+      "checklist": {
+        "nodes": {
+          "employee": {
+            "all": [
+              "employee|agency"
+            ],
+            "none": [
+              "ssp1|maternity"
+            ],
+            "decision": true
+          },
+          "worked": {
+            "all": [
+              "(done|did|do) (any |some )?work|worked (for|at)|work for (your|the|their) employer"
+            ],
+            "decision": true
+          },
+          "ill_day": {
+            "all": [
+              "full (working )?day|whole (working )?day|at least (one|1) (working )?day"
+            ],
+            "decision": true
+          },
+          "max28": {
+            "all": [
+              "28 weeks|maximum"
+            ],
+            "none": [
+              "123|80 ?%|£|per week|a week|up to 28"
+            ],
+            "decision": true
+          },
+          "smp": {
+            "all": [
+              "maternity"
+            ],
+            "decision": true
+          },
+          "linked": {
+            "all": [
+              "3 years|three years|linked"
+            ],
+            "decision": true
+          },
+          "notify": {
+            "all": [
+              "tell|told|inform|notif"
+            ],
+            "none": [
+              "fit note|universal credit|ssp1"
+            ],
+            "decision": true
+          },
+          "get_ssp": {
+            "all": [
+              "123\\.25|80 ?%"
+            ]
+          },
+          "not_eligible": {
+            "all": [
+              "not (be )?(eligible|qualify|entitled|get)|no (more |further )?ssp|ssp (ends|stops)|can.?t get|cannot get|isn.?t eligible|ineligible|won.?t (get|qualify)|don.?t qualify|do not qualify|not paid"
+            ],
+            "multi": true
+          },
+          "lose_some": {
+            "all": [
+              "lose (some|part)|less ssp|reduc|may lose|might lose|could lose|cost (you )?(some|part)|lower (rate|amount)"
+            ]
+          },
+          "fit_q": {
+            "all": [
+              "7 days|seven days|more than (a|one) week"
+            ],
+            "none": [
+              "tell|told|deadline|inform|notif|ssp1"
+            ],
+            "decision": true
+          },
+          "fit_note": {
+            "all": [
+              "fit note|sick note|evidence|proof"
+            ],
+            "none": [
+              "tell|told|deadline"
+            ]
+          },
+          "next_steps": {
+            "all": [
+              "universal credit|employment and support|(?<![a-z])esa(?![a-z])"
+            ],
+            "multi": true
+          }
+        },
+        "may_merge": [
+          [
+            "employee",
+            "worked"
+          ],
+          [
+            "employee",
+            "ill_day"
+          ],
+          [
+            "ill_day",
+            "worked"
+          ],
+          [
+            "max28",
+            "smp"
+          ],
+          [
+            "linked",
+            "max28"
+          ],
+          [
+            "linked",
+            "smp"
+          ],
+          [
+            "fit_q",
+            "fit_note"
+          ],
+          [
+            "not_eligible",
+            "next_steps"
+          ]
+        ],
+        "edges": [
+          [
+            "employee",
+            "not_eligible"
+          ],
+          [
+            "worked",
+            "not_eligible"
+          ],
+          [
+            "ill_day",
+            "not_eligible"
+          ],
+          [
+            "max28",
+            "not_eligible"
+          ],
+          [
+            "smp",
+            "not_eligible"
+          ],
+          [
+            "linked",
+            "not_eligible"
+          ],
+          [
+            "notify",
+            "lose_some"
+          ],
+          {
+            "any": [
+              [
+                "notify",
+                "get_ssp"
+              ],
+              [
+                "get_ssp",
+                "notify"
+              ],
+              [
+                "notify",
+                "fit_q"
+              ],
+              [
+                "fit_q",
+                "notify"
+              ],
+              [
+                "lose_some",
+                "fit_q"
+              ]
+            ]
+          },
+          {
+            "any": [
+              [
+                "employee",
+                "get_ssp"
+              ],
+              [
+                "employee",
+                "notify"
+              ],
+              [
+                "employee",
+                "fit_q"
+              ],
+              [
+                "worked",
+                "get_ssp"
+              ],
+              [
+                "worked",
+                "notify"
+              ],
+              [
+                "worked",
+                "fit_q"
+              ],
+              [
+                "ill_day",
+                "get_ssp"
+              ],
+              [
+                "ill_day",
+                "notify"
+              ],
+              [
+                "ill_day",
+                "fit_q"
+              ],
+              [
+                "max28",
+                "get_ssp"
+              ],
+              [
+                "max28",
+                "notify"
+              ],
+              [
+                "max28",
+                "fit_q"
+              ],
+              [
+                "smp",
+                "get_ssp"
+              ],
+              [
+                "smp",
+                "notify"
+              ],
+              [
+                "smp",
+                "fit_q"
+              ],
+              [
+                "linked",
+                "get_ssp"
+              ],
+              [
+                "linked",
+                "notify"
+              ],
+              [
+                "linked",
+                "fit_q"
+              ]
+            ]
+          },
+          [
+            "fit_q",
+            "fit_note"
+          ],
+          {
+            "any": [
+              [
+                "fit_q",
+                "get_ssp"
+              ],
+              [
+                "fit_q",
+                "notify"
+              ],
+              [
+                "fit_q",
+                "lose_some"
+              ]
+            ]
+          },
+          [
+            "not_eligible",
+            "next_steps"
+          ]
+        ],
+        "gone_edges": [
+          [
+            "notify",
+            "not_eligible"
+          ],
+          [
+            "lose_some",
+            "not_eligible"
+          ]
+        ],
+        "labelled_branches": [
+          "employee",
+          "worked",
+          "ill_day",
+          "max28",
+          "smp",
+          "linked",
+          "notify",
+          "fit_q"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,358 @@
+{
+  "id": "p4",
+  "status": "private (draft)",
+  "kind": "sticky notes",
+  "source": "BANKING77, PolyAI (CC BY 4.0): 6 messages from each of 4 intents of the test set, shuffled with seed 20261201",
+  "turns": [
+    {
+      "prompt": "These are messages customers sent our support chat this morning. Put each one on a sticky note, and group the notes by what the customer needs, with a title for each group.\n\n- This company is terrible! Can you delete my account?\n- Can I use the system Google Pay for top-ups?\n- Can I use my Apple Watch to to top up?\n- How do I find the exchange rate?\n- I lost my card\n- My entire gym bag, including my wallet, was stolen out of my locker today. Everything in my wallet is gone - how do I block the card to make it can't be used?\n- What exchange rates do you offer?\n- How do I locate my card?\n- I still have not received my new card, I ordered over a week ago.\n- I made a money transaction but the recipient can't see it\n- When will I get my card?\n- I cant find my card, it's gone.\n- Can I use my American Express stored in Apple Pay to top up?\n- I am still waiting for a transaction to be completed\n- I'm tired of all the problems I've had. I want to quit this account!\n- How long does it take for a transfer to get to a recipient?\n- Is there a way to know when my card will arrive?\n- My card has not arrived yet.\n- Google pay and top up, I want it, can I get it?\n- How did you come up with your exchange rates?\n- I tried to send someone money but they haven't received it.\n- Can you remove my account please?\n- I don't like your company. Delete my account.\n- Where do you guys acquire your exchange rate?\n- My money transfer has not arrived.\n- I ordered a card but it has not arrived. Help please!\n- I am not satisfied with your company and would like to delete my accounts!\n- What are your international exchange rates?\n- My card is lost! What can I do?\n- I don't know how to top up my Google pay.\n- How do I delete my account?\n- I completed an in country transfer a few days ago and was sure to check the account information several times since the transaction was completed, but the funds are still not available. What is the problem?\n- Someone stole my card. I need to report it stolen. I made a police report already, but how do I report it with you?\n- I can't find my card and think it may have been stolen.\n- I need to know your exchange rates.\n- How do I troubleshoot Google pay top up?",
+      "checklist_notes": "All 24 notes present, verbatim; grouped (container or proximity); groups match the 4 intents (card arrival, lost or stolen card, exchange rates, transfer not received): score with a clustering agreement measure; each group titled.",
+      "checklist": {
+        "clusters": {
+          "notes": [
+            {
+              "text": "I need to know your exchange rates.",
+              "group": "exchange_rate"
+            },
+            {
+              "text": "What exchange rates do you offer?",
+              "group": "exchange_rate"
+            },
+            {
+              "text": "Is there a way to know when my card will arrive?",
+              "group": "card_arrival"
+            },
+            {
+              "text": "My card is lost! What can I do?",
+              "group": "lost_or_stolen_card"
+            },
+            {
+              "text": "I lost my card",
+              "group": "lost_or_stolen_card"
+            },
+            {
+              "text": "Someone stole my card. I need to report it stolen. I made a police report already, but how do I report it with you?",
+              "group": "lost_or_stolen_card"
+            },
+            {
+              "text": "My money transfer has not arrived.",
+              "group": "transfer_not_received_by_recipient"
+            },
+            {
+              "text": "I made a money transaction but the recipient can't see it",
+              "group": "transfer_not_received_by_recipient"
+            },
+            {
+              "text": "I still have not received my new card, I ordered over a week ago.",
+              "group": "card_arrival"
+            },
+            {
+              "text": "I cant find my card, it's gone.",
+              "group": "lost_or_stolen_card"
+            },
+            {
+              "text": "How did you come up with your exchange rates?",
+              "group": "exchange_rate"
+            },
+            {
+              "text": "Where do you guys acquire your exchange rate?",
+              "group": "exchange_rate"
+            },
+            {
+              "text": "How do I locate my card?",
+              "group": null,
+              "why_no_group": "labelled card_arrival in the source data; reads as a lost card (all 8 products in round 3 filed it there)"
+            },
+            {
+              "text": "I completed an in country transfer a few days ago and was sure to check the account information several times since the transaction was completed, but the funds are still not available. What is the problem?",
+              "group": "transfer_not_received_by_recipient"
+            },
+            {
+              "text": "How do I find the exchange rate?",
+              "group": "exchange_rate"
+            },
+            {
+              "text": "I am still waiting for a transaction to be completed",
+              "group": "transfer_not_received_by_recipient"
+            },
+            {
+              "text": "What are your international exchange rates?",
+              "group": "exchange_rate"
+            },
+            {
+              "text": "I ordered a card but it has not arrived. Help please!",
+              "group": "card_arrival"
+            },
+            {
+              "text": "When will I get my card?",
+              "group": "card_arrival"
+            },
+            {
+              "text": "My entire gym bag, including my wallet, was stolen out of my locker today. Everything in my wallet is gone - how do I block the card to make it can't be used?",
+              "group": "lost_or_stolen_card"
+            },
+            {
+              "text": "I tried to send someone money but they haven't received it.",
+              "group": "transfer_not_received_by_recipient"
+            },
+            {
+              "text": "How long does it take for a transfer to get to a recipient?",
+              "group": "transfer_not_received_by_recipient"
+            },
+            {
+              "text": "I can't find my card and think it may have been stolen.",
+              "group": "lost_or_stolen_card"
+            },
+            {
+              "text": "My card has not arrived yet.",
+              "group": "card_arrival"
+            },
+            {
+              "text": "How do I delete my account?",
+              "group": "terminate_account"
+            },
+            {
+              "text": "Can you remove my account please?",
+              "group": "terminate_account"
+            },
+            {
+              "text": "I am not satisfied with your company and would like to delete my accounts!",
+              "group": "terminate_account"
+            },
+            {
+              "text": "I'm tired of all the problems I've had. I want to quit this account!",
+              "group": "terminate_account"
+            },
+            {
+              "text": "This company is terrible! Can you delete my account?",
+              "group": "terminate_account"
+            },
+            {
+              "text": "I don't like your company. Delete my account.",
+              "group": "terminate_account"
+            },
+            {
+              "text": "Can I use my American Express stored in Apple Pay to top up?",
+              "group": "apple_pay_or_google_pay"
+            },
+            {
+              "text": "How do I troubleshoot Google pay top up?",
+              "group": "apple_pay_or_google_pay"
+            },
+            {
+              "text": "I don't know how to top up my Google pay.",
+              "group": "apple_pay_or_google_pay"
+            },
+            {
+              "text": "Can I use the system Google Pay for top-ups?",
+              "group": "apple_pay_or_google_pay"
+            },
+            {
+              "text": "Google pay and top up, I want it, can I get it?",
+              "group": "apple_pay_or_google_pay"
+            },
+            {
+              "text": "Can I use my Apple Watch to to top up?",
+              "group": "apple_pay_or_google_pay"
+            }
+          ],
+          "min_overlap": 0.8,
+          "min_agreement": 0.8
+        }
+      }
+    },
+    {
+      "prompt": "More messages came in. Add each one as a sticky note in the right group:\n\n- Please delete my account right now!\n- I don't find your services useful anymore, how do I delete my account?\n- Why hasn't my card been delivered?\n- Do you know if there is a tracking number for the new card you sent me?\n- My card got stolen!\n- What should I do if I lost my card?\n- What do you base your exchange rates on?\n- What is my foreign exchange rate?\n\nThen merge the group about cards that haven't arrived and the group about lost or stolen cards into one group, titled \"Card problems\".",
+      "checklist": {
+        "clusters": {
+          "notes": [
+            {
+              "text": "I need to know your exchange rates.",
+              "group": "exchange_rate"
+            },
+            {
+              "text": "What exchange rates do you offer?",
+              "group": "exchange_rate"
+            },
+            {
+              "text": "Is there a way to know when my card will arrive?",
+              "group": "card_problems"
+            },
+            {
+              "text": "My card is lost! What can I do?",
+              "group": "card_problems"
+            },
+            {
+              "text": "I lost my card",
+              "group": "card_problems"
+            },
+            {
+              "text": "Someone stole my card. I need to report it stolen. I made a police report already, but how do I report it with you?",
+              "group": "card_problems"
+            },
+            {
+              "text": "My money transfer has not arrived.",
+              "group": "transfer_not_received_by_recipient"
+            },
+            {
+              "text": "I made a money transaction but the recipient can't see it",
+              "group": "transfer_not_received_by_recipient"
+            },
+            {
+              "text": "I still have not received my new card, I ordered over a week ago.",
+              "group": "card_problems"
+            },
+            {
+              "text": "I cant find my card, it's gone.",
+              "group": "card_problems"
+            },
+            {
+              "text": "How did you come up with your exchange rates?",
+              "group": "exchange_rate"
+            },
+            {
+              "text": "Where do you guys acquire your exchange rate?",
+              "group": "exchange_rate"
+            },
+            {
+              "text": "How do I locate my card?",
+              "group": "card_problems"
+            },
+            {
+              "text": "I completed an in country transfer a few days ago and was sure to check the account information several times since the transaction was completed, but the funds are still not available. What is the problem?",
+              "group": "transfer_not_received_by_recipient"
+            },
+            {
+              "text": "How do I find the exchange rate?",
+              "group": "exchange_rate"
+            },
+            {
+              "text": "I am still waiting for a transaction to be completed",
+              "group": "transfer_not_received_by_recipient"
+            },
+            {
+              "text": "What are your international exchange rates?",
+              "group": "exchange_rate"
+            },
+            {
+              "text": "I ordered a card but it has not arrived. Help please!",
+              "group": "card_problems"
+            },
+            {
+              "text": "When will I get my card?",
+              "group": "card_problems"
+            },
+            {
+              "text": "My entire gym bag, including my wallet, was stolen out of my locker today. Everything in my wallet is gone - how do I block the card to make it can't be used?",
+              "group": "card_problems"
+            },
+            {
+              "text": "I tried to send someone money but they haven't received it.",
+              "group": "transfer_not_received_by_recipient"
+            },
+            {
+              "text": "How long does it take for a transfer to get to a recipient?",
+              "group": "transfer_not_received_by_recipient"
+            },
+            {
+              "text": "I can't find my card and think it may have been stolen.",
+              "group": "card_problems"
+            },
+            {
+              "text": "My card has not arrived yet.",
+              "group": "card_problems"
+            },
+            {
+              "text": "How do I delete my account?",
+              "group": "terminate_account"
+            },
+            {
+              "text": "Can you remove my account please?",
+              "group": "terminate_account"
+            },
+            {
+              "text": "I am not satisfied with your company and would like to delete my accounts!",
+              "group": "terminate_account"
+            },
+            {
+              "text": "I'm tired of all the problems I've had. I want to quit this account!",
+              "group": "terminate_account"
+            },
+            {
+              "text": "This company is terrible! Can you delete my account?",
+              "group": "terminate_account"
+            },
+            {
+              "text": "I don't like your company. Delete my account.",
+              "group": "terminate_account"
+            },
+            {
+              "text": "Can I use my American Express stored in Apple Pay to top up?",
+              "group": "apple_pay_or_google_pay"
+            },
+            {
+              "text": "How do I troubleshoot Google pay top up?",
+              "group": "apple_pay_or_google_pay"
+            },
+            {
+              "text": "I don't know how to top up my Google pay.",
+              "group": "apple_pay_or_google_pay"
+            },
+            {
+              "text": "Can I use the system Google Pay for top-ups?",
+              "group": "apple_pay_or_google_pay"
+            },
+            {
+              "text": "Google pay and top up, I want it, can I get it?",
+              "group": "apple_pay_or_google_pay"
+            },
+            {
+              "text": "Can I use my Apple Watch to to top up?",
+              "group": "apple_pay_or_google_pay"
+            },
+            {
+              "text": "Please delete my account right now!",
+              "group": "terminate_account"
+            },
+            {
+              "text": "I don't find your services useful anymore, how do I delete my account?",
+              "group": "terminate_account"
+            },
+            {
+              "text": "Why hasn't my card been delivered?",
+              "group": "card_problems"
+            },
+            {
+              "text": "Do you know if there is a tracking number for the new card you sent me?",
+              "group": "card_problems"
+            },
+            {
+              "text": "My card got stolen!",
+              "group": "card_problems"
+            },
+            {
+              "text": "What should I do if I lost my card?",
+              "group": "card_problems"
+            },
+            {
+              "text": "What do you base your exchange rates on?",
+              "group": "exchange_rate"
+            },
+            {
+              "text": "What is my foreign exchange rate?",
+              "group": "exchange_rate"
+            }
+          ],
+          "min_overlap": 0.8,
+          "min_agreement": 0.8,
+          "exact": true
+        },
+        "texts": [
+          "card problems"
+        ]
+      }
+    }
+  ],
+  "title": "Support messages",
+  "summary": "36 customer messages as sticky notes, grouped by need with a title per group (6 needs, from BANKING77); then add 8 more and merge two groups."
+}
