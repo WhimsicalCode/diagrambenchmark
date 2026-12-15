@@ -20,19 +20,22 @@ Turns passed, out of 114 per product (76 for FigJam: Gemini CLI can't connect to
 | Mermaid Chart | 101 | 101 |
 | Eraser | 85 | 95 |
 | Miro | 89 | 92 |
-| draw.io | 71 | 73 |
+| draw.io | 71 | 70 |
 | FigJam | 36 | 44 |
-| Excalidraw | 52 | 65 |
 | Mural | 45 | 64 |
-| tldraw | 38 | 49 |
+| Excalidraw | 52 | 63 |
+| tldraw | 38 | 48 |
 
-81 turns that had failed now pass: 44 from reader fixes, 37 from answer-key fixes. No turn
-that passed now fails. 8 runs were run again (below).
+77 turns that had failed now pass: 44 from reader fixes, 33 from answer-key fixes. 2 turns
+that had passed now fail (section 5). 8 runs were run again (section 3). Each changed turn in
+`changes-after-the-runs.json` names the fix that changed it: the reader fix's commit (found
+by re-reading the changed runs at each fix commit in turn, `reader-fix-attribution.json`) or
+the answer-key fixes it depends on (those without which its verdict changes back).
 
 ## 1. Reader fixes (rule `reader_fixes`)
 
 The scripts that read a diagram back from a product, or check it, misread some correct
-diagrams. Fixed in the commits after `b2c88a5` (tests in `harness/test_reader_fixes_2026_12.py`):
+diagrams. Fixed in the commits after `b2c88a5` (tests in `harness/test_reader_fixes_2026_12.py`); each fix's commit is named with the turns it changed:
 
 - Swimlanes: lane titles placed a little inside or beside the lane; lanes drawn as a row of
   title boxes without a box per lane; a step's shape in its own lane not tried first.
@@ -84,6 +87,21 @@ every turn; 1 failed both. The old runs and why they were set aside are in the d
 - Still missing, and left out of the layout score: 38 FigJam pictures with Gemini 4 Neon
   (can't connect), 8 Miro pictures whose framing failed, 3 tldraw pictures too large for our
   image library, 1 Eraser picture whose export failed.
+
+## 5. Audit of passing turns
+
+Every fix above came from reading failures, so every one could only turn a failure into a
+pass. To check the other direction, 141 passing turns were checked by hand
+(`pass-audit.json`): every turn that changed to pass, and 6 other passing turns per product
+drawn at random (seed 20261215). Found:
+
+- A stand-alone "what to do next" panel whose title also named the endings counted as the
+  arrows from the endings to it; the same panel with another title didn't. Fixed for every
+  product (`c88d70a`): 6 turns now fail, 2 of which had passed in the first scoring.
+- Lucid's swimlanes were all read with the pool's box, so a step in any lane counted as in
+  every lane and the lane checks couldn't fail. Fixed (`313c5ee`): every Lucid swimlane read
+  again with its own lanes; no verdict changed.
+- The other 138 turns were correct passes.
 
 ## Kept as scored
 
