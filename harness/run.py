@@ -368,7 +368,8 @@ def reread(out_dir):
 def score_run(out_dir):
     out_dir = Path(out_dir)
     meta = json.loads((out_dir / "meta.json").read_text())
-    task = load_task(meta["task"])
+    from harness import keyfixes
+    task = keyfixes.apply(meta["task"], load_task(meta["task"]), meta.get("edition"))  # dated fixes after the freeze
     if meta.get("prompts_sha256") and meta["prompts_sha256"] != prompts_fingerprint(task):
         raise SystemExit(f"{out_dir}: the task's prompts changed since this run; its checklist no longer applies")
     events = transcript.load(out_dir / "transcript.jsonl")

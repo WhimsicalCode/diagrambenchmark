@@ -247,3 +247,22 @@ def test_a_lane_header_isnt_one_of_its_steps():
     nodes = [Node(id="lane", label="", kind="rectangle", x=0, y=0, w=2000, h=200, is_container=True),
              Node(id="head", label="Operations", kind="rectangle", x=10, y=10, w=200, h=180)]
     assert score(Diagram(product="x", nodes=nodes), checklist)["missing_steps"] == ["deploy"]
+
+
+def test_key_fix_applies_only_to_the_frozen_value_it_fixes(tmp_path, monkeypatch):
+    import json
+    import pytest
+    from harness import keyfixes
+    (tmp_path / "e").mkdir()
+    fix = {"id": "k", "date": "d", "task": "t", "turns": [1], "node": "a", "field": "all", "was": ["x"], "value": ["x|y"],
+           "why": "w"}
+    (tmp_path / "e" / "key-fixes.json").write_text(json.dumps({"fixes": [fix]}))
+    monkeypatch.setattr(keyfixes, "EDITIONS", tmp_path)
+    monkeypatch.setattr(keyfixes, "private_file", lambda e: tmp_path / "none.json")
+    task = {"turns": [{"checklist": {"nodes": {"a": {"all": ["x"]}}}}]}
+    assert keyfixes.apply("t", task, "e")["turns"][0]["checklist"]["nodes"]["a"]["all"] == ["x|y"]
+    assert task["turns"][0]["checklist"]["nodes"]["a"]["all"] == ["x"]  # the frozen task is left alone
+    assert keyfixes.apply("t", task, None) is task  # no edition: no fixes
+    task["turns"][0]["checklist"]["nodes"]["a"]["all"] = ["z"]
+    with pytest.raises(SystemExit):
+        keyfixes.apply("t", task, "e")

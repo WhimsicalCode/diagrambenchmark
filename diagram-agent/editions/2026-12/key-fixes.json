@@ -1,0 +1,30 @@
+{
+ "edition": "2026-12",
+ "note": "Answer-key fixes found reading the edition's failures, applied to every product's runs. Fixes of the private tasks are fingerprinted in key-fixes-private.sha256 and published with the tasks.",
+ "fixes": [
+  {
+   "id": "2026-12-k7",
+   "date": "2026-12-15",
+   "task": "supabase-architecture",
+   "turns": [
+    1,
+    2
+   ],
+   "node": "db",
+   "field": "none",
+   "was": [
+    "postgrest",
+    "meta",
+    "supavisor",
+    "pool"
+   ],
+   "value": [
+    "postgrest",
+    "meta",
+    "supavisor",
+    "connection pool"
+   ],
+   "why": "A database box that says it serves the services and the pooler is still the database; only the pooler itself (\"connection pooler\") is excluded."
+  }
+ ]
+}
