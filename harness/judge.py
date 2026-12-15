@@ -171,12 +171,32 @@ def ask(model, png, prompt, attempts=2):
     return {"answers": None, "error": f"no complete answer after {attempts} attempts", "model": model}
 
 
+def unusable(png):
+    """Why a picture can't be judged, or None: a blank picture (a page that didn't draw the
+    board, 10 Miro pictures in edition 2026-12) would otherwise be judged clean. Blank: no
+    pixel darker than light grey once a thin frame at the edges is left out."""
+    import io
+    from PIL import Image
+    Image.MAX_IMAGE_PIXELS = None
+    image = Image.open(io.BytesIO(png)).convert("L")
+    inner = image.crop((8, 8, max(image.width - 8, 9), max(image.height - 8, 9)))
+    if inner.getextrema()[0] > 200:
+        return "blank picture: nothing drawn"
+    return None
+
+
 def judge_run(turn_dir, judges=None):
-    """Every judge's verdict on a turn's picture, side by side, saved as judges.json."""
+    """Every judge's verdict on a turn's picture, side by side, saved as judges.json. A picture
+    that can't be judged (blank) gets no verdict, so it isn't counted as clean."""
     turn_dir = Path(turn_dir)
     png = (turn_dir / "render.png").read_bytes()
     prompt = PROMPT.read_text()
     judges = judges or JUDGES
+    problem = unusable(png)
+    if problem:
+        verdicts = {m: {"answers": None, "error": f"not judged: {problem}", "model": m} for m in judges}
+        (turn_dir / "judges.json").write_text(json.dumps(verdicts, indent=1))
+        return verdicts
     with ThreadPoolExecutor(len(judges)) as pool:
         verdicts = dict(zip(judges, pool.map(lambda m: ask(m, png, prompt), judges)))
     (turn_dir / "judges.json").write_text(json.dumps(verdicts, indent=1))

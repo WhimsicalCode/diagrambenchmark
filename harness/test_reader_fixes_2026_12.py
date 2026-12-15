@@ -266,3 +266,16 @@ def test_key_fix_applies_only_to_the_frozen_value_it_fixes(tmp_path, monkeypatch
     task["turns"][0]["checklist"]["nodes"]["a"]["all"] = ["z"]
     with pytest.raises(SystemExit):
         keyfixes.apply("t", task, "e")
+
+
+def test_a_blank_picture_isnt_judged():
+    import io
+    from PIL import Image, ImageDraw
+    from harness.judge import unusable
+    blank = Image.new("RGB", (400, 300), (254, 254, 254))
+    ImageDraw.Draw(blank).rectangle((0, 0, 399, 299), outline=(225, 225, 225))  # a thin frame, as Miro's page has
+    drawn = blank.copy()
+    ImageDraw.Draw(drawn).text((100, 100), "Gateway", fill=(30, 30, 30))
+    as_png = lambda im: (lambda b: (im.save(b, "PNG"), b.getvalue())[1])(io.BytesIO())
+    assert unusable(as_png(blank))
+    assert unusable(as_png(drawn)) is None

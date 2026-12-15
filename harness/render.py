@@ -70,27 +70,46 @@ async def drawio(page, xml):
     return png, geometry
 
 
+VIEWER_BOUNDS = """() => {
+  let b = null;
+  const page = [window.innerWidth * 0.95, window.innerHeight * 0.95];
+  for (const g of document.querySelectorAll('svg rect, svg ellipse, svg path, svg polygon, svg foreignObject, svg text')) {
+    const r = g.getBoundingClientRect();
+    if (r.width < 1 && r.height < 1) continue;
+    if (r.width >= page[0] && r.height >= page[1]) continue;  // the page's background
+    b = b ? [Math.min(b[0], r.left), Math.min(b[1], r.top), Math.max(b[2], r.right), Math.max(b[3], r.bottom)]
+          : [r.left, r.top, r.right, r.bottom];
+  }
+  // the scale the viewer drew at: screen pixels per diagram unit, from the shapes' transform
+  const scales = [...document.querySelectorAll('svg rect, svg path, svg foreignObject')]
+    .map(e => e.getScreenCTM && e.getScreenCTM()).filter(m => m).map(m => Math.hypot(m.a, m.b)).sort((a, c) => a - c);
+  return b && {box: b, scale: scales.length ? scales[Math.floor(scales.length / 2)] : 1};
+}"""
+VIEWER_MAX_SIDE = 16000  # Chrome's screenshot limit is about 16,384 px a side
+
+
 async def drawio_viewer(page, link):
     """What draw.io's viewer shows for its link: for Mermaid types its server leaves to the
-    viewer. Cropped to the drawing, with the standard margin."""
-    await page.set_viewport_size({"width": 2400, "height": 1800})
-    await page.goto("https://viewer.diagrams.net/?lightbox=1&nav=0&toolbar=0" + link[link.index("#"):],
-                    wait_until="networkidle", timeout=90000)
-    await page.wait_for_timeout(3000)
-    bounds = await page.evaluate("""() => {
-      let b = null;
-      const page = [window.innerWidth * 0.95, window.innerHeight * 0.95];
-      for (const g of document.querySelectorAll('svg rect, svg ellipse, svg path, svg polygon, svg foreignObject, svg text')) {
-        const r = g.getBoundingClientRect();
-        if (r.width < 1 && r.height < 1) continue;
-        if (r.width >= page[0] && r.height >= page[1]) continue;  // the page's background
-        b = b ? [Math.min(b[0], r.left), Math.min(b[1], r.top), Math.max(b[2], r.right), Math.max(b[3], r.bottom)]
-              : [r.left, r.top, r.right, r.bottom];
-      }
-      return b;
-    }""")
-    if not bounds:
-        raise RuntimeError("draw.io's viewer drew nothing")
+    viewer. The viewer fits the drawing to its window, whatever its size; the window is set to
+    the drawing's own size so it's drawn at 1 px per unit, like every other picture (until
+    2026-12-15 it was drawn to fit 2400 x 1800, as small as 13% for a long flowchart). Cropped
+    to the drawing, with the standard margin."""
+    url = "https://viewer.diagrams.net/?lightbox=1&nav=0&toolbar=0" + link[link.index("#"):]
+    width, height = 2400, 1800
+    for _ in range(3):  # measure, resize to the drawing's own size, check
+        await page.set_viewport_size({"width": width, "height": height})
+        await page.goto(url, wait_until="networkidle", timeout=90000)
+        await page.wait_for_timeout(3000)
+        found = await page.evaluate(VIEWER_BOUNDS)
+        if not found:
+            raise RuntimeError("draw.io's viewer drew nothing")
+        if abs(found["scale"] - 1) < 0.05:
+            break
+        box, scale = found["box"], found["scale"]
+        natural = ((box[2] - box[0]) / scale, (box[3] - box[1]) / scale)
+        width = min(VIEWER_MAX_SIDE, round(natural[0] * 1.06 + 2 * MARGIN))
+        height = min(VIEWER_MAX_SIDE, round(natural[1] * 1.06 + 2 * MARGIN))
+    bounds = found["box"]
     x, y = max(bounds[0] - MARGIN, 0), max(bounds[1] - MARGIN, 0)
     png = await page.screenshot(clip={"x": x, "y": y, "width": bounds[2] - bounds[0] + 2 * MARGIN,
                                       "height": bounds[3] - bounds[1] + 2 * MARGIN})
@@ -353,7 +372,7 @@ def render_snapshot(product_id, product, calls, out_dir):
         if not link:
             raise RuntimeError("no draw.io diagram or link to draw")
         png, geometry = asyncio.run(_in_browser(drawio_viewer, link))
-        source = "draw.io's viewer (viewer.diagrams.net, from draw.io's link), in Chrome; its own scale"
+        source = "draw.io's viewer (viewer.diagrams.net, from draw.io's link), in Chrome, its window sized to the drawing"
     elif product_id == "excalidraw":
         png, geometry = asyncio.run(_in_browser(excalidraw, readback.last_excalidraw_elements(calls)))
         source = f"Excalidraw's exportToSvg, @excalidraw/excalidraw {EXCALIDRAW_VERSION}, in Chrome"
@@ -445,7 +464,13 @@ def render_snapshot(product_id, product, calls, out_dir):
         bounds = readback_mcp.miro_bounds(readback_mcp.miro_board_svg(product_id, product, url))
         if not bounds:
             raise RuntimeError("the Miro board is empty")
-        png, geometry = asyncio.run(miro_screenshot(url, bounds)), None
+        from harness.judge import unusable
+        for _ in range(3):  # the embed sometimes paints nothing (10 blank pictures in edition 2026-12)
+            png, geometry = asyncio.run(miro_screenshot(url, bounds)), None
+            if not unusable(png):
+                break
+        else:
+            raise RuntimeError("Miro picture blank three times: the board didn't paint")
         # a picture where the drawing is a speck in an empty canvas (Miro's page changed and the
         # framing failed, as on 2026-12-04) must not be judged as if it were fine
         # judged without the strips where Miro's overlays sit (top bar, footer): framed to fit,
