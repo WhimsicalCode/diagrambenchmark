@@ -1,5 +1,5 @@
 ---
-import EfficiencyChart from "../../../components/EfficiencyChart.astro"
+import EditionHome from "../../../components/EditionHome.astro"
 import Marks from "../../../components/Marks.astro"
 import Base from "../../../layouts/Base.astro"
 import { edition, editions, pct, setupLabel, setups, url } from "../../../lib/data"
@@ -28,67 +28,5 @@ const suRow = (s: any, p: string) => s.scorecard.find((r: any) => r.product === 
 const cantReach = (s: any, p: string) => s.couldnt_connect.some((c: any) => c[0] === p)
 ---
 <Base title={`Diagram Agent ${e}`} edition={e} ed={ed} here="edition">
-  <h1>Diagram Agent: {e}</h1>
-  <p class="lede">{SU.length > 1
-    ? `Each product's MCP server, used by ${SU.length} setups (${[...new Set(SU.map((s: any) => s.model_name))].join(", ")}, each in its vendor's own agent tool and in pi) on ${ed.tasks.length} real-world tasks, then checked against an answer key by a script.`
-    : `Each product's MCP server, used by the same agent (${SU[0]?.label ?? `${ed.agent?.model}, ${ed.agent?.client}`}) on ${ed.tasks.length} real-world tasks, then checked against an answer key by a script.`} Run by Whimsical, which is one of the products: where another product does better, this page says so.</p>
-  <div class="verdicts">
-    <p><b>{list(leaders)}</b> {leaders.length > 1 ? "pass" : "passes"} the most turns: {leaders[0].passed} of {leaders[0].turns} ({pct(leaders[0].passed, leaders[0].turns)}%).{next && ` ${list(nextTied)} ${nextTied.length > 1 ? "are joint" : "is"} ${ordinal(next.place)}, ${leaders[0].passed - next.passed} behind.`}</p>
-    <p>On the public tasks alone, <b>{name[byPublic[0].product]}</b> leads with {byPublic[0].public.passed} of {byPublic[0].public.turns}.</p>
-    {byLayout.length > 0 && <p>The cleanest pictures are <b>{list(layoutLeaders)}</b>'s: {byLayout[0].clean_pictures} of {byLayout[0].rated_pictures} with no layout defect.{notRated.length > 0 && ` Not rated for layout: ${notRated.join(", ")}.`}</p>}
-    {whim && <p>Whimsical, which runs the benchmark, is {whim.tied ? "joint " : ""}{ordinal(whim.place)} of {sc.length} on turns passed.</p>}
-    {missingJudges.length > 0 && <p class="banner">Layout verdicts incomplete: {missingJudges.map(([m, n]) => `${m} answered on ${n} of ${ed.pictures} pictures`).join("; ")}. Where a judge is missing, a picture is flagged only if both other judges agree.</p>}
-  </div>
-
-  {SU.length > 1 && <>
-    <h2 id="setups">By setup</h2>
-    <p>Turns passed per product, for each model in its vendor's own agent tool ("native") and in pi. <a href={url.compare(e)}>Native against pi, side by side →</a></p>
-    <div class="scroll"><table>
-      <tr><th>Product</th>{SU.map((s: any) => <th class="n"><a href={url.setup(e, s.id)}>{s.model_name}<br /><span class="muted">{s.tool_name}</span></a></th>)}</tr>
-      {sc.map((r: any) => <tr><td><a href={url.product(e, r.product)}>{name[r.product]}</a></td>
-        {SU.map((s: any) => { const x = suRow(s, r.product); return <td class="n">{cantReach(s, r.product) ? <span class="muted" title="couldn't connect: not counted">can't connect</span> : x ? <>{x.passed}/{x.turns}</> : "–"}</td> })}</tr>)}
-      <tr><td><b>All products</b></td>{SU.map((s: any) => <td class="n"><b>{s.passed}/{s.turns}</b> <span class="muted">{pct(s.passed, s.turns)}%</span></td>)}</tr>
-      <tr><td class="muted">Agent cost per run</td>{SU.map((s: any) => <td class="n muted">${s.cost_per_run_usd.toFixed(2)}</td>)}</tr>
-      <tr><td class="muted">Tokens per run (median)</td>{SU.map((s: any) => <td class="n muted">{Math.round(s.tokens_per_run_median / 1000)}k</td>)}</tr>
-    </table></div>
-    <p class="note">"Can't connect": the agent tool can't sign in to that product's server at all; those runs are shown but not counted. Each setup ran each task once per product here, so a single turn's difference between two setups is within run-to-run variation.</p>
-  </>}
-
-  <h2>Correctness and tokens</h2>
-  <EfficiencyChart ed={ed} />
-
-  <h2>Scorecard</h2>
-  <div class="scroll"><table>
-    <tr><th></th><th>Product</th><th class="n">Turns passed</th><th class="n">Public</th><th class="n">Private</th><th class="n">Clean pictures</th><th class="n">Tasks passed in full</th><th class="n">Time per turn</th><th class="n">Tool calls</th><th class="n">Agent cost per turn</th></tr>
-    {sc.map((r: any) => <tr>
-      <td class="place">{r.tied ? `=${r.place}` : r.place}</td>
-      <td><a href={url.product(e, r.product)}>{name[r.product]}</a></td>
-      <td class="n"><b>{r.passed}/{r.turns}</b>&nbsp;<span class="muted">{pct(r.passed, r.turns)}%</span></td>
-      <td class="n">{r.public.passed}/{r.public.turns}</td>
-      <td class="n">{r.private.turns ? `${r.private.passed}/${r.private.turns}` : "–"}</td>
-      <td class="n">{r.rated_pictures ? <>{r.clean_pictures}/{r.rated_pictures}&nbsp;<span class="muted">{pct(r.clean_pictures, r.rated_pictures)}%</span></> : <span class="muted">not rated</span>}</td>
-      <td class="n">{r.tasks_passed_on_every_run}/{r.tasks}</td>
-      <td class="n">{r.median_turn_seconds} s</td>
-      <td class="n">{r.median_tool_calls}</td>
-      <td class="n">${r.cost_per_turn_usd.toFixed(3)}</td>
-    </tr>)}
-  </table></div>
-  <p class="note">Turns passed: every step, connection and label of the answer key found in what was read back from the product. Clean pictures: no more than one of three judges (Claude, OpenAI, Gemini) sees a line through a box, a label over text or text struck through, overlapping boxes or cut-off text. With five runs per task, "tasks passed in full" becomes "passed on every run".</p>
-
-  <h2 id="tasks">Every run</h2>
-  <div class="legend"><span><i class="t pass"></i>passed</span><span><i class="t fail"></i>failed</span><span><i class="t na"></i>not counted</span><span>Each group is one run: the first diagram, then the change.{SU.length > 1 ? ` Runs are in setup order (${SU.map((s: any) => s.label).join(", ")}); hover for which.` : ""} Click it to see the run.</span></div>
-  <div class="scroll"><table class="grid">
-    <tr><th style="text-align:left">Task</th>{sc.map((r: any) => <th><a href={url.product(e, r.product)}>{name[r.product]}</a></th>)}</tr>
-    {ed.tasks.map((t: any) => <tr>
-      <td class="task"><a href={url.task(e, t.id)}><b>{t.title}</b></a><span class={`tag ${t.visibility}`}>{t.visibility}</span><span class="desc">{t.summary}</span></td>
-      {sc.map((r: any) => <td class="cell">{cell(t.id, r.product).map((g: any) => <Marks states={g.states} reasons={g.reasons} label={g.setup && SU.length > 1 ? setupLabel(ed, g.setup) : undefined} href={url.run(e, t.id, r.product, g.n)} />)}</td>)}
-    </tr>)}
-  </table></div>
-
-  <h2 id="products">Products</h2>
-  <div class="scroll"><table>
-    <tr><th>Product</th><th>Plan</th><th class="n">Turns passed</th></tr>
-    {ed.products.map((p: any) => { const r = sc.find((x: any) => x.product === p.id); return <tr><td><a href={url.product(e, p.id)}>{p.name}</a></td><td class="muted">{p.plan}</td><td class="n">{r.passed}/{r.turns}</td></tr> })}
-  </table></div>
-  <p class="note">{ed.runs} runs, {ed.turns} turns, {ed.dates[0]} to {ed.dates[1]}. AI costs: agent ${ed.cost_usd.agent}, judges ${ed.cost_usd.judges}.</p>
+  <EditionHome ed={ed} />
 </Base>

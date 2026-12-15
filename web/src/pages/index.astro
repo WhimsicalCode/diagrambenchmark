@@ -1,11 +1,11 @@
 ---
+// The home page is the latest edition's results.
+import EditionHome from "../components/EditionHome.astro"
 import Base from "../layouts/Base.astro"
-import { edition, editions, url } from "../lib/data"
-const all = editions().map((e) => edition(e))
+import { edition, latestEdition } from "../lib/data"
+const e = latestEdition()
+const ed = edition(e)
 ---
-<Base title="Editions">
-  <h1>The Diagram Benchmark</h1>
-  <p class="lede">How well each diagramming product works when an AI agent does the drawing. Run by Whimsical, one of the products tested, from an open harness.</p>
-  <h2>Diagram Agent</h2>
-  <ul>{all.map((e) => <li><a href={url.edition(e.edition)}><b>{e.edition}</b></a> · {e.status} · {e.dates[0]} to {e.dates[1]} · {e.runs} runs, {e.products.length} products, {e.tasks.length} tasks</li>)}</ul>
+<Base title="Which diagramming product works best with AI agents" edition={e} ed={ed} here="edition" home>
+  <EditionHome ed={ed} />
 </Base>

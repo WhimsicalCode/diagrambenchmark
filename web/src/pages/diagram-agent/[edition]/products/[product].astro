@@ -1,7 +1,7 @@
 ---
 import Marks from "../../../../components/Marks.astro"
 import Base from "../../../../layouts/Base.astro"
-import { edition, editions, pct, product, setupLabel, url } from "../../../../lib/data"
+import { edition, editions, img, pct, product, setupLabel, setupsInOrder, task, url } from "../../../../lib/data"
 export function getStaticPaths() {
   return editions().flatMap((e) => edition(e).products.map((p: any) => ({ params: { edition: e, product: p.id } })))
 }
@@ -12,27 +12,54 @@ const row = ed.scorecard.find((r: any) => r.product === p)
 const tasks = Object.fromEntries(ed.tasks.map((t: any) => [t.id, t]))
 const used = pr.tools.filter((t: any) => t.calls)
 const unused = pr.tools.filter((t: any) => !t.calls)
+const SU = setupsInOrder(ed)
+const suRow = (su: any) => su.scorecard.find((r: any) => r.product === p)
+const cantReach = (su: any) => su.couldnt_connect.some((c: any) => c[0] === p)
+const runsOf = (t: string, su: any) => pr.runs.filter((r: any) => r.task === t && r.setup === su.id)
+const why = (t: string, n: string) => ed.grid.find((g: any) => g.task === t && g.product === p && g.n === n)?.reasons ?? []
+// one picture per task: the change (or the only turn) of each agent's first run that has one
+const pics = ed.tasks.flatMap((t: any) => {
+  const res = task(e, t.id).results.filter((r: any) => r.product === p)
+  return SU.flatMap((su: any) => {
+    const r = res.find((x: any) => x.setup === su.id && x.pictures.some(Boolean))
+    if (!r) return []
+    const k = r.pictures.length - 1 - [...r.pictures].reverse().findIndex(Boolean)
+    return [{ task: t, setup: su, n: r.n, state: r.states[k], turn: k + 1, src: img(e, r.pictures[k]) }]
+  })
+}).filter((x: any, i: number, all: any[]) => all.findIndex((y: any) => y.task.id === x.task.id) === i)
+const ordinal = (n: number) => ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"][n - 1] ?? `#${n}`
 ---
 <Base title={pr.name} edition={e} ed={ed} here="products">
-  <p class="crumbs"><a href={url.edition(e)}>Diagram Agent {e}</a> / products</p>
+  <p class="crumbs"><a href="/">Results</a> / products</p>
   <h1>{pr.name}</h1>
+  <p class="lede"><b>{ordinal(row.place).replace(/^./, (c: string) => c.toUpperCase())}</b> of {ed.scorecard.length}{row.tied ? " (joint)" : ""}: <b>{pct(row.passed, row.turns)}%</b> of turns passed ({row.passed} of {row.turns}){row.rated_pictures ? <>, and <b>{pct(row.clean_pictures, row.rated_pictures)}%</b> of its pictures clean</> : ""}. It passed every run of {row.tasks_passed_on_every_run} of {row.tasks} tasks.</p>
   <div class="kv">
-    <span><b>Place</b> {row.tied ? "joint " : ""}{row.place} of {ed.scorecard.length}</span>
-    <span><b>Turns passed</b> {row.passed}/{row.turns} ({pct(row.passed, row.turns)}%)</span>
-    <span><b>Clean pictures</b> {row.rated_pictures ? `${row.clean_pictures}/${row.rated_pictures}` : "not rated"}</span>
-    <span><b>Plan</b> {pr.plan?.plan ?? "–"}{pr.plan?.price ? `, ${pr.plan.price}` : ""}</span>
+    <span><b>Plan tested</b> {pr.plan?.plan ?? "–"}{pr.plan?.price ? `, ${pr.plan.price}` : ""}</span>
     <span><b>MCP server</b> {pr.mcp_url}</span>
     <span><b>Sign-in</b> {pr.auth}</span>
+    <span><b>Time per turn</b> {row.median_turn_seconds} s</span>
+    <span><b>Tool calls per turn</b> {row.median_tool_calls}</span>
   </div>
 
-  <h2>Results</h2>
-  <div class="scroll"><table>
-    {pr.runs.map((r: any) => <tr>
-      <td class="task"><a href={url.task(e, r.task)}><b>{tasks[r.task]?.title}</b></a><span class={`tag ${tasks[r.task]?.visibility}`}>{tasks[r.task]?.visibility}</span></td>
-      <td class="marks"><Marks states={r.states} href={url.run(e, r.task, p, r.n)} label={r.setup ? setupLabel(ed, r.setup) : undefined} /></td>
-      <td><a class="muted" href={url.run(e, r.task, p, r.n)}>{r.setup ? setupLabel(ed, r.setup) : `run ${r.n}`} →</a></td>
-    </tr>)}
+  <h2>By AI agent</h2>
+  <div class="scroll"><table class="byagent">
+    <thead><tr><th>Task</th>{SU.map((su: any) => <th class="n">{su.model_name}<span class="sub">{su.tool_name}</span></th>)}</tr></thead>
+    <tbody>
+      {ed.tasks.map((t: any) => <tr>
+        <td class="task"><a href={url.task(e, t.id)}><b>{t.title}</b></a><span class={`tag ${t.visibility}`}>{t.visibility}</span></td>
+        {SU.map((su: any) => <td class="n">{runsOf(t.id, su).map((r: any) => <Marks states={r.states} reasons={why(t.id, r.n)} href={url.run(e, t.id, p, r.n)} label={setupLabel(ed, su.id)} />)}</td>)}
+      </tr>)}
+      <tr><td><b>Turns passed</b></td>{SU.map((su: any) => { const x = suRow(su); return <td class="n">{cantReach(su) ? <span class="muted">can't connect, not counted</span> : x ? <><b>{x.passed}/{x.turns}</b> <span class="muted">{pct(x.passed, x.turns)}%</span></> : "–"}</td> })}</tr>
+    </tbody>
   </table></div>
+  <div class="legend"><span><i class="t pass"></i>passed</span><span><i class="t fail"></i>failed</span><span><i class="t na"></i>not counted</span><span>Each group is one run: the first diagram, then the change. Click it to see the run.</span></div>
+
+  <h2>Its diagrams</h2>
+  <p>One picture per task, as the product drew it after the last message.</p>
+  <div class="thumbs">{pics.map((x: any) => <a href={url.run(e, x.task.id, p, x.n)}>
+    <div class="frame"><img src={x.src} alt={`${x.task.title} in ${pr.name}, drawn by ${x.setup.model_name}`} loading="lazy" /></div>
+    <div class="cap"><b>{x.task.title}</b><span class="muted">{x.setup.model_name} <i class={`t ${x.state}`}></i></span></div>
+  </a>)}</div>
 
   <h2>What its server offers the agent, and what the agent used</h2>
   {pr.server ? <>

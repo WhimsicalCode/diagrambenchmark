@@ -1,31 +1,79 @@
 ---
 import "../styles/global.css"
-import { url } from "../lib/data"
-interface Props { title: string; edition?: string; ed?: any; here?: string }
-const { title, edition, ed, here } = Astro.props
+import { REPO, monthName, url } from "../lib/data"
+interface Props { title: string; edition?: string; ed?: any; here?: string; home?: boolean }
+const { title, edition, ed, here, home } = Astro.props
+const at = (hash: string) => (home ? `/#${hash}` : `${edition ? url.edition(edition) : "/"}#${hash}`)
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>{title} · The Diagram Benchmark</title>
+    <title>{home ? `The Diagram Benchmark: ${title}` : `${title} · The Diagram Benchmark`}</title>
   </head>
   <body>
     <nav class="top"><div>
       <a class="brand" href="/">The Diagram Benchmark</a>
       {edition && <>
-        <a class:list={[{ on: here === "edition" }]} href={url.edition(edition)}>Results</a>
-        <a class:list={[{ on: here === "products" }]} href={url.edition(edition) + "#products"}>Products</a>
-        <a class:list={[{ on: here === "tasks" }]} href={url.edition(edition) + "#tasks"}>Tasks</a>
-        {(ed?.setups?.length ?? 0) > 1 && <a class:list={[{ on: here === "compare" }]} href={url.compare(edition)}>Native vs pi</a>}
+        <a href={at("results")}>Results</a>
+        <a href={at("runs")}>Every run</a>
+        <a href={at("how")}>How it works</a>
         <a class:list={[{ on: here === "method" }]} href={url.method(edition)}>Method</a>
       </>}
+      <a href={REPO}>GitHub</a>
     </div></nav>
     <main>
-      {ed && ed.status !== "edition" && <p class="banner">Prototype built from <b>{ed.edition}</b> ({ed.status}), {ed.dates[0]} to {ed.dates[1]}: one run per task, product{(ed.setups?.length ?? 0) > 1 ? " and setup" : ""}. Internal: not a published result.</p>}
+      {ed && ed.status !== "edition" && <p class="banner">Prototype built from <b>{ed.edition}</b> ({ed.status}), {ed.dates[0]} to {ed.dates[1]}. Internal: not a published result.</p>}
       <slot />
-      <footer>Built from the export of <code>harness.site_export</code> (format {ed?.format ?? 1}).</footer>
+      <footer>
+        <p>The Diagram Benchmark{edition && `, edition ${monthName(edition)}`}. Run by <a href="https://whimsical.com">Whimsical</a>, one of the products tested. The test is <a href={REPO}>open source</a>.</p>
+        <p class="muted">Mockup, not published. Built from the export of <code>harness.site_export</code> (format {ed?.format ?? 1}).</p>
+      </footer>
     </main>
+    <script>
+      // One tooltip for the page, placed above the hovered run (below it when there's no room).
+      const tip = document.createElement("div")
+      tip.className = "tip"
+      tip.setAttribute("role", "tooltip")
+      tip.hidden = true
+      document.body.append(tip)
+      const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string)
+      let current: HTMLElement | null = null
+    
+      function show(el: HTMLElement) {
+        const d = JSON.parse(el.dataset.tip as string)
+        tip.innerHTML = d.text != null
+          ? (d.title ? `<div class="tip-who">${esc(d.title)}</div>` : "") + `<div class="tip-text">${esc(d.text)}</div>`
+          :
+          (d.who ? `<div class="tip-who">${esc(d.who)}</div>` : "") +
+          d.turns.map((t: any) => `<div class="tip-turn"><i class="t ${t.state}"></i><span><b>${esc(t.name)}</b> <span class="v ${t.state}">${t.word}</span>${t.why ? `<ul class="tip-why">${t.why.split("; ").slice(0, 4).map((w: string) => `<li>${esc(w)}</li>`).join("")}${t.why.split("; ").length > 4 ? `<li>and ${t.why.split("; ").length - 4} more</li>` : ""}</ul>` : ""}</span></div>`).join("") +
+          (d.open ? `<div class="tip-open">Click to open the run →</div>` : "")
+        tip.hidden = false
+        current = el
+        const r = el.getBoundingClientRect()
+        const t = tip.getBoundingClientRect()
+        const below = r.top - t.height - 10 < 8
+        const left = Math.min(Math.max(8, r.left + r.width / 2 - t.width / 2), innerWidth - t.width - 8)
+        tip.style.left = `${left + scrollX}px`
+        tip.style.top = `${(below ? r.bottom + 10 : r.top - t.height - 10) + scrollY}px`
+        tip.classList.toggle("below", below)
+        tip.style.setProperty("--arrow", `${r.left + r.width / 2 - left}px`)
+      }
+      function hide(el?: HTMLElement) {
+        if (el && el !== current) return
+        tip.hidden = true
+        current = null
+      }
+      for (const el of document.querySelectorAll<HTMLElement>("[data-tip]")) {
+        el.addEventListener("mouseenter", () => show(el))
+        el.addEventListener("mouseleave", () => hide(el))
+        el.addEventListener("focus", () => show(el))
+        el.addEventListener("blur", () => hide(el))
+        if (el.classList.contains("hint")) el.addEventListener("click", () => (current === el ? hide() : show(el)))
+      }
+      addEventListener("scroll", () => hide(), { passive: true })
+      addEventListener("keydown", (e) => e.key === "Escape" && hide())
+    </script>
   </body>
 </html>

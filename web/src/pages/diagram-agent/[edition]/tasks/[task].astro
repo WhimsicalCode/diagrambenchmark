@@ -15,7 +15,7 @@ const results = [...tk.results].sort((a: any, b: any) => order.indexOf(a.product
 const passedAll = results.filter((r: any) => r.states.every((s: string) => s === "pass")).map((r: any) => name[r.product])
 ---
 <Base title={tk.title} edition={e} ed={ed} here="tasks">
-  <p class="crumbs"><a href={url.edition(e)}>Diagram Agent {e}</a> / tasks</p>
+  <p class="crumbs"><a href="/">Results</a> / tasks</p>
   <h1>{tk.title} <span class={`tag ${tk.visibility}`}>{tk.visibility}</span></h1>
   <p class="lede">{tk.summary}</p>
   <div class="kv">

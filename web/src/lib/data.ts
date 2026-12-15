@@ -41,6 +41,7 @@ export const url = {
   method: (e: string) => `/diagram-agent/${e}/method/`,
   setup: (e: string, s: string) => `/diagram-agent/${e}/setups/${s}/`,
   compare: (e: string) => `/diagram-agent/${e}/native-vs-pi/`,
+  corrections: (e: string) => `/diagram-agent/${e}/corrections/`,
 }
 
 export const JUDGE_NAMES: Record<string, { vendor: string; colour: string; letter: string }> = {
@@ -71,3 +72,40 @@ export const BRAND: Record<string, string> = {
   drawio: "#F08705", eraser: "#1FA3DC", excalidraw: "#6965DB", figma: "#F24E1E", lucid: "#282C33",
   mermaid: "#E0095F", miro: "#FFD02F", mural: "#008038", tldraw: "#000000", whimsical: "#C850F8",
 }
+
+// ---- the public site (mockup, 2026-12-15) ----
+
+/** An edition's public record, committed in the repository next to its edition file:
+ * the changes after the runs (first scored and now) and GitHub's push record. */
+const EDITIONS_DIR = path.resolve(process.cwd(), "..", "diagram-agent", "editions")
+const readIf = (file: string): Any => (existsSync(file) ? read(file) : null)
+export const changes = (e: string): Any => readIf(path.join(EDITIONS_DIR, e, "changes-after-the-runs.json"))
+export const declared = (e: string): Any => readIf(path.join(EDITIONS_DIR, `${e}.json`))
+
+export const REPO = "https://github.com/WhimsicalCode/thediagrambenchmark"
+export const repoFile = (rel: string) => `${REPO}/blob/main/${rel}`
+
+/** Each edition's freeze: the commit and tag the protocol was frozen at, and when GitHub got it. */
+export function freeze(e: string): { commit: string; tag: string; pushed: string | null } | null {
+  const tag = `edition-${e}-freeze`
+  const known: Record<string, string> = { "2026-12": "a871e22" }
+  if (!known[e]) return null
+  const rec = readIf(path.join(EDITIONS_DIR, e, "github-push-record.json"))
+  const push = rec?.activity.find((a: Any) => a.after.startsWith(known[e]))
+  return { commit: known[e], tag, pushed: push?.timestamp ?? null }
+}
+
+/** Published editions are named by month (2026-12); test rounds by anything else. */
+export const isEdition = (e: string) => /^\d{4}-\d{2}$/.test(e)
+export const latestEdition = () => editions().find(isEdition) ?? editions()[0]
+export const monthName = (e: string) =>
+  isEdition(e) ? new Date(`${e}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }) : e
+export const day = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+
+/** The setups in the order the edition file lists its agents (Opus, GPT, Gemini). */
+export function setupsInOrder(ed: Any): Any[] {
+  const order = (declared(ed.edition)?.agent?.setups ?? []).map((s: Any) => s.model)
+  return [...setups(ed)].sort((a: Any, b: Any) => (order.indexOf(a.model) + 1 || 99) - (order.indexOf(b.model) + 1 || 99))
+}
+export const passAudit = (e: string): Any => readIf(path.join(EDITIONS_DIR, e, "pass-audit.json"))

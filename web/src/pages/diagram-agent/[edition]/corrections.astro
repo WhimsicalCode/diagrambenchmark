@@ -1,0 +1,71 @@
+---
+// Every correction made after the runs: why, each product's score and place before and after,
+// and where the turn-by-turn record is. Numbers from the edition's published record.
+import Base from "../../../layouts/Base.astro"
+import { changes, edition, editions, passAudit, repoFile, setupsInOrder, url } from "../../../lib/data"
+export function getStaticPaths() { return editions().filter((e) => changes(e)).map((e) => ({ params: { edition: e } })) }
+const { edition: e } = Astro.params
+const ed = edition(e)
+const ch = changes(e)
+const audit = passAudit(e)
+const name: Record<string, string> = Object.fromEntries(ed.products.map((p: any) => [p.id, p.name]))
+const sc = ed.scorecard
+const SU = setupsInOrder(ed)
+const cantReach = (s: any, p: string) => s.couldnt_connect.some((c: any) => c[0] === p)
+const counts = (p: string, key: "first" | "now") => Object.entries(ch?.totals?.[p] ?? {})
+  .filter(([m]) => !SU.some((s: any) => s.model === m && cantReach(s, p)))
+  .reduce((n, [, v]: [string, any]) => n + v[key], 0)
+const rows = ch.changed_turns
+const toPass = rows.filter((r: any) => r.before === false && r.now === true).length
+const toFail = rows.filter((r: any) => r.before === true && r.now === false).length
+const rerun = new Set(rows.filter((r: any) => r.why.startsWith("set aside")).map((r: any) => r.run)).size
+const byReader = rows.filter((r: any) => r.reader_fix && r.now === true).length
+const byKey = rows.filter((r: any) => r.key_fixes && !r.reader_fix && r.now === true).length
+const firstPlace = (p: string) => 1 + sc.filter((r: any) => counts(r.product, "first") / r.turns > counts(p, "first") / sc.find((x: any) => x.product === p).turns).length
+const recordDir = `diagram-agent/editions/${e}`
+---
+<Base title="Corrections after the runs" edition={e} ed={ed} here="corrections">
+  <p class="crumbs"><a href="/">Results</a> / corrections</p>
+  <h1>Corrections after the runs</h1>
+  <p class="lede">After the runs, every failure was read to find turns the test had scored wrongly{audit && <>, and {audit.turns.length}
+    passing turns were checked for passes that shouldn't be there: every turn that changed to pass, and a random
+    sample from every product</>}. As the rules frozen before the runs require, each fault found was fixed for every
+    product, every run was scored again, and every change is published with its before and after: {toPass} turns
+    that had failed now pass, and {toFail} that had passed now fail. {rerun} runs lost to a connection or a sign-in
+    were run again.</p>
+
+  <h2>Each product, before and after</h2>
+  <p>"First scored" is each product's result as the test scored it at the end of the runs, before any correction.
+    Whimsical runs this benchmark and made the corrections after seeing those results.</p>
+  <div class="scroll"><table class="compact">
+    <thead><tr><th>Product</th><th class="n">First scored</th><th class="n">Now</th><th class="n">Change</th><th class="n">Place first scored</th><th class="n">Place now</th></tr></thead>
+    <tbody>{sc.map((r: any) => { const f = counts(r.product, "first"), n = counts(r.product, "now"); return <tr>
+      <td>{name[r.product]}</td>
+      <td class="n">{f}<span class="muted">/{r.turns}</span></td>
+      <td class="n">{n}<span class="muted">/{r.turns}</span></td>
+      <td class="n">{n - f > 0 ? `+${n - f}` : n - f === 0 ? "0" : n - f}</td>
+      <td class="n">{firstPlace(r.product)}</td>
+      <td class="n">{r.place}</td>
+    </tr> })}</tbody>
+  </table></div>
+
+  <h2>What was corrected</h2>
+  <ul>
+    <li><b>Misreadings of the diagrams</b> ({byReader} turns now pass): the test read some products' diagrams wrongly
+      (a label inside a panel, a connector ending on a box's border, swimlanes). Each fix applies to every product.</li>
+    <li><b>Answer-key wording</b> ({byKey} turns now pass): the answer key refused wording that says the same thing as
+      the source document. Each fix is a dated addition; the frozen key is unchanged.</li>
+    <li><b>Passes that shouldn't have been</b> ({toFail} turns now fail){audit && <>: {audit.turns.length} passing turns
+      were checked one by one, every turn that changed to pass and a random sample from every product, and found two
+      faults that let turns pass wrongly</>}.</li>
+    <li><b>Runs lost to the test</b> ({rerun} runs): runs lost to a connection or a sign-in, not to the product, were
+      set aside and run again.</li>
+  </ul>
+
+  <h2>The record</h2>
+  <ul class="checks">
+    <li><a href={repoFile(`${recordDir}/changes-after-the-runs.md`)}>Every change, turn by turn</a>, each with the fix behind it.</li>
+    <li><a href={repoFile(`${recordDir}/first-scored.json`)}>Every turn as first scored</a>, before any correction.</li>
+    {audit && <li><a href={repoFile(`${recordDir}/pass-audit.json`)}>The check of passing turns</a>, turn by turn.</li>}
+  </ul>
+</Base>

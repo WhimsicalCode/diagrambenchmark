@@ -1,0 +1,149 @@
+---
+// The results page of one edition: what the benchmark is, the ranking, every run, how it
+// works, the corrections made after the runs, and how to check it. Every sentence with a
+// number is built from a fixed template, so no result can be spun.
+import Hint from "./Hint.astro"
+import Marks from "./Marks.astro"
+import { changes, day, passAudit, declared, freeze, monthName, pct, repoFile, setupLabel, setupsInOrder, url } from "../lib/data"
+interface Props { ed: any }
+const { ed } = Astro.props
+const e = ed.edition
+const dec = declared(e)
+const name: Record<string, string> = Object.fromEntries(ed.products.map((p: any) => [p.id, p.name]))
+const sc = ed.scorecard
+const SU = setupsInOrder(ed)
+const short = (s: any) => s.model_name
+const suRow = (s: any, p: string) => s.scorecard.find((r: any) => r.product === p)
+const cantReach = (s: any, p: string) => s.couldnt_connect.some((c: any) => c[0] === p)
+const setupOrder = SU.map((s: any) => s.id)
+const cell = (t: string, p: string) => ed.grid.filter((g: any) => g.task === t && g.product === p)
+  .sort((a: any, b: any) => setupOrder.indexOf(a.setup) - setupOrder.indexOf(b.setup))
+const counted = sc.reduce((n: number, r: any) => n + r.turns, 0)
+const passed = sc.reduce((n: number, r: any) => n + r.passed, 0)
+const window = dec?.run_window
+const runsEach = dec?.runs_per_task_and_product ?? 1
+const fz = freeze(e)
+const ch = changes(e)
+// first scored and now, per product, counting what the ranking counts (not the runs that couldn't connect)
+const counts = (p: string, key: "first" | "now") => Object.entries(ch?.totals?.[p] ?? {})
+  .filter(([m]) => !SU.some((s: any) => s.model === m && cantReach(s, p)))
+  .reduce((n, [, v]: [string, any]) => n + v[key], 0)
+const rows = ch?.changed_turns ?? []
+const toPass = rows.filter((r: any) => r.before === false && r.now === true).length
+const toFail = rows.filter((r: any) => r.before === true && r.now === false).length
+const rerun = new Set(rows.filter((r: any) => r.why.startsWith("set aside")).map((r: any) => r.run)).size
+const firstPlace = (p: string) => 1 + sc.filter((r: any) => counts(r.product, "first") / r.turns > counts(p, "first") / sc.find((x: any) => x.product === p).turns).length
+const notConnected = SU.flatMap((s: any) => s.couldnt_connect.map((c: any) => ({ setup: s, product: c[0] })))
+const words = (n: number) => ["None", "One", "Two", "Three", "Four", "Five"][n] ?? String(n)
+const audit = passAudit(e)
+const auditFound = (audit?.turns ?? []).filter((t: any) => t.result !== "correct pass").length
+const moved = sc.filter((r: any) => r.product !== "whimsical" && r.place <= 3 && firstPlace(r.product) !== r.place)
+const recordDir = `diagram-agent/editions/${e}`
+const whim = sc.find((r: any) => r.product === "whimsical")
+const ordinal = (n: number) => ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"][n - 1] ?? `#${n}`
+---
+<h1>The Diagram Benchmark</h1>
+<p class="lede">How well each diagramming product works when an AI agent does the drawing. {words(SU.length)} AI agents drew
+  {ed.tasks.length} diagrams from real documents in {ed.products.length} products, through each product's own MCP
+  server, {runsEach === 2 ? "twice" : `${runsEach} times`} each; a script checked every diagram against an answer key.</p>
+<p class="lede">Run by <b>Whimsical</b>, one of the products tested. The tasks, the answer keys, every run and every
+  correction are published, so each result here can be checked.</p>
+<div class="kv edition">
+  <span><b>Edition</b> {monthName(e)}</span>
+  {window && <span><b>Runs</b> {day(window.start)} to {day(window.end)}</span>}
+  <span><b>{ed.runs} runs</b>, {counted.toLocaleString("en")} turns scored</span>
+  <span><b>Agents</b> {SU.map((s: any) => s.label).join(", ")}</span>
+</div>
+
+<h2 id="results">Results</h2>
+<p>Products ranked by the share of turns passed. A turn is one message to the agent (draw the diagram, then change
+  it), and it passes only if the diagram read back from the product has every step, connection and label of the
+  answer key.</p>
+<div class="scroll"><table class="rank">
+  <thead><tr>
+    <th class="n">#</th><th>Product</th><th>Turns passed</th>
+    {SU.map((s: any) => <th class="n"><a class="nw" href={url.setup(e, s.id)}>{short(s)}</a><span class="sub">{s.tool_name}</span></th>)}
+    <th class="n">Clean <span class="nw">pictures<Hint title="Clean pictures" text={`The share of the product's pictures in which an AI judge (${ed.judges.map((j: string) => j === "claude-opus-5-5" ? "Claude Opus 5.5" : j).join(", ")}) sees no line through a box, no label over text, no overlapping boxes and no cut-off text. Reported beside the result, not part of it.`} /></span></th>
+    <th class="n">Time per <span class="nw">turn<Hint title="Time per turn" text="The median turn, from the message to the agent's answer, the product's own work included." /></span></th>
+    <th class="n">Agent cost per <span class="nw">turn<Hint title="Agent cost per turn" text="The median turn's AI cost, at each model's list price. The product's own plan isn't included." /></span></th>
+  </tr></thead>
+  <tbody>{sc.map((r: any) => <tr>
+    <td class="n rk">{r.tied ? `=${r.place}` : r.place}</td>
+    <td class="pname"><a href={url.product(e, r.product)}>{name[r.product]}</a></td>
+    <td class="score">
+      <span class="bar"><i style={`width:${pct(r.passed, r.turns)}%`}></i></span>
+      <b>{pct(r.passed, r.turns)}%</b> <span class="muted">{r.passed}/{r.turns}</span>{notConnected.filter((c: any) => c.product === r.product).map((c: any) => <Hint title={`Out of ${r.turns} turns`} text={`${c.setup.tool_name} can't sign in to ${name[r.product]}'s server, so ${c.setup.model_name}'s runs there are shown but not counted.`} />)}
+    </td>
+    {SU.map((s: any) => { const x = suRow(s, r.product); return <td class="n">
+      {cantReach(s, r.product) ? <span class="muted">can't connect</span>
+        : x ? <>{x.passed}<span class="muted">/{x.turns}</span></> : "–"}</td> })}
+    <td class="n">{r.rated_pictures ? <>{pct(r.clean_pictures, r.rated_pictures)}%</> : <span class="muted">–</span>}</td>
+    <td class="n">{r.median_turn_seconds} s</td>
+    <td class="n">${r.cost_per_turn_usd.toFixed(2)}</td>
+  </tr>)}</tbody>
+</table></div>
+<p class="note">With {runsEach} runs per task, product and agent, differences of a few turns are within run-to-run variation.</p>
+
+<h2 id="agents">By AI agent</h2>
+<p>The same tasks and products, by the agent that did the drawing. Each is its vendor's own model in its vendor's own
+  agent tool, set up as a user would have it: the product's official plugin where there is one.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Agent</th><th>Turns passed</th><th class="n">Products passed on every turn</th><th class="n">Agent cost per run</th></tr></thead>
+  <tbody>{[...SU].sort((a: any, b: any) => b.passed / b.turns - a.passed / a.turns).map((s: any) => <tr>
+    <td><a href={url.setup(e, s.id)}><b class="dn">{s.model_name}</b></a> <span class="muted">in {s.tool_name}</span></td>
+    <td class="score"><span class="bar"><i style={`width:${pct(s.passed, s.turns)}%`}></i></span>
+      <b>{pct(s.passed, s.turns)}%</b> <span class="muted">{s.passed}/{s.turns}</span></td>
+    <td class="n">{s.scorecard.filter((r: any) => r.turns && r.passed === r.turns).length}</td>
+    <td class="n">${s.cost_per_run_usd.toFixed(2)}</td>
+  </tr>)}</tbody>
+</table></div>
+
+<h2 id="runs">Every run</h2>
+<p>Each group of squares is one run: the first diagram, then the change. {SU.length > 1 && `Each line is one agent, ${runsEach} runs side by side: ${SU.map(short).join(", then ")}.`} Point at a square for why a turn failed; click it to see the run, its picture and everything the agent did.</p>
+<div class="legend"><span><i class="t pass"></i>passed</span><span><i class="t fail"></i>failed</span><span><i class="t na"></i>not counted</span></div>
+<div class="scroll"><table class="grid">
+  <thead><tr><th style="text-align:left">Task</th>{sc.map((r: any) => <th><a href={url.product(e, r.product)}>{name[r.product]}</a></th>)}</tr></thead>
+  <tbody>{ed.tasks.map((t: any) => <tr>
+    <td class="task"><a href={url.task(e, t.id)}><b>{t.title}</b></a><span class={`tag ${t.visibility}`}>{t.visibility}</span><span class="desc">{t.summary}</span></td>
+    {sc.map((r: any) => <td class="cell"><span class="runs">{SU.map((s: any) => <span class="line">{cell(t.id, r.product).filter((g: any) => g.setup === s.id).map((g: any) => <Marks states={g.states} reasons={g.reasons} label={setupLabel(ed, g.setup)} href={url.run(e, t.id, r.product, g.n)} />)}</span>)}</span></td>)}
+  </tr>)}</tbody>
+</table></div>
+<p class="note">Public tasks were published before the runs. Private tasks were written for this edition and kept
+  secret until the runs were done, so no product could prepare for them; their fingerprints
+  were published before the first run.</p>
+
+<h2 id="how">How it works</h2>
+<ul>
+  <li><b>The same request for every product.</b> The agent's first message names the product, in the same words for
+    all ("Use Miro. Create whatever you need without asking."), and gives it a real document: a database schema, a
+    server configuration, two internet standards, a chapter of the GDPR, a 57-step decision flow.</li>
+  <li><b>Then a change.</b> A second message asks to modify the diagram ("add the token refresh", "group these
+    services"), because editing is where products differ most.</li>
+  <li><b>Read back from the product, not from the agent.</b> After each message, the test reads the diagram from the
+    product itself and checks it against an answer key written from the source document. A turn passes only if
+    nothing is missing.</li>
+  <li><b>A script decides pass or fail,</b> not a person and not an AI. An AI judge only rates the layout of each
+    picture, and that's reported beside the result.</li>
+  <li><b>Frozen before the first run.</b> Tasks, answer keys, agents, settings and rules were committed before the
+    runs started (the private tasks as fingerprints). Nothing in them changed after, except the dated corrections
+    below.</li>
+</ul>
+<p><a href={url.method(e)}>The full method →</a></p>
+
+{ch && <>
+  <h2 id="corrections">Corrections after the runs</h2>
+  <p>After the runs, every failure was read to find turns the test had scored wrongly{audit && <>, and {audit.turns.length}
+    passing turns were checked for passes that shouldn't be there</>}. Each fault found was fixed for every product and
+    every run scored again: {toPass} turns that had failed now pass, and {toFail} that had passed now fail.</p>
+  <p>The corrections were made after seeing the results. {whim && (firstPlace("whimsical") === whim.place ? `Whimsical is ${ordinal(whim.place)} both as first scored and now` : `Whimsical moved from ${ordinal(firstPlace("whimsical"))} as first scored to ${ordinal(whim.place)}`)}{moved.length > 0 && <>; {moved.map((r: any) => `${name[r.product]} from ${ordinal(firstPlace(r.product))} to ${ordinal(r.place)}`).join(", ")}</>}.</p>
+  <p><a href={url.corrections(e)}>Every correction, with each product's score before and after →</a></p>
+</>}
+
+<h2 id="check">Check it yourself</h2>
+<ul class="checks">
+  {fz && <li><b>The protocol, frozen:</b> commit <code>{fz.commit}</code>, tag <code>{fz.tag}</code>{fz.pushed && <>, on GitHub at {fz.pushed.slice(11, 16)} UTC on {day(fz.pushed)}, before the first run (<a href={repoFile(`${recordDir}/github-push-record.json`)}>GitHub's record</a>)</>}.</li>}
+  <li><b>Every run:</b> the transcript, what was read back from the product, the picture and the verdict, from the run pages above.</li>
+  <li><b>Every correction:</b> <a href={repoFile(`${recordDir}/first-scored.json`)}>every turn as first scored</a>, <a href={repoFile(`${recordDir}/changes-after-the-runs.md`)}>what changed and why</a>, <a href={repoFile(`${recordDir}/pass-audit.json`)}>the audit of passing turns</a>.</li>
+  <li><b>The private tasks:</b> <a href={repoFile(`${recordDir}/private-tasks.sha256`)}>their fingerprints</a>, committed at the freeze; the tasks themselves are published after the edition, and must match them.</li>
+  <li><b>The code:</b> the whole test, open source, <a href={repoFile("")}>on GitHub</a>. Run it on your own product.</li>
+</ul>

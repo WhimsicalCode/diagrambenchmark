@@ -1,10 +1,16 @@
 ---
 // One run's turns as squares (passed, failed, not counted), optionally linking to the run.
+// Hovering or focusing it shows the site's own tooltip at once: who ran it, each turn's
+// verdict and why, and that a click opens the run.
 interface Props { states: string[]; href?: string; reasons?: (string | null)[]; label?: string }
 const { states, href, reasons = [], label: who } = Astro.props
 const word: Record<string, string> = { pass: "passed", fail: "failed", na: "not counted" }
-const label = (who ? `${who} · ` : "") + states.map((s, i) => `${i === 0 ? "First diagram" : "The change"}: ${reasons[i] || word[s]}`).join(" · ")
+const turnName = (i: number) => (states.length === 1 ? "The diagram" : i === 0 ? "First diagram" : i === 1 ? "The change" : `Turn ${i + 1}`)
+const turns = states.map((s, i) => ({ name: turnName(i), state: s, word: word[s], why: s === "pass" ? null : reasons[i] || null }))
+const label = (who ? `${who}. ` : "") + turns.map((t) => `${t.name}: ${t.word}${t.why ? ` (${t.why})` : ""}`).join(". ")
+const tip = JSON.stringify({ who: who ?? null, turns, open: Boolean(href) })
 ---
 {href
-  ? <a class="run" href={href} title={label}>{states.map((s) => <i class={`t ${s}`}></i>)}</a>
-  : <span class="run" title={label}>{states.map((s) => <i class={`t ${s}`}></i>)}</span>}
+  ? <a class="run link" href={href} aria-label={`${label}. Open the run.`} data-tip={tip}>{states.map((s) => <i class={`t ${s}`}></i>)}</a>
+  : <span class="run" role="img" aria-label={label} data-tip={tip}>{states.map((s) => <i class={`t ${s}`}></i>)}</span>}
+
