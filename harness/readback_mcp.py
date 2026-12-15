@@ -577,7 +577,7 @@ def lucid_from_regions(regions):
     their children), ERD entities with their columns, mind-map trees, sequence diagrams (from
     the PlantUML Lucid keeps), and any other shape or line found anywhere in the reply."""
     diagram = Diagram(product="lucid", source="Lucid's structured content, read back through its MCP fetch")
-    seen, children, order = set(), {}, 0
+    seen, children, order, lanes = set(), {}, 0, {}
 
     def add_node(item, kind=None, label=None, decision=False):
         if "id" not in item and item.get("itemId"):  # standalone items (sticky notes…) carry itemId and text
@@ -587,6 +587,8 @@ def lucid_from_regions(regions):
         seen.add(item["id"])
         x, y, w, h = _lucid_box(item)
         props = item.get("properties") or {}
+        if "swimlane" in str(props.get("BlockClass", "")).lower():
+            lanes[item["id"]] = item
         shape = kind or item.get("shapeType") or props.get("BlockClass", "")
         container = "container" in shape.lower() or "Container" in props.get("BlockClass", "") or \
             "swimlane" in props.get("BlockClass", "").lower() or "swimlane" in shape.lower()
@@ -692,7 +694,46 @@ def lucid_from_regions(regions):
     for node in diagram.nodes:
         if node.id in children:
             node.parent = children[node.id]
+    for node in diagram.nodes:
+        if node.id in lanes:
+            box = _lucid_lane_box(lanes[node.id], node.box(), [n for n in diagram.nodes if n.parent == node.id])
+            if box:
+                node.x, node.y, node.w, node.h = box
     return diagram
+
+
+def _lucid_lane_box(item, pool, steps):
+    """A Lucid swimlane's own band. Every lane of a pool comes with the pool's box and the
+    lanes' sizes in the order they're drawn (RowHeights, or ColumnWidths for lanes side by
+    side), but not which lane is in which band (its Primary_N key stays put when lanes are
+    reordered): the lane is the band its own steps sit in. (Read with the pool's box, every
+    lane held every other, so a step in any lane was in all of them.)"""
+    props = item.get("properties") or {}
+    try:
+        rows = json.loads(props.get("RowHeights") or "[]")
+        columns = json.loads(props.get("ColumnWidths") or "[]")
+    except ValueError:
+        return None
+    centers = [n.center() for n in steps if n.center()]
+    if not pool or not centers:
+        return None
+    x0, y0, x1, y1 = pool
+    sizes, along = (rows, 1) if len(rows) > 1 else (columns, 0) if len(columns) > 1 else (None, None)
+    if not sizes:
+        return None
+    start = y0 if along == 1 else x0
+    edges = [start + sum(sizes[:k]) for k in range(len(sizes) + 1)]
+    votes = [0] * len(sizes)
+    for c in centers:
+        for k in range(len(sizes)):
+            if edges[k] <= c[along] < edges[k + 1]:
+                votes[k] += 1
+    if not any(votes):
+        return None
+    k = votes.index(max(votes))
+    if along == 1:
+        return x0, edges[k], x1 - x0, sizes[k]
+    return edges[k], y0, sizes[k], y1 - y0
 
 
 def lucid(product_id, product, calls):

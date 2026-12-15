@@ -294,3 +294,24 @@ def test_a_stand_alone_panel_naming_two_steps_doesnt_connect_them():
     assert "no -> next" in score(d, checklist)["missing_connections"]
     d.edges.append(Edge(id="f", source="end", target="panel", label=""))
     assert score(d, checklist)["passed"]
+
+
+def test_lucid_lanes_get_their_own_bands_in_the_order_drawn():
+    """Lucid gives every lane the pool's box; each lane is the band its steps sit in, whatever
+    its title key (keys stay put when the lanes are reordered)."""
+    from harness.readback_mcp import lucid_from_regions
+    areas = [{"key": "Primary_0", "text": "Team lead"}, {"key": "Primary_1", "text": "Developer"}]
+    pool = {"BlockClass": "AdvancedSwimLaneBlock", "BoundingBox": "x: 0, y: 0, w: 1000, h: 300",
+            "RowHeights": "[100, 200]", "ColumnWidths": "[900]", "TextAreas": areas}
+
+    def box(x, y):
+        return {"properties": {"BoundingBox": f"x: {x}, y: {y}, w: 100, h: 50"}}
+    nodes = [{"id": "L", "label": "Team lead", "childrenIds": ["a"], "properties": pool},
+             {"id": "L-1", "label": "Developer", "rowSubsectionId": "Primary_1", "childrenIds": ["b"], "properties": pool},
+             {"id": "a", "label": "Triage the bug", **box(200, 150)},   # the lead's lane drawn second
+             {"id": "b", "label": "Fix it", **box(400, 20)}]
+    d = lucid_from_regions([{"flowcharts": [{"nodes": nodes, "edges": []}]}])
+    assert d.node("L").box() == (0, 100, 1000, 300)
+    assert d.node("L-1").box() == (0, 0, 1000, 100)
+    from harness.score import ancestors, containers
+    assert ancestors("b", containers(d, by_center=True)) == ["L-1"]

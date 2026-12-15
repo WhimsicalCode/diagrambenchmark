@@ -66,7 +66,9 @@ def containers(diagram, by_center=False):
             if tighter:
                 parents[n.id] = min(tighter, key=area).id
             continue
-        holders = [c for c in boxes if c is not n and holds(c, n)]
+        # a box holds another only if it's bigger: two boxes of the same size don't hold each other
+        # (lanes read with their pool's box each held all the others, and a step in one was in all)
+        holders = [c for c in boxes if c is not n and holds(c, n) and c.box() != n.box()]
         if holders:
             parents[n.id] = min(holders, key=lambda c: (c.box()[2] - c.box()[0]) * (c.box()[3] - c.box()[1])).id
     return parents
