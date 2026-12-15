@@ -34,3 +34,6 @@ freeze. Before every commit, check what's staged.
 Modelled on `WhimsicalCode/thebiasindex.com` (local checkout `~/thebiasindex.com`):
 the method and results per benchmark under `docs/`, the harness and scoring scripts,
 data as release assets, and the site in `web/` (Astro, static output).
+
+Each benchmark's product list comes from one shared check, `product_list/`, described in
+`docs/product-list.md`; use it for new benchmarks too.
