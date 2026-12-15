@@ -22,7 +22,8 @@ correction made after the runs, with each turn's verdict before and after.
 | [`diagram-agent/editions/`](diagram-agent/editions/) | each edition: the protocol, agents, plans and rules as frozen ([`2026-12.json`](diagram-agent/editions/2026-12.json)), and its records: [corrections after the runs](diagram-agent/editions/2026-12/changes-after-the-runs.md), every turn [as first scored](diagram-agent/editions/2026-12/first-scored.json), the [check of passing turns](diagram-agent/editions/2026-12/pass-audit.json), fingerprints and timestamps |
 | [`diagram-agent/products.json`](diagram-agent/products.json) | the products: their MCP servers and official setups |
 | [`harness/`](harness/) | the code: runs the agents, reads each diagram back from the product, scores it, judges the layout, exports the site's data |
-| [`web/`](web/) | the site ([Astro](https://astro.build)) |
+| [`web/`](web/) | the site ([Astro](https://astro.build)); [build and deploy instructions](docs/diagram-agent/deploying-the-site.md) |
+| [December 2026 data release](https://github.com/WhimsicalCode/thediagrambenchmark/releases/tag/edition-2026-12) | the redacted site export: run records and diagram images |
 | [`docs/diagram-agent/running-an-edition.md`](docs/diagram-agent/running-an-edition.md) | how an edition is run, step by step, and every command |
 
 ## Check a result, or run it on your product

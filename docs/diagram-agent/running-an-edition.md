@@ -25,7 +25,7 @@ bottom once; then follow "An edition, step by step".
 | Private-task fingerprints | built |
 | Local report page; round summary (`harness.summary`, by `--since` or `--order` batch files, `--product`, `--focus`, `--private-order`: private tasks in the same tables, passed or failed only; `--show-private` for a copy with their names and reasons, not to share) | built |
 | Site export (`harness.site_export`: one edition as JSON and pictures, redacted, format 1) and a prototype site in `web/` (Astro) reading only it | built (prototype) |
-| Release assets, the published site | not built |
+| Release assets and site deployment | [GitHub Release data and a manual Cloudflare Pages workflow](deploying-the-site.md) |
 
 | Provenance in every run's `meta.json`: edition, batch, harness commit and uncommitted files, judges and their prompt's fingerprint, the server profile, warning flags | built |
 | Server profiles: each product's MCP server version, instructions and tools, at a batch's start and end (`runs/servers/<batch>/`) | built |
@@ -197,7 +197,7 @@ Benchmark"): some products put the workspace name in every reply.
     <edition> <folder>` (or `shasum -a 256 -c private-tasks.sha256` in that folder).
 16. **Redact every run** for publication: `uv run -m harness.redact <run dir> <out
     dir>`, then read a few redacted transcripts in full before releasing.
-17. **Release and publish** (not built yet): data as release assets, the page in `web/`.
+17. **Release and publish:** scan the redacted site export, then attach it to the edition's GitHub Release (never the raw runs). See [Deploy the site to Cloudflare Pages](deploying-the-site.md).
 18. **Cancel the monthly plans.**
 
 ## Commands
