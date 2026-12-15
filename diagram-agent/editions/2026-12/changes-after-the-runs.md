@@ -91,8 +91,9 @@ every turn; 1 failed both. The old runs and why they were set aside are in the d
 ## 5. Audit of passing turns
 
 Every fix above came from reading failures, so every one could only turn a failure into a
-pass. To check the other direction, 141 passing turns were checked by hand
-(`pass-audit.json`): every turn that changed to pass, and 6 other passing turns per product
+pass. To check the other direction, 141 passing turns were checked one by one
+(`pass-audit.json`) by an AI coding agent (Claude Opus 5.5) reading each turn's matched shapes and,
+where in doubt, its picture, under a Whimsical employee's direction; not by an independent reviewer: every turn that changed to pass, and 6 other passing turns per product
 drawn at random (seed 20261215). Found:
 
 - A stand-alone "what to do next" panel whose title also named the endings counted as the
