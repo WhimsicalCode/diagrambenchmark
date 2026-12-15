@@ -11,7 +11,8 @@ applied to all products in the same way, and every change is published with its 
 
 ## Results before and after
 
-Turns passed, out of 114 per product (76 for FigJam: Gemini CLI can't connect to it).
+Turns passed, out of 114 per product (76 for FigJam: Gemini CLI can't connect to it). Every
+turn's first verdict is in `first-scored.json`.
 
 | Product | First scored (2026-12-12) | Now |
 |---|---|---|

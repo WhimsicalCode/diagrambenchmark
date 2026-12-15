@@ -1,0 +1,5346 @@
+{
+ "edition": "2026-12",
+ "note": "Every turn's verdict as first scored at the end of the runs (2026-12-12), before the changes listed in changes-after-the-runs.md. 600 runs, including the 8 later set aside and run again.",
+ "runs": [
+  {
+   "run": "2026-12/p1/drawio/20261210T150225Z-claude-opus-5-5-1",
+   "task": "2026-12/p1",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/drawio/20261210T162747Z-claude-opus-5-5-2",
+   "task": "2026-12/p1",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/drawio/20261210T160720Z-gemini-4-neon-2",
+   "task": "2026-12/p1",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/drawio/20261210T162003Z-gemini-4-neon-1",
+   "task": "2026-12/p1",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/drawio/20261210T152437Z-gpt-6.2-sol-2",
+   "task": "2026-12/p1",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/drawio/20261210T172415Z-gpt-6.2-sol-1",
+   "task": "2026-12/p1",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/drawio/20261210T154221Z-claude-opus-5-5-2",
+   "task": "2026-12/p4",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/drawio/20261210T165440Z-claude-opus-5-5-1",
+   "task": "2026-12/p4",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/drawio/20261210T143001Z-gemini-4-neon-1",
+   "task": "2026-12/p4",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/drawio/20261210T150921Z-gemini-4-neon-2",
+   "task": "2026-12/p4",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/drawio/20261210T145957Z-gpt-6.2-sol-1",
+   "task": "2026-12/p4",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/drawio/20261210T174204Z-gpt-6.2-sol-2",
+   "task": "2026-12/p4",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/drawio/20261210T151609Z-claude-opus-5-5-2",
+   "task": "2026-12/p5",
+   "product": "drawio",
+   "turns": [
+    true,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p5/drawio/20261210T164946Z-claude-opus-5-5-1",
+   "task": "2026-12/p5",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/drawio/20261210T144207Z-gemini-4-neon-1",
+   "task": "2026-12/p5",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/drawio/20261210T163209Z-gemini-4-neon-2",
+   "task": "2026-12/p5",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/drawio/20261210T153604Z-gpt-6.2-sol-1",
+   "task": "2026-12/p5",
+   "product": "drawio",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p5/drawio/20261210T171615Z-gpt-6.2-sol-2",
+   "task": "2026-12/p5",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/drawio/20261210T153954Z-claude-opus-5-5-1",
+   "task": "2026-12/p6",
+   "product": "drawio",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/drawio/20261210T172952Z-claude-opus-5-5-2",
+   "task": "2026-12/p6",
+   "product": "drawio",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/drawio/20261210T170158Z-gemini-4-neon-2",
+   "task": "2026-12/p6",
+   "product": "drawio",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/drawio/20261210T170425Z-gemini-4-neon-1",
+   "task": "2026-12/p6",
+   "product": "drawio",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/drawio/20261210T164441Z-gpt-6.2-sol-2",
+   "task": "2026-12/p6",
+   "product": "drawio",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/drawio/20261210T174423Z-gpt-6.2-sol-1",
+   "task": "2026-12/p6",
+   "product": "drawio",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "chinook-er/drawio/20261210T154649Z-claude-opus-5-5-2",
+   "task": "chinook-er",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/drawio/20261210T161700Z-claude-opus-5-5-1",
+   "task": "chinook-er",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/drawio/20261210T162540Z-gemini-4-neon-2",
+   "task": "chinook-er",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/drawio/20261210T164242Z-gemini-4-neon-1",
+   "task": "chinook-er",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/drawio/20261210T153219Z-gpt-6.2-sol-1",
+   "task": "chinook-er",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/drawio/20261210T171306Z-gpt-6.2-sol-2",
+   "task": "chinook-er",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/drawio/20261210T152906Z-claude-opus-5-5-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "drawio",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/drawio/20261210T163543Z-claude-opus-5-5-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "drawio",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/drawio/20261210T144513Z-gemini-4-neon-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "drawio",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/drawio/20261210T155744Z-gemini-4-neon-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "drawio",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/drawio/20261210T170954Z-gpt-6.2-sol-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "drawio",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/drawio/20261210T174705Z-gpt-6.2-sol-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "drawio",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "http-decision-flow/drawio/20261210T143542Z-claude-opus-5-5-2",
+   "task": "http-decision-flow",
+   "product": "drawio",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/drawio/20261210T145112Z-claude-opus-5-5-1",
+   "task": "http-decision-flow",
+   "product": "drawio",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/drawio/20261210T161430Z-gemini-4-neon-2",
+   "task": "http-decision-flow",
+   "product": "drawio",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/drawio/20261210T170713Z-gemini-4-neon-1",
+   "task": "http-decision-flow",
+   "product": "drawio",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/drawio/20261210T143929Z-gpt-6.2-sol-2",
+   "task": "http-decision-flow",
+   "product": "drawio",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/drawio/20261210T170055Z-gpt-6.2-sol-1",
+   "task": "http-decision-flow",
+   "product": "drawio",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/drawio/20261210T163958Z-claude-opus-5-5-1",
+   "task": "oauth-pkce-sequence",
+   "product": "drawio",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/drawio/20261210T173618Z-claude-opus-5-5-2",
+   "task": "oauth-pkce-sequence",
+   "product": "drawio",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/drawio/20261210T155951Z-gemini-4-neon-2",
+   "task": "oauth-pkce-sequence",
+   "product": "drawio",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/drawio/20261210T160408Z-gemini-4-neon-1",
+   "task": "oauth-pkce-sequence",
+   "product": "drawio",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/drawio/20261210T143703Z-gpt-6.2-sol-1",
+   "task": "oauth-pkce-sequence",
+   "product": "drawio",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/drawio/20261210T171920Z-gpt-6.2-sol-2",
+   "task": "oauth-pkce-sequence",
+   "product": "drawio",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/drawio/20261210T155329Z-claude-opus-5-5-2",
+   "task": "pep-lifecycle",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/drawio/20261210T172127Z-claude-opus-5-5-1",
+   "task": "pep-lifecycle",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/drawio/20261210T144728Z-gemini-4-neon-1",
+   "task": "pep-lifecycle",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/drawio/20261210T145225Z-gemini-4-neon-2",
+   "task": "pep-lifecycle",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/drawio/20261210T164652Z-gpt-6.2-sol-2",
+   "task": "pep-lifecycle",
+   "product": "drawio",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/drawio/20261210T165817Z-gpt-6.2-sol-1",
+   "task": "pep-lifecycle",
+   "product": "drawio",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "supabase-architecture/drawio/20261210T152118Z-claude-opus-5-5-2",
+   "task": "supabase-architecture",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/drawio/20261210T155000Z-claude-opus-5-5-1",
+   "task": "supabase-architecture",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/drawio/20261210T142415Z-gemini-4-neon-2",
+   "task": "supabase-architecture",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/drawio/20261210T173206Z-gemini-4-neon-1",
+   "task": "supabase-architecture",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/drawio/20261210T145606Z-gpt-6.2-sol-2",
+   "task": "supabase-architecture",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/drawio/20261210T173922Z-gpt-6.2-sol-1",
+   "task": "supabase-architecture",
+   "product": "drawio",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/eraser/20261210T142802Z-claude-opus-5-5-2",
+   "task": "2026-12/p1",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/eraser/20261210T145515Z-claude-opus-5-5-1",
+   "task": "2026-12/p1",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/eraser/20261210T143509Z-gemini-4-neon-1",
+   "task": "2026-12/p1",
+   "product": "eraser",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/eraser/20261210T154635Z-gemini-4-neon-2",
+   "task": "2026-12/p1",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/eraser/20261210T160353Z-gpt-6.2-sol-1",
+   "task": "2026-12/p1",
+   "product": "eraser",
+   "turns": [
+    true,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/eraser/20261210T164520Z-gpt-6.2-sol-2",
+   "task": "2026-12/p1",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/eraser/20261210T145150Z-claude-opus-5-5-1",
+   "task": "2026-12/p4",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/eraser/20261210T165015Z-claude-opus-5-5-2",
+   "task": "2026-12/p4",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/eraser/20261210T155215Z-gemini-4-neon-1",
+   "task": "2026-12/p4",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/eraser/20261210T162250Z-gemini-4-neon-2",
+   "task": "2026-12/p4",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/eraser/20261210T143104Z-gpt-6.2-sol-2",
+   "task": "2026-12/p4",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/eraser/20261210T152123Z-gpt-6.2-sol-1",
+   "task": "2026-12/p4",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/eraser/20261210T153224Z-claude-opus-5-5-2",
+   "task": "2026-12/p5",
+   "product": "eraser",
+   "turns": [
+    true,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p5/eraser/20261210T161350Z-claude-opus-5-5-1",
+   "task": "2026-12/p5",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/eraser/20261210T151713Z-gemini-4-neon-2",
+   "task": "2026-12/p5",
+   "product": "eraser",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p5/eraser/20261210T153811Z-gemini-4-neon-1",
+   "task": "2026-12/p5",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/eraser/20261210T145854Z-gpt-6.2-sol-2",
+   "task": "2026-12/p5",
+   "product": "eraser",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p5/eraser/20261210T163632Z-gpt-6.2-sol-1",
+   "task": "2026-12/p5",
+   "product": "eraser",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/eraser/20261210T144506Z-claude-opus-5-5-1",
+   "task": "2026-12/p6",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/eraser/20261210T145338Z-claude-opus-5-5-2",
+   "task": "2026-12/p6",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/eraser/20261210T144303Z-gemini-4-neon-1",
+   "task": "2026-12/p6",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/eraser/20261210T150152Z-gemini-4-neon-2",
+   "task": "2026-12/p6",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/eraser/20261210T144641Z-gpt-6.2-sol-1",
+   "task": "2026-12/p6",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/eraser/20261210T163411Z-gpt-6.2-sol-2",
+   "task": "2026-12/p6",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/eraser/20261210T161548Z-claude-opus-5-5-2",
+   "task": "chinook-er",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/eraser/20261210T165349Z-claude-opus-5-5-1",
+   "task": "chinook-er",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/eraser/20261210T160901Z-gemini-4-neon-2",
+   "task": "chinook-er",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/eraser/20261210T162910Z-gemini-4-neon-1",
+   "task": "chinook-er",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/eraser/20261210T152720Z-gpt-6.2-sol-1",
+   "task": "chinook-er",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/eraser/20261210T153041Z-gpt-6.2-sol-2",
+   "task": "chinook-er",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/eraser/20261210T153411Z-claude-opus-5-5-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "eraser",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/eraser/20261210T165508Z-claude-opus-5-5-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "eraser",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/eraser/20261210T161932Z-gemini-4-neon-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "eraser",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/eraser/20261210T164126Z-gemini-4-neon-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "eraser",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/eraser/20261210T144926Z-gpt-6.2-sol-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "eraser",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/eraser/20261210T154103Z-gpt-6.2-sol-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "eraser",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "http-decision-flow/eraser/20261210T152858Z-claude-opus-5-5-2",
+   "task": "http-decision-flow",
+   "product": "eraser",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/eraser/20261210T165657Z-claude-opus-5-5-1",
+   "task": "http-decision-flow",
+   "product": "eraser",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/eraser/20261210T142406Z-gemini-4-neon-1",
+   "task": "http-decision-flow",
+   "product": "eraser",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/eraser/20261210T150738Z-gemini-4-neon-2",
+   "task": "http-decision-flow",
+   "product": "eraser",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/eraser/20261210T151442Z-gpt-6.2-sol-1",
+   "task": "http-decision-flow",
+   "product": "eraser",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/eraser/20261210T162716Z-gpt-6.2-sol-2",
+   "task": "http-decision-flow",
+   "product": "eraser",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/eraser/20261210T144114Z-claude-opus-5-5-2",
+   "task": "oauth-pkce-sequence",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/eraser/20261210T165206Z-claude-opus-5-5-1",
+   "task": "oauth-pkce-sequence",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/eraser/20261210T151105Z-gemini-4-neon-1",
+   "task": "oauth-pkce-sequence",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/eraser/20261210T155856Z-gemini-4-neon-2",
+   "task": "oauth-pkce-sequence",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/eraser/20261210T143247Z-gpt-6.2-sol-1",
+   "task": "oauth-pkce-sequence",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/eraser/20261210T161157Z-gpt-6.2-sol-2",
+   "task": "oauth-pkce-sequence",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/eraser/20261210T150450Z-claude-opus-5-5-2",
+   "task": "pep-lifecycle",
+   "product": "eraser",
+   "turns": [
+    true,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/eraser/20261210T163904Z-claude-opus-5-5-1",
+   "task": "pep-lifecycle",
+   "product": "eraser",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/eraser/20261210T154325Z-gemini-4-neon-1",
+   "task": "pep-lifecycle",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/eraser/20261210T165842Z-gemini-4-neon-2",
+   "task": "pep-lifecycle",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/eraser/20261210T143908Z-gpt-6.2-sol-2",
+   "task": "pep-lifecycle",
+   "product": "eraser",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/eraser/20261210T161706Z-gpt-6.2-sol-1",
+   "task": "pep-lifecycle",
+   "product": "eraser",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "supabase-architecture/eraser/20261210T152257Z-claude-opus-5-5-1",
+   "task": "supabase-architecture",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/eraser/20261210T152527Z-claude-opus-5-5-2",
+   "task": "supabase-architecture",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/eraser/20261210T153535Z-gemini-4-neon-1",
+   "task": "supabase-architecture",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/eraser/20261210T163114Z-gemini-4-neon-2",
+   "task": "supabase-architecture",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/eraser/20261210T155609Z-gpt-6.2-sol-1",
+   "task": "supabase-architecture",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/eraser/20261210T160148Z-gpt-6.2-sol-2",
+   "task": "supabase-architecture",
+   "product": "eraser",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/excalidraw/20261210T164058Z-claude-opus-5-5-1",
+   "task": "2026-12/p1",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/excalidraw/20261210T171741Z-claude-opus-5-5-2",
+   "task": "2026-12/p1",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/excalidraw/20261210T143101Z-gemini-4-neon-1",
+   "task": "2026-12/p1",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/excalidraw/20261210T164858Z-gemini-4-neon-2",
+   "task": "2026-12/p1",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/excalidraw/20261210T145958Z-gpt-6.2-sol-2",
+   "task": "2026-12/p1",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/excalidraw/20261210T164443Z-gpt-6.2-sol-1",
+   "task": "2026-12/p1",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/excalidraw/20261210T150351Z-claude-opus-5-5-1",
+   "task": "2026-12/p4",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/excalidraw/20261210T175116Z-claude-opus-5-5-2",
+   "task": "2026-12/p4",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/excalidraw/20261210T144512Z-gemini-4-neon-2",
+   "task": "2026-12/p4",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/excalidraw/20261210T175611Z-gemini-4-neon-1",
+   "task": "2026-12/p4",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/excalidraw/20261210T144229Z-gpt-6.2-sol-1",
+   "task": "2026-12/p4",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/excalidraw/20261210T151942Z-gpt-6.2-sol-2",
+   "task": "2026-12/p4",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/excalidraw/20261210T160759Z-claude-opus-5-5-2",
+   "task": "2026-12/p5",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/excalidraw/20261210T162535Z-claude-opus-5-5-1",
+   "task": "2026-12/p5",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p5/excalidraw/20261210T163624Z-gemini-4-neon-2",
+   "task": "2026-12/p5",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p5/excalidraw/20261210T170111Z-gemini-4-neon-1",
+   "task": "2026-12/p5",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p5/excalidraw/20261210T144032Z-gpt-6.2-sol-1",
+   "task": "2026-12/p5",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/excalidraw/20261210T145127Z-gpt-6.2-sol-2",
+   "task": "2026-12/p5",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/excalidraw/20261210T175337Z-claude-opus-5-5-2",
+   "task": "2026-12/p6",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/excalidraw/20261210T180446Z-claude-opus-5-5-2",
+   "task": "2026-12/p6",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/excalidraw/20261210T153454Z-gemini-4-neon-2",
+   "task": "2026-12/p6",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/excalidraw/20261210T172613Z-gemini-4-neon-1",
+   "task": "2026-12/p6",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/excalidraw/20261210T173007Z-gpt-6.2-sol-2",
+   "task": "2026-12/p6",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/excalidraw/20261210T180014Z-gpt-6.2-sol-1",
+   "task": "2026-12/p6",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "chinook-er/excalidraw/20261210T142749Z-claude-opus-5-5-2",
+   "task": "chinook-er",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/excalidraw/20261210T173229Z-claude-opus-5-5-1",
+   "task": "chinook-er",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/excalidraw/20261210T150937Z-gemini-4-neon-1",
+   "task": "chinook-er",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/excalidraw/20261210T154336Z-gemini-4-neon-2",
+   "task": "chinook-er",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/excalidraw/20261210T145638Z-gpt-6.2-sol-1",
+   "task": "chinook-er",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    false
+   ]
+  },
+  {
+   "run": "chinook-er/excalidraw/20261210T151739Z-gpt-6.2-sol-2",
+   "task": "chinook-er",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/excalidraw/20261210T155907Z-claude-opus-5-5-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/excalidraw/20261210T174420Z-claude-opus-5-5-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/excalidraw/20261210T161049Z-gemini-4-neon-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/excalidraw/20261210T171432Z-gemini-4-neon-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/excalidraw/20261210T145425Z-gpt-6.2-sol-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/excalidraw/20261210T163410Z-gpt-6.2-sol-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "http-decision-flow/excalidraw/20261210T160120Z-claude-opus-5-5-1",
+   "task": "http-decision-flow",
+   "product": "excalidraw",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/excalidraw/20261210T161402Z-claude-opus-5-5-2",
+   "task": "http-decision-flow",
+   "product": "excalidraw",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/excalidraw/20261210T165402Z-gemini-4-neon-2",
+   "task": "http-decision-flow",
+   "product": "excalidraw",
+   "turns": [
+    false
+   ]
+  },
+  {
+   "run": "http-decision-flow/excalidraw/20261210T170721Z-gemini-4-neon-1",
+   "task": "http-decision-flow",
+   "product": "excalidraw",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/excalidraw/20261210T151354Z-gpt-6.2-sol-2",
+   "task": "http-decision-flow",
+   "product": "excalidraw",
+   "turns": [
+    false
+   ]
+  },
+  {
+   "run": "http-decision-flow/excalidraw/20261210T154106Z-gpt-6.2-sol-1",
+   "task": "http-decision-flow",
+   "product": "excalidraw",
+   "turns": [
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/excalidraw/20261210T142426Z-claude-opus-5-5-2",
+   "task": "oauth-pkce-sequence",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/excalidraw/20261210T155139Z-claude-opus-5-5-1",
+   "task": "oauth-pkce-sequence",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/excalidraw/20261210T152742Z-gemini-4-neon-1",
+   "task": "oauth-pkce-sequence",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/excalidraw/20261210T173626Z-gemini-4-neon-2",
+   "task": "oauth-pkce-sequence",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/excalidraw/20261210T150717Z-gpt-6.2-sol-2",
+   "task": "oauth-pkce-sequence",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/excalidraw/20261210T162852Z-gpt-6.2-sol-1",
+   "task": "oauth-pkce-sequence",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/excalidraw/20261210T155353Z-claude-opus-5-5-2",
+   "task": "pep-lifecycle",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/excalidraw/20261210T172158Z-claude-opus-5-5-1",
+   "task": "pep-lifecycle",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/excalidraw/20261210T152225Z-gemini-4-neon-1",
+   "task": "pep-lifecycle",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/excalidraw/20261210T174626Z-gemini-4-neon-2",
+   "task": "pep-lifecycle",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/excalidraw/20261210T170527Z-gpt-6.2-sol-1",
+   "task": "pep-lifecycle",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/excalidraw/20261210T174214Z-gpt-6.2-sol-2",
+   "task": "pep-lifecycle",
+   "product": "excalidraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "supabase-architecture/excalidraw/20261210T163044Z-claude-opus-5-5-1",
+   "task": "supabase-architecture",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/excalidraw/20261210T173954Z-claude-opus-5-5-2",
+   "task": "supabase-architecture",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    false
+   ]
+  },
+  {
+   "run": "supabase-architecture/excalidraw/20261210T153050Z-gemini-4-neon-2",
+   "task": "supabase-architecture",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/excalidraw/20261210T154714Z-gemini-4-neon-1",
+   "task": "supabase-architecture",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/excalidraw/20261210T143658Z-gpt-6.2-sol-1",
+   "task": "supabase-architecture",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/excalidraw/20261210T180142Z-gpt-6.2-sol-2",
+   "task": "supabase-architecture",
+   "product": "excalidraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/figma/20261210T142840Z-claude-opus-5-5-1",
+   "task": "2026-12/p1",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/figma/20261210T152132Z-claude-opus-5-5-2",
+   "task": "2026-12/p1",
+   "product": "figma",
+   "turns": [
+    true,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/figma/20261210T154922Z-gemini-4-neon-1",
+   "task": "2026-12/p1",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/figma/20261210T164059Z-gemini-4-neon-2",
+   "task": "2026-12/p1",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/figma/20261210T144244Z-gpt-6.2-sol-2",
+   "task": "2026-12/p1",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/figma/20261210T151219Z-gpt-6.2-sol-1",
+   "task": "2026-12/p1",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p4/figma/20261210T160350Z-claude-opus-5-5-1",
+   "task": "2026-12/p4",
+   "product": "figma",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/figma/20261210T163406Z-claude-opus-5-5-2",
+   "task": "2026-12/p4",
+   "product": "figma",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/figma/20261210T160047Z-gemini-4-neon-2",
+   "task": "2026-12/p4",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p4/figma/20261210T162438Z-gemini-4-neon-1",
+   "task": "2026-12/p4",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p4/figma/20261210T155729Z-gpt-6.2-sol-2",
+   "task": "2026-12/p4",
+   "product": "figma",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/figma/20261210T161015Z-gpt-6.2-sol-1",
+   "task": "2026-12/p4",
+   "product": "figma",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/figma/20261210T151927Z-claude-opus-5-5-2",
+   "task": "2026-12/p5",
+   "product": "figma",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/figma/20261210T155042Z-claude-opus-5-5-1",
+   "task": "2026-12/p5",
+   "product": "figma",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/figma/20261210T151108Z-gemini-4-neon-2",
+   "task": "2026-12/p5",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p5/figma/20261210T154812Z-gemini-4-neon-1",
+   "task": "2026-12/p5",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p5/figma/20261210T143840Z-gpt-6.2-sol-2",
+   "task": "2026-12/p5",
+   "product": "figma",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/figma/20261210T163556Z-gpt-6.2-sol-1",
+   "task": "2026-12/p5",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/figma/20261210T162954Z-claude-opus-5-5-2",
+   "task": "2026-12/p6",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/figma/20261210T163115Z-claude-opus-5-5-1",
+   "task": "2026-12/p6",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/figma/20261210T154020Z-gemini-4-neon-1",
+   "task": "2026-12/p6",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/figma/20261210T163315Z-gemini-4-neon-2",
+   "task": "2026-12/p6",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/figma/20261210T150135Z-gpt-6.2-sol-1",
+   "task": "2026-12/p6",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/figma/20261210T160540Z-gpt-6.2-sol-2",
+   "task": "2026-12/p6",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "chinook-er/figma/20261210T152357Z-claude-opus-5-5-2",
+   "task": "chinook-er",
+   "product": "figma",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/figma/20261210T160851Z-claude-opus-5-5-1",
+   "task": "chinook-er",
+   "product": "figma",
+   "turns": [
+    true,
+    false
+   ]
+  },
+  {
+   "run": "chinook-er/figma/20261210T155632Z-gemini-4-neon-2",
+   "task": "chinook-er",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "chinook-er/figma/20261210T160200Z-gemini-4-neon-1",
+   "task": "chinook-er",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "chinook-er/figma/20261210T143540Z-gpt-6.2-sol-2",
+   "task": "chinook-er",
+   "product": "figma",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/figma/20261210T162224Z-gpt-6.2-sol-1",
+   "task": "chinook-er",
+   "product": "figma",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/figma/20261210T144744Z-claude-opus-5-5-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/figma/20261210T145818Z-claude-opus-5-5-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/figma/20261210T153745Z-gemini-4-neon-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/figma/20261210T163239Z-gemini-4-neon-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/figma/20261210T152540Z-gpt-6.2-sol-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/figma/20261210T153336Z-gpt-6.2-sol-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "http-decision-flow/figma/20261210T142728Z-claude-opus-5-5-2",
+   "task": "http-decision-flow",
+   "product": "figma",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/figma/20261210T153812Z-claude-opus-5-5-1",
+   "task": "http-decision-flow",
+   "product": "figma",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/figma/20261210T145130Z-gemini-4-neon-2",
+   "task": "http-decision-flow",
+   "product": "figma",
+   "turns": [
+    false
+   ]
+  },
+  {
+   "run": "http-decision-flow/figma/20261210T153924Z-gemini-4-neon-1",
+   "task": "http-decision-flow",
+   "product": "figma",
+   "turns": [
+    false
+   ]
+  },
+  {
+   "run": "http-decision-flow/figma/20261210T142410Z-gpt-6.2-sol-2",
+   "task": "http-decision-flow",
+   "product": "figma",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/figma/20261210T154638Z-gpt-6.2-sol-1",
+   "task": "http-decision-flow",
+   "product": "figma",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/figma/20261210T153025Z-claude-opus-5-5-2",
+   "task": "oauth-pkce-sequence",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/figma/20261210T153206Z-claude-opus-5-5-1",
+   "task": "oauth-pkce-sequence",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/figma/20261210T150723Z-gemini-4-neon-1",
+   "task": "oauth-pkce-sequence",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/figma/20261210T162121Z-gemini-4-neon-2",
+   "task": "oauth-pkce-sequence",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/figma/20261210T154110Z-gpt-6.2-sol-2",
+   "task": "oauth-pkce-sequence",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/figma/20261210T155235Z-gpt-6.2-sol-1",
+   "task": "oauth-pkce-sequence",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/figma/20261210T142535Z-claude-opus-5-5-1",
+   "task": "pep-lifecycle",
+   "product": "figma",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/figma/20261210T161311Z-claude-opus-5-5-2",
+   "task": "pep-lifecycle",
+   "product": "figma",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/figma/20261210T150606Z-gemini-4-neon-2",
+   "task": "pep-lifecycle",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/figma/20261210T160254Z-gemini-4-neon-1",
+   "task": "pep-lifecycle",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/figma/20261210T150840Z-gpt-6.2-sol-1",
+   "task": "pep-lifecycle",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/figma/20261210T151649Z-gpt-6.2-sol-2",
+   "task": "pep-lifecycle",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "supabase-architecture/figma/20261210T143349Z-claude-opus-5-5-2",
+   "task": "supabase-architecture",
+   "product": "figma",
+   "turns": [
+    true,
+    false
+   ]
+  },
+  {
+   "run": "supabase-architecture/figma/20261210T164212Z-claude-opus-5-5-1",
+   "task": "supabase-architecture",
+   "product": "figma",
+   "turns": [
+    true,
+    false
+   ]
+  },
+  {
+   "run": "supabase-architecture/figma/20261210T145233Z-gemini-4-neon-2",
+   "task": "supabase-architecture",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "supabase-architecture/figma/20261210T145334Z-gemini-4-neon-1",
+   "task": "supabase-architecture",
+   "product": "figma",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "supabase-architecture/figma/20261210T145434Z-gpt-6.2-sol-1",
+   "task": "supabase-architecture",
+   "product": "figma",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/figma/20261210T162539Z-gpt-6.2-sol-2",
+   "task": "supabase-architecture",
+   "product": "figma",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/lucid/20261210T153841Z-claude-opus-5-5-1",
+   "task": "2026-12/p1",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/lucid/20261210T162908Z-claude-opus-5-5-2",
+   "task": "2026-12/p1",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/lucid/20261210T170858Z-gemini-4-neon-1",
+   "task": "2026-12/p1",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/lucid/20261210T174034Z-gemini-4-neon-2",
+   "task": "2026-12/p1",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/lucid/20261210T145341Z-gpt-6.2-sol-1",
+   "task": "2026-12/p1",
+   "product": "lucid",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/lucid/20261210T152619Z-gpt-6.2-sol-2",
+   "task": "2026-12/p1",
+   "product": "lucid",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p4/lucid/20261210T150736Z-claude-opus-5-5-2",
+   "task": "2026-12/p4",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/lucid/20261210T163641Z-claude-opus-5-5-1",
+   "task": "2026-12/p4",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/lucid/20261210T155247Z-gemini-4-neon-1",
+   "task": "2026-12/p4",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/lucid/20261210T171920Z-gemini-4-neon-2",
+   "task": "2026-12/p4",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/lucid/20261210T144042Z-gpt-6.2-sol-1",
+   "task": "2026-12/p4",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/lucid/20261210T150718Z-gpt-6.2-sol-2",
+   "task": "2026-12/p4",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/lucid/20261210T144333Z-claude-opus-5-5-1",
+   "task": "2026-12/p5",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/lucid/20261210T155529Z-claude-opus-5-5-2",
+   "task": "2026-12/p5",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/lucid/20261210T154014Z-gemini-4-neon-1",
+   "task": "2026-12/p5",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/lucid/20261210T155850Z-gemini-4-neon-2",
+   "task": "2026-12/p5",
+   "product": "lucid",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p5/lucid/20261210T153556Z-gpt-6.2-sol-1",
+   "task": "2026-12/p5",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/lucid/20261210T155611Z-gpt-6.2-sol-2",
+   "task": "2026-12/p5",
+   "product": "lucid",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/lucid/20261210T144040Z-claude-opus-5-5-1",
+   "task": "2026-12/p6",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/lucid/20261210T150228Z-claude-opus-5-5-2",
+   "task": "2026-12/p6",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/lucid/20261210T153713Z-gemini-4-neon-2",
+   "task": "2026-12/p6",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/lucid/20261210T161828Z-gemini-4-neon-1",
+   "task": "2026-12/p6",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/lucid/20261210T152156Z-gpt-6.2-sol-1",
+   "task": "2026-12/p6",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/lucid/20261210T155111Z-gpt-6.2-sol-2",
+   "task": "2026-12/p6",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/lucid/20261210T152939Z-claude-opus-5-5-1",
+   "task": "chinook-er",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/lucid/20261210T170057Z-claude-opus-5-5-2",
+   "task": "chinook-er",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/lucid/20261210T160840Z-gemini-4-neon-1",
+   "task": "chinook-er",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/lucid/20261210T161251Z-gemini-4-neon-2",
+   "task": "chinook-er",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/lucid/20261210T160050Z-gpt-6.2-sol-1",
+   "task": "chinook-er",
+   "product": "lucid",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "chinook-er/lucid/20261210T173023Z-gpt-6.2-sol-2",
+   "task": "chinook-er",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/lucid/20261210T152726Z-claude-opus-5-5-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/lucid/20261210T161308Z-claude-opus-5-5-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/lucid/20261210T162149Z-gemini-4-neon-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/lucid/20261210T170559Z-gemini-4-neon-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/lucid/20261210T152013Z-gpt-6.2-sol-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "lucid",
+   "turns": [
+    true,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/lucid/20261210T180158Z-gpt-6.2-sol-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/lucid/20261210T151050Z-claude-opus-5-5-2",
+   "task": "http-decision-flow",
+   "product": "lucid",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/lucid/20261210T161440Z-claude-opus-5-5-1",
+   "task": "http-decision-flow",
+   "product": "lucid",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/lucid/20261210T142402Z-gemini-4-neon-1",
+   "task": "http-decision-flow",
+   "product": "lucid",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/lucid/20261210T164151Z-gemini-4-neon-2",
+   "task": "http-decision-flow",
+   "product": "lucid",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/lucid/20261210T145010Z-gpt-6.2-sol-2",
+   "task": "http-decision-flow",
+   "product": "lucid",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/lucid/20261210T154509Z-gpt-6.2-sol-1",
+   "task": "http-decision-flow",
+   "product": "lucid",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/lucid/20261210T153541Z-claude-opus-5-5-2",
+   "task": "oauth-pkce-sequence",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/lucid/20261210T161038Z-claude-opus-5-5-1",
+   "task": "oauth-pkce-sequence",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/lucid/20261210T144049Z-gemini-4-neon-1",
+   "task": "oauth-pkce-sequence",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/lucid/20261210T173644Z-gemini-4-neon-2",
+   "task": "oauth-pkce-sequence",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/lucid/20261210T151634Z-gpt-6.2-sol-1",
+   "task": "oauth-pkce-sequence",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/lucid/20261210T152654Z-gpt-6.2-sol-2",
+   "task": "oauth-pkce-sequence",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/lucid/20261210T145050Z-claude-opus-5-5-1",
+   "task": "pep-lifecycle",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/lucid/20261210T154607Z-claude-opus-5-5-2",
+   "task": "pep-lifecycle",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/lucid/20261210T145020Z-gemini-4-neon-2",
+   "task": "pep-lifecycle",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/lucid/20261210T152624Z-gemini-4-neon-1",
+   "task": "pep-lifecycle",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/lucid/20261210T144524Z-gpt-6.2-sol-1",
+   "task": "pep-lifecycle",
+   "product": "lucid",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/lucid/20261210T151204Z-gpt-6.2-sol-2",
+   "task": "pep-lifecycle",
+   "product": "lucid",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "supabase-architecture/lucid/20261210T152053Z-claude-opus-5-5-2",
+   "task": "supabase-architecture",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/lucid/20261210T160239Z-claude-opus-5-5-1",
+   "task": "supabase-architecture",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/lucid/20261210T151856Z-gemini-4-neon-1",
+   "task": "supabase-architecture",
+   "product": "lucid",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "supabase-architecture/lucid/20261210T174941Z-gemini-4-neon-2",
+   "task": "supabase-architecture",
+   "product": "lucid",
+   "turns": [
+    true,
+    false
+   ]
+  },
+  {
+   "run": "supabase-architecture/lucid/20261210T153521Z-gpt-6.2-sol-1",
+   "task": "supabase-architecture",
+   "product": "lucid",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "supabase-architecture/lucid/20261210T172527Z-gpt-6.2-sol-2",
+   "task": "supabase-architecture",
+   "product": "lucid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/mermaid/20261210T152218Z-claude-opus-5-5-2",
+   "task": "2026-12/p1",
+   "product": "mermaid",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/mermaid/20261210T155915Z-claude-opus-5-5-1",
+   "task": "2026-12/p1",
+   "product": "mermaid",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/mermaid/20261210T160752Z-gemini-4-neon-1",
+   "task": "2026-12/p1",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/mermaid/20261210T161725Z-gemini-4-neon-2",
+   "task": "2026-12/p1",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/mermaid/20261210T143900Z-gpt-6.2-sol-2",
+   "task": "2026-12/p1",
+   "product": "mermaid",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/mermaid/20261210T151323Z-gpt-6.2-sol-1",
+   "task": "2026-12/p1",
+   "product": "mermaid",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p4/mermaid/20261210T143304Z-claude-opus-5-5-2",
+   "task": "2026-12/p4",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/mermaid/20261210T151815Z-claude-opus-5-5-1",
+   "task": "2026-12/p4",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/mermaid/20261210T145923Z-gemini-4-neon-1",
+   "task": "2026-12/p4",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/mermaid/20261210T162411Z-gemini-4-neon-2",
+   "task": "2026-12/p4",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/mermaid/20261210T143145Z-gpt-6.2-sol-2",
+   "task": "2026-12/p4",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/mermaid/20261210T155711Z-gpt-6.2-sol-1",
+   "task": "2026-12/p4",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/mermaid/20261210T153403Z-claude-opus-5-5-2",
+   "task": "2026-12/p5",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/mermaid/20261210T160625Z-claude-opus-5-5-1",
+   "task": "2026-12/p5",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/mermaid/20261210T145034Z-gemini-4-neon-2",
+   "task": "2026-12/p5",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/mermaid/20261210T150815Z-gemini-4-neon-1",
+   "task": "2026-12/p5",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/mermaid/20261210T144107Z-gpt-6.2-sol-1",
+   "task": "2026-12/p5",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/mermaid/20261210T153035Z-gpt-6.2-sol-2",
+   "task": "2026-12/p5",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/mermaid/20261210T160408Z-claude-opus-5-5-1",
+   "task": "2026-12/p6",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/mermaid/20261210T161218Z-claude-opus-5-5-2",
+   "task": "2026-12/p6",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/mermaid/20261210T143659Z-gemini-4-neon-2",
+   "task": "2026-12/p6",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/mermaid/20261210T154639Z-gemini-4-neon-1",
+   "task": "2026-12/p6",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/mermaid/20261210T145338Z-gpt-6.2-sol-2",
+   "task": "2026-12/p6",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/mermaid/20261210T150208Z-gpt-6.2-sol-1",
+   "task": "2026-12/p6",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/mermaid/20261210T142742Z-claude-opus-5-5-1",
+   "task": "chinook-er",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/mermaid/20261210T152901Z-claude-opus-5-5-2",
+   "task": "chinook-er",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/mermaid/20261210T142352Z-gemini-4-neon-2",
+   "task": "chinook-er",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/mermaid/20261210T155536Z-gemini-4-neon-1",
+   "task": "chinook-er",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/mermaid/20261210T161934Z-gpt-6.2-sol-2",
+   "task": "chinook-er",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/mermaid/20261210T162254Z-gpt-6.2-sol-1",
+   "task": "chinook-er",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/mermaid/20261210T150328Z-claude-opus-5-5-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/mermaid/20261210T160219Z-claude-opus-5-5-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/mermaid/20261210T154055Z-gemini-4-neon-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/mermaid/20261210T161407Z-gemini-4-neon-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/mermaid/20261210T144609Z-gpt-6.2-sol-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/mermaid/20261210T152520Z-gpt-6.2-sol-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/mermaid/20261210T144910Z-claude-opus-5-5-2",
+   "task": "http-decision-flow",
+   "product": "mermaid",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/mermaid/20261210T153243Z-claude-opus-5-5-1",
+   "task": "http-decision-flow",
+   "product": "mermaid",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/mermaid/20261210T142528Z-gemini-4-neon-2",
+   "task": "http-decision-flow",
+   "product": "mermaid",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/mermaid/20261210T153758Z-gemini-4-neon-1",
+   "task": "http-decision-flow",
+   "product": "mermaid",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/mermaid/20261210T144739Z-gpt-6.2-sol-1",
+   "task": "http-decision-flow",
+   "product": "mermaid",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/mermaid/20261210T152434Z-gpt-6.2-sol-2",
+   "task": "http-decision-flow",
+   "product": "mermaid",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/mermaid/20261210T151605Z-claude-opus-5-5-1",
+   "task": "oauth-pkce-sequence",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/mermaid/20261210T155053Z-claude-opus-5-5-2",
+   "task": "oauth-pkce-sequence",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/mermaid/20261210T154838Z-gemini-4-neon-1",
+   "task": "oauth-pkce-sequence",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/mermaid/20261210T161533Z-gemini-4-neon-2",
+   "task": "oauth-pkce-sequence",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/mermaid/20261210T161016Z-gpt-6.2-sol-2",
+   "task": "oauth-pkce-sequence",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/mermaid/20261210T162106Z-gpt-6.2-sol-1",
+   "task": "oauth-pkce-sequence",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/mermaid/20261210T150451Z-claude-opus-5-5-1",
+   "task": "pep-lifecycle",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/mermaid/20261210T154218Z-claude-opus-5-5-2",
+   "task": "pep-lifecycle",
+   "product": "mermaid",
+   "turns": [
+    true,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/mermaid/20261210T142933Z-gemini-4-neon-1",
+   "task": "pep-lifecycle",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/mermaid/20261210T162643Z-gemini-4-neon-2",
+   "task": "pep-lifecycle",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/mermaid/20261210T152700Z-gpt-6.2-sol-2",
+   "task": "pep-lifecycle",
+   "product": "mermaid",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/mermaid/20261210T155305Z-gpt-6.2-sol-1",
+   "task": "pep-lifecycle",
+   "product": "mermaid",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "supabase-architecture/mermaid/20261210T143500Z-claude-opus-5-5-2",
+   "task": "supabase-architecture",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/mermaid/20261210T151111Z-claude-opus-5-5-1",
+   "task": "supabase-architecture",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/mermaid/20261210T145549Z-gemini-4-neon-1",
+   "task": "supabase-architecture",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/mermaid/20261210T151954Z-gemini-4-neon-2",
+   "task": "supabase-architecture",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/mermaid/20261210T144420Z-gpt-6.2-sol-1",
+   "task": "supabase-architecture",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/mermaid/20261210T153605Z-gpt-6.2-sol-2",
+   "task": "supabase-architecture",
+   "product": "mermaid",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/miro/20261210T150045Z-claude-opus-5-5-1",
+   "task": "2026-12/p1",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/miro/20261210T164930Z-claude-opus-5-5-2",
+   "task": "2026-12/p1",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/miro/20261210T154612Z-gemini-4-neon-2",
+   "task": "2026-12/p1",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/miro/20261210T181830Z-gemini-4-neon-1",
+   "task": "2026-12/p1",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/miro/20261210T151826Z-gpt-6.2-sol-2",
+   "task": "2026-12/p1",
+   "product": "miro",
+   "turns": [
+    true,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/miro/20261210T184945Z-gpt-6.2-sol-1",
+   "task": "2026-12/p1",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/miro/20261210T142922Z-claude-opus-5-5-2",
+   "task": "2026-12/p4",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/miro/20261210T144640Z-claude-opus-5-5-1",
+   "task": "2026-12/p4",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/miro/20261210T155332Z-gemini-4-neon-2",
+   "task": "2026-12/p4",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/miro/20261210T180601Z-gemini-4-neon-1",
+   "task": "2026-12/p4",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/miro/20261210T164547Z-gpt-6.2-sol-1",
+   "task": "2026-12/p4",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/miro/20261210T180006Z-gpt-6.2-sol-2",
+   "task": "2026-12/p4",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/miro/20261210T161705Z-claude-opus-5-5-1",
+   "task": "2026-12/p5",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/miro/20261210T163408Z-claude-opus-5-5-2",
+   "task": "2026-12/p5",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/miro/20261210T162136Z-gemini-4-neon-1",
+   "task": "2026-12/p5",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/miro/20261210T165752Z-gemini-4-neon-2",
+   "task": "2026-12/p5",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/miro/20261210T152705Z-gpt-6.2-sol-1",
+   "task": "2026-12/p5",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/miro/20261210T183009Z-gpt-6.2-sol-2",
+   "task": "2026-12/p5",
+   "product": "miro",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/miro/20261210T151524Z-claude-opus-5-5-2",
+   "task": "2026-12/p6",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/miro/20261210T171114Z-claude-opus-5-5-1",
+   "task": "2026-12/p6",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/miro/20261210T160241Z-gemini-4-neon-2",
+   "task": "2026-12/p6",
+   "product": "miro",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/miro/20261210T174920Z-gemini-4-neon-1",
+   "task": "2026-12/p6",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/miro/20261210T142423Z-gpt-6.2-sol-2",
+   "task": "2026-12/p6",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/miro/20261210T171928Z-gpt-6.2-sol-1",
+   "task": "2026-12/p6",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/miro/20261210T182747Z-claude-opus-5-5-2",
+   "task": "chinook-er",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/miro/20261210T185353Z-claude-opus-5-5-1",
+   "task": "chinook-er",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/miro/20261210T144257Z-gemini-4-neon-2",
+   "task": "chinook-er",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/miro/20261210T172640Z-gemini-4-neon-1",
+   "task": "chinook-er",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/miro/20261210T150448Z-gpt-6.2-sol-1",
+   "task": "chinook-er",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/miro/20261210T180317Z-gpt-6.2-sol-2",
+   "task": "chinook-er",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/miro/20261210T145719Z-claude-opus-5-5-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "miro",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/miro/20261210T183340Z-claude-opus-5-5-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "miro",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/miro/20261210T170607Z-gemini-4-neon-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "miro",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/miro/20261210T173020Z-gemini-4-neon-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "miro",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/miro/20261210T155934Z-gpt-6.2-sol-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "miro",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/miro/20261210T173513Z-gpt-6.2-sol-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "miro",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "http-decision-flow/miro/20261210T152153Z-claude-opus-5-5-1",
+   "task": "http-decision-flow",
+   "product": "miro",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/miro/20261210T164042Z-claude-opus-5-5-2",
+   "task": "http-decision-flow",
+   "product": "miro",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/miro/20261210T152343Z-gemini-4-neon-1",
+   "task": "http-decision-flow",
+   "product": "miro",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/miro/20261210T153158Z-gemini-4-neon-2",
+   "task": "http-decision-flow",
+   "product": "miro",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/miro/20261210T163853Z-gpt-6.2-sol-2",
+   "task": "http-decision-flow",
+   "product": "miro",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/miro/20261210T181546Z-gpt-6.2-sol-1",
+   "task": "http-decision-flow",
+   "product": "miro",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/miro/20261210T163108Z-claude-opus-5-5-1",
+   "task": "oauth-pkce-sequence",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/miro/20261210T172337Z-claude-opus-5-5-2",
+   "task": "oauth-pkce-sequence",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/miro/20261210T143623Z-gemini-4-neon-2",
+   "task": "oauth-pkce-sequence",
+   "product": "miro",
+   "turns": [
+    true,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/miro/20261210T184356Z-gemini-4-neon-1",
+   "task": "oauth-pkce-sequence",
+   "product": "miro",
+   "turns": [
+    true,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/miro/20261210T173834Z-gpt-6.2-sol-2",
+   "task": "oauth-pkce-sequence",
+   "product": "miro",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/miro/20261210T182504Z-gpt-6.2-sol-1",
+   "task": "oauth-pkce-sequence",
+   "product": "miro",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/miro/20261210T145100Z-claude-opus-5-5-2",
+   "task": "pep-lifecycle",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/miro/20261210T164237Z-claude-opus-5-5-1",
+   "task": "pep-lifecycle",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/miro/20261210T150914Z-gemini-4-neon-1",
+   "task": "pep-lifecycle",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/miro/20261210T160922Z-gemini-4-neon-2",
+   "task": "pep-lifecycle",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/miro/20261210T143312Z-gpt-6.2-sol-2",
+   "task": "pep-lifecycle",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/miro/20261210T165346Z-gpt-6.2-sol-1",
+   "task": "pep-lifecycle",
+   "product": "miro",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "supabase-architecture/miro/20261210T154308Z-claude-opus-5-5-2",
+   "task": "supabase-architecture",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/miro/20261210T181151Z-claude-opus-5-5-1",
+   "task": "supabase-architecture",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/miro/20261210T174134Z-gemini-4-neon-1",
+   "task": "supabase-architecture",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/miro/20261210T183634Z-gemini-4-neon-2",
+   "task": "supabase-architecture",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/miro/20261210T171428Z-gpt-6.2-sol-2",
+   "task": "supabase-architecture",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/miro/20261210T175616Z-gpt-6.2-sol-1",
+   "task": "supabase-architecture",
+   "product": "miro",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/mural/20261211T084628Z-claude-opus-5-5-1",
+   "task": "2026-12/p1",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/mural/20261212T065507Z-claude-opus-5-5-2",
+   "task": "2026-12/p1",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/mural/20261211T082505Z-gemini-4-neon-1",
+   "task": "2026-12/p1",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/mural/20261212T070448Z-gemini-4-neon-2",
+   "task": "2026-12/p1",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/mural/20261211T083534Z-gpt-6.2-sol-1",
+   "task": "2026-12/p1",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/mural/20261212T072412Z-gpt-6.2-sol-2",
+   "task": "2026-12/p1",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p4/mural/20261211T082233Z-claude-opus-5-5-1",
+   "task": "2026-12/p4",
+   "product": "mural",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/mural/20261212T071409Z-claude-opus-5-5-2",
+   "task": "2026-12/p4",
+   "product": "mural",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/mural/20261211T084038Z-gemini-4-neon-1",
+   "task": "2026-12/p4",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p4/mural/20261212T071610Z-gemini-4-neon-2",
+   "task": "2026-12/p4",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p4/mural/20261211T082011Z-gpt-6.2-sol-1",
+   "task": "2026-12/p4",
+   "product": "mural",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/mural/20261212T072213Z-gpt-6.2-sol-2",
+   "task": "2026-12/p4",
+   "product": "mural",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/mural/20261212T080625Z-claude-opus-5-5-1",
+   "task": "2026-12/p5",
+   "product": "mural",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/mural/20261212T083208Z-claude-opus-5-5-2",
+   "task": "2026-12/p5",
+   "product": "mural",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/mural/20261212T072828Z-gemini-4-neon-1",
+   "task": "2026-12/p5",
+   "product": "mural",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/mural/20261212T082011Z-gemini-4-neon-2",
+   "task": "2026-12/p5",
+   "product": "mural",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/mural/20261212T074430Z-gpt-6.2-sol-2",
+   "task": "2026-12/p5",
+   "product": "mural",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/mural/20261212T083523Z-gpt-6.2-sol-1",
+   "task": "2026-12/p5",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/mural/20261212T073823Z-claude-opus-5-5-2",
+   "task": "2026-12/p6",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/mural/20261212T082646Z-claude-opus-5-5-1",
+   "task": "2026-12/p6",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/mural/20261212T074958Z-gemini-4-neon-2",
+   "task": "2026-12/p6",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/mural/20261212T080958Z-gemini-4-neon-1",
+   "task": "2026-12/p6",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/mural/20261212T073539Z-gpt-6.2-sol-2",
+   "task": "2026-12/p6",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/mural/20261212T074715Z-gpt-6.2-sol-1",
+   "task": "2026-12/p6",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "chinook-er/mural/20261210T142855Z-claude-opus-5-5-1",
+   "task": "chinook-er",
+   "product": "mural",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/mural/20261211T073533Z-claude-opus-5-5-2",
+   "task": "chinook-er",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "chinook-er/mural/20261210T153318Z-gemini-4-neon-1",
+   "task": "chinook-er",
+   "product": "mural",
+   "turns": [
+    true,
+    false
+   ]
+  },
+  {
+   "run": "chinook-er/mural/20261211T074241Z-gemini-4-neon-2",
+   "task": "chinook-er",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "chinook-er/mural/20261210T150901Z-gpt-6.2-sol-1",
+   "task": "chinook-er",
+   "product": "mural",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/mural/20261211T071038Z-gpt-6.2-sol-2",
+   "task": "chinook-er",
+   "product": "mural",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/mural/20261210T145551Z-claude-opus-5-5-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/mural/20261211T070505Z-claude-opus-5-5-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/mural/20261210T144258Z-gemini-4-neon-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/mural/20261211T080017Z-gemini-4-neon-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/mural/20261210T151247Z-gpt-6.2-sol-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/mural/20261211T064635Z-gpt-6.2-sol-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "http-decision-flow/mural/20261210T151537Z-claude-opus-5-5-1",
+   "task": "http-decision-flow",
+   "product": "mural",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/mural/20261211T065627Z-claude-opus-5-5-2",
+   "task": "http-decision-flow",
+   "product": "mural",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/mural/20261210T152203Z-gemini-4-neon-1",
+   "task": "http-decision-flow",
+   "product": "mural",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/mural/20261211T072044Z-gemini-4-neon-2",
+   "task": "http-decision-flow",
+   "product": "mural",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/mural/20261210T145151Z-gpt-6.2-sol-1",
+   "task": "http-decision-flow",
+   "product": "mural",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/mural/20261211T070731Z-gpt-6.2-sol-2",
+   "task": "http-decision-flow",
+   "product": "mural",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/mural/20261210T142436Z-claude-opus-5-5-1",
+   "task": "oauth-pkce-sequence",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/mural/20261211T070106Z-claude-opus-5-5-2",
+   "task": "oauth-pkce-sequence",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/mural/20261210T154305Z-gemini-4-neon-1",
+   "task": "oauth-pkce-sequence",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/mural/20261211T074950Z-gemini-4-neon-2",
+   "task": "oauth-pkce-sequence",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/mural/20261210T143853Z-gpt-6.2-sol-1",
+   "task": "oauth-pkce-sequence",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/mural/20261211T073906Z-gpt-6.2-sol-2",
+   "task": "oauth-pkce-sequence",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/mural/20261210T143339Z-claude-opus-5-5-1",
+   "task": "pep-lifecycle",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/mural/20261211T081100Z-claude-opus-5-5-2",
+   "task": "pep-lifecycle",
+   "product": "mural",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/mural/20261210T150134Z-gemini-4-neon-1",
+   "task": "pep-lifecycle",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/mural/20261211T071345Z-gemini-4-neon-2",
+   "task": "pep-lifecycle",
+   "product": "mural",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/mural/20261210T144927Z-gpt-6.2-sol-1",
+   "task": "pep-lifecycle",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/mural/20261211T073318Z-gpt-6.2-sol-2",
+   "task": "pep-lifecycle",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "supabase-architecture/mural/20261210T153926Z-claude-opus-5-5-1",
+   "task": "supabase-architecture",
+   "product": "mural",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/mural/20261211T080710Z-claude-opus-5-5-2",
+   "task": "supabase-architecture",
+   "product": "mural",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/mural/20261210T155138Z-gemini-4-neon-1",
+   "task": "supabase-architecture",
+   "product": "mural",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/mural/20261211T064853Z-gemini-4-neon-2",
+   "task": "supabase-architecture",
+   "product": "mural",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/mural/20261210T145806Z-gpt-6.2-sol-1",
+   "task": "supabase-architecture",
+   "product": "mural",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "supabase-architecture/mural/20261211T081559Z-gpt-6.2-sol-2",
+   "task": "supabase-architecture",
+   "product": "mural",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/tldraw/20261210T164126Z-claude-opus-5-5-1",
+   "task": "2026-12/p1",
+   "product": "tldraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/tldraw/20261210T180222Z-claude-opus-5-5-2",
+   "task": "2026-12/p1",
+   "product": "tldraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/tldraw/20261210T152843Z-gemini-4-neon-1",
+   "task": "2026-12/p1",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/tldraw/20261210T173818Z-gemini-4-neon-2",
+   "task": "2026-12/p1",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/tldraw/20261210T162505Z-gpt-6.2-sol-1",
+   "task": "2026-12/p1",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/tldraw/20261210T163659Z-gpt-6.2-sol-2",
+   "task": "2026-12/p1",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p4/tldraw/20261210T150952Z-claude-opus-5-5-1",
+   "task": "2026-12/p4",
+   "product": "tldraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/tldraw/20261210T181546Z-claude-opus-5-5-2",
+   "task": "2026-12/p4",
+   "product": "tldraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/tldraw/20261210T171709Z-gemini-4-neon-1",
+   "task": "2026-12/p4",
+   "product": "tldraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/tldraw/20261210T173150Z-gemini-4-neon-2",
+   "task": "2026-12/p4",
+   "product": "tldraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/tldraw/20261210T172450Z-gpt-6.2-sol-2",
+   "task": "2026-12/p4",
+   "product": "tldraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/tldraw/20261210T175738Z-gpt-6.2-sol-1",
+   "task": "2026-12/p4",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p5/tldraw/20261210T153745Z-claude-opus-5-5-2",
+   "task": "2026-12/p5",
+   "product": "tldraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/tldraw/20261210T164512Z-claude-opus-5-5-1",
+   "task": "2026-12/p5",
+   "product": "tldraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/tldraw/20261210T161336Z-gemini-4-neon-1",
+   "task": "2026-12/p5",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p5/tldraw/20261210T172811Z-gemini-4-neon-2",
+   "task": "2026-12/p5",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p5/tldraw/20261210T160939Z-gpt-6.2-sol-1",
+   "task": "2026-12/p5",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p5/tldraw/20261210T175444Z-gpt-6.2-sol-2",
+   "task": "2026-12/p5",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/tldraw/20261210T162836Z-claude-opus-5-5-2",
+   "task": "2026-12/p6",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/tldraw/20261210T165516Z-claude-opus-5-5-1",
+   "task": "2026-12/p6",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/tldraw/20261210T154528Z-gemini-4-neon-1",
+   "task": "2026-12/p6",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/tldraw/20261210T180651Z-gemini-4-neon-2",
+   "task": "2026-12/p6",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/tldraw/20261210T152624Z-gpt-6.2-sol-1",
+   "task": "2026-12/p6",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p6/tldraw/20261210T163329Z-gpt-6.2-sol-2",
+   "task": "2026-12/p6",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "chinook-er/tldraw/20261210T161741Z-claude-opus-5-5-2",
+   "task": "chinook-er",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "chinook-er/tldraw/20261210T175912Z-claude-opus-5-5-1",
+   "task": "chinook-er",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "chinook-er/tldraw/20261210T160457Z-gemini-4-neon-1",
+   "task": "chinook-er",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "chinook-er/tldraw/20261210T170351Z-gemini-4-neon-2",
+   "task": "chinook-er",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "chinook-er/tldraw/20261210T163105Z-gpt-6.2-sol-2",
+   "task": "chinook-er",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "chinook-er/tldraw/20261210T172607Z-gpt-6.2-sol-1",
+   "task": "chinook-er",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/tldraw/20261210T144033Z-claude-opus-5-5-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/tldraw/20261210T174555Z-claude-opus-5-5-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/tldraw/20261210T142835Z-gemini-4-neon-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/tldraw/20261210T172102Z-gemini-4-neon-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/tldraw/20261210T171524Z-gpt-6.2-sol-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/tldraw/20261210T180105Z-gpt-6.2-sol-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "http-decision-flow/tldraw/20261210T143201Z-claude-opus-5-5-2",
+   "task": "http-decision-flow",
+   "product": "tldraw",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/tldraw/20261210T144220Z-claude-opus-5-5-1",
+   "task": "http-decision-flow",
+   "product": "tldraw",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/tldraw/20261210T151508Z-gemini-4-neon-2",
+   "task": "http-decision-flow",
+   "product": "tldraw",
+   "turns": [
+    false
+   ]
+  },
+  {
+   "run": "http-decision-flow/tldraw/20261210T155324Z-gemini-4-neon-1",
+   "task": "http-decision-flow",
+   "product": "tldraw",
+   "turns": [
+    false
+   ]
+  },
+  {
+   "run": "http-decision-flow/tldraw/20261210T165311Z-gpt-6.2-sol-1",
+   "task": "http-decision-flow",
+   "product": "tldraw",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/tldraw/20261210T170116Z-gpt-6.2-sol-2",
+   "task": "http-decision-flow",
+   "product": "tldraw",
+   "turns": [
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/tldraw/20261210T150540Z-claude-opus-5-5-1",
+   "task": "oauth-pkce-sequence",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/tldraw/20261210T164724Z-claude-opus-5-5-2",
+   "task": "oauth-pkce-sequence",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/tldraw/20261210T170740Z-gemini-4-neon-2",
+   "task": "oauth-pkce-sequence",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/tldraw/20261210T174757Z-gemini-4-neon-1",
+   "task": "oauth-pkce-sequence",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/tldraw/20261210T143637Z-gpt-6.2-sol-2",
+   "task": "oauth-pkce-sequence",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/tldraw/20261210T165746Z-gpt-6.2-sol-1",
+   "task": "oauth-pkce-sequence",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/tldraw/20261210T145715Z-claude-opus-5-5-2",
+   "task": "pep-lifecycle",
+   "product": "tldraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/tldraw/20261210T151134Z-claude-opus-5-5-1",
+   "task": "pep-lifecycle",
+   "product": "tldraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/tldraw/20261210T145045Z-gemini-4-neon-2",
+   "task": "pep-lifecycle",
+   "product": "tldraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/tldraw/20261210T181041Z-gemini-4-neon-1",
+   "task": "pep-lifecycle",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/tldraw/20261210T150229Z-gpt-6.2-sol-2",
+   "task": "pep-lifecycle",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/tldraw/20261210T153452Z-gpt-6.2-sol-1",
+   "task": "pep-lifecycle",
+   "product": "tldraw",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "supabase-architecture/tldraw/20261210T171245Z-claude-opus-5-5-2",
+   "task": "supabase-architecture",
+   "product": "tldraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/tldraw/20261210T173522Z-claude-opus-5-5-1",
+   "task": "supabase-architecture",
+   "product": "tldraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/tldraw/20261210T153957Z-gemini-4-neon-2",
+   "task": "supabase-architecture",
+   "product": "tldraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/tldraw/20261210T161939Z-gemini-4-neon-1",
+   "task": "supabase-architecture",
+   "product": "tldraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/tldraw/20261210T142429Z-gpt-6.2-sol-1",
+   "task": "supabase-architecture",
+   "product": "tldraw",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/tldraw/20261210T165112Z-gpt-6.2-sol-2",
+   "task": "supabase-architecture",
+   "product": "tldraw",
+   "turns": [
+    true,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/whimsical/20261210T155127Z-claude-opus-5-5-2",
+   "task": "2026-12/p1",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/whimsical/20261210T164604Z-claude-opus-5-5-1",
+   "task": "2026-12/p1",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/whimsical/20261210T153224Z-gemini-4-neon-1",
+   "task": "2026-12/p1",
+   "product": "whimsical",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/whimsical/20261210T154733Z-gemini-4-neon-2",
+   "task": "2026-12/p1",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p1/whimsical/20261210T143934Z-gpt-6.2-sol-2",
+   "task": "2026-12/p1",
+   "product": "whimsical",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p1/whimsical/20261210T144919Z-gpt-6.2-sol-1",
+   "task": "2026-12/p1",
+   "product": "whimsical",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p4/whimsical/20261210T150609Z-claude-opus-5-5-1",
+   "task": "2026-12/p4",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/whimsical/20261210T164742Z-claude-opus-5-5-2",
+   "task": "2026-12/p4",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/whimsical/20261210T143003Z-gemini-4-neon-2",
+   "task": "2026-12/p4",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/whimsical/20261210T160020Z-gemini-4-neon-1",
+   "task": "2026-12/p4",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/whimsical/20261210T142358Z-gpt-6.2-sol-1",
+   "task": "2026-12/p4",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p4/whimsical/20261210T145324Z-gpt-6.2-sol-2",
+   "task": "2026-12/p4",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/whimsical/20261210T144640Z-claude-opus-5-5-1",
+   "task": "2026-12/p5",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/whimsical/20261210T152518Z-claude-opus-5-5-2",
+   "task": "2026-12/p5",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/whimsical/20261210T151331Z-gemini-4-neon-2",
+   "task": "2026-12/p5",
+   "product": "whimsical",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p5/whimsical/20261210T162437Z-gemini-4-neon-1",
+   "task": "2026-12/p5",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p5/whimsical/20261210T145717Z-gpt-6.2-sol-1",
+   "task": "2026-12/p5",
+   "product": "whimsical",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "2026-12/p5/whimsical/20261210T162136Z-gpt-6.2-sol-2",
+   "task": "2026-12/p5",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/whimsical/20261210T154136Z-claude-opus-5-5-2",
+   "task": "2026-12/p6",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/whimsical/20261210T160558Z-claude-opus-5-5-1",
+   "task": "2026-12/p6",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/whimsical/20261210T150812Z-gemini-4-neon-1",
+   "task": "2026-12/p6",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/whimsical/20261210T154529Z-gemini-4-neon-2",
+   "task": "2026-12/p6",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/whimsical/20261210T152747Z-gpt-6.2-sol-1",
+   "task": "2026-12/p6",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "2026-12/p6/whimsical/20261210T162710Z-gpt-6.2-sol-2",
+   "task": "2026-12/p6",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/whimsical/20261210T151128Z-claude-opus-5-5-1",
+   "task": "chinook-er",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/whimsical/20261210T151942Z-claude-opus-5-5-2",
+   "task": "chinook-er",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/whimsical/20261210T150145Z-gemini-4-neon-1",
+   "task": "chinook-er",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/whimsical/20261210T161330Z-gemini-4-neon-2",
+   "task": "chinook-er",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/whimsical/20261210T163010Z-gpt-6.2-sol-2",
+   "task": "chinook-er",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "chinook-er/whimsical/20261210T163323Z-gpt-6.2-sol-1",
+   "task": "chinook-er",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/whimsical/20261210T150536Z-claude-opus-5-5-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/whimsical/20261210T162939Z-claude-opus-5-5-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/whimsical/20261210T152204Z-gemini-4-neon-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/whimsical/20261210T160921Z-gemini-4-neon-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/whimsical/20261210T142646Z-gpt-6.2-sol-2",
+   "task": "gdpr-rights-mindmap",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "gdpr-rights-mindmap/whimsical/20261210T164107Z-gpt-6.2-sol-1",
+   "task": "gdpr-rights-mindmap",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/whimsical/20261210T145528Z-claude-opus-5-5-2",
+   "task": "http-decision-flow",
+   "product": "whimsical",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/whimsical/20261210T160439Z-claude-opus-5-5-1",
+   "task": "http-decision-flow",
+   "product": "whimsical",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/whimsical/20261210T155504Z-gemini-4-neon-1",
+   "task": "http-decision-flow",
+   "product": "whimsical",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/whimsical/20261210T155730Z-gemini-4-neon-2",
+   "task": "http-decision-flow",
+   "product": "whimsical",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/whimsical/20261210T142744Z-gpt-6.2-sol-1",
+   "task": "http-decision-flow",
+   "product": "whimsical",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "http-decision-flow/whimsical/20261210T164206Z-gpt-6.2-sol-2",
+   "task": "http-decision-flow",
+   "product": "whimsical",
+   "turns": [
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/whimsical/20261210T161756Z-claude-opus-5-5-1",
+   "task": "oauth-pkce-sequence",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/whimsical/20261210T162001Z-claude-opus-5-5-2",
+   "task": "oauth-pkce-sequence",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/whimsical/20261210T151644Z-gemini-4-neon-2",
+   "task": "oauth-pkce-sequence",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/whimsical/20261210T163826Z-gemini-4-neon-1",
+   "task": "oauth-pkce-sequence",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/whimsical/20261210T144247Z-gpt-6.2-sol-1",
+   "task": "oauth-pkce-sequence",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "oauth-pkce-sequence/whimsical/20261210T163641Z-gpt-6.2-sol-2",
+   "task": "oauth-pkce-sequence",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/whimsical/20261210T143408Z-claude-opus-5-5-1",
+   "task": "pep-lifecycle",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/whimsical/20261210T160711Z-claude-opus-5-5-2",
+   "task": "pep-lifecycle",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/whimsical/20261210T152302Z-gemini-4-neon-1",
+   "task": "pep-lifecycle",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/whimsical/20261210T154246Z-gemini-4-neon-2",
+   "task": "pep-lifecycle",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "pep-lifecycle/whimsical/20261210T161104Z-gpt-6.2-sol-1",
+   "task": "pep-lifecycle",
+   "product": "whimsical",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "pep-lifecycle/whimsical/20261210T164409Z-gpt-6.2-sol-2",
+   "task": "pep-lifecycle",
+   "product": "whimsical",
+   "turns": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "supabase-architecture/whimsical/20261210T152959Z-claude-opus-5-5-2",
+   "task": "supabase-architecture",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/whimsical/20261210T155318Z-claude-opus-5-5-1",
+   "task": "supabase-architecture",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/whimsical/20261210T143606Z-gemini-4-neon-1",
+   "task": "supabase-architecture",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/whimsical/20261210T153539Z-gemini-4-neon-2",
+   "task": "supabase-architecture",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/whimsical/20261210T144427Z-gpt-6.2-sol-2",
+   "task": "supabase-architecture",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "supabase-architecture/whimsical/20261210T153824Z-gpt-6.2-sol-1",
+   "task": "supabase-architecture",
+   "product": "whimsical",
+   "turns": [
+    true,
+    true
+   ]
+  }
+ ]
+}
