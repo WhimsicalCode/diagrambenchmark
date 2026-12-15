@@ -187,11 +187,27 @@ def harness_flags(out_dir):
     # (an OAuth diagram's own text says "401 invalid_token")
     from harness import transcript as tr
     # an error message may repeat the call's input (the diagram, with its own "401"): only what comes before it
-    failed = [re.split(r'"args"\s*:|"arguments"\s*:|<svg', c["result"] or "")[0]
-              for c in tr.tool_calls([json.loads(l) for l in text.splitlines() if l.strip()]) if c["is_error"]]
+    events = [json.loads(l) for l in text.splitlines() if l.strip()]
+    calls = tr.tool_calls(events)
+    # Gemini CLI repeats the call's arguments before the server's reply ("... with response: ..."):
+    # keep the reply too
+    failed = [re.split(r'"args"\s*:|"arguments"\s*:|<svg', c["result"] or "")[0] + " " +
+              (re.split(r"with response:", c["result"] or "", maxsplit=1) + [""])[1][:2000]
+              for c in calls if c["is_error"]]
     if any(re.search(r"rejected the Authorization header|re-authori[sz]e|invalid_token|\b401\b|unauthori[sz]ed", f, re.I)
            for f in failed):
         flags.append("sign-in rejected")
+    # the product's tools missing from a turn: Codex reports every server as "unknown", and
+    # Gemini CLI can lose a server when a session resumes ("Tool ... not found")
+    product = (json.loads((out_dir / "meta.json").read_text()).get("product") or "") if (out_dir / "meta.json").exists() else ""
+    if product:
+        for n in range(1, len(tr.turns(events)) + 1):
+            mine = [c for c in tr.tool_calls(tr.up_to_turn(events, n)) if product in c["name"].lower()]
+            before = [c for c in tr.tool_calls(tr.up_to_turn(events, n - 1)) if product in c["name"].lower()] if n > 1 else []
+            if len(mine) == len(before):
+                flags.append(f"turn-{n}: no call to {product}'s tools")
+    if any(re.search(r"not found\. Did you mean", f) for f in failed):
+        flags.append("a tool vanished mid-session")
     for turn in sorted(out_dir.glob("turn-*")):
         notes = (json.loads((turn / "diagram.json").read_text()) if (turn / "diagram.json").exists() else {}).get("notes", [])
         if any(n.startswith("read-back failed") for n in notes):
