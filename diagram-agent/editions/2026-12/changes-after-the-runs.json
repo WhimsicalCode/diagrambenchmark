@@ -1,0 +1,856 @@
+{
+ "edition": "2026-12",
+ "changed_turns": [
+  {
+   "run": "2026-12/p1/eraser/20261210T143509Z-gemini-4-neon-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/eraser/20261210T143509Z-gemini-4-neon-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/eraser/20261210T160353Z-gpt-6.2-sol-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/excalidraw/20261210T143101Z-gemini-4-neon-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p1/excalidraw/20261210T164858Z-gemini-4-neon-2",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p1/excalidraw/20261210T164858Z-gemini-4-neon-2",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p1/excalidraw/20261210T171741Z-claude-opus-5-5-2",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/excalidraw/20261210T171741Z-claude-opus-5-5-2",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/figma/20261210T142840Z-claude-opus-5-5-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/figma/20261210T142840Z-claude-opus-5-5-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/figma/20261210T151219Z-gpt-6.2-sol-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/figma/20261210T151219Z-gpt-6.2-sol-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/lucid/20261210T145341Z-gpt-6.2-sol-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p1/lucid/20261210T145341Z-gpt-6.2-sol-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p1/miro/20261210T151826Z-gpt-6.2-sol-2",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/mural/20261211T082505Z-gemini-4-neon-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/mural/20261211T082505Z-gemini-4-neon-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/mural/20261211T083534Z-gpt-6.2-sol-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/mural/20261211T083534Z-gpt-6.2-sol-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/mural/20261211T084628Z-claude-opus-5-5-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/mural/20261211T084628Z-claude-opus-5-5-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/mural/20261212T065507Z-claude-opus-5-5-2",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/mural/20261212T065507Z-claude-opus-5-5-2",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/mural/20261212T070448Z-gemini-4-neon-2",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/mural/20261212T070448Z-gemini-4-neon-2",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/mural/20261212T072412Z-gpt-6.2-sol-2",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/mural/20261212T072412Z-gpt-6.2-sol-2",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/tldraw/20261210T152843Z-gemini-4-neon-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/tldraw/20261210T152843Z-gemini-4-neon-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/tldraw/20261210T162505Z-gpt-6.2-sol-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/whimsical/20261210T143934Z-gpt-6.2-sol-2",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p1/whimsical/20261210T143934Z-gpt-6.2-sol-2",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p1/whimsical/20261210T144919Z-gpt-6.2-sol-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/whimsical/20261210T144919Z-gpt-6.2-sol-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/whimsical/20261210T153224Z-gemini-4-neon-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/whimsical/20261210T153224Z-gemini-4-neon-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p4/mural/20261211T084038Z-gemini-4-neon-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p4/mural/20261211T084038Z-gemini-4-neon-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p4/mural/20261212T071610Z-gemini-4-neon-2",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p4/mural/20261212T071610Z-gemini-4-neon-2",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p4/tldraw/20261210T175738Z-gpt-6.2-sol-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p4/tldraw/20261210T175738Z-gpt-6.2-sol-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p5/drawio/20261210T153604Z-gpt-6.2-sol-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/drawio/20261210T153604Z-gpt-6.2-sol-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/eraser/20261210T145854Z-gpt-6.2-sol-2",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/eraser/20261210T145854Z-gpt-6.2-sol-2",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/eraser/20261210T151713Z-gemini-4-neon-2",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/eraser/20261210T151713Z-gemini-4-neon-2",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/eraser/20261210T153224Z-claude-opus-5-5-2",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p5/eraser/20261210T163632Z-gpt-6.2-sol-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/eraser/20261210T163632Z-gpt-6.2-sol-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/excalidraw/20261210T145127Z-gpt-6.2-sol-2",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/excalidraw/20261210T145127Z-gpt-6.2-sol-2",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/excalidraw/20261210T162535Z-claude-opus-5-5-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/excalidraw/20261210T162535Z-claude-opus-5-5-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/excalidraw/20261210T163624Z-gemini-4-neon-2",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/excalidraw/20261210T170111Z-gemini-4-neon-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p5/excalidraw/20261210T170111Z-gemini-4-neon-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p5/figma/20261210T163556Z-gpt-6.2-sol-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/lucid/20261210T155611Z-gpt-6.2-sol-2",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/lucid/20261210T155611Z-gpt-6.2-sol-2",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/miro/20261210T183009Z-gpt-6.2-sol-2",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/miro/20261210T183009Z-gpt-6.2-sol-2",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/mural/20261212T083523Z-gpt-6.2-sol-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/mural/20261212T083523Z-gpt-6.2-sol-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/tldraw/20261210T160939Z-gpt-6.2-sol-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/tldraw/20261210T160939Z-gpt-6.2-sol-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/tldraw/20261210T161336Z-gemini-4-neon-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/tldraw/20261210T175444Z-gpt-6.2-sol-2",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/tldraw/20261210T175444Z-gpt-6.2-sol-2",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/whimsical/20261210T145717Z-gpt-6.2-sol-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/whimsical/20261210T145717Z-gpt-6.2-sol-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/whimsical/20261210T151331Z-gemini-4-neon-2",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "2026-12/p5/whimsical/20261210T151331Z-gemini-4-neon-2",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "chinook-er/excalidraw/20261210T145638Z-gpt-6.2-sol-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "chinook-er/figma/20261210T160851Z-claude-opus-5-5-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "chinook-er/mural/20261210T153318Z-gemini-4-neon-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "supabase-architecture/figma/20261210T143349Z-claude-opus-5-5-2",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "supabase-architecture/figma/20261210T164212Z-claude-opus-5-5-1",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "supabase-architecture/lucid/20261210T151856Z-gemini-4-neon-1",
+   "turn": 1,
+   "before": false,
+   "now": true,
+   "why": "answer-key fix"
+  },
+  {
+   "run": "supabase-architecture/tldraw/20261210T165112Z-gpt-6.2-sol-2",
+   "turn": 2,
+   "before": false,
+   "now": true,
+   "why": "reader fix"
+  },
+  {
+   "run": "2026-12/p1/lucid/20261210T152619Z-gpt-6.2-sol-2",
+   "turn": 1,
+   "before": false,
+   "now": null,
+   "why": "set aside (connection) and run again: 2026-12/p1/lucid/20261215T080919Z-gpt-6.2-sol-2"
+  },
+  {
+   "run": "2026-12/p1/lucid/20261210T152619Z-gpt-6.2-sol-2",
+   "turn": 2,
+   "before": false,
+   "now": null,
+   "why": "set aside (connection) and run again: 2026-12/p1/lucid/20261215T080919Z-gpt-6.2-sol-2"
+  },
+  {
+   "run": "chinook-er/lucid/20261210T160050Z-gpt-6.2-sol-1",
+   "turn": 1,
+   "before": false,
+   "now": null,
+   "why": "set aside (connection) and run again: chinook-er/lucid/20261215T081527Z-gpt-6.2-sol-2"
+  },
+  {
+   "run": "chinook-er/lucid/20261210T160050Z-gpt-6.2-sol-1",
+   "turn": 2,
+   "before": false,
+   "now": null,
+   "why": "set aside (connection) and run again: chinook-er/lucid/20261215T081527Z-gpt-6.2-sol-2"
+  },
+  {
+   "run": "supabase-architecture/lucid/20261210T153521Z-gpt-6.2-sol-1",
+   "turn": 1,
+   "before": false,
+   "now": null,
+   "why": "set aside (connection) and run again: supabase-architecture/lucid/20261215T080439Z-gpt-6.2-sol-2"
+  },
+  {
+   "run": "supabase-architecture/lucid/20261210T153521Z-gpt-6.2-sol-1",
+   "turn": 2,
+   "before": false,
+   "now": null,
+   "why": "set aside (connection) and run again: supabase-architecture/lucid/20261215T080439Z-gpt-6.2-sol-2"
+  },
+  {
+   "run": "gdpr-rights-mindmap/lucid/20261210T152013Z-gpt-6.2-sol-2",
+   "turn": 1,
+   "before": true,
+   "now": null,
+   "why": "set aside (connection) and run again: gdpr-rights-mindmap/lucid/20261215T083009Z-gpt-6.2-sol-2"
+  },
+  {
+   "run": "gdpr-rights-mindmap/lucid/20261210T152013Z-gpt-6.2-sol-2",
+   "turn": 2,
+   "before": false,
+   "now": null,
+   "why": "set aside (connection) and run again: gdpr-rights-mindmap/lucid/20261215T083009Z-gpt-6.2-sol-2"
+  },
+  {
+   "run": "2026-12/p6/lucid/20261210T152156Z-gpt-6.2-sol-1",
+   "turn": 1,
+   "before": true,
+   "now": null,
+   "why": "set aside (connection) and run again: 2026-12/p6/lucid/20261215T084130Z-gpt-6.2-sol-2"
+  },
+  {
+   "run": "2026-12/p6/lucid/20261210T152156Z-gpt-6.2-sol-1",
+   "turn": 2,
+   "before": true,
+   "now": null,
+   "why": "set aside (connection) and run again: 2026-12/p6/lucid/20261215T084130Z-gpt-6.2-sol-2"
+  },
+  {
+   "run": "2026-12/p5/lucid/20261210T155850Z-gemini-4-neon-2",
+   "turn": 1,
+   "before": false,
+   "now": null,
+   "why": "set aside (sign-in) and run again: 2026-12/p5/lucid/20261215T083152Z-gemini-4-neon-2"
+  },
+  {
+   "run": "2026-12/p5/lucid/20261210T155850Z-gemini-4-neon-2",
+   "turn": 2,
+   "before": false,
+   "now": null,
+   "why": "set aside (sign-in) and run again: 2026-12/p5/lucid/20261215T083152Z-gemini-4-neon-2"
+  },
+  {
+   "run": "supabase-architecture/lucid/20261210T174941Z-gemini-4-neon-2",
+   "turn": 1,
+   "before": true,
+   "now": null,
+   "why": "set aside (sign-in) and run again: supabase-architecture/lucid/20261215T081822Z-gemini-4-neon-2"
+  },
+  {
+   "run": "supabase-architecture/lucid/20261210T174941Z-gemini-4-neon-2",
+   "turn": 2,
+   "before": false,
+   "now": null,
+   "why": "set aside (sign-in) and run again: supabase-architecture/lucid/20261215T081822Z-gemini-4-neon-2"
+  },
+  {
+   "run": "pep-lifecycle/miro/20261210T160922Z-gemini-4-neon-2",
+   "turn": 1,
+   "before": true,
+   "now": null,
+   "why": "set aside (connection) and run again: pep-lifecycle/miro/20261215T080433Z-gemini-4-neon-2"
+  },
+  {
+   "run": "pep-lifecycle/miro/20261210T160922Z-gemini-4-neon-2",
+   "turn": 2,
+   "before": true,
+   "now": null,
+   "why": "set aside (connection) and run again: pep-lifecycle/miro/20261215T080433Z-gemini-4-neon-2"
+  }
+ ],
+ "totals": {
+  "drawio": {
+   "claude-opus-5-5": {
+    "first": 25,
+    "now": 25,
+    "turns": 38
+   },
+   "gpt-6.2-sol": {
+    "first": 20,
+    "now": 22,
+    "turns": 38
+   },
+   "gemini-4-neon": {
+    "first": 26,
+    "now": 26,
+    "turns": 38
+   }
+  },
+  "eraser": {
+   "claude-opus-5-5": {
+    "first": 30,
+    "now": 31,
+    "turns": 38
+   },
+   "gemini-4-neon": {
+    "first": 30,
+    "now": 34,
+    "turns": 38
+   },
+   "gpt-6.2-sol": {
+    "first": 25,
+    "now": 30,
+    "turns": 38
+   }
+  },
+  "excalidraw": {
+   "gemini-4-neon": {
+    "first": 18,
+    "now": 24,
+    "turns": 38
+   },
+   "gpt-6.2-sol": {
+    "first": 15,
+    "now": 18,
+    "turns": 38
+   },
+   "claude-opus-5-5": {
+    "first": 19,
+    "now": 23,
+    "turns": 38
+   }
+  },
+  "figma": {
+   "claude-opus-5-5": {
+    "first": 20,
+    "now": 25,
+    "turns": 38
+   },
+   "gpt-6.2-sol": {
+    "first": 16,
+    "now": 19,
+    "turns": 38
+   },
+   "gemini-4-neon": {
+    "first": 0,
+    "now": 0,
+    "turns": 38
+   }
+  },
+  "lucid": {
+   "gpt-6.2-sol": {
+    "first": 23,
+    "now": 32,
+    "turns": 38
+   },
+   "claude-opus-5-5": {
+    "first": 38,
+    "now": 38,
+    "turns": 38
+   },
+   "gemini-4-neon": {
+    "first": 33,
+    "now": 37,
+    "turns": 38
+   }
+  },
+  "mermaid": {
+   "gpt-6.2-sol": {
+    "first": 30,
+    "now": 30,
+    "turns": 38
+   },
+   "claude-opus-5-5": {
+    "first": 33,
+    "now": 33,
+    "turns": 38
+   },
+   "gemini-4-neon": {
+    "first": 38,
+    "now": 38,
+    "turns": 38
+   }
+  },
+  "miro": {
+   "claude-opus-5-5": {
+    "first": 34,
+    "now": 34,
+    "turns": 38
+   },
+   "gpt-6.2-sol": {
+    "first": 25,
+    "now": 28,
+    "turns": 38
+   },
+   "gemini-4-neon": {
+    "first": 30,
+    "now": 30,
+    "turns": 38
+   }
+  },
+  "mural": {
+   "gemini-4-neon": {
+    "first": 13,
+    "now": 22,
+    "turns": 38
+   },
+   "gpt-6.2-sol": {
+    "first": 14,
+    "now": 20,
+    "turns": 38
+   },
+   "claude-opus-5-5": {
+    "first": 18,
+    "now": 22,
+    "turns": 38
+   }
+  },
+  "tldraw": {
+   "gemini-4-neon": {
+    "first": 10,
+    "now": 13,
+    "turns": 38
+   },
+   "gpt-6.2-sol": {
+    "first": 6,
+    "now": 14,
+    "turns": 38
+   },
+   "claude-opus-5-5": {
+    "first": 22,
+    "now": 22,
+    "turns": 38
+   }
+  },
+  "whimsical": {
+   "gpt-6.2-sol": {
+    "first": 28,
+    "now": 34,
+    "turns": 38
+   },
+   "gemini-4-neon": {
+    "first": 34,
+    "now": 38,
+    "turns": 38
+   },
+   "claude-opus-5-5": {
+    "first": 38,
+    "now": 38,
+    "turns": 38
+   }
+  }
+ }
+}
