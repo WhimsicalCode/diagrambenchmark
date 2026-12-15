@@ -1,0 +1,12 @@
+#!/bin/sh
+# OpenTimestamps' client, pinned: every package checked against the hashes in
+# requirements.txt (a tampered release is refused), installed in its own environment.
+#   tools/opentimestamps/ots stamp <file>      tools/opentimestamps/ots upgrade <file>.ots
+set -e
+here=$(cd "$(dirname "$0")" && pwd)
+env="${XDG_CACHE_HOME:-$HOME/.cache}/thediagrambenchmark/opentimestamps-$(shasum -a 256 "$here/requirements.txt" | cut -c1-12)"
+if [ ! -x "$env/bin/ots" ]; then
+  uv venv -q "$env"
+  uv pip install -q --python "$env" --require-hashes -r "$here/requirements.txt"
+fi
+exec "$env/bin/ots" "$@"

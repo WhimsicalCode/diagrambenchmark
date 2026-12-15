@@ -160,8 +160,9 @@ Benchmark"): some products put the workspace name in every reply.
 9. **Fingerprint the private tasks:** `uv run -m harness.private commit <edition>`.
    It writes `diagram-agent/editions/<edition>/private-tasks.sha256`.
    Then **stamp the freeze**, pushed, before the first run: write a file naming the freeze
-   commit and run `uvx --from opentimestamps-client ots stamp <file>`; commit the file and its
-   `.ots`, and run `ots upgrade <file>.ots` a day later (the Bitcoin attestation). A stamp
+   commit and run `tools/opentimestamps/ots stamp <file>` (the client pinned, every package
+   checked against its hash); commit the file and its `.ots`, and run
+   `tools/opentimestamps/ots upgrade <file>.ots` some hours later (the Bitcoin attestation). A stamp
    proves only "existed from then on": done at the freeze, it proves the protocol came before
    the runs. Edition 2026-12 was stamped late (2026-12-15); its freeze time rests on GitHub's
    push record (`github-push-record.json`), saved before GitHub drops it after about 90 days.
