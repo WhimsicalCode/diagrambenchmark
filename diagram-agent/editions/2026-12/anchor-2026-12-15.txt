@@ -1,0 +1,5 @@
+The Diagram Benchmark, edition 2026-12
+Repository: github.com/WhimsicalCode/thediagrambenchmark
+Commit: 31ac791ce4c9f6863fbb92fa1a843968fba33625 (and, through it, every earlier commit)
+Freeze: a871e228ca9a646be3b3d6fd67bc982807c0d82d (tag edition-2026-12-freeze)
+Stamped: 2026-12-15, before the vendor review and publication
