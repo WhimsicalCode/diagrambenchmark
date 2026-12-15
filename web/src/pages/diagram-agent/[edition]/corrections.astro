@@ -38,14 +38,14 @@ const recordDir = `diagram-agent/editions/${e}`
   <p>"First scored" is each product's result as the test scored it at the end of the runs, before any correction.
     Whimsical runs this benchmark and made the corrections after seeing those results.</p>
   <div class="scroll"><table class="compact">
-    <thead><tr><th>Product</th><th class="n">First scored</th><th class="n">Now</th><th class="n">Change</th><th class="n">Place first scored</th><th class="n">Place now</th></tr></thead>
+    <thead><tr><th>Product</th><th class="n">First scored</th><th class="n">Now</th><th class="n">Change</th><th class="n m-hide">Place first scored</th><th class="n m-hide">Place now</th></tr></thead>
     <tbody>{sc.map((r: any) => { const f = counts(r.product, "first"), n = counts(r.product, "now"); return <tr>
       <td>{name[r.product]}</td>
       <td class="n">{f}<span class="muted">/{r.turns}</span></td>
       <td class="n">{n}<span class="muted">/{r.turns}</span></td>
       <td class="n">{n - f > 0 ? `+${n - f}` : n - f === 0 ? "0" : n - f}</td>
-      <td class="n">{firstPlace(r.product)}</td>
-      <td class="n">{r.place}</td>
+      <td class="n m-hide">{firstPlace(r.product)}</td>
+      <td class="n m-hide">{r.place}</td>
     </tr> })}</tbody>
   </table></div>
 

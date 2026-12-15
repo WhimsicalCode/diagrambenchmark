@@ -11,8 +11,12 @@ export type Any = any
 
 const read = (file: string): Any => JSON.parse(readFileSync(file, "utf8"))
 
+/** The editions built: published ones (named by month), and the test rounds only with TDB_ALL_EDITIONS=1. */
 export function editions(): string[] {
-  return existsSync(BENCH) ? readdirSync(BENCH).filter((e) => existsSync(path.join(BENCH, e, "edition.json"))).sort().reverse() : []
+  const all = process.env.TDB_ALL_EDITIONS === "1"
+  return existsSync(BENCH)
+    ? readdirSync(BENCH).filter((e) => existsSync(path.join(BENCH, e, "edition.json")) && (all || /^\d{4}-\d{2}$/.test(e))).sort().reverse()
+    : []
 }
 
 export const edition = (e: string): Any => read(path.join(BENCH, e, "edition.json"))

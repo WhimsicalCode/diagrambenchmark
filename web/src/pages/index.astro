@@ -2,10 +2,11 @@
 // The home page is the latest edition's results.
 import EditionHome from "../components/EditionHome.astro"
 import Base from "../layouts/Base.astro"
-import { edition, latestEdition } from "../lib/data"
+import { declared, edition, latestEdition } from "../lib/data"
+import { datasetLd, headline } from "../lib/summary"
 const e = latestEdition()
 const ed = edition(e)
 ---
-<Base title="Which diagramming product works best with AI agents" edition={e} ed={ed} here="edition" home>
+<Base title="Which diagramming product works best with AI agents" description={headline(ed)} edition={e} ed={ed} here="edition" home jsonld={datasetLd(ed, declared(e))}>
   <EditionHome ed={ed} />
 </Base>

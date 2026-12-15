@@ -1,22 +1,88 @@
 ---
+// How the benchmark works, for one edition: what an agent is given, how a turn is scored, how
+// layout is judged, the setups and plans, the rules frozen before the runs, and what it doesn't
+// measure. Facts come from the edition file and the export, not from this page's wording.
 import Base from "../../../layouts/Base.astro"
-import { JUDGE_NAMES, edition, editions, url, changes } from "../../../lib/data"
+import { REPO, changes, day, declared, edition, editions, freeze, monthName, repoFile, setupsInOrder, url } from "../../../lib/data"
 export function getStaticPaths() { return editions().map((e) => ({ params: { edition: e } })) }
 const { edition: e } = Astro.params
 const ed = edition(e)
-const words: Record<string, string> = { lost_runs: "Runs lost to the test or a connection", reader_fixes: "Reader fixes after the freeze", mcp_quotas: "MCP quotas" }
+const dec = declared(e)
+const SU = setupsInOrder(ed)
+const fz = freeze(e)
+const runsEach = dec?.runs_per_task_and_product ?? 1
+const client = (model: string) => dec?.agent?.setups?.find((s: any) => s.model === model)?.client
+const judges = ed.judges.map((j: string) => (j === "claude-opus-5-5" ? "Claude Opus 5.5" : j))
+const words: Record<string, string> = {
+  lost_runs: "Runs lost to the test", reader_fixes: "Misreadings found after the freeze",
+  mcp_quotas: "A product's own MCP quota", time_limit: "Time limit",
+}
+const plans = ed.products.map((p: any) => ({ name: p.name, ...(dec?.products?.[p.id] ?? {}) }))
 ---
-<Base title="Method" edition={e} ed={ed} here="method">
-  <p class="crumbs"><a href={url.edition(e)}>Diagram Agent {e}</a> / method</p>
-  <h1>How the Diagram Agent benchmark works</h1>
+<Base title={`How it works, ${monthName(e)}`} edition={e} ed={ed} here="method"
+  description={`How The Diagram Benchmark tests diagramming products with AI agents: ${SU.map((s: any) => s.label).join(", ")} draw ${ed.tasks.length} diagrams from real documents through each product's MCP server, and a script checks each one, read back from the product, against an answer key.`}>
+  <p class="crumbs"><a href="/">Results</a> / method</p>
+  <h1>How it works</h1>
+  <p class="lede">More and more people ask an AI agent to make their diagrams: "turn this document into a flowchart",
+    "draw our architecture". The agent does it through the product's MCP server, the connection that lets an AI use a
+    product. This benchmark tests how well each diagramming product works when an AI agent does the drawing.</p>
+
+  <h2>One test</h2>
   <ul>
-    <li><b>{(ed.setups?.length ?? 0) > 1 ? "The same agents for every product" : "One agent for every product"}:</b> {ed.setups?.length ? ed.setups.map((s: any) => s.label).join(", ") : `${ed.agent?.model} in ${ed.agent?.client}`}, connected to one product's MCP server at a time, told in the same words for every product which one to use.</li>
-    <li><b>Real material:</b> each task gives a real public document and asks for a diagram of it, then a change.</li>
-    <li><b>Checked against an answer key,</b> on what is read back from the product itself, by a script: the same diagram always gets the same verdict.</li>
-    <li><b>Layout, a second number:</b> {ed.judges.length > 1 ? `${ed.judges.length} judges from ${ed.judges.length} vendors look` : "an AI judge looks"} at each picture without knowing the product or task. {ed.judges.map((j: string) => <span style={`color:${JUDGE_NAMES[j]?.colour}`}>{JUDGE_NAMES[j]?.vendor} ({j}) </span>)}</li>
+    <li><b>The same request for every product.</b> The agent's first message names the product, in the same words
+      for all ("Use Miro. Create whatever you need without asking."), and gives it a real document to turn into a
+      diagram: a database schema, a server configuration, internet standards, a chapter of a law, a 57-step decision
+      flow.</li>
+    <li><b>Then a change.</b> A second message asks to modify the diagram ("add the token refresh", "group these
+      services"), because editing is where products differ most. That makes two turns per test; one task has one.</li>
+    <li><b>Read back from the product, not from the agent.</b> After each turn, the test reads the diagram from the
+      product itself, through its MCP server or its export, and checks it against an answer key written from the source
+      document: every step, connection and label, and the product's own object where the task asks for one (a mind
+      map, a sequence diagram). A turn passes only if nothing is missing.</li>
+    <li><b>A script decides pass or fail,</b> not a person and not an AI: the same diagram always gets the same verdict.</li>
+    <li><b>Layout, a second number.</b> An AI judge ({judges.join(", ")}) looks at each picture without being told the
+      product or the task, and notes any line through a box, label over text, overlapping boxes or cut-off text. A
+      picture with none is clean. Layout is reported beside the result, not part of it.</li>
   </ul>
-  <h2>Rules</h2>
-  <ul>{Object.entries(ed.rules ?? {}).map(([k, v]) => <li><b>{words[k] ?? k}:</b> {v as string}</li>)}</ul>
+
+  <h2>The agents</h2>
+  <p>Each model runs in its vendor's own agent tool, pinned to a version, at medium effort, set up as a user would
+    have it: with each product's official plugin or extension where its maker publishes one, and nothing else.</p>
+  <div class="scroll"><table class="compact">
+    <thead><tr><th>Model</th><th>Agent tool</th><th class="n">Runs</th></tr></thead>
+    <tbody>{SU.map((s: any) => <tr><td>{s.model_name}</td><td>{client(s.model) ?? s.tool_name}</td><td class="n">{s.runs}</td></tr>)}</tbody>
+  </table></div>
+  {SU.some((s: any) => s.couldnt_connect.length) && <p class="note">{SU.filter((s: any) => s.couldnt_connect.length).map((s: any) => s.couldnt_connect.map((c: any) => `${s.tool_name} can't sign in to ${ed.products.find((p: any) => p.id === c[0])?.name}'s server: ${c[1].replace(/^couldn't connect: /, "")}. Those runs are shown but not counted.`).join(" ")).join(" ")}</p>}
+
+  <h2>The runs</h2>
+  <ul>
+    <li><b>{ed.tasks.length} tasks</b> ({ed.tasks.filter((t: any) => t.visibility === "public").length} public, {ed.tasks.filter((t: any) => t.visibility === "private").length} private), <b>{ed.products.length} products</b>, <b>{SU.length} agents</b>, <b>{runsEach} runs</b> of each: {ed.runs} runs{dec?.run_window && <>, from {day(dec.run_window.start)} to {day(dec.run_window.end)} ({dec.run_window.hours} hours)</>}.</li>
+    <li><b>Private tasks</b> were written for this edition and kept secret until the runs were done, so no product
+      could prepare for them. Their fingerprints were committed before the first run; <a href={repoFile(`diagram-agent/tasks/${e}/`)}>the tasks are published</a> and match them.</li>
+    <li><b>The plan each product was tested on</b>, with its list price when the runs were made:</li>
+  </ul>
+  <div class="scroll"><table class="compact">
+    <thead><tr><th>Product</th><th>Plan tested</th></tr></thead>
+    <tbody>{plans.map((p: any) => <tr><td>{p.name}</td><td class="muted">{p.plan ?? "–"}{p.price ? `, ${p.price}` : ""}</td></tr>)}</tbody>
+  </table></div>
+
+  <h2>Rules frozen before the runs</h2>
+  <p>The tasks, answer keys, agents, settings and these rules were committed {fz?.pushed ? <>and on GitHub at {fz.pushed.slice(11, 16)} UTC on {day(fz.pushed)}, </> : ""}before the first run{fz && <> (commit <code>{fz.commit}</code>, tag <code>{fz.tag}</code>)</>}.</p>
+  <ul>{Object.entries(ed.rules ?? {}).map(([k, v]) => <li><b>{words[k] ?? k}.</b> {v as string}</li>)}</ul>
   {changes(e) && <p>How these rules were applied after the runs: <a href={url.corrections(e)}>corrections after the runs →</a></p>}
-  <p class="note">The full protocol, the harness and the answer keys: <a href="https://github.com/WhimsicalCode/thediagrambenchmark">the repository</a> (internal for now).</p>
+
+  <h2>What it doesn't measure</h2>
+  <ul>
+    <li><b>Drawing by hand.</b> Only what an AI agent can do through the product's MCP server; a product with a weak
+      server can still be a fine product to draw in yourself.</li>
+    <li><b>Everything about a diagram.</b> The answer key checks what the source document says: steps, connections,
+      labels, groups, and the object asked for. Layout gets its own number; style and taste get none.</li>
+    <li><b>Small differences.</b> With {runsEach} runs per task, product and agent, differences of a few turns are within
+      run-to-run variation.</li>
+  </ul>
+
+  <h2>Who runs it</h2>
+  <p>Whimsical, which is one of the products tested. That's why everything is published: the tasks, the answer keys,
+    the code, every run with its transcript and picture, and every correction made after the runs. Anyone can check a
+    verdict, or run the benchmark on their own product. <a href={REPO}>The repository →</a></p>
 </Base>

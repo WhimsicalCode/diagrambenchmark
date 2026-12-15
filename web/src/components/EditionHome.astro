@@ -4,6 +4,7 @@
 // number is built from a fixed template, so no result can be spun.
 import Hint from "./Hint.astro"
 import Marks from "./Marks.astro"
+import { csvUrl, headline, jsonUrl } from "../lib/summary"
 import { changes, day, passAudit, declared, freeze, monthName, pct, repoFile, setupLabel, setupsInOrder, url } from "../lib/data"
 interface Props { ed: any }
 const { ed } = Astro.props
@@ -56,16 +57,17 @@ const ordinal = (n: number) => ["first", "second", "third", "fourth", "fifth", "
 </div>
 
 <h2 id="results">Results</h2>
+<p class="headline">{headline(ed)}</p>
 <p>Products ranked by the share of turns passed. A turn is one message to the agent (draw the diagram, then change
   it), and it passes only if the diagram read back from the product has every step, connection and label of the
   answer key.</p>
 <div class="scroll"><table class="rank">
   <thead><tr>
     <th class="n">#</th><th>Product</th><th>Turns passed</th>
-    {SU.map((s: any) => <th class="n"><a class="nw" href={url.setup(e, s.id)}>{short(s)}</a><span class="sub">{s.tool_name}</span></th>)}
+    {SU.map((s: any) => <th class="n m-hide"><a class="nw" href={url.setup(e, s.id)}>{short(s)}</a><span class="sub">{s.tool_name}</span></th>)}
     <th class="n">Clean <span class="nw">pictures<Hint title="Clean pictures" text={`The share of the product's pictures in which an AI judge (${ed.judges.map((j: string) => j === "claude-opus-5-5" ? "Claude Opus 5.5" : j).join(", ")}) sees no line through a box, no label over text, no overlapping boxes and no cut-off text. Reported beside the result, not part of it.`} /></span></th>
-    <th class="n">Time per <span class="nw">turn<Hint title="Time per turn" text="The median turn, from the message to the agent's answer, the product's own work included." /></span></th>
-    <th class="n">Agent cost per <span class="nw">turn<Hint title="Agent cost per turn" text="The median turn's AI cost, at each model's list price. The product's own plan isn't included." /></span></th>
+    <th class="n m-hide">Time per <span class="nw">turn<Hint title="Time per turn" text="The median turn, from the message to the agent's answer, the product's own work included." /></span></th>
+    <th class="n m-hide">Agent cost per <span class="nw">turn<Hint title="Agent cost per turn" text="The median turn's AI cost, at each model's list price. The product's own plan isn't included." /></span></th>
   </tr></thead>
   <tbody>{sc.map((r: any) => <tr>
     <td class="n rk">{r.tied ? `=${r.place}` : r.place}</td>
@@ -74,12 +76,12 @@ const ordinal = (n: number) => ["first", "second", "third", "fourth", "fifth", "
       <span class="bar"><i style={`width:${pct(r.passed, r.turns)}%`}></i></span>
       <b>{pct(r.passed, r.turns)}%</b> <span class="muted">{r.passed}/{r.turns}</span>{notConnected.filter((c: any) => c.product === r.product).map((c: any) => <Hint title={`Out of ${r.turns} turns`} text={`${c.setup.tool_name} can't sign in to ${name[r.product]}'s server, so ${c.setup.model_name}'s runs there are shown but not counted.`} />)}
     </td>
-    {SU.map((s: any) => { const x = suRow(s, r.product); return <td class="n">
+    {SU.map((s: any) => { const x = suRow(s, r.product); return <td class="n m-hide">
       {cantReach(s, r.product) ? <span class="muted">can't connect</span>
         : x ? <>{x.passed}<span class="muted">/{x.turns}</span></> : "–"}</td> })}
     <td class="n">{r.rated_pictures ? <>{pct(r.clean_pictures, r.rated_pictures)}%</> : <span class="muted">–</span>}</td>
-    <td class="n">{r.median_turn_seconds} s</td>
-    <td class="n">${r.cost_per_turn_usd.toFixed(2)}</td>
+    <td class="n m-hide">{r.median_turn_seconds} s</td>
+    <td class="n m-hide">${r.cost_per_turn_usd.toFixed(2)}</td>
   </tr>)}</tbody>
 </table></div>
 <p class="note">With {runsEach} runs per task, product and agent, differences of a few turns are within run-to-run variation.</p>
@@ -88,12 +90,12 @@ const ordinal = (n: number) => ["first", "second", "third", "fourth", "fifth", "
 <p>The same tasks and products, by the agent that did the drawing. Each is its vendor's own model in its vendor's own
   agent tool, set up as a user would have it: the product's official plugin where there is one.</p>
 <div class="scroll"><table>
-  <thead><tr><th>Agent</th><th>Turns passed</th><th class="n">Products passed on every turn</th><th class="n">Agent cost per run</th></tr></thead>
+  <thead><tr><th>Agent</th><th>Turns passed</th><th class="n m-hide">Products passed on every turn</th><th class="n m-hide">Agent cost per run</th></tr></thead>
   <tbody>{[...SU].sort((a: any, b: any) => b.passed / b.turns - a.passed / a.turns).map((s: any) => <tr>
     <td><a href={url.setup(e, s.id)}><b class="dn">{s.model_name}</b></a> <span class="muted">in {s.tool_name}</span></td>
     <td class="score"><span class="bar"><i style={`width:${pct(s.passed, s.turns)}%`}></i></span>
       <b>{pct(s.passed, s.turns)}%</b> <span class="muted">{s.passed}/{s.turns}</span></td>
-    <td class="n">{s.scorecard.filter((r: any) => r.turns && r.passed === r.turns).length}</td>
+    <td class="n m-hide">{s.scorecard.filter((r: any) => r.turns && r.passed === r.turns).length}</td>
     <td class="n">${s.cost_per_run_usd.toFixed(2)}</td>
   </tr>)}</tbody>
 </table></div>
@@ -145,5 +147,6 @@ const ordinal = (n: number) => ["first", "second", "third", "fourth", "fifth", "
   <li><b>Every run:</b> the transcript, what was read back from the product, the picture and the verdict, from the run pages above.</li>
   <li><b>Every correction:</b> <a href={repoFile(`${recordDir}/first-scored.json`)}>every turn as first scored</a>, <a href={repoFile(`${recordDir}/changes-after-the-runs.md`)}>what changed and why</a>, <a href={repoFile(`${recordDir}/pass-audit.json`)}>the audit of passing turns</a>.</li>
   <li><b>The private tasks:</b> <a href={repoFile(`${recordDir}/private-tasks.sha256`)}>their fingerprints</a>, committed at the freeze; the tasks themselves are published after the edition, and must match them.</li>
+  <li><b>The results as data:</b> <a href={csvUrl(e)}>results.csv</a> and <a href={jsonUrl(e)}>results.json</a>, free to reuse with credit (CC BY 4.0).</li>
   <li><b>The code:</b> the whole test, open source, <a href={repoFile("")}>on GitHub</a>. Run it on your own product.</li>
 </ul>

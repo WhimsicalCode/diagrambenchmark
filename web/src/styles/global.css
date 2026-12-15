@@ -156,3 +156,31 @@ th .hint{vertical-align:-2px}
 table.rank th.n{max-width:none}
 .nw{white-space:nowrap}
 table.rank th.n{max-width:110px}
+.headline{font-size:15.5px;max-width:72ch;margin:0 0 12px}
+.taskrow{padding:18px 0 22px;border-bottom:1px solid var(--line)}.taskrow h3{margin:0 0 10px}
+.taskrow h3 a{text-decoration:none}.taskrow h3 a:hover{text-decoration:underline}
+.thumbs.three{grid-template-columns:repeat(3,1fr);margin-top:0}
+.runs-inline{display:inline-flex;gap:10px}
+
+/* phones */
+@media (max-width:640px){
+  .m-hide{display:none}
+  table.rank .bar{width:56px}
+  td.score{white-space:normal}
+  .grid td.task{position:sticky;left:0;z-index:1;background:#fff;width:130px;min-width:130px}
+  .grid th:first-child{position:sticky;left:0;background:#fff;z-index:1}
+  .grid td.task .desc{display:none}
+  .grid td.task .tag{display:block;width:max-content;margin:4px 0 0}
+  .byagent td.task .tag{display:none}
+  .thumbs.three{grid-template-columns:1fr}
+  .kv{display:block}.kv span{display:block;margin:2px 0}
+  nav.top div{gap:8px 16px}
+  table.rank td,table.rank th{padding:9px 5px}
+}
+@media (max-width:640px){
+  table .bar{width:48px;margin-right:6px}
+  .byagent th,.byagent td{padding:8px 3px}.byagent th .sub{display:none}
+  .byagent td.n{min-width:0}.byagent .run{gap:2px}.byagent .t{width:10px;height:10px}
+  td code{overflow-wrap:anywhere}td .desc{overflow-wrap:anywhere}
+  .scroll table td:has(code){max-width:220px}
+}

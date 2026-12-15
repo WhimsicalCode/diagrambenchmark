@@ -2,7 +2,8 @@
 import EditionHome from "../../../components/EditionHome.astro"
 import Marks from "../../../components/Marks.astro"
 import Base from "../../../layouts/Base.astro"
-import { edition, editions, pct, setupLabel, setups, url } from "../../../lib/data"
+import { declared, latestEdition, monthName, edition, editions, pct, setupLabel, setups, url } from "../../../lib/data"
+import { datasetLd, headline } from "../../../lib/summary"
 export function getStaticPaths() { return editions().map((e) => ({ params: { edition: e } })) }
 const { edition: e } = Astro.params
 const ed = edition(e)
@@ -27,6 +28,6 @@ const cell = (t: string, p: string) => ed.grid.filter((g: any) => g.task === t &
 const suRow = (s: any, p: string) => s.scorecard.find((r: any) => r.product === p)
 const cantReach = (s: any, p: string) => s.couldnt_connect.some((c: any) => c[0] === p)
 ---
-<Base title={`Diagram Agent ${e}`} edition={e} ed={ed} here="edition">
+<Base title={`Results, ${monthName(e)}`} description={headline(ed)} edition={e} ed={ed} here="edition" jsonld={datasetLd(ed, declared(e))} canonicalPath={e === latestEdition() ? "/" : undefined}>
   <EditionHome ed={ed} />
 </Base>

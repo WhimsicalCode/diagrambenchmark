@@ -14,7 +14,8 @@ const pname = ed.products.find((x: any) => x.id === p)?.name ?? p
 const pv = rn.provenance
 const others = tk.results.filter((r: any) => r.product !== p)
 ---
-<Base title={`${tk.title}: ${pname}`} edition={e} ed={ed}>
+<Base title={`${tk.title} in ${pname}, ${rn.setup?.label ?? `run ${rn.n}`}`} edition={e} ed={ed}
+  description={`${rn.setup?.label ?? "An AI agent"} drew "${tk.title}" in ${pname} through its MCP server: ${rn.turns.filter((x: any) => x.passed).length} of ${rn.turns.length} turns passed. The picture, what was read back from ${pname}, the verdict and every tool call.`}>
   <p class="crumbs"><a href="/">Results</a> / <a href={url.task(e, t)}>{tk.title}</a> / <a href={url.product(e, p)}>{pname}</a></p>
   <h1>{tk.title}: {pname}, {rn.setup && (ed.setups?.length ?? 0) > 1 ? rn.setup.label : `run ${rn.n}`} <Marks states={rn.turns.map((x: any) => x.state)} /></h1>
   <p class="lede">{pname}, used by {rn.setup?.label ?? pv.model}{pv.agent ? ` (${pv.agent}${pv.agent_version && !String(pv.agent).includes(pv.agent_version) ? ` ${pv.agent_version}` : ""})` : pv.claude_code_version ? ` (Claude Code ${pv.claude_code_version})` : ""}{pv.effort ? `, ${pv.effort} effort` : ""}, on {rn.started_at?.slice(0, 10)}.

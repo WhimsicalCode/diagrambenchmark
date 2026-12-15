@@ -1,16 +1,31 @@
 ---
 import "../styles/global.css"
 import { REPO, monthName, url } from "../lib/data"
-interface Props { title: string; edition?: string; ed?: any; here?: string; home?: boolean }
-const { title, edition, ed, here, home } = Astro.props
+import { NOINDEX, absoluteUrl } from "../lib/deploy"
+interface Props { title: string; description?: string; edition?: string; ed?: any; here?: string; home?: boolean; jsonld?: object; canonicalPath?: string }
+const { title, description, edition, ed, here, home, jsonld, canonicalPath } = Astro.props
 const at = (hash: string) => (home ? `/#${hash}` : `${edition ? url.edition(edition) : "/"}#${hash}`)
+const fullTitle = home ? `The Diagram Benchmark: ${title}` : `${title} · The Diagram Benchmark`
+const desc = description ?? "How well each diagramming product works when an AI agent does the drawing: AI agents draw diagrams in 10 products through their MCP servers, and a script checks every diagram against an answer key."
+const canonical = absoluteUrl(canonicalPath ?? Astro.url.pathname)
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>{home ? `The Diagram Benchmark: ${title}` : `${title} · The Diagram Benchmark`}</title>
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    {NOINDEX && <meta name="robots" content="noindex" />}
+    <meta property="og:site_name" content="The Diagram Benchmark" />
+    <meta property="og:type" content={home ? "website" : "article"} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
+    {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
   </head>
   <body>
     <nav class="top"><div>

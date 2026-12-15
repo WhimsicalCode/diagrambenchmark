@@ -1,7 +1,7 @@
 ---
 import Marks from "../../../../components/Marks.astro"
 import Base from "../../../../layouts/Base.astro"
-import { edition, editions, img, pct, product, setupLabel, setupsInOrder, task, url } from "../../../../lib/data"
+import { edition, editions, img, monthName, pct, product, setupLabel, setupsInOrder, task, url } from "../../../../lib/data"
 export function getStaticPaths() {
   return editions().flatMap((e) => edition(e).products.map((p: any) => ({ params: { edition: e, product: p.id } })))
 }
@@ -29,7 +29,8 @@ const pics = ed.tasks.flatMap((t: any) => {
 }).filter((x: any, i: number, all: any[]) => all.findIndex((y: any) => y.task.id === x.task.id) === i)
 const ordinal = (n: number) => ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"][n - 1] ?? `#${n}`
 ---
-<Base title={pr.name} edition={e} ed={ed} here="products">
+<Base title={`How well does ${pr.name} work with AI agents? ${monthName(e)} results`} edition={e} ed={ed} here="products"
+  description={`${pr.name} with AI agents drawing through its MCP server: ${pct(row.passed, row.turns)}% of turns passed (${row.passed} of ${row.turns}), ${ordinal(row.place)} of ${ed.scorecard.length} products in The Diagram Benchmark's ${monthName(e)} edition, by ${SU.map((s: any) => s.model_name).join(", ")}.`}>
   <p class="crumbs"><a href="/">Results</a> / products</p>
   <h1>{pr.name}</h1>
   <p class="lede"><b>{ordinal(row.place).replace(/^./, (c: string) => c.toUpperCase())}</b> of {ed.scorecard.length}{row.tied ? " (joint)" : ""}: <b>{pct(row.passed, row.turns)}%</b> of turns passed ({row.passed} of {row.turns}){row.rated_pictures ? <>, and <b>{pct(row.clean_pictures, row.rated_pictures)}%</b> of its pictures clean</> : ""}. It passed every run of {row.tasks_passed_on_every_run} of {row.tasks} tasks.</p>
