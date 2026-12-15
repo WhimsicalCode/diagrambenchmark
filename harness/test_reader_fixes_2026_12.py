@@ -279,3 +279,18 @@ def test_a_blank_picture_isnt_judged():
     as_png = lambda im: (lambda b: (im.save(b, "PNG"), b.getvalue())[1])(io.BytesIO())
     assert unusable(as_png(blank))
     assert unusable(as_png(drawn)) is None
+
+
+def test_a_stand_alone_panel_naming_two_steps_doesnt_connect_them():
+    """Endings that point to a "what next" panel in words, with no arrows: the panel's title
+    ("if you don't qualify") naming the ending too doesn't make the connection."""
+    checklist = {"nodes": {"q": {"all": ["employee\\?"]}, "no": {"all": ["don.?t qualify"], "multi": True},
+                           "next": {"all": ["universal credit"], "multi": True}},
+                 "edges": [["q", "no"], ["no", "next"]], "may_merge": [["no", "next"]]}
+    nodes = [Node(id="q", label="Are you an employee?", kind="diamond", x=0, y=0, w=100, h=60),
+             Node(id="end", label="You don't qualify", kind="rectangle", x=200, y=0, w=100, h=60),
+             Node(id="panel", label="If you don't qualify: claim Universal Credit", kind="rectangle", x=0, y=300, w=300, h=60)]
+    d = Diagram(product="x", nodes=nodes, edges=[Edge(id="e", source="q", target="end", label="No")])
+    assert "no -> next" in score(d, checklist)["missing_connections"]
+    d.edges.append(Edge(id="f", source="end", target="panel", label=""))
+    assert score(d, checklist)["passed"]

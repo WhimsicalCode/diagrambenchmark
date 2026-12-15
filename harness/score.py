@@ -214,6 +214,7 @@ def _check(diagram, checklist, mapping):
     """Required connections missing and decisions with unlabelled branches, for a mapping."""
     named = set().union(*(_ids(v) for v in mapping.values())) if mapping else set()
     following = _graph(diagram, checklist)
+    connected = {i for e in diagram.edges if e.source and e.target and e.source != e.target for i in (e.source, e.target)}
 
     def has_edge(a, b):
         """b follows a directly, or through steps the checklist doesn't name, never by
@@ -221,7 +222,9 @@ def _check(diagram, checklist, mapping):
         starts, ends = _ids(mapping.get(a)), _ids(mapping.get(b))
         if not starts or not ends:
             return False
-        if starts & ends:
+        # one shape standing for both steps (allowed by may_merge) counts only if it's part of the
+        # flow: a stand-alone panel whose title happens to name both doesn't connect anything
+        if starts & ends & connected:
             return True
         seen, frontier = set(starts), list(starts)
         while frontier:
