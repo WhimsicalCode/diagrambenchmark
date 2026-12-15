@@ -198,7 +198,7 @@ def run_record(r, task_rec, hide):
     run_dir, meta = r["dir"], r["meta"]
     # the run's key in URLs and files: the folder name after its time ("pi_gpt-6.2-sol-1"), unique
     # across models; runs from before models were named keep their number
-    n = run_dir.name.split("Z-", 1)[1] if "Z-" in run_dir.name else run_dir.name.rsplit("-", 1)[1]
+    n = r.get("key") or (run_dir.name.split("Z-", 1)[1] if "Z-" in run_dir.name else run_dir.name.rsplit("-", 1)[1])
     setup = setup_of(meta.get("run_as") or meta.get("model"))
     product_calls = sum(1 for c in transcript.tool_calls(transcript.load(run_dir / "transcript.jsonl"))
                         if c["name"].startswith(f"mcp__{r['product']}__"))
@@ -235,10 +235,11 @@ def run_record(r, task_rec, hide):
             "picture": None, "overlay": None, "layout": judges_record(td),
             "tool_calls": [] if private_hidden else [
                 {"tool": c["name"].split("__")[-1], "server": c["name"].startswith("mcp__"), "is_error": c["is_error"],
-                 "input": red(json.dumps(c["input"], ensure_ascii=False)[:600]),
-                 "result": red((c["result"] or "")[:400]) if c["is_error"] else None}
+                 # redact before cutting: a cut through a board link would hide it from the redaction
+                 "input": red(json.dumps(c["input"], ensure_ascii=False))[:600],
+                 "result": red(c["result"] or "")[:400] if c["is_error"] else None}
                 for c in calls_all[before:]],
-            "answer": None if private_hidden else red(finals[k - 1][:4000] if len(finals) >= k else ""),
+            "answer": None if private_hidden else red(finals[k - 1] if len(finals) >= k else "")[:4000],
         }
         if (td / "render.png").exists() and not private_hidden:
             rel = f"img/{slug(r['task'])}/{r['product']}/{n}/turn-{k}"
@@ -392,6 +393,18 @@ def main():
         if r["dir"] not in seen and not load_task(r["task"]).get("status", "").startswith("retired"):
             seen.add(r["dir"])
             runs.append(r)
+    # a run set aside and run again can take the number of the run beside it (its rerun was
+    # numbered by its batch): each model's runs of a task and product are numbered 1, 2... in
+    # the order they ran, so every run has its own page
+    groups = {}
+    for r in runs:
+        name = r["dir"].name
+        if "Z-" in name:
+            model = name.split("Z-", 1)[1].rsplit("-", 1)[0]
+            groups.setdefault((r["task"], r["product"], model), []).append(r)
+    for (_, _, model), rs in groups.items():
+        for i, r in enumerate(sorted(rs, key=lambda x: x["dir"].name), 1):
+            r["key"] = f"{model}-{i}"
     product_ids = [p for p in products if any(r["product"] == p for r in runs)]
     task_ids = [t for t in TASKS if any(r["task"] == t for r in runs)] + sorted({r["task"] for r in runs if r["task"] not in TASKS})
     tasks = {t: task_record(t, args.hide_private) for t in task_ids}
