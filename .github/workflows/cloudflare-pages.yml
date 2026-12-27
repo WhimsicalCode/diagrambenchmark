@@ -1,10 +1,12 @@
 name: Deploy to Cloudflare Pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       target:
-        description: Preview first; use production once the custom domain is connected
+        description: Preview or redeploy the live site
         type: choice
         options:
           - preview
@@ -16,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: cloudflare-pages-${{ inputs.target }}
+  group: cloudflare-pages-${{ inputs.target || 'production' }}
   cancel-in-progress: false
 
 jobs:
@@ -68,7 +70,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           wranglerVersion: '4.173.1'
           packageManager: npm
-          command: pages deploy web/dist --project-name=diagrambenchmark --branch=${{ inputs.target == 'production' && 'main' || 'launch-preview' }}
+          command: pages deploy web/dist --project-name=diagrambenchmark --branch=${{ inputs.target == 'preview' && 'launch-preview' || 'main' }}
 
       - name: Show the deployment URL
         env:
