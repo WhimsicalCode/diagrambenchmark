@@ -64,9 +64,9 @@ const ordinal = (n: number) => ["first", "second", "third", "fourth", "fifth", "
   <thead><tr>
     <th class="n">#</th><th>Product</th><th>Turns passed</th>
     {SU.map((s: any) => <th class="n m-hide"><a class="nw" href={url.setup(e, s.id)}>{short(s)}</a><span class="sub">{s.tool_name}</span></th>)}
-    <th class="n">Clean <span class="nw">pictures<Hint title="Clean pictures" text={`The share of the product's pictures in which an AI judge (${ed.judges.map((j: string) => j === "claude-opus-5-5" ? "Claude Opus 5.5" : j).join(", ")}) sees no line through a box, no label over text, no overlapping boxes and no cut-off text. Reported beside the result, not part of it.`} /></span></th>
-    <th class="n m-hide">Time per <span class="nw">turn<Hint title="Time per turn" text="The median turn, from the message to the agent's answer, the product's own work included." /></span></th>
-    <th class="n m-hide">Agent cost per <span class="nw">turn<Hint title="Agent cost per turn" text="The median turn's AI cost, at each model's list price. The product's own plan isn't included." /></span></th>
+    <th class="n"><Hint heading title="Clean pictures" text={`The share of the product's pictures in which an AI judge (${ed.judges.map((j: string) => j === "claude-opus-5-5" ? "Claude Opus 5.5" : j).join(", ")}) sees no line through a box, no label over text, no overlapping boxes and no cut-off text. Reported beside the result, not part of it.`} /></th>
+    <th class="n m-hide"><Hint heading title="Time per turn" text="The median turn, from the message to the agent's answer, the product's own work included." /></th>
+    <th class="n m-hide"><Hint heading title="Agent cost per turn" text="The median turn's AI cost, at each model's list price. The product's own plan isn't included." /></th>
   </tr></thead>
   <tbody>{sc.map((r: any) => <tr>
     <td class="n rk">{r.tied ? `=${r.place}` : r.place}</td>

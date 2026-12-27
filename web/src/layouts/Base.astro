@@ -17,6 +17,7 @@ const canonical = absoluteUrl(canonicalPath ?? Astro.url.pathname)
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     {NOINDEX && <meta name="robots" content="noindex" />}
     <meta property="og:site_name" content="The Diagram Benchmark" />
     <meta property="og:type" content={home ? "website" : "article"} />
@@ -85,9 +86,12 @@ const canonical = absoluteUrl(canonicalPath ?? Astro.url.pathname)
         el.addEventListener("mouseleave", () => hide(el))
         el.addEventListener("focus", () => show(el))
         el.addEventListener("blur", () => hide(el))
-        if (el.classList.contains("hint")) el.addEventListener("click", () => (current === el ? hide() : show(el)))
+        if (el.classList.contains("hint")) el.addEventListener("click", () => show(el))
       }
-      addEventListener("scroll", () => hide(), { passive: true })
+      addEventListener("pointerdown", (e) => {
+        if (current && !current.contains(e.target as Node)) hide()
+      })
+      addEventListener("scroll", () => hide(), { passive: true, capture: true })
       addEventListener("keydown", (e) => e.key === "Escape" && hide())
     </script>
   </body>
