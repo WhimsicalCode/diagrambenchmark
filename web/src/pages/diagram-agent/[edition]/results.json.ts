@@ -7,7 +7,7 @@ export const GET: APIRoute = ({ params }) => {
   const ed = edition(params.edition as string)
   const body = {
     benchmark: "The Diagram Benchmark", edition: ed.edition, summary: headline(ed),
-    license: "CC BY 4.0, credit The Diagram Benchmark (thediagrambenchmark.com)",
+    license: "CC BY 4.0, credit The Diagram Benchmark (diagrambenchmark.com)",
     run_window: declared(ed.edition)?.run_window ?? null, runs: ed.runs,
     agents: setupsInOrder(ed).map((s: any) => ({ model: s.model, name: s.model_name, tool: s.tool_name, passed: s.passed, turns: s.turns })),
     tasks: ed.tasks.map((t: any) => ({ id: t.id, title: t.title, summary: t.summary, visibility: t.visibility })),

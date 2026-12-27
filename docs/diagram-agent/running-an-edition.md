@@ -361,7 +361,7 @@ Private tasks may also use these checklist types (tests in `harness/test_private
   (`uv run -m harness.login tldraw`), and every agent client gets its token as a bearer
   header. tldraw's sign-in has no client registration, only client ID metadata documents,
   so the harness names itself by a public JSON file (`client_metadata_url` in
-  `products.json`; for now a gist served through githack, to move to thediagrambenchmark.com;
+  `products.json`; for now a gist served through githack, to move to diagrambenchmark.com;
   moving it means signing in again). The file must be served as `application/json`:
   tldraw refuses the same file as `text/plain` (a gist's raw URL) with "The Client ID
   Metadata Document could not be resolved".

@@ -86,7 +86,7 @@ const readIf = (file: string): Any => (existsSync(file) ? read(file) : null)
 export const changes = (e: string): Any => readIf(path.join(EDITIONS_DIR, e, "changes-after-the-runs.json"))
 export const declared = (e: string): Any => readIf(path.join(EDITIONS_DIR, `${e}.json`))
 
-export const REPO = "https://github.com/WhimsicalCode/thediagrambenchmark"
+export const REPO = "https://github.com/WhimsicalCode/diagrambenchmark"
 export const repoFile = (rel: string) => `${REPO}/blob/main/${rel}`
 
 /** Each edition's freeze: the commit and tag the protocol was frozen at, and when GitHub got it. */

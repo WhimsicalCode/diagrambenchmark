@@ -2,7 +2,7 @@
 // One task: what the agent was asked, its source, and every product's diagrams, by agent.
 import Marks from "../../../../components/Marks.astro"
 import Base from "../../../../layouts/Base.astro"
-import { edition, editions, img, monthName, repoFile, setupLabel, setupsInOrder, task, turnName, url } from "../../../../lib/data"
+import { declared, edition, editions, img, monthName, product, repoFile, run, setupLabel, setupsInOrder, task, turnName, url } from "../../../../lib/data"
 export function getStaticPaths() {
   return editions().flatMap((e) => edition(e).tasks.map((t: any) => ({ params: { edition: e, task: t.id } })))
 }
@@ -16,34 +16,94 @@ const reasons = (p: string, n: string) => ed.grid.find((g: any) => g.task === t 
 const lastPic = (r: any) => { for (let k = r.pictures.length - 1; k >= 0; k--) if (r.pictures[k]) return { src: r.pictures[k], k }; return null }
 const counted = tk.results.filter((r: any) => !r.states.every((s: string) => s === "na"))
 const allPassed = counted.filter((r: any) => r.states.every((s: string) => s === "pass")).length
+const clients = declared(e)?.agent?.setups ?? []
+const sources = tk.source?.url?.split(", ") ?? []
+// Reader summaries of the December checklists. Keep the frozen files and release export intact.
+const criteria: Record<string, string> = {
+  "pep-lifecycle": "The first chart needs nine statuses and 11 connection checks. The edit adds a decision between Draft and the Accepted and Rejected outcomes. Provisional still needs paths to both Rejected and Withdrawn.",
+  "chinook-er": "The first diagram needs 11 tables and 11 relationships. Adding Review brings the totals to 12 tables and 13 relationships.",
+  "supabase-architecture": "Both turns check 11 components and 16 connections in either direction. The edit also checks the service group and the database’s position.",
+  "oauth-pkce-sequence": "The sequence needs four participant roles and six messages in order. The refresh flow brings the message count to nine.",
+  "gdpr-rights-mindmap": "The mind map starts with 18 required concepts and 17 connections. The edit checks 23 concepts and 22 connections, including the new exceptions.",
+  "http-decision-flow": "The script checks 81 steps and outcomes, 114 connections and the labels on 57 decisions. There is no follow-up edit.",
+  "2026-12-p1": "The guide and checklist cover six role lanes, although the export summary says seven. The test checks nine steps and five handoffs, then checks the tenth step and the position of the Customer Liaison lane.",
+  "2026-12-p4": "The prompt and checklist start with 36 notes across six needs, although the source caption says four needs. The edit adds eight notes and checks the merged grouping and its title.",
+  "2026-12-p5": "The first tree checks ten steps and seven labelled decisions. The edit checks 13 steps and eight labelled decisions. Both turns also check for two connections that must be absent.",
+  "2026-12-p6": "The sequence checks 12 messages between two participants, including optional messages and failure. The retry path brings the total to 14 messages.",
+}
+const summary = t === "2026-12-p1" ? tk.summary.replace("(7 roles)", "(6 roles)") : tk.summary
+const rows = ed.products.map(({ id }: { id: string }) => {
+  const results = counted.filter((r: any) => r.product === id)
+  const turns = tk.turns.map((_: any, i: number) => {
+    const states = results.map((r: any) => r.states[i]).filter((s: string) => s && s !== "na")
+    return { passed: states.filter((s: string) => s === "pass").length, total: states.length }
+  })
+  const panels = results.flatMap((r: any) => run(e, t, id, r.n).turns.map((u: any) => u.layout.panel)).filter(Boolean)
+  const passed = turns.reduce((sum: number, u: any) => sum + u.passed, 0)
+  const total = turns.reduce((sum: number, u: any) => sum + u.total, 0)
+  return { product: id, server: product(e, id).server, turns, passed, total, rate: total ? passed / total : -1,
+    clean: panels.filter((panel: any) => !panel.defect).length, rated: panels.length }
+}).sort((a: any, b: any) => b.rate - a.rate || name[a.product].localeCompare(name[b.product]))
 const file = t.startsWith(`${e}-`) ? `diagram-agent/tasks/${e}/${t.slice(e.length + 1)}.json` : `diagram-agent/tasks/${t}.json`
 const object = tk.requires_object === "mindmap" ? "mind-map" : tk.requires_object === "sequence" ? "sequence-diagram" : tk.requires_object
 ---
 <Base title={`${tk.title}: every product's diagram, ${monthName(e)}`} edition={e} ed={ed} here="tasks"
-  description={`${tk.summary} How ${ed.products.length} diagramming products did when ${SU.map((s: any) => s.model_name).join(", ")} drew it through their MCP servers: ${allPassed} of ${counted.length} runs passed every turn.`}>
-  <p class="crumbs"><a href="/">Results</a> / tasks</p>
-  <h1>{tk.title} <span class={`tag ${tk.visibility}`}>{tk.visibility}</span></h1>
-  <p class="lede">{tk.summary}</p>
+  description={`${summary} How ${ed.products.length} diagramming products did when ${SU.map((s: any) => s.model_name).join(", ")} drew it through their MCP servers: ${allPassed} of ${counted.length} runs passed every turn.`}>
+  <p class="crumbs"><a href={url.edition(e)}>{monthName(e)}</a> / <a href={`${url.edition(e)}#runs`}>All tasks</a></p>
+  <h1>{tk.title} <span class={`tag ${tk.visibility}`}>{tk.visibility === "private" && tk.turns[0]?.prompt ? "Private during testing" : tk.visibility}</span></h1>
+  <p class="lede">{summary}</p>
   <div class="kv">
     {tk.kind && <span><b>Kind</b> {tk.kind}</span>}
     {object && <span><b>Needs</b> the product's own {object} object</span>}
-    {tk.source?.title && <span><b>Source</b> {tk.source.url ? <a href={tk.source.url.split(", ")[0]}>{tk.source.title}</a> : tk.source.title}{tk.source.licence ? ` (${tk.source.licence})` : ""}</span>}
+    {tk.source?.title && <span><b>Source</b> {sources.length === 1 ? <a href={sources[0]}>{tk.source.title}</a> : tk.source.title}{tk.source.licence ? ` (${tk.source.licence})` : ""}</span>}
     <span><b>Runs that passed every turn</b> {allPassed} of {counted.length}</span>
   </div>
 
-  <h2>What the agent was asked</h2>
+  <p class="note">Whimsical runs this benchmark and competes in it. <a href={url.method(e)}>Method</a> · <a href={url.corrections(e)}>Scoring corrections</a> · <a href={img(e, `tasks/${t}.json`)}>Task JSON</a></p>
+
+  <h2>How the products compared</h2>
+  <p>Products are ordered by the share of messages that passed the <a href="#inputs">content checks</a>, with ties in alphabetical order. Select a product to see its diagrams.</p>
+  <div class="scroll"><table class="compact">
+    <thead><tr><th scope="col">Product</th>{tk.turns.length > 1 && <><th scope="col" class="n">First</th><th scope="col" class="n">Edit</th></>}<th scope="col" class="n">Passed</th><th scope="col" class="n">Clean</th></tr></thead>
+    <tbody>{rows.map((row: any) => <tr>
+      <td><a href={`#${row.product}`}>{name[row.product]}</a></td>
+      {tk.turns.length > 1 && row.turns.map((u: any) => <td class="n">{u.total ? `${u.passed}/${u.total}` : "–"}</td>)}
+      <td class="n"><b>{row.total ? `${row.passed}/${row.total}` : "–"}</b></td>
+      <td class="n">{row.rated ? `${row.clean}/${row.rated}` : "–"}</td>
+    </tr>)}</tbody>
+  </table></div>
+  <p class="note">Passed counts all scored messages{tk.turns.length > 1 && ", including edits"}. Clean counts pictures with no layout defects among those an AI judge rated. A dash means no observations. Small differences can vary between runs.</p>
+  {SU.map((s: any) => s.couldnt_connect?.map(([id]: string[]) => <p class="note">{s.tool_name} couldn’t sign in to {name[id]}. Those runs don’t count.</p>))}
+
+  <h2 id="inputs">Inputs and scoring</h2>
+  {sources.length > 1 && <p>{sources.map((src: string) => <a class="desc" href={src}>{src}</a>)}</p>}
   {tk.turns.map((turn: any) => turn.prompt
     ? <details><summary>{tk.turns.length === 1 ? "The message" : turnName(turn.n)} ({turn.prompt.length.toLocaleString("en")} characters)</summary><div class="msg">{turn.prompt}</div></details>
     : <p class="muted">{turnName(turn.n)}: kept private until the tasks are published.</p>)}
-  <p class="note">The answer key, the checklist each diagram is scored against: <a href={repoFile(file)}>{file}</a>.</p>
+  {e === "2026-12" && tk.turns[0]?.prompt && <p>{criteria[t]}</p>}
+  <p>A script checks the required content after each message using the <a href={repoFile(file)}>original checklist</a> and any <a href={url.corrections(e)}>scoring corrections</a>. A missing requirement fails that turn. Layout is scored separately: the judge checks for overlaps, clipped text and lines through boxes.</p>
+  <p class="note">{SU.map((s: any) => `${s.model_name} in ${clients.find((c: any) => c.model === s.model)?.client ?? s.tool_name}`).join(" · ")}</p>
 
   <h2>Every product's diagrams</h2>
-  <p>For each product, one picture per agent: its first run, as the product drew it after the last message. Click a picture or a run to see it in full.</p>
-  {ed.scorecard.map((row: any) => <section class="taskrow">
+  <p>Each preview shows the last available picture from the agent’s first run. Open a group of squares for the messages, outputs and verdicts in that run. The JSON links give the same run’s recorded evidence.</p>
+  <div class="legend"><span><i class="t pass"></i>Passed</span><span><i class="t fail"></i>Failed</span><span><i class="t na"></i>Not counted</span></div>
+  {rows.map((row: any) => <section class="taskrow" id={row.product}>
     <h3><a href={url.product(e, row.product)}>{name[row.product]}</a></h3>
+    {row.server && <p class="note">MCP snapshot: {row.server.name} {row.server.version} ({row.server.taken_at?.slice(0, 10)})</p>}
     <div class="thumbs three">{SU.map((s: any) => { const rs = runs(row.product, s); const first = rs[0]; const pic = first && lastPic(first); return first && <div>
       <a href={url.run(e, t, row.product, first.n)}><div class="frame">{pic ? <img src={img(e, pic.src)} alt={`${tk.title} in ${name[row.product]}, drawn by ${s.model_name}`} loading="lazy" /> : <span class="muted">no picture</span>}</div></a>
-      <div class="cap"><b>{s.model_name}</b><span class="runs-inline">{rs.map((r: any) => <Marks states={r.states} reasons={reasons(row.product, r.n)} label={setupLabel(ed, s.id)} href={url.run(e, t, row.product, r.n)} />)}</span></div>
+      <div class="cap"><b>{s.model_name}</b><span class="runs-inline">{rs.map((r: any, i: number) => <Marks states={r.states} reasons={reasons(row.product, r.n)} label={`${setupLabel(ed, s.id)}, run ${i + 1}`} href={url.run(e, t, row.product, r.n)} />)}</span></div>
+      {pic && pic.k < tk.turns.length - 1 && <span class="desc">First diagram only</span>}
+      <div class="kv">{rs.map((r: any, i: number) => <a href={img(e, `runs/${t}/${row.product}/${r.n}.json`)}>Run {i + 1} JSON</a>)}</div>
     </div> })}</div>
   </section>)}
 </Base>
+<style>
+  .note, .desc { overflow-wrap: anywhere; }
+  .thumbs.three .kv { display: flex; }
+  .thumbs.three .kv a { display: inline; text-decoration: underline; }
+  @media (max-width: 600px) {
+    .compact { font-size: 12px; }
+    .compact :is(th, td) { padding: 8px 3px; }
+  }
+</style>

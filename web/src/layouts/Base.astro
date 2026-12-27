@@ -43,7 +43,7 @@ const canonical = absoluteUrl(canonicalPath ?? Astro.url.pathname)
       <slot />
       <footer>
         <p>The Diagram Benchmark{edition && `, edition ${monthName(edition)}`}. Run by <a href="https://whimsical.com">Whimsical</a>, one of the products tested. The test is <a href={REPO}>open source</a>.</p>
-        <p class="muted">Mockup, not published. Built from the export of <code>harness.site_export</code> (format {ed?.format ?? 1}).</p>
+        <p class="muted">{NOINDEX && "Preview. "}Reuse the results with credit to The Diagram Benchmark under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
       </footer>
     </main>
     <script>
