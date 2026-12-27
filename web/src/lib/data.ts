@@ -19,7 +19,15 @@ export function editions(): string[] {
     : []
 }
 
-export const edition = (e: string): Any => read(path.join(BENCH, e, "edition.json"))
+export function edition(e: string): Any {
+  const ed = read(path.join(BENCH, e, "edition.json"))
+  for (const t of ed.tasks) {
+    // The December guide and checklist have six lanes. Preserve the original export under /data/.
+    if (t.id === "2026-12-p1") t.summary = t.summary.replace("(7 roles)", "(6 roles)")
+    t.visibilityLabel = t.visibility === "private" && ed.hidden_private === false ? "Private during testing" : t.visibility
+  }
+  return ed
+}
 export const product = (e: string, p: string): Any => read(path.join(BENCH, e, "products", `${p}.json`))
 export const task = (e: string, t: string): Any => read(path.join(BENCH, e, "tasks", `${t}.json`))
 export const run = (e: string, t: string, p: string, n: number | string): Any =>
@@ -86,7 +94,7 @@ const readIf = (file: string): Any => (existsSync(file) ? read(file) : null)
 export const changes = (e: string): Any => readIf(path.join(EDITIONS_DIR, e, "changes-after-the-runs.json"))
 export const declared = (e: string): Any => readIf(path.join(EDITIONS_DIR, `${e}.json`))
 
-export const REPO = "https://github.com/WhimsicalCode/thediagrambenchmark"
+export const REPO = "https://github.com/WhimsicalCode/diagrambenchmark"
 export const repoFile = (rel: string) => `${REPO}/blob/main/${rel}`
 
 /** Each edition's freeze: the commit and tag the protocol was frozen at, and when GitHub got it. */

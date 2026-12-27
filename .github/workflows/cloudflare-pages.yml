@@ -24,8 +24,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
-      TDB_SITE_DATA: ${{ runner.temp }}/tdb-site-data
-      SITE_URL: https://thediagrambenchmark.com
+      TDB_SITE_DATA: ${{ github.workspace }}/tdb-site-data
+      SITE_URL: https://diagrambenchmark.com
       NOINDEX: ${{ inputs.target == 'preview' && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -68,7 +68,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           wranglerVersion: '4.173.1'
           packageManager: npm
-          command: pages deploy web/dist --project-name=thediagrambenchmark --branch=${{ inputs.target == 'production' && 'main' || 'launch-preview' }}
+          command: pages deploy web/dist --project-name=diagrambenchmark --branch=${{ inputs.target == 'production' && 'main' || 'launch-preview' }}
 
       - name: Show the deployment URL
         env:

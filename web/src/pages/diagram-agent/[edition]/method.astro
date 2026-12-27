@@ -20,7 +20,7 @@ const words: Record<string, string> = {
 const plans = ed.products.map((p: any) => ({ name: p.name, ...(dec?.products?.[p.id] ?? {}) }))
 ---
 <Base title={`How it works, ${monthName(e)}`} edition={e} ed={ed} here="method"
-  description={`How The Diagram Benchmark tests diagramming products with AI agents: ${SU.map((s: any) => s.label).join(", ")} draw ${ed.tasks.length} diagrams from real documents through each product's MCP server, and a script checks each one, read back from the product, against an answer key.`}>
+  description={`How The Diagram Benchmark tests diagramming products with AI agents: ${SU.map((s: any) => s.label).join(", ")} draw ${ed.tasks.length} diagrams from real documents through each product's MCP server, and a script checks each one against an answer key.`}>
   <p class="crumbs"><a href="/">Results</a> / method</p>
   <h1>How it works</h1>
   <p class="lede">More and more people ask an AI agent to make their diagrams: "turn this document into a flowchart",
@@ -35,10 +35,11 @@ const plans = ed.products.map((p: any) => ({ name: p.name, ...(dec?.products?.[p
       flow.</li>
     <li><b>Then a change.</b> A second message asks to modify the diagram ("add the token refresh", "group these
       services"), because editing is where products differ most. That makes two turns per test; one task has one.</li>
-    <li><b>Read back from the product, not from the agent.</b> After each turn, the test reads the diagram from the
-      product itself, through its MCP server or its export, and checks it against an answer key written from the source
-      document: every step, connection and label, and the product's own object where the task asks for one (a mind
-      map, a sequence diagram). A turn passes only if nothing is missing.</li>
+    <li><b>Check the diagram.</b> The test checks every required step, connection, label and object type against
+      an answer key. Each run reports whether the test read saved content, used diagram data in the MCP transcript or could not read the diagram.
+      {e === "2026-12" && <> For draw.io the test used the returned diagram or link, for Excalidraw the drawing
+        elements with checkpoints resolved, and for Mermaid Chart the last rendered or saved source. Those checks
+        don’t establish that a teammate can reopen a saved file.</>}</li>
     <li><b>A script decides pass or fail,</b> not a person and not an AI: the same diagram always gets the same verdict.</li>
     <li><b>Layout, a second number.</b> An AI judge ({judges.join(", ")}) looks at each picture without being told the
       product or the task, and notes any line through a box, label over text, overlapping boxes or cut-off text. A
@@ -56,7 +57,8 @@ const plans = ed.products.map((p: any) => ({ name: p.name, ...(dec?.products?.[p
 
   <h2>The runs</h2>
   <ul>
-    <li><b>{ed.tasks.length} tasks</b> ({ed.tasks.filter((t: any) => t.visibility === "public").length} public, {ed.tasks.filter((t: any) => t.visibility === "private").length} private), <b>{ed.products.length} products</b>, <b>{SU.length} agents</b>, <b>{runsEach} runs</b> of each: {ed.runs} runs{dec?.run_window && <>, from {day(dec.run_window.start)} to {day(dec.run_window.end)} ({dec.run_window.hours} hours)</>}.</li>
+    <li><b>{ed.tasks.length} tasks</b> ({ed.tasks.filter((t: any) => t.visibility === "public").length} public, {ed.tasks.filter((t: any) => t.visibility === "private").length} private), <b>{ed.products.length} products</b>, <b>{SU.length} agents</b>, <b>{runsEach} runs</b> of each: {ed.runs} runs. {dec?.run_window && <>The planned window was {day(dec.run_window.start)} to {day(dec.run_window.end)} ({dec.run_window.hours} hours).</>}</li>
+    {e === "2026-12" && <li>After finding setup failures, we repeated seven Lucid runs and one Miro run on 15 December, outside the planned window. The results include those replacements.</li>}
     <li><b>Private tasks</b> were written for this edition and kept secret until the runs were done, so no product
       could prepare for them. Their fingerprints were committed before the first run; <a href={repoFile(`diagram-agent/tasks/${e}/`)}>the tasks are published</a> and match them.</li>
     <li><b>The plan each product was tested on</b>, with its list price when the runs were made:</li>
@@ -73,6 +75,7 @@ const plans = ed.products.map((p: any) => ({ name: p.name, ...(dec?.products?.[p
 
   <h2>What it doesn't measure</h2>
   <ul>
+    <li><b>Team handoffs.</b> The same agent revises its own diagram. No teammate edits it between messages.</li>
     <li><b>Drawing by hand.</b> Only what an AI agent can do through the product's MCP server; a product with a weak
       server can still be a fine product to draw in yourself.</li>
     <li><b>Everything about a diagram.</b> The answer key checks what the source document says: steps, connections,

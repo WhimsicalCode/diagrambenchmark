@@ -1,7 +1,7 @@
 # The Diagram Benchmark
 
 Quarterly, automated tests of diagramming and whiteboard products, run by Whimsical and
-published at `thediagrambenchmark.com`. Planned benchmarks: Diagram Agent (first),
+published at `diagrambenchmark.com`. Planned benchmarks: Diagram Agent (first),
 Canvas Speed, Screen-to-Wireframe. The Diagram Agent harness is being built
 (`harness/`, `diagram-agent/`); nothing is published yet.
 

@@ -21,7 +21,6 @@ const cell = (t: string, p: string) => ed.grid.filter((g: any) => g.task === t &
   .sort((a: any, b: any) => setupOrder.indexOf(a.setup) - setupOrder.indexOf(b.setup))
 const counted = sc.reduce((n: number, r: any) => n + r.turns, 0)
 const passed = sc.reduce((n: number, r: any) => n + r.passed, 0)
-const window = dec?.run_window
 const runsEach = dec?.runs_per_task_and_product ?? 1
 const fz = freeze(e)
 const ch = changes(e)
@@ -51,7 +50,7 @@ const ordinal = (n: number) => ["first", "second", "third", "fourth", "fifth", "
   correction are published, so each result here can be checked.</p>
 <div class="kv edition">
   <span><b>Edition</b> {monthName(e)}</span>
-  {window && <span><b>Runs</b> {day(window.start)} to {day(window.end)}</span>}
+  <span><b>Runs</b> {day(ed.dates[0])} to {day(ed.dates[1])}, including reruns</span>
   <span><b>{ed.runs} runs</b>, {counted.toLocaleString("en")} turns scored</span>
   <span><b>Agents</b> {SU.map((s: any) => s.label).join(", ")}</span>
 </div>
@@ -59,7 +58,7 @@ const ordinal = (n: number) => ["first", "second", "third", "fourth", "fifth", "
 <h2 id="results">Results</h2>
 <p class="headline">{headline(ed)}</p>
 <p>Products ranked by the share of turns passed. A turn is one message to the agent (draw the diagram, then change
-  it), and it passes only if the diagram read back from the product has every step, connection and label of the
+  it), and it passes only if the diagram has every step, connection and label of the
   answer key.</p>
 <div class="scroll"><table class="rank">
   <thead><tr>
@@ -106,7 +105,7 @@ const ordinal = (n: number) => ["first", "second", "third", "fourth", "fifth", "
 <div class="scroll"><table class="grid">
   <thead><tr><th style="text-align:left">Task</th>{sc.map((r: any) => <th><a href={url.product(e, r.product)}>{name[r.product]}</a></th>)}</tr></thead>
   <tbody>{ed.tasks.map((t: any) => <tr>
-    <td class="task"><a href={url.task(e, t.id)}><b>{t.title}</b></a><span class={`tag ${t.visibility}`}>{t.visibility}</span><span class="desc">{t.summary}</span></td>
+    <td class="task"><a href={url.task(e, t.id)}><b>{t.title}</b></a><span class={`tag ${t.visibility}`}>{t.visibilityLabel}</span><span class="desc">{t.summary}</span></td>
     {sc.map((r: any) => <td class="cell"><span class="runs">{SU.map((s: any) => <span class="line">{cell(t.id, r.product).filter((g: any) => g.setup === s.id).map((g: any) => <Marks states={g.states} reasons={g.reasons} label={setupLabel(ed, g.setup)} href={url.run(e, t.id, r.product, g.n)} />)}</span>)}</span></td>)}
   </tr>)}</tbody>
 </table></div>
@@ -121,9 +120,8 @@ const ordinal = (n: number) => ["first", "second", "third", "fourth", "fifth", "
     server configuration, two internet standards, a chapter of the GDPR, a 57-step decision flow.</li>
   <li><b>Then a change.</b> A second message asks to modify the diagram ("add the token refresh", "group these
     services"), because editing is where products differ most.</li>
-  <li><b>Read back from the product, not from the agent.</b> After each message, the test reads the diagram from the
-    product itself and checks it against an answer key written from the source document. A turn passes only if
-    nothing is missing.</li>
+  <li><b>Check the diagram.</b> The test reads the diagram from the product or from the diagram data in the
+    recorded MCP calls. Each run names its source or reports a failed read. The agent’s own description doesn’t count as evidence.</li>
   <li><b>A script decides pass or fail,</b> not a person and not an AI. An AI judge only rates the layout of each
     picture, and that's reported beside the result.</li>
   <li><b>Frozen before the first run.</b> Tasks, answer keys, agents, settings and rules were committed before the
@@ -144,7 +142,7 @@ const ordinal = (n: number) => ["first", "second", "third", "fourth", "fifth", "
 <h2 id="check">Check it yourself</h2>
 <ul class="checks">
   {fz && <li><b>The protocol, frozen:</b> commit <code>{fz.commit}</code>, tag <code>{fz.tag}</code>{fz.pushed && <>, on GitHub at {fz.pushed.slice(11, 16)} UTC on {day(fz.pushed)}, before the first run (<a href={repoFile(`${recordDir}/github-push-record.json`)}>GitHub's record</a>)</>}.</li>}
-  <li><b>Every run:</b> the transcript, what was read back from the product, the picture and the verdict, from the run pages above.</li>
+  <li><b>Every run:</b> the transcript, the data checked, the verdict and any available picture, from the run pages above.</li>
   <li><b>Every correction:</b> <a href={repoFile(`${recordDir}/first-scored.json`)}>every turn as first scored</a>, <a href={repoFile(`${recordDir}/changes-after-the-runs.md`)}>what changed and why</a>, <a href={repoFile(`${recordDir}/pass-audit.json`)}>the audit of passing turns</a>.</li>
   <li><b>The private tasks:</b> <a href={repoFile(`${recordDir}/private-tasks.sha256`)}>their fingerprints</a>, committed at the freeze; the tasks themselves are published after the edition, and must match them.</li>
   <li><b>The results as data:</b> <a href={csvUrl(e)}>results.csv</a> and <a href={jsonUrl(e)}>results.json</a>, free to reuse with credit (CC BY 4.0).</li>

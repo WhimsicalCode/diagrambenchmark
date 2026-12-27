@@ -1,13 +1,13 @@
 # Deploy the site to Cloudflare Pages
 
-The GitHub workflow builds the static Astro site using the [edition data release](https://github.com/WhimsicalCode/thediagrambenchmark/releases/tag/edition-2026-12). The release ZIP contains the redacted site export (600 run records and diagram images). It is not in git and does not contain raw runs or internal test rounds. The workflow checks the ZIP against the SHA-256 recorded in the repository before building. No one needs the benchmark Mac or model credentials to deploy.
+The GitHub workflow builds the static Astro site using the [edition data release](https://github.com/WhimsicalCode/diagrambenchmark/releases/tag/edition-2026-12). The release ZIP contains the redacted site export (600 run records and diagram images). It is not in git and does not contain raw runs or internal test rounds. The workflow checks the ZIP against the SHA-256 recorded in the repository before building. No one needs the benchmark Mac or model credentials to deploy.
 
 ## Set up once
 
-1. In Cloudflare, create a **Pages** project named `thediagrambenchmark` using **Direct Upload**, not Git integration. Set `main` as the production branch if asked. To create it from a terminal instead, sign in with Wrangler and run `npx --yes wrangler@4.173.1 pages project create thediagrambenchmark --production-branch main`.
+1. In Cloudflare, create a **Pages** project named `diagrambenchmark` using **Direct Upload**, not Git integration. Set `main` as the production branch if asked. To create it from a terminal instead, sign in with Wrangler and run `npx --yes wrangler@4.173.1 pages project create diagrambenchmark --production-branch main`.
 2. In GitHub, under **Settings → Secrets and variables → Actions**, add the repository **variable** `CLOUDFLARE_ACCOUNT_ID` and the repository **secret** `CLOUDFLARE_API_TOKEN`. Use a Cloudflare token scoped to the project's account with **Account → Cloudflare Pages → Edit**. Never commit the token.
 3. In GitHub, go to **Actions → Deploy to Cloudflare Pages → Run workflow** on `main`. Choose **preview** to check the build. The workflow summary links to the deployment. This URL is public if someone knows it; it is marked `noindex`, not access-controlled.
-4. When ready to launch, choose **production** in the same workflow. In Cloudflare Pages, open the project's **Custom domains** tab and add `thediagrambenchmark.com`. For the apex domain, add the domain to the same Cloudflare account and point the registrar at Cloudflare's assigned nameservers. Add the custom domain through Pages so Cloudflare provisions the route and certificate. Once it is active, verify the site and `/sitemap.xml` on the custom domain.
+4. When ready to launch, choose **production** in the same workflow. In Cloudflare Pages, open the project's **Custom domains** tab and add `diagrambenchmark.com`. For the apex domain, add the domain to the same Cloudflare account and point the registrar at Cloudflare's assigned nameservers. Add the custom domain through Pages so Cloudflare provisions the route and certificate. Once it is active, verify the site and `/sitemap.xml` on the custom domain.
 
 Nothing deploys automatically when the repo becomes public or the domain is purchased. The workflow deploys only when someone with access runs it.
 

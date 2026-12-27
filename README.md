@@ -2,12 +2,12 @@
 
 How well each diagramming product works when an AI agent does the drawing.
 
-**Results: [thediagrambenchmark.com](https://thediagrambenchmark.com)**
+**Results: [diagrambenchmark.com](https://diagrambenchmark.com)**
 
 AI agents (Claude Opus 5.5 in Claude Code, GPT-6.2 Sol in Codex CLI, Gemini 4 Neon in Gemini CLI) draw diagrams from
 real documents in 10 products, each through the product's own MCP server: a database schema, a server configuration,
 internet standards, a chapter of the GDPR, a 57-step decision flow. Then they're asked for a change. After each message,
-the diagram is read back from the product and a script checks it against an answer key: every step, connection and
+the test reads the diagram from the product or the recorded MCP calls and checks it against an answer key: every step, connection and
 label. An AI judge rates the layout of each picture, reported beside the result.
 
 Run by [Whimsical](https://whimsical.com), one of the products tested. That's why everything is in this repository:
@@ -23,7 +23,7 @@ correction made after the runs, with each turn's verdict before and after.
 | [`diagram-agent/products.json`](diagram-agent/products.json) | the products: their MCP servers and official setups |
 | [`harness/`](harness/) | the code: runs the agents, reads each diagram back from the product, scores it, judges the layout, exports the site's data |
 | [`web/`](web/) | the site ([Astro](https://astro.build)); [build and deploy instructions](docs/diagram-agent/deploying-the-site.md) |
-| [December 2026 data release](https://github.com/WhimsicalCode/thediagrambenchmark/releases/tag/edition-2026-12) | the redacted site export: run records and diagram images |
+| [December 2026 data release](https://github.com/WhimsicalCode/diagrambenchmark/releases/tag/edition-2026-12) | the redacted site export: run records and diagram images |
 | [`docs/diagram-agent/running-an-edition.md`](docs/diagram-agent/running-an-edition.md) | how an edition is run, step by step, and every command |
 
 ## Check a result, or run it on your product
@@ -43,5 +43,5 @@ uv run -m harness.run score <run dir>                         # score a run agai
 ## License
 
 The code is under the [MIT License](LICENSE). The tasks, answer keys, results and records are under
-[CC BY 4.0](LICENSE-CONTENT.md): reuse them, crediting The Diagram Benchmark (thediagrambenchmark.com). The source
+[CC BY 4.0](LICENSE-CONTENT.md): reuse them, crediting The Diagram Benchmark (diagrambenchmark.com). The source
 documents quoted in the tasks keep their own licenses: see [`NOTICE.md`](NOTICE.md).

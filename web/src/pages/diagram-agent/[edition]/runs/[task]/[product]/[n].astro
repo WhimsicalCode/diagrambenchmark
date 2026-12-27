@@ -15,7 +15,7 @@ const pv = rn.provenance
 const others = tk.results.filter((r: any) => r.product !== p)
 ---
 <Base title={`${tk.title} in ${pname}, ${rn.setup?.label ?? `run ${rn.n}`}`} edition={e} ed={ed}
-  description={`${rn.setup?.label ?? "An AI agent"} drew "${tk.title}" in ${pname} through its MCP server: ${rn.turns.filter((x: any) => x.passed).length} of ${rn.turns.length} turns passed. The picture, what was read back from ${pname}, the verdict and every tool call.`}>
+  description={`${rn.setup?.label ?? "An AI agent"} drew "${tk.title}" in ${pname} through its MCP server: ${rn.turns.filter((x: any) => x.passed).length} of ${rn.turns.length} turns passed. See the diagram data, verdict and tool calls.`}>
   <p class="crumbs"><a href="/">Results</a> / <a href={url.task(e, t)}>{tk.title}</a> / <a href={url.product(e, p)}>{pname}</a></p>
   <h1>{tk.title}: {pname}, {rn.setup && (ed.setups?.length ?? 0) > 1 ? rn.setup.label : `run ${rn.n}`} <Marks states={rn.turns.map((x: any) => x.state)} /></h1>
   <p class="lede">{pname}, used by {rn.setup?.label ?? pv.model}{pv.agent ? ` (${pv.agent}${pv.agent_version && !String(pv.agent).includes(pv.agent_version) ? ` ${pv.agent_version}` : ""})` : pv.claude_code_version ? ` (Claude Code ${pv.claude_code_version})` : ""}{pv.effort ? `, ${pv.effort} effort` : ""}, on {rn.started_at?.slice(0, 10)}.
@@ -23,8 +23,12 @@ const others = tk.results.filter((r: any) => r.product !== p)
     {rn.passed_all ? " Passed every turn." : ` Passed ${rn.turns.filter((x: any) => x.passed).length} of ${rn.turns.length} turns.`}</p>
   <details><summary>How this run was made</summary><div class="kv">
     <span><b>The agent was told</b> "{pv.product_sentence}"</span>
-    <span><b>MCP server</b> {pv.mcp_url}</span>
-    <span><b>Server profile</b> {pv.server_profile ?? "not recorded (recorded from the edition on)"}</span>
+    {e === "2026-12" && p === "drawio" && rn.setup?.tool === "gemini-cli"
+      ? <span><b>MCP server</b> @drawio/mcp 1.14.0 (local). The export lists the hosted profile for all draw.io runs.</span>
+      : <>
+        <span><b>MCP server</b> {pv.mcp_url}</span>
+        <span><b>Server profile</b> {pv.server_profile ?? "not recorded (recorded from the edition on)"}</span>
+      </>}
     <span><b>Harness</b> {pv.harness_commit ? pv.harness_commit.slice(0, 8) : "not recorded (recorded from the edition on)"}</span>
     <span><b>Prompts' fingerprint</b> {pv.prompts_sha256?.slice(0, 12)}</span>
     <span><b>Judges</b> {(pv.judges ?? ed.judges).join(", ")}</span>
@@ -62,7 +66,9 @@ const others = tk.results.filter((r: any) => r.product !== p)
         </li>)}</ul>
         {turn.layout.panel && <p class="note">Crossing lines (median of the judges): {turn.layout.panel.crossings}</p>}
         <h3>What was read back</h3>
-        <p class="note">{turn.readback.shapes} shapes, {turn.readback.connections} connections, {turn.readback.object_types.length ? turn.readback.object_types.join(", ") + " object" : "plain shapes"}; {turn.readback.source}</p>
+        <p class="note">{turn.readback.source
+          ? <>{turn.readback.shapes} shapes, {turn.readback.connections} connections, {turn.readback.object_types.length ? turn.readback.object_types.join(", ") + " object" : "plain shapes"}; {turn.readback.source}</>
+          : "The test could not read the diagram."}</p>
         {turn.readback.notes.length > 0 && <details><summary class="note">{turn.readback.notes.length} reader notes</summary><ul class="note">{turn.readback.notes.map((x: string) => <li>{x}</li>)}</ul></details>}
       </div>
     </div>
