@@ -39,8 +39,9 @@ Update this table as parts are built.
   November. An edition is named after its run month, e.g. `2027-02`.
 - **Tasks:** a fixed set (in `diagram-agent/tasks/`, published, the same every edition,
   so results compare over time) and a private set (new each edition, written before the
-  freeze, kept outside the repository, never shown to Whimsical's product team,
-  published after the edition).
+  freeze and kept outside the repository until the runs finish). Before publication,
+  never share the private set with Whimsical's product team. At freeze, commit only
+  its SHA-256 fingerprints. Publish the verified files after the runs (step 15).
 - **Same conditions for every product:** same client and model, same judges, one machine,
   one run window (48 hours), randomized run order, each product set up as its own docs say.
   The first message names the product in the same words for every product ("Use
@@ -84,7 +85,7 @@ Chrome (renders pictures through Playwright). Then `uv sync` in the repository.
 | `ANTHROPIC_API_KEY_DIAGRAM_AGENT` | the agent's model calls (Console key "diagram-agent") |
 | `ANTHROPIC_API_KEY_DIAGRAM_AGENT_JUDGES` | the layout judge's calls (key "diagram-agent-judges") |
 | `MCP_TOKEN_DIAGRAMZU` | Diagramzu's API token (`dz_live_…`) |
-| `OPENAI_API_KEY`, `GOOGLE_CLOUD_PROJECT` | the OpenAI and Gemini layout judges (Gemini through Vertex AI, signed in with `gcloud auth application-default login`), and the product-list check ([product-list.md](../product-list.md)) |
+| `OPENAI_API_KEY`, `GOOGLE_CLOUD_PROJECT` | the OpenAI and Gemini layout judges (Gemini through Vertex AI, signed in with `gcloud auth application-default login`) |
 
 Each benchmark has its own key so its usage shows apart in the Claude Console. The
 harness reads the environment first, then `env`, so CI secrets with the same names
@@ -127,10 +128,8 @@ Benchmark"): some products put the workspace name in every reply.
 
 ### 4 weeks before the run month
 
-1. **Re-apply the product-list rule** ([product-list.md](../product-list.md)): run the
-   AI-answer check, then check the feature rules on the makers' docs for every product
-   over the cutoff. Keep the output for the edition's release. Products come in or out by
-   the rule only.
+1. **Review the products** in [`diagram-agent/products.json`](../../diagram-agent/products.json)
+   and record the products selected for the edition in its protocol.
 2. **Re-check each product's MCP server, plans, prices and terms**, from the vendors'
    own pages, and record them with the date read in the internal notes. The price
    column on the page uses US prices in US dollars.
@@ -193,8 +192,11 @@ Benchmark"): some products put the workspace name in every reply.
     judges by hand.
 14. **Vendor review:** send each vendor its results before publishing; record replies
     and corrections.
-15. **Publish the private tasks** and check them: `uv run -m harness.private verify
-    <edition> <folder>` (or `shasum -a 256 -c private-tasks.sha256` in that folder).
+15. **Verify the private tasks before publishing.** Copy only the frozen task JSON files
+    into `diagram-agent/tasks/<edition>/`. Run
+    `uv run -m harness.private verify <edition> diagram-agent/tasks/<edition>`.
+    Commit them only if they match the freeze. Publish answer-key corrections separately
+    under `diagram-agent/editions/<edition>/`, as in [December 2026](../../diagram-agent/tasks/2026-12/README.md).
 16. **Redact every run** for publication: `uv run -m harness.redact <run dir> <out
     dir>`, then read a few redacted transcripts in full before releasing.
 17. **Release and publish:** scan the redacted site export, then attach it to the edition's GitHub Release (never the raw runs). See [Deploy the site to Cloudflare Pages](deploying-the-site.md).
