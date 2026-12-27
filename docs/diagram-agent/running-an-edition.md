@@ -85,11 +85,13 @@ Chrome (renders pictures through Playwright). Then `uv sync` in the repository.
 | `ANTHROPIC_API_KEY_DIAGRAM_AGENT` | the agent's model calls (Console key "diagram-agent") |
 | `ANTHROPIC_API_KEY_DIAGRAM_AGENT_JUDGES` | the layout judge's calls (key "diagram-agent-judges") |
 | `MCP_TOKEN_DIAGRAMZU` | Diagramzu's API token (`dz_live_…`) |
-| `OPENAI_API_KEY`, `GOOGLE_CLOUD_PROJECT` | the OpenAI and Gemini layout judges (Gemini through Vertex AI, signed in with `gcloud auth application-default login`) |
+| `OPENAI_API_KEY_DIAGRAM_AGENT` | Codex and its key check (OpenAI Responses API) |
+| `GOOGLE_CLOUD_PROJECT` | Gemini CLI, its key check and the optional Gemini layout judge (Vertex AI with `gcloud auth application-default login`) |
+| `OPENAI_API_KEY` | the optional OpenAI layout judge, not Codex |
 
 Each benchmark has its own key so its usage shows apart in the Claude Console. The
-harness reads the environment first, then `env`, so CI secrets with the same names
-work too. Add a key without showing it on screen:
+native Claude client and Claude judge read the environment first, then `env`.
+Codex and Gemini require their entries in the private file. Add a key without showing it on screen:
 
 ```zsh
 read -s "key?Paste the key, then press Enter: "
@@ -105,6 +107,36 @@ account (workspace or space names, display names): `{"Some Workspace": "<workspa
 **Claude Code** is installed by the harness itself, at the version pinned in
 `harness/claude.py` (`CLAUDE_CODE_VERSION`), under `~/.cache/thediagrambenchmark/`. Don't
 use a `claude` from your PATH: terminal wrappers can add hooks.
+
+### Whimsical-only retest in an Amp orb
+
+For the December 2026 protocol, set the two Anthropic keys and `OPENAI_API_KEY_DIAGRAM_AGENT`
+as project secrets, and `GOOGLE_CLOUD_PROJECT` as a project variable. In an existing orb,
+run `amp orb restart-processes` to pick them up. Run `tools/prepare-whimsical-orb.sh`
+from the repository root after startup, never during shared snapshot creation. It installs
+the pinned clients and Google Cloud CLI, caches the Whimsical setup, and copies the Codex
+key and Vertex project into the private file. It makes no paid requests.
+
+For a channel-scoped retest, keep `TDB_WHIMSICAL_CHANNEL_ID` in project secrets. The
+setup script copies it to the private file. **The standard runner does not enforce a
+channel.** In a populated workspace use a separate guard that sets `parent_id` on
+creation, allows edits and cleanup only for IDs created by that run and verified in the
+channel, and stops if the channel isn't empty before or after a run. Record this
+difference from the competitive protocol and any blocked calls with the results.
+
+Sign in separately in each orb. Use `gcloud auth application-default login --no-launch-browser`
+with a Vertex-enabled account and enter the code in that terminal only. Run
+`uv run -m harness.login whimsical` with a browser **inside the orb** (the callback is
+loopback-only on port 33418). Use an empty, non-staff Pro test workspace and add the
+account and workspace names to `redact.json`. Check `uv run -m harness.servers whimsical`
+before paying for model checks. `harness.keys` and `harness.login check` make paid calls.
+
+Use a fresh `TDB_DATA_DIR` outside the checkout named for the product and retest date,
+including for export. `--edition 2026-12` selects December's answer-key fixes. Pass all
+three models from the edition file explicitly, `--product whimsical`, the six public tasks
+and `2026-12/p1`, `2026-12/p4`, `2026-12/p5`, `2026-12/p6`, with `--runs 2`.
+December used only Claude Opus 5.5 for layout. Label the output as a dated single-product
+retest, separate from the competitive edition. Never replace its release data.
 
 ## Products
 
@@ -370,7 +402,10 @@ Private tasks may also use these checklist types (tests in `harness/test_private
 - **The computer must not sleep during a run.** A Mac that sleeps loses its network: the
   agent's API calls fail and retry for many minutes, and the run is lost (2026-12-03). The
   harness keeps it awake while a batch runs (`caffeinate`); keep it plugged in, lid open.
-- **Cleanup, per product:** Whimsical through its MCP `delete_resource` (to the trash);
+- **Cleanup, per product:** Whimsical through its MCP `delete_resource` (to the trash),
+  using the ID from a JSON creation reply or a single `Created board "…" (id: …).`
+  line, which Gemini sometimes prefixes with a topic summary. Never infer a deletion
+  target from an edit. Check the channel after cleanup.
   Eraser through MCP `delete_file`; Diagramzu through its REST API on `api.diagramzu.ai`
   (its docs say `diagramzu.ai`, which answers 404); Mermaid Chart through its REST API
   (`DELETE /rest-api/documents/<id>`, from its SDK; not yet tried: the free plan allows
