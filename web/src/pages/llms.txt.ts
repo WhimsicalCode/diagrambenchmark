@@ -14,7 +14,7 @@ export const GET: APIRoute = () => {
 
 > How well each diagramming product works when an AI agent does the drawing. AI agents draw diagrams from real documents through each product’s MCP server. A script checks saved content or diagram data from recorded MCP calls against an answer key. Run by Whimsical, one of the products tested; the tasks, answer keys, every run and every correction are published.
 
-Latest edition: ${monthName(e)} (runs ${dec?.run_window?.start.slice(0, 10)} to ${dec?.run_window?.end.slice(0, 10)}, ${ed.runs} runs).
+Latest edition: ${monthName(e)} (runs ${ed.dates[0]} to ${ed.dates[1]}, ${ed.runs} runs including reruns).
 
 ## Results, ${monthName(e)}
 

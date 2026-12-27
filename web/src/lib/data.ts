@@ -19,7 +19,15 @@ export function editions(): string[] {
     : []
 }
 
-export const edition = (e: string): Any => read(path.join(BENCH, e, "edition.json"))
+export function edition(e: string): Any {
+  const ed = read(path.join(BENCH, e, "edition.json"))
+  for (const t of ed.tasks) {
+    // The December guide and checklist have six lanes. Preserve the original export under /data/.
+    if (t.id === "2026-12-p1") t.summary = t.summary.replace("(7 roles)", "(6 roles)")
+    t.visibilityLabel = t.visibility === "private" && ed.hidden_private === false ? "Private during testing" : t.visibility
+  }
+  return ed
+}
 export const product = (e: string, p: string): Any => read(path.join(BENCH, e, "products", `${p}.json`))
 export const task = (e: string, t: string): Any => read(path.join(BENCH, e, "tasks", `${t}.json`))
 export const run = (e: string, t: string, p: string, n: number | string): Any =>

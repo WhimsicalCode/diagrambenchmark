@@ -47,7 +47,7 @@ const ordinal = (n: number) => ["first", "second", "third", "fourth", "fifth", "
     <thead><tr><th>Task</th>{SU.map((su: any) => <th class="n">{su.model_name}<span class="sub">{su.tool_name}</span></th>)}</tr></thead>
     <tbody>
       {ed.tasks.map((t: any) => <tr>
-        <td class="task"><a href={url.task(e, t.id)}><b>{t.title}</b></a><span class={`tag ${t.visibility}`}>{t.visibility}</span></td>
+        <td class="task"><a href={url.task(e, t.id)}><b>{t.title}</b></a><span class={`tag ${t.visibility}`}>{t.visibilityLabel}</span></td>
         {SU.map((su: any) => <td class="n">{runsOf(t.id, su).map((r: any) => <Marks states={r.states} reasons={why(t.id, r.n)} href={url.run(e, t.id, p, r.n)} label={setupLabel(ed, su.id)} />)}</td>)}
       </tr>)}
       <tr><td><b>Turns passed</b></td>{SU.map((su: any) => { const x = suRow(su); return <td class="n">{cantReach(su) ? <span class="muted">can't connect, not counted</span> : x ? <><b>{x.passed}/{x.turns}</b> <span class="muted">{pct(x.passed, x.turns)}%</span></> : "–"}</td> })}</tr>

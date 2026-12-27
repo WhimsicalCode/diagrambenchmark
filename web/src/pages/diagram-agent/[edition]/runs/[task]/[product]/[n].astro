@@ -23,8 +23,12 @@ const others = tk.results.filter((r: any) => r.product !== p)
     {rn.passed_all ? " Passed every turn." : ` Passed ${rn.turns.filter((x: any) => x.passed).length} of ${rn.turns.length} turns.`}</p>
   <details><summary>How this run was made</summary><div class="kv">
     <span><b>The agent was told</b> "{pv.product_sentence}"</span>
-    <span><b>MCP server</b> {pv.mcp_url}</span>
-    <span><b>Server profile</b> {pv.server_profile ?? "not recorded (recorded from the edition on)"}</span>
+    {e === "2026-12" && p === "drawio" && rn.setup?.tool === "gemini-cli"
+      ? <span><b>MCP server</b> @drawio/mcp 1.14.0 (local). The export lists the hosted profile for all draw.io runs.</span>
+      : <>
+        <span><b>MCP server</b> {pv.mcp_url}</span>
+        <span><b>Server profile</b> {pv.server_profile ?? "not recorded (recorded from the edition on)"}</span>
+      </>}
     <span><b>Harness</b> {pv.harness_commit ? pv.harness_commit.slice(0, 8) : "not recorded (recorded from the edition on)"}</span>
     <span><b>Prompts' fingerprint</b> {pv.prompts_sha256?.slice(0, 12)}</span>
     <span><b>Judges</b> {(pv.judges ?? ed.judges).join(", ")}</span>
@@ -62,7 +66,9 @@ const others = tk.results.filter((r: any) => r.product !== p)
         </li>)}</ul>
         {turn.layout.panel && <p class="note">Crossing lines (median of the judges): {turn.layout.panel.crossings}</p>}
         <h3>What was read back</h3>
-        <p class="note">{turn.readback.shapes} shapes, {turn.readback.connections} connections, {turn.readback.object_types.length ? turn.readback.object_types.join(", ") + " object" : "plain shapes"}; {turn.readback.source}</p>
+        <p class="note">{turn.readback.source
+          ? <>{turn.readback.shapes} shapes, {turn.readback.connections} connections, {turn.readback.object_types.length ? turn.readback.object_types.join(", ") + " object" : "plain shapes"}; {turn.readback.source}</>
+          : "The test could not read the diagram."}</p>
         {turn.readback.notes.length > 0 && <details><summary class="note">{turn.readback.notes.length} reader notes</summary><ul class="note">{turn.readback.notes.map((x: string) => <li>{x}</li>)}</ul></details>}
       </div>
     </div>

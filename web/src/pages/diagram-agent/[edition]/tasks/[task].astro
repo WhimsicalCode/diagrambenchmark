@@ -23,7 +23,7 @@ const criteria: Record<string, string> = {
   "pep-lifecycle": "The first chart needs nine statuses and 11 connection checks. The edit adds a decision between Draft and the Accepted and Rejected outcomes. Provisional still needs paths to both Rejected and Withdrawn.",
   "chinook-er": "The first diagram needs 11 tables and 11 relationships. Adding Review brings the totals to 12 tables and 13 relationships.",
   "supabase-architecture": "Both turns check 11 components and 16 connections in either direction. The edit also checks the service group and the database’s position.",
-  "oauth-pkce-sequence": "The sequence needs four participant roles and six messages in order. The refresh flow brings the message count to nine.",
+  "oauth-pkce-sequence": "The sequence needs four participant roles and seven messages. The first two can appear in either order. The refresh flow brings the message count to ten.",
   "gdpr-rights-mindmap": "The mind map starts with 18 required concepts and 17 connections. The edit checks 23 concepts and 22 connections, including the new exceptions.",
   "http-decision-flow": "The script checks 81 steps and outcomes, 114 connections and the labels on 57 decisions. There is no follow-up edit.",
   "2026-12-p1": "The guide and checklist cover six role lanes, although the export summary says seven. The test checks nine steps and five handoffs, then checks the tenth step and the position of the Customer Liaison lane.",
@@ -31,7 +31,7 @@ const criteria: Record<string, string> = {
   "2026-12-p5": "The first tree checks ten steps and seven labelled decisions. The edit checks 13 steps and eight labelled decisions. Both turns also check for two connections that must be absent.",
   "2026-12-p6": "The sequence checks 12 messages between two participants, including optional messages and failure. The retry path brings the total to 14 messages.",
 }
-const summary = t === "2026-12-p1" ? tk.summary.replace("(7 roles)", "(6 roles)") : tk.summary
+const { summary, visibilityLabel } = ed.tasks.find((entry: any) => entry.id === t)
 const rows = ed.products.map(({ id }: { id: string }) => {
   const results = counted.filter((r: any) => r.product === id)
   const turns = tk.turns.map((_: any, i: number) => {
@@ -50,7 +50,7 @@ const object = tk.requires_object === "mindmap" ? "mind-map" : tk.requires_objec
 <Base title={`${tk.title}: every product's diagram, ${monthName(e)}`} edition={e} ed={ed} here="tasks"
   description={`${summary} How ${ed.products.length} diagramming products did when ${SU.map((s: any) => s.model_name).join(", ")} drew it through their MCP servers: ${allPassed} of ${counted.length} runs passed every turn.`}>
   <p class="crumbs"><a href={url.edition(e)}>{monthName(e)}</a> / <a href={`${url.edition(e)}#runs`}>All tasks</a></p>
-  <h1>{tk.title} <span class={`tag ${tk.visibility}`}>{tk.visibility === "private" && tk.turns[0]?.prompt ? "Private during testing" : tk.visibility}</span></h1>
+  <h1>{tk.title} <span class={`tag ${tk.visibility}`}>{visibilityLabel}</span></h1>
   <p class="lede">{summary}</p>
   <div class="kv">
     {tk.kind && <span><b>Kind</b> {tk.kind}</span>}
@@ -89,7 +89,9 @@ const object = tk.requires_object === "mindmap" ? "mind-map" : tk.requires_objec
   <div class="legend"><span><i class="t pass"></i>Passed</span><span><i class="t fail"></i>Failed</span><span><i class="t na"></i>Not counted</span></div>
   {rows.map((row: any) => <section class="taskrow" id={row.product}>
     <h3><a href={url.product(e, row.product)}>{name[row.product]}</a></h3>
-    {row.server && <p class="note">MCP snapshot: {row.server.name} {row.server.version} ({row.server.taken_at?.slice(0, 10)})</p>}
+    {row.server && <p class="note">MCP snapshot: {row.server.name} {row.server.version} ({row.server.taken_at?.slice(0, 10)})
+      {e === "2026-12" && row.product === "drawio" && <> for Claude Code and Codex CLI (hosted). Gemini CLI used @drawio/mcp 1.14.0 locally.</>}
+    </p>}
     <div class="thumbs three">{SU.map((s: any) => { const rs = runs(row.product, s); const first = rs[0]; const pic = first && lastPic(first); return first && <div>
       <a href={url.run(e, t, row.product, first.n)}><div class="frame">{pic ? <img src={img(e, pic.src)} alt={`${tk.title} in ${name[row.product]}, drawn by ${s.model_name}`} loading="lazy" /> : <span class="muted">no picture</span>}</div></a>
       <div class="cap"><b>{s.model_name}</b><span class="runs-inline">{rs.map((r: any, i: number) => <Marks states={r.states} reasons={reasons(row.product, r.n)} label={`${setupLabel(ed, s.id)}, run ${i + 1}`} href={url.run(e, t, row.product, r.n)} />)}</span></div>

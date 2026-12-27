@@ -21,7 +21,6 @@ const cell = (t: string, p: string) => ed.grid.filter((g: any) => g.task === t &
   .sort((a: any, b: any) => setupOrder.indexOf(a.setup) - setupOrder.indexOf(b.setup))
 const counted = sc.reduce((n: number, r: any) => n + r.turns, 0)
 const passed = sc.reduce((n: number, r: any) => n + r.passed, 0)
-const window = dec?.run_window
 const runsEach = dec?.runs_per_task_and_product ?? 1
 const fz = freeze(e)
 const ch = changes(e)
@@ -51,7 +50,7 @@ const ordinal = (n: number) => ["first", "second", "third", "fourth", "fifth", "
   correction are published, so each result here can be checked.</p>
 <div class="kv edition">
   <span><b>Edition</b> {monthName(e)}</span>
-  {window && <span><b>Runs</b> {day(window.start)} to {day(window.end)}</span>}
+  <span><b>Runs</b> {day(ed.dates[0])} to {day(ed.dates[1])}, including reruns</span>
   <span><b>{ed.runs} runs</b>, {counted.toLocaleString("en")} turns scored</span>
   <span><b>Agents</b> {SU.map((s: any) => s.label).join(", ")}</span>
 </div>
@@ -106,7 +105,7 @@ const ordinal = (n: number) => ["first", "second", "third", "fourth", "fifth", "
 <div class="scroll"><table class="grid">
   <thead><tr><th style="text-align:left">Task</th>{sc.map((r: any) => <th><a href={url.product(e, r.product)}>{name[r.product]}</a></th>)}</tr></thead>
   <tbody>{ed.tasks.map((t: any) => <tr>
-    <td class="task"><a href={url.task(e, t.id)}><b>{t.title}</b></a><span class={`tag ${t.visibility}`}>{t.visibility}</span><span class="desc">{t.summary}</span></td>
+    <td class="task"><a href={url.task(e, t.id)}><b>{t.title}</b></a><span class={`tag ${t.visibility}`}>{t.visibilityLabel}</span><span class="desc">{t.summary}</span></td>
     {sc.map((r: any) => <td class="cell"><span class="runs">{SU.map((s: any) => <span class="line">{cell(t.id, r.product).filter((g: any) => g.setup === s.id).map((g: any) => <Marks states={g.states} reasons={g.reasons} label={setupLabel(ed, g.setup)} href={url.run(e, t.id, r.product, g.n)} />)}</span>)}</span></td>)}
   </tr>)}</tbody>
 </table></div>
@@ -122,7 +121,7 @@ const ordinal = (n: number) => ["first", "second", "third", "fourth", "fifth", "
   <li><b>Then a change.</b> A second message asks to modify the diagram ("add the token refresh", "group these
     services"), because editing is where products differ most.</li>
   <li><b>Check the diagram.</b> The test reads the diagram from the product or from the diagram data in the
-    recorded MCP calls. Each run names its source. The agent’s own description doesn’t count as evidence.</li>
+    recorded MCP calls. Each run names its source or reports a failed read. The agent’s own description doesn’t count as evidence.</li>
   <li><b>A script decides pass or fail,</b> not a person and not an AI. An AI judge only rates the layout of each
     picture, and that's reported beside the result.</li>
   <li><b>Frozen before the first run.</b> Tasks, answer keys, agents, settings and rules were committed before the
