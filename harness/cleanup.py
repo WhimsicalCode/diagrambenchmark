@@ -37,7 +37,11 @@ def created(product_id, calls):
             try:
                 items.append({"id": json.loads(text)["id"]})
             except (ValueError, KeyError, TypeError):
-                pass
+                # Match the server's ID after the quoted title, never an ID inside it.
+                # Gemini can prepend a topic summary. Skip ambiguous receipts.
+                ids = re.findall(r'^Created board ".*" \(id: (\w+)\)\.$', text, re.MULTILINE)
+                if len(ids) == 1:
+                    items.append({"id": ids[0]})
         elif product_id == "diagramzu" and name == "create_diagram":
             found = re.search(r"Created:\s*([0-9a-f-]{36})", text)
             space = re.search(r"space=(org_[A-Za-z0-9]+)", text)

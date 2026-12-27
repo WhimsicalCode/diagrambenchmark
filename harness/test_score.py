@@ -220,12 +220,17 @@ def test_tldraw_loose_arrow_ends_stop_at_shapes():
 
 
 def test_whimsical_board_from_edit_board_and_create_resource():
+    from harness.cleanup import created
     from harness.readback_mcp import whimsical_board_id
     edit = {"name": "mcp__whimsical__edit_board", "is_error": False, "input": {"board_id": "B1", "operations": []}, "result": ""}
     made = {"name": "mcp__whimsical__create_resource", "is_error": False, "input": {"resource_type": "board"},
             "result": 'Created board "X" (id: B2).'}
     assert whimsical_board_id([made, edit]) == "B1"
     assert whimsical_board_id([made]) == "B2"
+    assert created("whimsical", [made, edit, dict(made, is_error=True)]) == [{"id": "B2"}]
+    receipt = 'Current topic: Test\nCreated board "X (id: old)" (id: B3).\n\nURL: ...'
+    assert created("whimsical", [dict(made, result=receipt)]) == [{"id": "B3"}]
+    assert not created("whimsical", [dict(made, result=made["result"] + "\n" + receipt)])
 
 
 def test_er_columns_written_in_the_box_under_a_header():
