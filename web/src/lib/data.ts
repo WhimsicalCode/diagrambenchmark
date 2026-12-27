@@ -75,6 +75,7 @@ export const turnName = (n: number) => (n === 1 ? "First diagram" : n === 2 ? "T
 
 /** The setups (model and agent tool) of an edition, and a run's setup label from the grid. */
 export const setups = (ed: Any): Any[] => ed.setups ?? []
+export const hasPiComparison = (ed: Any) => setups(ed).some(s => s.harness === "pi")
 export const setupLabel = (ed: Any, id: string): string => setups(ed).find((s: Any) => s.id === id)?.label ?? id
 
 /** Each product's colour on charts: the dominant colour of its logo (its favicon, read

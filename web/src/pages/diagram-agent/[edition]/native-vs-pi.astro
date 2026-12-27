@@ -1,8 +1,8 @@
 ---
 import Base from "../../../layouts/Base.astro"
-import { edition, editions, pct, setups, url } from "../../../lib/data"
+import { edition, editions, hasPiComparison, pct, setups, url } from "../../../lib/data"
 export function getStaticPaths() {
-  return editions().filter((e) => setups(edition(e)).some((s: any) => s.harness === "pi")).map((e) => ({ params: { edition: e } }))
+  return editions().filter((e) => hasPiComparison(edition(e))).map((e) => ({ params: { edition: e } }))
 }
 const { edition: e } = Astro.params
 const ed = edition(e)

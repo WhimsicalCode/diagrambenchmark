@@ -1,7 +1,7 @@
 ---
 import Marks from "../../../../components/Marks.astro"
 import Base from "../../../../layouts/Base.astro"
-import { edition, editions, pct, setups, url } from "../../../../lib/data"
+import { edition, editions, hasPiComparison, pct, setups, url } from "../../../../lib/data"
 export function getStaticPaths() {
   return editions().flatMap((e) => setups(edition(e)).map((s: any) => ({ params: { edition: e, setup: s.id } })))
 }
@@ -14,7 +14,7 @@ const cell = (t: string, p: string) => ed.grid.filter((g: any) => g.task === t &
 const cant = Object.fromEntries(su.couldnt_connect)
 ---
 <Base title={`${su.label}: Diagram Agent ${e}`} edition={e} ed={ed} here="compare">
-  <p class="crumbs"><a href={url.edition(e)}>Diagram Agent {e}</a> / <a href={url.compare(e)}>setups</a></p>
+  <p class="crumbs"><a href={url.edition(e)}>Diagram Agent {e}</a> / <a href={hasPiComparison(ed) ? url.compare(e) : `${url.edition(e)}#agents`}>setups</a></p>
   <h1>{su.label}</h1>
   <p class="lede">{su.model_name}, in {su.harness === "pi" ? "pi, the same agent tool for every model" : `${su.tool_name}, its vendor's own agent tool`}: {su.passed} of {su.turns} counted turns passed ({pct(su.passed, su.turns)}%), over {su.runs} runs.</p>
   <div class="kv">

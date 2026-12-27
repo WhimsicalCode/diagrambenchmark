@@ -22,7 +22,7 @@ ${headline(ed)}
 
 ${ed.scorecard.map((r: any) => `${r.place}. ${name[r.product]}: ${pct(r.passed, r.turns)}% of turns passed (${r.passed} of ${r.turns})${r.rated_pictures ? `, ${pct(r.clean_pictures, r.rated_pictures)}% of pictures clean` : ""}. ${absoluteUrl(url.product(e, r.product))}`).join("\n")}
 
-By AI agent: ${SU.map((s: any) => `${s.label} ${pct(s.passed, s.turns)}% (${s.passed} of ${s.turns})`).join("; ")}.
+By AI agent: ${SU.map((s: any) => `[${s.label}](${absoluteUrl(url.setup(e, s.id))}) ${pct(s.passed, s.turns)}% (${s.passed} of ${s.turns})`).join("; ")}.
 
 A turn is one message to the agent (draw the diagram, then change it); it passes only if the diagram has every step, connection and label of the answer key. With ${dec?.runs_per_task_and_product ?? 1} runs per task, product and agent, differences of a few turns are within run-to-run variation.
 
