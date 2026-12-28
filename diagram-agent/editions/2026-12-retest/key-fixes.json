@@ -1,0 +1,84 @@
+{
+ "edition": "2026-12-retest",
+ "base_edition": "2026-12",
+ "note": "Wording and representation equivalents for retests only. The published edition and its fingerprints are unchanged.",
+ "fixes": [
+  {
+   "id": "2026-12-retest-k1",
+   "date": "2026-12-28",
+   "task": "2026-12/p1",
+   "turns": [1, 2],
+   "node": "ic_announce",
+   "field": "all",
+   "replaces": "2026-12-k5",
+   "was": ["announce|declare"],
+   "value": ["announce|declare|take command|name yourself|\\bname (the )?(ic|incident commander),? (the )?deputy,? (and|&) (the )?scribe\\b"],
+   "why": "Naming the IC, deputy and scribe in the commander's lane announces the three roles. Naming only a deputy is not enough."
+  },
+  {
+   "id": "2026-12-retest-k2",
+   "date": "2026-12-28",
+   "task": "gdpr-rights-mindmap",
+   "turns": [1, 2],
+   "node": "s2",
+   "field": "all",
+   "was": ["information (and|&) access|access to personal data|section 2(?![0-9])|(?<![a-z0-9])s2(?![0-9])"],
+   "value": ["information (and|&) access|access to personal data|section 2(?![0-9])|(?<![a-z0-9])s2(?![0-9])|^know what happens to your (personal )?data$"],
+   "why": "The heading describes finding out how personal data is used. Articles 13 to 15 must still sit under it."
+  },
+  {
+   "id": "2026-12-retest-k3",
+   "date": "2026-12-28",
+   "task": "gdpr-rights-mindmap",
+   "turns": [1, 2],
+   "node": "s3",
+   "field": "all",
+   "was": ["rectification (and|&) erasure|section 3(?![0-9])|(?<![a-z0-9])s3(?![0-9])"],
+   "value": ["rectification (and|&) erasure|section 3(?![0-9])|(?<![a-z0-9])s3(?![0-9])|^correct(, delete or move| (and|or) delete) (it|your (personal )?data)$"],
+   "why": "Correcting and deleting data are rectification and erasure. Moving data describes portability. All five article links are still required."
+  },
+  {
+   "id": "2026-12-retest-k4",
+   "date": "2026-12-28",
+   "task": "gdpr-rights-mindmap",
+   "turns": [1, 2],
+   "node": "s5",
+   "field": "all",
+   "was": ["restrictions|section 5(?![0-9])|(?<![a-z0-9])s5(?![0-9])"],
+   "value": ["restrictions|section 5(?![0-9])|(?<![a-z0-9])s5(?![0-9])|^limits on (these|your) rights$"],
+   "why": "Limits on rights means restrictions, and this heading must still lead to Article 23."
+  },
+  {
+   "id": "2026-12-retest-k5",
+   "date": "2026-12-28",
+   "task": "pep-lifecycle",
+   "turns": [1, 2],
+   "field": "status_labels",
+   "was": null,
+   "value": ["draft", "accepted", "provisional", "final", "rejected", "withdrawn", "deferred", "superseded", "active"],
+   "why": "A status can recur on different branches. Count explicit status headings and alternatives, not incidental mentions. Each required transition still needs a path."
+  },
+  {
+   "id": "2026-12-retest-k6",
+   "date": "2026-12-28",
+   "task": "pep-lifecycle",
+   "turns": [1, 2],
+   "node": "superseded",
+   "field": "also_from",
+   "was": null,
+   "value": "^(?:(?:earlier|existing|published|previous|older) )?(?:informational pep|pep \\((?:typically |usually )?informational\\))$",
+   "why": "PEP 1 explicitly describes superseding an Informational PEP. A generic existing PEP does not identify that type."
+  },
+  {
+   "id": "2026-12-retest-k7",
+   "date": "2026-12-28",
+   "task": "2026-12/p5",
+   "turns": [2],
+   "node": "next_steps",
+   "field": "reference_from",
+   "was": null,
+   "value": "not_eligible",
+   "why": "The edit asks for advice, not an arrow. An explicit reference from an ineligible outcome to one identifiable section giving the required benefits information supplies that advice."
+  }
+ ]
+}

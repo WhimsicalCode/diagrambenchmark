@@ -217,6 +217,7 @@ def whimsical_from_fetch(rows, connector_lines):
             except ValueError:
                 pass
         diagram.edges.append(Edge(id=cid.strip(), source=a, target=b, label=text.strip(),
+                                  bidirectional=bool(from_end and to_end and from_end[1] == to_end[1] == "arrow"),
                                   order=(float(dy.group(1)) + ((anchor.y or 0) if anchor else 0)) if dy else None))
     return diagram
 

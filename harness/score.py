@@ -97,6 +97,39 @@ def _inside(inner, outer):
 
 # ---------------------------------------------------------------- steps, connections
 
+def _references_section(diagram, source, rule):
+    """Resolve a named section, before checking its content. Two headings are ambiguous
+    even if only one has the right advice."""
+    ref = re.search(r'(?:^|[.!?;:–—]\s*|\n)see\s+[“"]?([^.!?;”"\n]+?)[”"]?'
+                    r'(?:\s+(below|above)\b(?: for [^.!?]+)?)?(?=[.!?;\n]|$)', source.label, re.I)
+    if not ref:
+        return False
+    title = " ".join(ref[1].lower().split())
+    if not title or title in ("above", "below", "here", "there"):
+        return False
+    sections = itertools.chain(diagram.nodes, (Node(id="", **t) for t in diagram.texts))
+    headings = [n for n in sections if n is not source and
+                re.match(re.escape(title) + r"(?=$|[\s:–—.!?])", " ".join(n.label.split()), re.I)]
+    if len(headings) != 1:
+        return False
+    heading = headings[0]
+    if ref[2]:
+        if not source.box() or not heading.box():
+            return False
+        if ref[2].lower() == "below" and heading.y < source.box()[3]:
+            return False
+        if ref[2].lower() == "above" and heading.box()[3] > source.y:
+            return False
+    if _label_matches(" ".join(heading.label.split())[len(title):], rule):
+        return True
+    # A separate caption and body must be adjacent in the same column.
+    if heading.id:
+        return False
+    bodies = [t for t in diagram.texts if 0 <= t["y"] - heading.box()[3] <= heading.h
+              and abs(t["x"] - heading.x) <= 1 and abs(t["w"] - heading.w) <= 1]
+    return len(bodies) == 1 and _label_matches(bodies[0]["label"], rule)
+
+
 def match_nodes(diagram, checklist):
     """Map each checklist step to a node, by its label. Steps may share a node only when
     the checklist allows it (may_merge). A `multi` step (e.g. a status code drawn once
@@ -109,7 +142,30 @@ def match_nodes(diagram, checklist):
     nodes = [n for n in diagram.nodes if not n.is_container]
     rules = checklist["nodes"]
     multi = {s: [n.id for n in nodes if _label_matches(n.label, r)] for s, r in rules.items() if r.get("multi")}
-    single = {s: r for s, r in rules.items() if not r.get("multi")}
+    statuses = checklist.get("status_labels", [])
+    if statuses:
+        multi.update({s: [] for s in statuses})
+        for n in nodes:
+            # Only the heading names a status. Explanations can mention other statuses.
+            heading = re.split(r"[\n(:–—]|\\n|\s+-\s+", n.label, maxsplit=1)[0].strip()
+            # Readers can flatten an all-caps title and its description onto one line.
+            if re.match(r"^[A-Z]+ (?!or\b|not\b)[a-z].*,", heading):
+                heading = heading.split()[0]
+            labels = set(re.split(r"\s+or\s+|\s*/\s*", heading.lower()))
+            if labels.issubset(statuses):
+                for s in labels:
+                    multi[s].append(n.id)
+    for step, rule in rules.items():
+        if source := rule.get("reference_from"):
+            # The outcome supplies the advice by reference, like an inline answer.
+            for i in multi[source]:
+                node = diagram.node(i)
+                inline = re.sub(r"\bsee\s+[^.!?;\n]+", "", node.label, flags=re.I)
+                if i in multi[step] and not _label_matches(inline, rule):
+                    multi[step].remove(i)  # the reference itself isn't advice
+                if i not in multi[step] and _references_section(diagram, node, rule):
+                    multi[step].append(i)
+    single = {s: r for s, r in rules.items() if s not in multi}
     mergeable = {frozenset(pair) for pair in checklist.get("may_merge", [])}
     multi_ids = {i for ids in multi.values() for i in ids}
     candidates = {s: [n.id for n in nodes if n.id not in multi_ids and _label_matches(n.label, r)]
@@ -199,7 +255,7 @@ def _graph(diagram, checklist):
         for s in sources:
             for t in targets:
                 following.setdefault(s, set()).add(t)
-                if undirected:
+                if undirected or e.bidirectional:
                     following.setdefault(t, set()).add(s)
     return following
 
@@ -226,7 +282,7 @@ def _check(diagram, checklist, mapping):
             return False
         # one shape standing for both steps (allowed by may_merge) counts only if it's part of the
         # flow: a stand-alone panel whose title happens to name both doesn't connect anything
-        if starts & ends & connected:
+        if starts & ends & connected and a not in checklist.get("status_labels", []):
             return True
         seen, frontier = set(starts), list(starts)
         while frontier:
@@ -241,6 +297,13 @@ def _check(diagram, checklist, mapping):
     missing_edges = []
     for required in checklist.get("edges", []):
         options = required["any"] if isinstance(required, dict) else [required]
+        if isinstance(required, dict) and len({b for _, b in options}) == 1:
+            target = options[0][1]
+            pattern = checklist["nodes"][target].get("also_from")
+            if pattern and any(_label_matches(n.label.strip(), {"all": [pattern]})
+                               and following.get(n.id, set()) & _ids(mapping.get(target))
+                               for n in diagram.nodes if not n.is_container):
+                continue
         if not any(has_edge(a, b) for a, b in options):
             missing_edges.append(" or ".join(f"{a} -> {b}" for a, b in options))
 

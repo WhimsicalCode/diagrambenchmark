@@ -36,6 +36,7 @@ class Edge:
     label: str = ""
     order: float | None = None  # sequence diagrams: a message's place, top to bottom
     directed: bool = True  # a plain line (tldraw's line shape) joins two shapes with no direction
+    bidirectional: bool = False  # a single connector with arrowheads at both ends
 
 
 @dataclass

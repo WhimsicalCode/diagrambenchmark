@@ -45,6 +45,49 @@ def test_pep_lifecycle():
     assert not score(diagram(PEP, PEP_EDGES), checklist("pep-lifecycle", 1))["passed"]
 
 
+def test_retest_repeated_statuses_still_need_positive_labels_and_transitions():
+    from harness import keyfixes, run
+    task = "pep-lifecycle"
+    turns = keyfixes.apply(task, run.load_task(task), "2026-12-retest")["turns"]
+    ck = turns[0]["checklist"]
+    edges = [e for e in PEP_EDGES if e not in [("p", "r"), ("p", "w"), ("df", "d"), ("f", "s")]]
+    edges += [("p", "out"), ("df", "again"), ("info", "s")]
+    nodes = PEP + [("again", "Draft"), ("out", "Rejected or Withdrawn"), ("info", "Earlier Informational PEP")]
+    assert score(diagram(nodes, edges), ck)["passed"]
+    assert not score(diagram(nodes, edges), checklist(task))["passed"]
+    assert not score(diagram(nodes, edges), turns[1]["checklist"])["passed"]
+    assert not score(diagram(nodes, edges[:-1] + [("s", "info")]), ck)["passed"]
+    for key, label in [("info", "Existing PEP"), ("info", "Not an Informational PEP"),
+                       ("out", "Rejected (not withdrawn)"), ("again", "Review the draft")]:
+        changed = [(i, label if i == key else text) for i, text in nodes]
+        assert not score(diagram(changed, edges), ck)["passed"]
+    split = [e for e in PEP_EDGES if e != ("p", "w")] + [("p", "other")]
+    assert score(diagram(PEP + [("other", "Withdrawn")], split), ck)["passed"]
+    assert not score(diagram(PEP + [("other", "Not withdrawn")], split), ck)["passed"]
+
+
+def test_retest_advice_requires_a_unique_named_section_with_the_right_content():
+    from harness import keyfixes, run
+    task = "2026-12/p5"
+    rules = keyfixes.apply(task, run.load_task(task), "2026-12-retest")["turns"][1]["checklist"]["nodes"]
+    ck = {"nodes": {s: rules[s] for s in ("not_eligible", "next_steps")}, "edges": [["not_eligible", "next_steps"]]}
+    d = diagram([("q", "Eligible?"), ("no", "No SSP. See “Next steps” below."),
+                 ("panel", "Next steps if you don't qualify: apply for Universal Credit.")], [("q", "no")])
+    assert score(d, ck)["passed"]
+    d.note_text("Next steps", 10, 300, 300, 24)
+    assert not score(d, ck)["passed"]  # even if only one heading has advice
+    d.nodes[-1].label = "Other help: apply for Universal Credit."
+    assert not score(d, ck)["passed"]
+    d.note_text("Apply for ESA.", 10, 332, 300, 60)
+    assert score(d, ck)["passed"]
+    d.texts[-1]["x"] = 400
+    assert not score(d, ck)["passed"]
+    d.nodes[1].label = "No SSP. See Universal Credit below."
+    assert not score(d, ck)["passed"]
+    d.nodes[1].label = "No SSP. See if you can get support. Apply for Universal Credit."
+    assert score(d, ck)["passed"]
+
+
 # ---------------------------------------------------------------- Chinook ER
 
 def chinook_tables():
@@ -196,6 +239,33 @@ def test_gdpr_mindmap():
     # the right tree drawn as boxes and lines, not as the product's own mind map, fails
     shapes = score(diagram(nodes, edges, objects=()), checklist("gdpr-rights-mindmap", 1))
     assert not shapes["passed"] and shapes["object_problems"]
+
+
+def test_retest_adds_role_naming_without_losing_published_fixes():
+    from harness import keyfixes, run
+    task = "2026-12/p1"
+    published = keyfixes.apply(task, run.load_task(task), "2026-12")
+    retest = keyfixes.apply(task, run.load_task(task), "2026-12-retest")
+    for old, new in zip(published["turns"], retest["turns"]):
+        rules = new["checklist"]["nodes"]
+        assert rules["ic_end"] == old["checklist"]["nodes"]["ic_end"]
+        check = {"nodes": {"ic_announce": rules["ic_announce"]}}
+        for label in ("Take command", "Name the IC, deputy and scribe on the call and in Slack"):
+            assert score(diagram([("a", label)], []), check)["passed"]
+        assert not score(diagram([("a", "Name the deputy")], []), check)["passed"]
+
+
+def test_retest_accepts_equivalent_headings_but_still_checks_article_links():
+    from harness import keyfixes, run
+    task = "gdpr-rights-mindmap"
+    _, nodes, edges = gdpr_tree()
+    headings = {"s2": "Know what happens to your data", "s3": "Correct, delete or move it", "s5": "Limits on these rights"}
+    nodes = [(k, headings.get(k, label)) for k, label in nodes]
+    retest = keyfixes.apply(task, run.load_task(task), "2026-12-retest")["turns"][0]["checklist"]
+    assert score(diagram(nodes, edges), retest)["passed"]
+    assert not score(diagram(nodes, edges), checklist(task))["passed"]
+    edges.remove(("s3", "a20"))
+    assert not score(diagram(nodes, edges + [("s4", "a20")]), retest)["passed"]
 
 
 # ---------------------------------------------------------------- HTTP decision flow
