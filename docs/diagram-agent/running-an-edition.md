@@ -132,8 +132,25 @@ account and workspace names to `redact.json`. Check `uv run -m harness.servers w
 before paying for model checks. `harness.keys` and `harness.login check` make paid calls.
 
 Use a fresh `TDB_DATA_DIR` outside the checkout named for the product and retest date,
-including for export. `--edition 2026-12` selects December's answer-key fixes. Pass all
-three models from the edition file explicitly, `--product whimsical`, the six public tasks
+including for export. `--edition 2026-12` selects December's published answer key.
+Use `--edition 2026-12-retest` for the [retest rules](../../diagram-agent/editions/2026-12-retest/key-fixes.json).
+This key inherits December's fixes, expands incident announcements and GDPR headings,
+and accepts repeated PEP status headings and alternatives such as “Rejected or Withdrawn”.
+Each required transition still needs a path. An explicit Informational PEP can also
+point to Superseded. A generic “Existing PEP” cannot.
+
+On the sick-pay edit, an ineligible outcome can name one section with “See …” instead
+of drawing an arrow. The section must contain the required benefits information in
+the same box or directly under a matching free-text heading in the same column.
+Duplicate headings and references pointing the wrong way do not count.
+
+The Whimsical reader now counts an arrow at each end as a two-way connection.
+For older runs, use `uv run -m harness.run reread <copied-run-dir>` on a private copy
+with the recorded MCP replies. `score` alone reuses the old graph. Both commands use
+the edition in the copy's `meta.json` and overwrite scores. Set `edition` to
+`2026-12-retest` only in the copy. A site export lacks the raw replies needed to do this.
+
+Pass all three models from the edition file explicitly, `--product whimsical`, the six public tasks
 and `2026-12/p1`, `2026-12/p4`, `2026-12/p5`, `2026-12/p6`, with `--runs 2`.
 December used only Claude Opus 5.5 for layout. Label the output as a dated single-product
 retest, separate from the competitive edition. Never replace its release data.

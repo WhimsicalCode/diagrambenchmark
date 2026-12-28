@@ -63,6 +63,18 @@ def test_whimsical_untitled_frame_tags_arent_its_title():
     assert d.node("F1").label == ""
 
 
+def test_whimsical_two_arrowheads_allow_both_handoffs():
+    from harness.readback_mcp import whimsical_from_fetch
+    rows = [["shape:rect", key, "", str(x), "0", "80", "50", "Blue", "false", label]
+            for key, x, label in [("a", 0, "Assign"), ("b", 200, "Report")]]
+    nodes = {s: {"all": [s]} for s in ("assign", "report")}
+    for start, end in [("arrow", "arrow"), ("none", "arrow"), ("arrow", "none")]:
+        d = whimsical_from_fetch(rows, [f"c: a -- b from_endpoint={start} to_endpoint={end}"])
+        assert len(d.edges) == 1
+        assert score(d, {"nodes": nodes, "edges": [["assign", "report"]]})["passed"] == (end == "arrow")
+        assert score(d, {"nodes": nodes, "edges": [["report", "assign"]]})["passed"] == (start == "arrow")
+
+
 def test_steps_in_their_lane_are_tried_first():
     """Many shapes match a step loosely ("closed" in another lane's step): the one in the step's
     lane is found even when the search can't try every combination."""

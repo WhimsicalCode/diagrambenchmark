@@ -1,5 +1,5 @@
 """Answer-key fixes after a freeze: the task files stay as frozen (and fingerprinted), and each
-fix is a dated, explained change of one field of one step's rule, applied when scoring that
+fix is a dated, explained change of one checklist or step field, applied when scoring that
 edition's runs. A fix states the field's frozen value (`was`): it applies only to the key it
 was written for. Fixes of public tasks are in diagram-agent/editions/<edition>/key-fixes.json;
 fixes of private tasks in <private dir>/private-tasks/<edition>/key-fixes/key-fixes.json,
@@ -32,7 +32,12 @@ def load(edition):
     fixes = []
     for path in (EDITIONS / edition / "key-fixes.json", private_file(edition)):
         if path.exists():
-            fixes += json.loads(path.read_text())["fixes"]
+            record = json.loads(path.read_text())
+            if "base_edition" in record:  # a retest starts from the published answer key
+                # Keep each correction independently removable for harness.changes.
+                replaced = {f.get("replaces") for f in record["fixes"]}
+                fixes += [f for f in load(record["base_edition"]) if f["id"] not in replaced]
+            fixes += record["fixes"]
     return fixes
 
 
@@ -44,9 +49,11 @@ def apply(task_id, task, edition):
     task = copy.deepcopy(task)
     for fix in fixes:
         for n in fix["turns"]:
-            rule = task["turns"][n - 1]["checklist"]["nodes"][fix["node"]]
+            rule = task["turns"][n - 1]["checklist"]
+            if "node" in fix:
+                rule = rule["nodes"][fix["node"]]
             if rule.get(fix["field"]) != fix["was"]:
-                raise SystemExit(f"key fix {fix['id']}: {task_id} turn {n} {fix['node']}.{fix['field']} "
+                raise SystemExit(f"key fix {fix['id']}: {task_id} turn {n} {fix.get('node', 'checklist')}.{fix['field']} "
                                  f"isn't the frozen value it fixes")
             rule[fix["field"]] = fix["value"]
     return task
