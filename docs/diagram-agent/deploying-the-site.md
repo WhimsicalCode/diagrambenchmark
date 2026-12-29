@@ -4,6 +4,8 @@ Every push to `main`, including a merged pull request, deploys to **[diagrambenc
 
 The GitHub workflow builds the static Astro site using the [edition data release](https://github.com/WhimsicalCode/diagrambenchmark/releases/tag/edition-2026-12). The release ZIP contains the redacted site export (600 run records and diagram images). It is not in git and does not contain raw runs or internal test rounds. The workflow checks the ZIP against the SHA-256 recorded in the repository before building. No one needs the benchmark Mac or model credentials to deploy.
 
+`wrangler pages deploy` also uploads [`functions/`](../../functions/) from the repository root as Pages Functions. The only one, `functions/_w`, proxies Plausible: production pages load its script from `/_w/s.js` and send pageviews to `/_w/e`, which forwards them to plausible.io, so pages make no third-party requests. Local and preview builds don't load Plausible.
+
 ## Set up once
 
 1. In Cloudflare, create a **Pages** project named `diagrambenchmark` using **Direct Upload**, not Git integration. Set `main` as the production branch if asked. To create it from a terminal instead, sign in with Wrangler and run `npx --yes wrangler@4.173.1 pages project create diagrambenchmark --production-branch main`.
