@@ -9,6 +9,7 @@ const fullTitle = home ? `The Diagram Benchmark: ${title}` : `${title} · The Di
 const desc = description ?? "How well each diagramming product works when an AI agent does the drawing: AI agents draw diagrams in 10 products through their MCP servers, and a script checks every diagram against an answer key."
 const canonical = absoluteUrl(canonicalPath ?? Astro.url.pathname)
 // Plausible counts visits on the production site only: not in `astro dev` or preview builds.
+// The script and its events go through the site's own proxy, functions/_w (not plausible.io).
 const analytics = import.meta.env.PROD && !NOINDEX
 ---
 <!doctype html>
@@ -31,10 +32,10 @@ const analytics = import.meta.env.PROD && !NOINDEX
     {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
     {analytics && <>
       <!-- Privacy-friendly analytics by Plausible -->
-      <script is:inline async src="https://plausible.io/js/pa-n7TS5X5lhRZqcOO_6Vvnu.js"></script>
+      <script is:inline async src="/_w/s.js"></script>
       <script is:inline>
         window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
-        plausible.init()
+        plausible.init({ endpoint: "/_w/e" })
       </script>
     </>}
   </head>
