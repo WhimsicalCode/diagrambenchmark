@@ -8,6 +8,8 @@ const at = (hash: string) => (home ? `/#${hash}` : `${edition ? url.edition(edit
 const fullTitle = home ? `The Diagram Benchmark: ${title}` : `${title} · The Diagram Benchmark`
 const desc = description ?? "How well each diagramming product works when an AI agent does the drawing: AI agents draw diagrams in 10 products through their MCP servers, and a script checks every diagram against an answer key."
 const canonical = absoluteUrl(canonicalPath ?? Astro.url.pathname)
+// Plausible counts visits on the production site only: not in `astro dev` or preview builds.
+const analytics = import.meta.env.PROD && !NOINDEX
 ---
 <!doctype html>
 <html lang="en">
@@ -27,6 +29,14 @@ const canonical = absoluteUrl(canonicalPath ?? Astro.url.pathname)
     <meta name="twitter:card" content="summary" />
     <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
     {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
+    {analytics && <>
+      <!-- Privacy-friendly analytics by Plausible -->
+      <script is:inline async src="https://plausible.io/js/pa-n7TS5X5lhRZqcOO_6Vvnu.js"></script>
+      <script is:inline>
+        window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+        plausible.init()
+      </script>
+    </>}
   </head>
   <body>
     <nav class="top"><div>
