@@ -55,7 +55,7 @@ const analytics = import.meta.env.PROD && !NOINDEX
       <slot />
       <footer>
         <p>The Diagram Benchmark{edition && `, edition ${monthName(edition)}`}. Run by <a href="https://whimsical.com">Whimsical</a>, one of the products tested. The test is <a href={REPO}>open source</a>.</p>
-        <p class="muted">{NOINDEX && "Preview. "}Reuse the results with credit to The Diagram Benchmark under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+        <p class="muted">{NOINDEX && "Preview. "}Reuse the results with credit to The Diagram Benchmark under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></p>
       </footer>
     </main>
     <script>

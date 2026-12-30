@@ -180,3 +180,6 @@ table.rank th.n{max-width:110px}
   td code{overflow-wrap:anywhere}td .desc{overflow-wrap:anywhere}
   .scroll table td:has(code){max-width:220px}
 }
+
+/* Privacy and terms: one reading column */
+.legal{max-width:720px}.legal h2{margin-top:40px}
