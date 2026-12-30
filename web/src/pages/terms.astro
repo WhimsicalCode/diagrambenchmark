@@ -1,0 +1,72 @@
+---
+// /terms: short terms of use. The licenses are the repository's (LICENSE, LICENSE-CONTENT.md, NOTICE.md); governing
+// law and disputes follow whimsical.com/terms, by reference, so the two never disagree.
+import Base from "../layouts/Base.astro"
+import { REPO, changes, latestEdition, url } from "../lib/data"
+const UPDATED = "December 30, 2026"
+const e = latestEdition()
+---
+<Base title="Terms of use" description="The terms for using diagrambenchmark.com: reusing the results, no warranty, and how disputes are handled." canonicalPath="/terms/">
+  <article class="legal">
+    <h1>Terms of use</h1>
+    <p class="lede">You can read, share and reuse the results, with credit. They come as they are, and disputes follow
+      Whimsical's terms.</p>
+    <p class="note">Updated {UPDATED}</p>
+
+    <h2>Who we are</h2>
+    <p>diagrambenchmark.com is run by Whimsical, Inc., 1630 Welton Street, 7th Floor, Denver, Colorado 80202, USA
+      ("Whimsical", "we"). By using the site, you agree to these terms. If you don't agree, please don't use it.</p>
+
+    <h2>What the results are</h2>
+    <p>The results show how each product did on this benchmark's tasks, in the runs of each edition, scored by the
+      <a href={url.method(e)}>published method</a> and answer keys. They aren't a general verdict on any product, and they aren't
+      advice. Whimsical runs this benchmark and is one of the products tested; the tasks, answer keys, every run and every
+      correction are published so anyone can check them.</p>
+    <p>If you think a result is wrong, email <a href="mailto:help@whimsical.com">help@whimsical.com</a> or open an issue
+      on <a href={REPO}>GitHub</a>. Corrections are published{changes(e) ? <> on each edition's <a href={url.corrections(e)}>corrections page</a></> : " with each edition"}.</p>
+
+    <h2>Reusing the content</h2>
+    <ul>
+      <li>The results, run records, tasks, answer keys and pictures are under
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, to the extent Whimsical holds rights in
+        them: credit The Diagram Benchmark (diagrambenchmark.com) and say whether you changed anything.</li>
+      <li>The code is under the MIT License.</li>
+      <li>The tasks quote documents by others, which keep their own licenses, listed in
+        <a href={`${REPO}/blob/main/NOTICE.md`}>NOTICE.md</a>.</li>
+      <li>The products named are trademarks of their owners. The benchmark isn't affiliated with or endorsed by them.</li>
+    </ul>
+
+    <h2>No warranty</h2>
+    <p>The site and its content are provided "as is" and "as available", without warranties of any kind, express or
+      implied, including accuracy, completeness, merchantability, fitness for a particular purpose and
+      non-infringement. We may change or remove the site, or any part of it, at any time.</p>
+
+    <h2>Limitation of liability</h2>
+    <p>To the extent the law allows, Whimsical isn't liable for any indirect, incidental, special or consequential
+      damages, or for lost profits or data, arising from your use of the site or its content, and its total liability
+      for any claim about the site is limited to US$100. Nothing in these terms limits liability, or rights you have as
+      a consumer, that the law doesn't allow to be limited.</p>
+
+    <h2>Governing law and disputes</h2>
+    <p>These terms are governed by the laws of the State of Delaware, USA, without regard to its conflict-of-law
+      rules.</p>
+
+    <p>Before bringing any claim about the site, tell us about it at
+      <a href="mailto:help@whimsical.com">help@whimsical.com</a>, or by mail to Whimsical, Inc., 1630 Welton Street,
+      7th Floor, Denver, Colorado 80202, USA, with your name, how to reach you and what you're asking for, and give
+      us 60 days to try to resolve it.</p>
+
+    <p>If we can't, the dispute is resolved as set out in the "Jurisdiction and Applicable Law" and "Arbitration
+      Agreement" sections of <a href="https://whimsical.com/terms">Whimsical's Terms of Service</a>, which apply to
+      this site as if they were written here. Either of us may instead bring an individual claim in small claims
+      court, if it qualifies.</p>
+
+    <h2>Changes</h2>
+    <p>We may update these terms. A new version applies from the date at the top of this page. A dispute is governed
+      by the version of these terms in force when it arose.</p>
+
+    <h2>Contact</h2>
+    <p><a href="mailto:help@whimsical.com">help@whimsical.com</a>, or Whimsical, Inc., 1630 Welton Street, 7th Floor,
+      Denver, Colorado 80202, USA.</p>
+  </article>
+</Base>
